@@ -24,11 +24,9 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
 
   const quantityRaw = useWatch({ control, name: `items.${index}.quantity` });
   const priceRaw = useWatch({ control, name: `items.${index}.unit_price` });
-  // const vatRateRaw = useWatch({ control, name: `items.${index}.vat_amount` });
 
   const quantity = formatNormalizeCurrency(quantityRaw);
   const price = formatNormalizeCurrency(priceRaw);
-  // const vatRate = formatNormalizeCurrency(vatRateRaw);
   const total = quantity * price;
 
   useEffect(() => {
@@ -125,6 +123,13 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
           <Controller
             control={control}
             name={`items.${index}.unit_price`}
+            rules={{
+              required: "Prijs per eenheid is verplicht",
+              validate: {
+                positive: value => Number(value) > 0 || "Prijs moet groter zijn dan 0",
+                number: value => !isNaN(Number(value)) || "Prijs moet een getal zijn",
+              },
+            }}
             render={({ field }) => (
               <CurrencyInputCore
                 value={field.value}
@@ -138,6 +143,11 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
               />
             )}
           />
+          {errors.items?.[index]?.unit_price && (
+            <span className="text-red-500 text-xs">
+              {errors.items[index].unit_price.message}
+            </span>
+          )}
         </td>
 
         {/* VAT */}
@@ -145,6 +155,13 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
           <Controller
             control={control}
             name={`items.${index}.vat_amount`}
+            rules={{
+              required: "BTW percentage is verplicht",
+              validate: {
+                positive: value => Number(value) >= 0 || "BTW percentage moet groter of gelijk zijn aan 0",
+                max: value => Number(value) <= 100 || "BTW percentage mag niet meer dan 100% zijn",
+              },
+            }}
             render={({ field }) => (
               <CurrencyInputCore
                 value={field.value}
@@ -158,6 +175,11 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
               />
             )}
           />
+          {errors.items?.[index]?.vat_amount && (
+            <span className="text-red-500 text-xs">
+              {errors.items[index].vat_amount.message}
+            </span>
+          )}
         </td>
 
         {/* Total */}

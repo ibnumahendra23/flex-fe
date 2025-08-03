@@ -61,6 +61,7 @@ import ResetPassword from '@/pages/auth/ResetPassword';
 import ResetPasswordSuccessfully from '@/pages/auth/ResetPasswordSuccessfully';
 import QuoteDetail from '@/pages/QuoteDetail';
 import ExpenseEdit from '@/pages/ExpenseEdit';
+import AppointmentDetail from '@/components/appointments/components/AppointmentDetail';
 
 const baseRouter = createBrowserRouter([
     {
@@ -143,6 +144,7 @@ const baseRouter = createBrowserRouter([
             { path: "leads", element: <Leads />, handle: { title: "Leads" } },
             { path: "lead/:id", element: <LeadDetails />, handle: { title: "Lead Details" } },
             { path: "appointments", element: <Appointments />, handle: { title: "Appointments" } },
+            { path: "appointments/:date", element: <AppointmentDetail />, handle: { title: "Appointment Detail" } },
             { path: "projects", element: <Projects />, handle: { title: "Projects" } },
             { path: "projects/:id", element: <ProjectDetail />, handle: { title: "Project Detail" } },
             { path: "calculator", element: <Calculator />, handle: { title: "Calculator" } },

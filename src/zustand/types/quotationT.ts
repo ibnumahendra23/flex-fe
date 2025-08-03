@@ -34,6 +34,7 @@ export type QuotationRes = {
     discount_amount: number;
     discount_type: string;
     total_amount: number;
+    vat_amount: number;
     attachments: QuotationAttachmentsRes[] | File[];
     created_at: string;
     updated_at: string;
@@ -68,7 +69,6 @@ export type QuotationItemRes = {
     updated_at: string;
 };
 export type QuotationStatus =
-    | "draft"
     | "sent"
     | "viewed"
     | "accepted"
@@ -85,7 +85,7 @@ export const quotationStatusMap: Record<
         variant: "primary" | "secondary" | "warning" | "danger" | "success";
     }
 > = {
-    draft: { label: "Concept", variant: "secondary" },
+    concept: { label: "Concept", variant: "secondary" },
     sent: { label: "Verzonden", variant: "primary" },
     viewed: { label: "Bekeken", variant: "primary" },
     accepted: { label: "Geaccepteerd", variant: "success" },
@@ -93,7 +93,6 @@ export const quotationStatusMap: Record<
     revised: { label: "Herzien", variant: "warning" },
     expired: { label: "Verlopen", variant: "danger" },
     converted: { label: "Geconverteerd", variant: "success" },
-    concept: { label: "Concept", variant: "secondary" },
 };
 
 
@@ -106,3 +105,4 @@ export type QuotationAttachmentsRes = {
     created_at: string;
     updated_at: string;
 };
+

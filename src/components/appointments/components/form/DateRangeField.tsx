@@ -1,101 +1,94 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/appointments/components/DatePicker";
-import { PlusCircle, X, Clock } from "lucide-react";
+import { PlusCircle, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useFormContext, useFieldArray, Controller } from "react-hook-form";
+import { AppointmentReq } from "@/zustand/types/appointmentT";
+import { useGetMyAgendaSettings } from "@/zustand/hooks/useSetting";
+import { defaultParams } from "@/zustand/types/apiT";
 
-export interface DateRange {
-  startDate: Date | undefined;
-  timeBlock: string | undefined;
-}
 
-interface DateRangeFieldProps {
-  dateRanges: DateRange[];
-  onDateRangesChange: (dateRanges: DateRange[]) => void;
-}
+export const DateRangeField: React.FC = () => {
+  const { control, getValues, formState: { errors }, } = useFormContext<AppointmentReq>();
 
-export const DateRangeField: React.FC<DateRangeFieldProps> = ({
-  dateRanges,
-  onDateRangesChange,
-}) => {
-  const timeBlocks = [
-    { value: "morning", label: "Ochtend (9:00 - 12:00)" },
-    { value: "afternoon", label: "Middag (13:00 - 17:00)" },
-    { value: "evening", label: "Avond (18:00 - 21:00)" },
-  ];
+  const { fields, append, remove, update } = useFieldArray({
+    control,
+    name: "dates",
+    // rules: {
+    //   minLength: 1,
+    //   validate: (value) => value.every((item) => item.date && item.time),
+    // },
+  });
 
-  const addDateRange = () => {
-    onDateRangesChange([...dateRanges, { startDate: undefined, timeBlock: undefined }]);
-  };
+  const agendaZ = useGetMyAgendaSettings(defaultParams);
+  const blocks = agendaZ.data?.result.data ?? [];
 
-  const removeDateRange = (index: number) => {
-    const newDateRanges = dateRanges.filter((_, i) => i !== index);
-    onDateRangesChange(newDateRanges);
-  };
-
-  const updateDateRange = (index: number, field: keyof DateRange, value: any) => {
-    const newDateRanges = dateRanges.map((range, i) => {
-      if (i === index) {
-        return { ...range, [field]: value };
-      }
-      return range;
-    });
-    onDateRangesChange(newDateRanges);
-  };
+  // const handleTimeBlockChange = (index: number, blockId: string) => {
+  //   const current = getValues(`dates.${index}`);
+  //   update(index, { ...current, time: blockId });
+  // };
 
   return (
     <div className="space-y-4">
       <label className="text-sm font-medium">Datums en tijdvakken</label>
-      {dateRanges.map((range, index) => (
-        <div key={index} className="flex items-start gap-4">
-          <div className="grid gap-2 flex-1">
-            <DatePicker
-              date={range.startDate}
-              onDateChange={(date) => updateDateRange(index, "startDate", date)}
+
+      {fields.map((field, index) => (
+        <div key={field.id} className="flex items-start gap-4">
+
+          <DatePicker
+            name={`dates.${index}.date`}
+            control={control}
+            rules={{ required: "Datum is verplicht" }}
+          />
+
+          <div className="grid w-full">
+            <Controller
+              name={`dates.${index}.company_agenda_id`}
+              control={control}
+              rules={{ required: "Tijdvak is verplicht" }}
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value || ""}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecteer tijdvak" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {blocks.map((block) => (
+                      <SelectItem key={block.id} value={block.id}>
+                        {block.title} <small>{block.start_time} - {block.end_time}</small>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             />
+            {errors.dates?.[index]?.company_agenda_id && (
+              <p className="text-sm text-red-500 mt-1">{errors.dates[index]?.company_agenda_id?.message}</p>
+            )}
           </div>
-          <div className="grid gap-2 flex-1">
-            <Select
-              value={range.timeBlock}
-              onValueChange={(value) => updateDateRange(index, "timeBlock", value)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Selecteer tijdvak">
-                  {range.timeBlock ? 
-                    timeBlocks.find(block => block.value === range.timeBlock)?.label : 
-                    <div className="flex items-center text-muted-foreground">
-                      <Clock className="mr-2 h-4 w-4" />
-                      <span>Selecteer tijdvak</span>
-                    </div>
-                  }
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {timeBlocks.map((block) => (
-                  <SelectItem key={block.value} value={block.value}>
-                    {block.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {dateRanges.length > 1 && (
+
+          {fields.length > 1 && (
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              onClick={() => removeDateRange(index)}
+              onClick={() => remove(index)}
             >
               <X className="h-4 w-4" />
             </Button>
           )}
         </div>
       ))}
+
       <Button
         type="button"
         variant="outline"
-        onClick={addDateRange}
+        onClick={() => append({
+          date: "",
+          // time: "",
+          company_agenda_id: null,
+          company_team_id: null
+        })}
         className="w-full"
       >
         <PlusCircle className="mr-2 h-4 w-4" />

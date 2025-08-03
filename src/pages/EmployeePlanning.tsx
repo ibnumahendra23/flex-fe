@@ -1,61 +1,122 @@
-import React, { useState } from "react";
-import { mockAppointments } from "@/data/mockAppointments";
-import { TeamDetails, Appointment } from "@/types";
-import { format, addDays, isToday, isTomorrow, parseISO } from "date-fns";
+import { TeamDetails } from "@/types";
 import { Layout } from "@/components/layout/Layout";
-import { ProjectOpenTasksCard } from "@/components/projects/detail/tabs/ProjectOpenTasksCard";
-import { mockProjects } from "@/data/mockProjects";
-import { ProjectNote } from "@/types/project";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
-import { EmployeePlanningTabs } from "@/components/employee/EmployeePlanningTabs";
-import { Card, CardContent } from "@/components/ui/card";
+import { EmployeePlanningHeader } from "@/components/employee/planning/EmployeePlanningHeader";
+import { AppointmentRes, appointmentStatusMap } from "@/zustand/types/appointmentT";
+import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
+import { useCallback, useMemo, useState } from "react";
+import { useGetAppointment } from "@/zustand/hooks/useAppointment";
+import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
+import { useGetMyTeams } from "@/zustand/hooks/useSetting";
 
 const teams: TeamDetails[] = [
   { id: "1", name: "Verkoop Team A", type: "sales", environmentId: "1", color: "#0EA5E9" },
   { id: "3", name: "Uitvoerende Ploeg 1", type: "installation", environmentId: "1", color: "#0EA5E9" }
 ];
 
-export default function EmployeePlanningPage() {
-  const [selectedTeamId, setSelectedTeamId] = useState<string>("1");
-  const [activeTab, setActiveTab] = useState("upcoming");
 
-  const openTasks: ProjectNote[] = mockProjects.flatMap(project =>
-    (project.notes ?? [])
-      .filter(note => note.type === "task" && note.status === "open")
-      .map(task => ({
-        ...task,
-        createdFor: project.name
-      }))
+export default function EmployeePlanningPage() {
+  const [paramsAppointments, setParamsAppointments] = useState<ParamGlobal>(defaultParams);
+  const [paramsTeams, setParamsTeams] = useState<ParamGlobal>(defaultParams);
+  const [selectedTeamId, setSelectedTeamId] = useState<string>("");
+
+  const getAppointmentServiceZ = useGetAppointment(selectedTeamId, paramsAppointments);
+  const getTeamsZ = useGetMyTeams(paramsTeams);
+
+
+  const data = getAppointmentServiceZ.data?.result.data ?? [];
+  const meta = getAppointmentServiceZ.data?.result.meta;
+
+  const columns = useMemo<CustomColumnDef<AppointmentRes>[]>(() => [
+    { accessorKey: "title", header: "Titel", cell: info => info.getValue() },
+    // time
+    {
+      accessorKey: "start_time",
+      header: "Starttijd",
+      cell: info => new Date(info.getValue() as string).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    },
+    {
+      accessorKey: "end_time",
+      header: "Eindtijd",
+      cell: info => new Date(info.getValue() as string).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    },
+    // {
+    //   accessorKey: "leads",
+    //   header: "Klant",
+    //   cell: info => {
+    //     const leads = info.row.original.leads;
+    //     if (Array.isArray(leads) && leads.length > 0) {
+    //       return (
+    //         <div className="flex flex-col">
+    //           {leads.map(lead => (
+    //             <span key={lead.id} className="text-sm text-gray-700">
+    //               {lead.name} ({lead.email})
+    //             </span>
+    //           ))}
+    //         </div>
+    //       )
+    //     }
+    //     return "-";
+    //   }
+    // },
+    // {
+    //   accessorKey: "planned_start_date",
+    //   header: "Datum Start Planning",
+    //   cell: info => formatIsoToDate(info.row.original.planned_start_date),
+    // },
+    // { accessorKey: "total_amount", header: "Bedrag", cell: info => formatEuro(info.getValue() as string) },
+    // { accessorKey: "description", header: "Omschrijving", cell: info => info.getValue() },
+    // {
+    //   accessorKey: "status", header: "Status", cell: info =>
+    //   (
+    //     <QuoteStatusBadge
+    //       status={info.row.original.status}
+    //     />
+    //   )
+    // },
+  ], []);
+
+  /**
+   * Handles changes to the table parameters such as pagination, sorting, and filtering.
+   * 
+   * @param changed - Partial object containing the parameters that have changed.
+   * This function merges the new parameters with the existing ones in the state.
+   */
+  const handleParamsChange = useCallback(
+    (changed: Partial<ParamGlobal>) => setParamsAppointments(prev => ({ ...prev, ...changed })),
+    [setParamsAppointments]
   );
 
-  // Generate days for the tabs
-  const days = [
-    { label: "Vandaag", offset: 0 },
-    { label: "Morgen", offset: 1 },
-    { label: "Overmorgen", offset: 2 },
-    { label: format(addDays(new Date(), 3), "EEEE d MMM"), offset: 3 },
-    { label: format(addDays(new Date(), 4), "EEEE d MMM"), offset: 4 },
-  ];
+  /**
+    * Maps the quotation status to filter options for the table.
+    * 
+    * @returns An array of objects containing value and label for each quotation status.
+    */
+  const statusFilterOptions = Object.entries(appointmentStatusMap).map(
+    ([value, { label }]) => ({ value, label })
+  );
 
-  // Function to get appointments for a specific day
-  const getAppointmentsForDay = (offset: number) => {
-    const targetDate = format(addDays(new Date(), offset), "yyyy-MM-dd");
-    return mockAppointments
-      .filter(app => app.teamId === selectedTeamId && app.date === targetDate)
-      .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  };
+  const onEdit = useCallback((data: AppointmentRes) => {
+    // navigate(`/appointments/edit/${data.id}`);
+  }, []);
+
+  const onShow = useCallback((data: AppointmentRes) => {
+    // navigate(`/appointments/${data.id}`);
+  }, []);
+
+  const onDelete = useCallback((ids: AppointmentRes[]) => {
+    // const appointmentIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
+    // deleteAppointmentZ.mutateAsync({ ids: appointmentIds, force: false });
+  }, []);
+
+  const onArchive = useCallback((ids: AppointmentRes[]) => {
+    // const appointmentIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
+    // archiveAppointmentZ.mutateAsync({ ids: appointmentIds });
+  }, []);
 
   return (
     <Layout>
-      <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-20 py-6 sm:py-8">
+      {/* <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-20 py-6 sm:py-8">
         <div className="space-y-6">
-          {/* Header and Team Selection */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Planning</h1>
@@ -63,7 +124,7 @@ export default function EmployeePlanningPage() {
                 Beheer uw dagelijkse afspraken en taken
               </p>
             </div>
-            
+
             <Select value={selectedTeamId} onValueChange={setSelectedTeamId}>
               <SelectTrigger className="w-full sm:w-[200px] bg-white">
                 <SelectValue placeholder="Select team" />
@@ -78,7 +139,6 @@ export default function EmployeePlanningPage() {
             </Select>
           </div>
 
-          {/* Day Tabs and Appointments */}
           <Card className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
             <EmployeePlanningTabs
               days={days}
@@ -86,17 +146,45 @@ export default function EmployeePlanningPage() {
             />
           </Card>
 
-          {/* Open Tasks */}
           <Card className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
             <CardContent className="p-0">
-              <ProjectOpenTasksCard 
+              <ProjectOpenTasksCard
                 openTasks={openTasks}
-                onAddTaskClick={() => {}}
-                onToggleTaskStatus={() => {}}
+                onAddTaskClick={() => { }}
+                onToggleTaskStatus={() => { }}
               />
             </CardContent>
           </Card>
         </div>
+      </div> */}
+      <div className="px-[24px] py-6 space-y-6">
+        <EmployeePlanningHeader onNewQuotation={function (): void {
+          throw new Error("Function not implemented.");
+        }} />
+
+        <TableTanstack
+          columns={columns}
+          data={data}
+          meta={meta}
+          isLoading={getAppointmentServiceZ.isLoading}
+          params={paramsAppointments}
+          onParamsChange={handleParamsChange}
+          onEdit={onEdit}
+          onShow={onShow}
+          onDelete={onDelete}
+          onArchive={onArchive}
+          filterOptions={{
+            status: {
+              label: "Status",
+              type: FilterType.SELECT,
+              options: statusFilterOptions,
+            },
+            planned_start_date: {
+              placeholder: "Planed Start Date",
+              type: FilterType.DATE
+            }
+          }}
+        />
       </div>
     </Layout>
   );

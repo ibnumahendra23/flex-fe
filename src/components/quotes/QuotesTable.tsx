@@ -3,7 +3,7 @@ import TableTanstack, { CustomColumnDef } from "../ui/table-tanstack";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { ApiError, ApiSuccessPaginated, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { UseQueryResult } from "@tanstack/react-query";
-import { QuotationRes, QuotationStatus, quotationStatusMap } from "@/zustand/types/quotationT";
+import { QuotationRes, quotationStatusMap } from "@/zustand/types/quotationT";
 import QuoteStatusBadge from "../leads/badges/QuoteStatusBadge";
 
 interface QuotesTableProps {

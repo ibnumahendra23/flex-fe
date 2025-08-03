@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Mail, UserIcon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useCreateLead, useUpdateLead } from "@/zustand/hooks/useLead";
-import { LeadReq } from "@/zustand/types/leadT";
+import { LeadReq, LeadRes } from "@/zustand/types/leadT";
 
 interface CreateLeadFormProps {
   onCancel: () => void;

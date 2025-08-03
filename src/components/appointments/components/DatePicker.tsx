@@ -1,4 +1,3 @@
-
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
 import { Calendar as CalendarIcon } from "lucide-react";
@@ -10,37 +9,63 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useController, Control, Path, FieldValues } from "react-hook-form";
+import { useState } from "react";
 
-interface DatePickerProps {
-  date: Date | undefined;
-  onDateChange: (date: Date | undefined) => void;
+interface DatePickerProps<T extends FieldValues> {
+  name: Path<T>;
+  control: Control<T>;
+  rules?: {
+    required?: string;
+    validate?: (value: unknown) => boolean | string;
+  };
+  label?: string;
+  mode?: "single" | "range";
 }
 
-export function DatePicker({ date, onDateChange }: DatePickerProps) {
+export function DatePicker<T extends FieldValues>({ name, control, label, rules }: DatePickerProps<T>) {
+  const {
+    field: { value, onChange },
+    fieldState: { error },
+  } = useController<T>({ name, control, rules });
+
+  const [open, setOpen] = useState(false);
+
+  const renderDateLabel = () => {
+    const isDate = (val: unknown): val is Date => val instanceof Date;
+    if (!value || !isDate(value)) return "Selecteer een datum";
+    return format(value, "EEEE d MMMM yyyy", { locale: nl });
+  };
+
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          className={cn(
-            "w-full justify-start text-left font-normal",
-            !date && "text-muted-foreground"
-          )}
-        >
-          <CalendarIcon className="mr-2 h-4 w-4" />
-          {date ? format(date, "EEEE d MMMM yyyy", { locale: nl }) : <span>Selecteer een datum</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar
-          mode="single"
-          selected={date}
-          onSelect={onDateChange}
-          initialFocus
-          locale={nl}
-          className="p-3 pointer-events-auto"
-        />
-      </PopoverContent>
-    </Popover>
+    <div className="space-y-1">
+      {label && <label className="text-sm font-medium">{label}</label>}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            className={cn(
+              "w-full justify-start text-left font-normal",
+              !value && "text-muted-foreground"
+            )}
+          >
+            <CalendarIcon className="mr-2 h-4 w-4" />
+            {renderDateLabel()}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-0 z-50" align="start">
+          <Calendar
+            mode="single"
+            selected={value}
+            onSelect={(val) => {
+              onChange(val);
+              setOpen(false);
+            }}
+            locale={nl}
+          />
+        </PopoverContent>
+      </Popover>
+      {error?.message && <p className="text-sm text-red-500">{error.message}</p>}
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import { flattenAddressToObject } from "@/utils/dataTransform";
 import { LeadActions } from "./LeadActions";
 import { LeadTable } from "./LeadTable";
 import { CreateLeadDialog } from "./CreateLeadDialog";
-import { LeadReq } from "@/zustand/types/leadT";
+import { LeadReq, LeadRes } from "@/zustand/types/leadT";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { useNavigate } from "react-router-dom";
 import { ParamGlobal } from "@/zustand/types/apiT";
@@ -82,7 +82,7 @@ export const LeadList: React.FC = () => {
    * @param row 
    * @returns void
    */
-  const handleEdit = (data: LeadReq) => {
+  const handleEdit = (data: LeadRes) => {
     setLeadId(data.id ?? "");
     setIsDialogOpen(true);
   };
@@ -111,7 +111,7 @@ export const LeadList: React.FC = () => {
    * @param row 
    * @returns void
    */
-  const handleShow = (data: LeadReq) => {
+  const handleShow = (data: LeadRes) => {
     navigate(`/lead/${data.id}`);
   };
 
@@ -121,7 +121,7 @@ export const LeadList: React.FC = () => {
    * @param ids 
    * @returns Promise<void>
    */
-  const handleDelete = async (ids: LeadReq[]) => {
+  const handleDelete = async (ids: LeadRes[]) => {
     const leadIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
     try {
       await deleteLeadZ.mutateAsync({
@@ -137,20 +137,19 @@ export const LeadList: React.FC = () => {
   // Load data lead when dialog is opened
   useEffect(() => {
     if (getLeadZ.isSuccess && leadId && isDialogOpen && getLeadZ.data) {
-      const leadData: LeadReq = {
-        ...getLeadZ.data.result,
+      const data = getLeadZ.data.result;
+      methods.reset({
+        ...data,
         address: {
-          ...getLeadZ.data.result.address,
-          postal_code: typeof getLeadZ.data.result.address.postal_code === "string"
+          ...data.address,
+          postal_code: typeof data.address.postal_code === "string"
             ? {
-              label: getLeadZ.data.result.address.postal_code,
-              value: getLeadZ.data.result.address.postal_code,
+              label: data.address.postal_code,
+              value: data.address.postal_code,
             }
-            : getLeadZ.data.result.address.postal_code,
+            : data.address.postal_code,
         },
-      };
-
-      methods.reset(leadData);
+      });
     }
   }, [getLeadZ.isSuccess, getLeadZ.data, leadId, isDialogOpen, methods]);
 

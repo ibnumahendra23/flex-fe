@@ -1,12 +1,12 @@
 
 import React from "react";
 import { AppointmentActions } from "./AppointmentActions";
-import { TeamDetails } from "@/types";
+import { TeamRes } from "@/zustand/types/teamT";
 
 interface AppointmentsHeaderProps {
   onNewAppointment: () => void;
   onSettingsOpen: () => void;
-  teams: TeamDetails[];
+  teams: TeamRes[];
 }
 
 export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
@@ -22,7 +22,7 @@ export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
           Planning & beschikbaarheid overzicht
         </p>
       </div>
-      <AppointmentActions 
+      <AppointmentActions
         onNewAppointment={onNewAppointment}
         onSettingsOpen={onSettingsOpen}
         teams={teams}

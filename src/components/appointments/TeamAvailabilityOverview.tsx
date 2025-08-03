@@ -1,4 +1,4 @@
-
+// TeamAvailabilityOverview.tsx
 import React, { useState } from "react";
 import { format, parseISO, addDays, startOfWeek, parse, addWeeks } from "date-fns";
 import { Users, Building2, Search, ChevronLeft, ChevronRight } from "lucide-react";
@@ -8,7 +8,6 @@ import { InstallationTeamSection } from "./components/InstallationTeamSection";
 import { TeamAvailabilityOverviewProps } from "./types";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { TeamDetails } from "@/types";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { nl } from "date-fns/locale";
@@ -27,6 +26,8 @@ import {
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { cn } from "@/utils/format";
 import { CalendarIcon } from "lucide-react";
+import { TeamRes } from "@/zustand/types/teamT";
+import { GenericTeamSection } from "./components/GenericTeamSection";
 
 export const TeamAvailabilityOverview = ({
   startDate,
@@ -42,7 +43,7 @@ export const TeamAvailabilityOverview = ({
 }: TeamAvailabilityOverviewProps) => {
   const [searchLocation, setSearchLocation] = useState("");
   const [dateOffset, setDateOffset] = useState(0);
-  const [editingTeam, setEditingTeam] = useState<TeamDetails | null>(null);
+  const [editingTeam, setEditingTeam] = useState<TeamRes | null>(null);
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(
     startDate ? new Date(startDate) : new Date()
@@ -57,7 +58,7 @@ export const TeamAvailabilityOverview = ({
   });
 
   const salesTeams = teams.filter(team => team.type === "sales");
-  const installationTeams = teams.filter(team => team.type === "installation");
+  const installationTeams = teams.filter(team => team.type === "executive");
 
   const handlePreviousDays = () => {
     setDateOffset(dateOffset - 1);
@@ -71,7 +72,7 @@ export const TeamAvailabilityOverview = ({
     setDateOffset(value[0]);
   };
 
-  const handleTeamNameEdit = (team: TeamDetails) => {
+  const handleTeamNameEdit = (team: TeamRes) => {
     setEditingTeam(team);
   };
 
@@ -88,6 +89,30 @@ export const TeamAvailabilityOverview = ({
       setDateOffset(weekDiff);
       setDatePickerOpen(false);
     }
+  };
+
+  const teamSections = [
+    {
+      title: "Verkoopteams",
+      icon: <Users className="h-5 w-5 text-primary" />,
+      teams: salesTeams,
+    },
+    {
+      title: "Uitvoerende Teams",
+      icon: <Building2 className="h-5 w-5 text-primary" />,
+      teams: installationTeams,
+    },
+  ];
+
+  const sharedProps = {
+    dates,
+    appointments,
+    scheduleSettings,
+    searchLocation,
+    unavailableDates,
+    onTeamNameEdit: handleTeamNameEdit,
+    onDateClick,
+    isMobile,
   };
 
   return (
@@ -157,36 +182,16 @@ export const TeamAvailabilityOverview = ({
       </div>
 
       <div className="overflow-auto pb-4">
-        <div className="min-w-[700px]">
-          <TeamSection
-            title="Verkoopteams"
-            icon={<Users className="h-5 w-5 text-primary" />}
-            teams={salesTeams}
-            dates={dates}
-            appointments={appointments}
-            scheduleSettings={scheduleSettings}
-            searchLocation={searchLocation}
-            unavailableDates={unavailableDates}
-            onTeamNameEdit={handleTeamNameEdit}
-            onDateClick={onDateClick}
-            isMobile={isMobile}
-          />
-        </div>
-
-        <div className="min-w-[700px] mt-6">
-          <InstallationTeamSection
-            title="Uitvoerende Teams"
-            icon={<Building2 className="h-5 w-5 text-primary" />}
-            teams={installationTeams}
-            dates={dates}
-            appointments={appointments}
-            searchLocation={searchLocation}
-            unavailableDates={unavailableDates}
-            onTeamNameEdit={handleTeamNameEdit}
-            onDateClick={onDateClick}
-            isMobile={isMobile}
-          />
-        </div>
+        {teamSections.map((section, index) => (
+          <div key={index} className={index > 0 ? "mt-6 min-w-[700px]" : "min-w-[700px]"}>
+            <GenericTeamSection
+              title={section.title}
+              icon={section.icon}
+              teams={section.teams}
+              {...sharedProps}
+            />
+          </div>
+        ))}
       </div>
     </div>
   );

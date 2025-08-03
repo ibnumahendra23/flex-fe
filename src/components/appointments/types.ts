@@ -1,22 +1,17 @@
 
-import { Appointment, TeamDetails, WorkEnvironment } from "@/types";
+import { Appointment, WorkEnvironment } from "@/types";
+import { AgendaSettingRes } from "@/zustand/types/agendaT";
+import { AppointmentRes } from "@/zustand/types/appointmentT";
+import { TeamRes } from "@/zustand/types/teamT";
 
 export interface TeamAvailabilityOverviewProps {
   startDate: string;
-  appointments: Appointment[];
-  teams: TeamDetails[];
+  appointments: AppointmentRes[];
+  teams: TeamRes[];
   environments: WorkEnvironment[];
-  scheduleSettings: {
-    salesMorningSlots: number;
-    salesAfternoonSlots: number;
-    salesEveningSlots: number;
-    installationMorningSlots: number;
-    installationAfternoonSlots: number;
-    installationEveningSlots: number;
-    defaultJobDuration: string;
-  };
+  scheduleSettings: AgendaSettingRes[];
   unavailableDates: Record<string, string[]>;
-  onTeamUpdate?: (team: TeamDetails) => void;
+  onTeamUpdate?: (team: TeamRes) => void;
   onUnavailableDateAdd?: (teamId: string, date: string) => void;
   onUnavailableDateRemove?: (teamId: string, date: string) => void;
   onDateClick?: (date: string) => void;
@@ -31,13 +26,13 @@ export interface DateHeaderProps {
 
 export interface AvailabilityCellProps {
   date: string;
-  team: TeamDetails;
+  team: TeamRes;
   timeSlot: {
     label: string;
     start: number;
     end: number;
   };
-  appointments: Appointment[];
+  appointments: AppointmentRes[];
   maxSlots: number;
   searchLocation?: string;
   isMobile?: boolean;
@@ -46,20 +41,13 @@ export interface AvailabilityCellProps {
 export interface TeamSectionProps {
   title: string;
   icon: React.ReactNode;
-  teams: TeamDetails[];
+  teams: TeamRes[];
   dates: string[];
-  appointments: Appointment[];
-  scheduleSettings: {
-    salesMorningSlots: number;
-    salesAfternoonSlots: number;
-    salesEveningSlots: number;
-    installationMorningSlots: number;
-    installationAfternoonSlots: number;
-    installationEveningSlots: number;
-  };
+  appointments: AppointmentRes[];
+  scheduleSettings: AgendaSettingRes[];
   searchLocation?: string;
   unavailableDates?: Record<string, string[]>;
-  onTeamNameEdit?: (team: TeamDetails) => void;
+  onTeamNameEdit?: (team: TeamRes) => void;
   onDateClick?: (date: string) => void;
   isMobile?: boolean;
 }
@@ -67,12 +55,13 @@ export interface TeamSectionProps {
 export interface InstallationTeamSectionProps {
   title: string;
   icon: React.ReactNode;
-  teams: TeamDetails[];
+  teams: TeamRes[];
   dates: string[];
-  appointments: Appointment[];
+  appointments: AppointmentRes[];
+  scheduleSettings: AgendaSettingRes[];
   searchLocation?: string;
   unavailableDates?: Record<string, string[]>;
-  onTeamNameEdit?: (team: TeamDetails) => void;
+  onTeamNameEdit?: (team: TeamRes) => void;
   onDateClick?: (date: string) => void;
   isMobile?: boolean;
 }

@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Settings } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -11,59 +11,117 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { NewAppointmentForm } from "./form/NewAppointmentForm";
+import { FormProvider, useForm } from "react-hook-form";
+import { AppointmentReq, appointmentStatusMap } from "@/zustand/types/appointmentT";
+import { TeamRes } from "@/zustand/types/teamT";
+import { useCreateAppointment } from "@/zustand/hooks/useAppointment";
+import { appendAddress, appendLeads } from "@/utils/dataTransform";
+
 
 interface AppointmentActionsProps {
   onNewAppointment: () => void;
   onSettingsOpen: () => void;
-  teams: Array<{ id: string; name: string; type: string }>;
+  teams: TeamRes[];
 }
 
+const defaultAppointmentData: AppointmentReq = {
+  leads: [],
+  dates: [
+    {
+      date: "",
+      // time: "",
+      company_agenda_id: null,
+      company_team_id: null,
+    }
+  ],
+  title: "",
+  description: "",
+  status: Object.keys(appointmentStatusMap)[0] as keyof typeof appointmentStatusMap,
+  appointment_type: "quotation",
+  address: {
+    street: "",
+    postal_code: "",
+    house_number: "",
+    house_number_addition: undefined,
+    city: "",
+    province: ""
+  }
+}
+
+
 export const AppointmentActions: React.FC<AppointmentActionsProps> = ({
-  onNewAppointment,
-  onSettingsOpen,
   teams,
 }) => {
   const navigate = useNavigate();
-  const [open, setOpen] = React.useState(false);
+  const createAppointmentZ = useCreateAppointment();
 
-  const handleSubmit = (data) => {
-    onNewAppointment();
-    setOpen(false);
-   
+  const methods = useForm<AppointmentReq>({
+    defaultValues: defaultAppointmentData,
+  });
+
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+  console.log(methods.formState.errors);
+
+  const onSubmit = async (data: AppointmentReq) => {
+    const formData = new FormData();
+
+    formData.append("title", data.title);
+    formData.append("description", data.description);
+    formData.append("status", data.status);
+    formData.append("appointment_type", data.appointment_type);
+
+    appendLeads(formData, data.leads);
+    appendAddress(formData, data.address);
+
+    data.dates.forEach((date, index) => {
+      formData.append(`dates[${index}][date]`, new Date(date.date).toISOString());
+      formData.append(`dates[${index}][company_agenda_id]`, date.company_agenda_id || "");
+    });
+
+    try {
+      await createAppointmentZ.mutateAsync(formData);
+      setIsDialogOpen(false);
+      methods.reset(defaultAppointmentData);
+    } catch (error) {
+      console.error("Failed to create appointment:", error);
+    }
   };
 
   const handleSettingsClick = () => {
-    navigate('/settings');
+    navigate("/settings#appointments");
   };
 
   return (
     <>
       <div className="flex gap-2">
-        <Button 
-          className="bg-primary hover:bg-primary/90" 
-          onClick={() => setOpen(true)}
+        <Button
+          className="bg-primary hover:bg-primary/90"
+          onClick={() => setIsDialogOpen(true)}
         >
           <PlusCircle className="mr-2 h-4 w-4" />
           Nieuwe Afspraak
         </Button>
-        <Button 
-          variant="outline" 
-          size="icon" 
+        <Button
+          variant="outline"
+          size="icon"
           onClick={handleSettingsClick}
         >
           <Settings className="h-4 w-4" />
         </Button>
       </div>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Nieuwe Afspraak Inplannen</DialogTitle>
             <DialogDescription>
               Vul het formulier in om een nieuwe afspraak in te plannen.
             </DialogDescription>
           </DialogHeader>
-          <NewAppointmentForm onSubmit={handleSubmit} />
+          <FormProvider {...methods}>
+            <NewAppointmentForm onSubmit={onSubmit} />
+          </FormProvider>
         </DialogContent>
       </Dialog>
     </>

@@ -5,7 +5,7 @@ import { WorkAgreementAttachmentsRes, WorkAgreementReq } from "@/zustand/types/w
 import { formatNormalizeCurrency } from "./format";
 
 export const flattenAddressToObject = (address: AddressReq): AddressReq => {
-    const { postal_code, street, house_number, house_number_addition } = address;
+    const { postal_code, street, house_number, house_number_addition, city, province } = address;
 
     const postalCodeValue =
         typeof postal_code === 'object' && postal_code !== null && 'value' in postal_code
@@ -17,8 +17,8 @@ export const flattenAddressToObject = (address: AddressReq): AddressReq => {
         street: street || '',
         house_number: house_number || '',
         house_number_addition: house_number_addition || '',
-        city: address.city || '',
-        province: address.province || '',
+        city: city || '',
+        province: province || ''
     };
 };
 

@@ -2,17 +2,9 @@
 import React from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Controller, useFormContext } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { QuotationReq, quotationStatusMap } from "@/zustand/types/quotationT";
+import { QuotationReq } from "@/zustand/types/quotationT";
 import PostalCode from "@/components/ui/postal-code";
 
 export const QuoteDetailsForm: React.FC = () => {
@@ -55,38 +47,18 @@ export const QuoteDetailsForm: React.FC = () => {
             errors,
           }}
         />
-        <div>
-          <Label htmlFor="status">Status</Label>
-          <Controller
-            control={control}
-            name="status"
-            rules={{ required: t('quotation.error.required.status') }}
-            render={({ field }) => (
-              <Select
-                value={field.value}
-                onValueChange={field.onChange}
-                defaultValue={field.value || ""}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecteer een status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(quotationStatusMap).map(([value, option]) => (
-                    <SelectItem key={value} value={value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-
-          {errors.status && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.status.message}
-            </p>
-          )}
-        </div>
+        <Textarea
+          id="notes"
+          label="Notities"
+          placeholder="Interne notities voor deze offerte"
+          rows={3}
+          rules={{
+            register,
+            name: "notes",
+            options: {},
+            errors,
+          }}
+        />
       </div>
 
       <PostalCode
@@ -96,19 +68,6 @@ export const QuoteDetailsForm: React.FC = () => {
         control={control}
         watch={watch}
         setValue={setValue}
-      />
-
-      <Textarea
-        id="notes"
-        label="Notities"
-        placeholder="Interne notities voor deze offerte"
-        rows={3}
-        rules={{
-          register,
-          name: "notes",
-          options: {},
-          errors,
-        }}
       />
     </div>
   );

@@ -66,8 +66,14 @@ export const deleteMyTeamService = async (id: string): Promise<ApiSuccess<TeamRe
     return data;
 };
 
-export const addMemberMyTeamService = async (id: string, formData: TeamMemberReq): Promise<ApiSuccess<EmployeeRes>> => {
-    const { data } = await mainApi.post(`/setting/team/${id}/employee`, formData);
+export const addMemberMyTeamService = async (formData: TeamMemberReq): Promise<ApiSuccess<EmployeeRes>> => {
+    const { data } = await mainApi.post("/setting/team/employee", formData);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const removeMemberMyTeamService = async (id: string): Promise<ApiSuccess<EmployeeRes>> => {
+    const { data } = await mainApi.delete(`/setting/team/employee/${id}`);
     if (!data.success) throw data;
     return data;
 };

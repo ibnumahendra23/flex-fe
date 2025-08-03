@@ -1,3 +1,4 @@
+// InstallationTeamSection.tsx
 
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -13,26 +14,75 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-export const InstallationTeamSection = ({ 
-  title, 
-  icon, 
-  teams, 
-  dates, 
+export const InstallationTeamSection = ({
+  title,
+  icon,
+  teams,
+  dates,
   appointments,
+  scheduleSettings,
   searchLocation,
   unavailableDates = {},
   onTeamNameEdit,
   onDateClick,
   isMobile
 }: InstallationTeamSectionProps) => {
-  const timeSlots = [
-    { label: "Ochtend", start: 8, end: 13 },
-    { label: "Middag", start: 13, end: 19 },
-  ];
+  // const timeSlots = [
+  //   { label: "Ochtend", start: 8, end: 13 },
+  //   { label: "Middag", start: 13, end: 19 },
+  // ];
+
+  const getMaxSlots = (teamType: string, timeSlotLabel: string) => {
+    const setting = scheduleSettings.find((s) => s.title === timeSlotLabel);
+    if (!setting) return 0;
+    return teamType === "sales"
+      ? setting.sales_appointment
+      : setting.executor_appointment;
+  };
 
   const isTeamUnavailableOnDate = (teamId: string, date: string) => {
     return unavailableDates[teamId]?.includes(date);
   };
+
+  const timeSlots = scheduleSettings.map((s) => ({
+    label: s.title,
+    start: parseInt(s.start_time.split(":")[0]),
+    end: parseInt(s.end_time.split(":")[0]),
+    maxSlots: s.sales_appointment, // untuk visualisasi total
+  }));
+
+  const getDateStatistics = (date: string) => {
+    let totalScheduled = 0;
+    let totalCapacity = 0;
+
+    teams.forEach((team) => {
+      if (!isTeamUnavailableOnDate(team.id, date)) {
+        timeSlots.forEach((slot) => {
+          const max = getMaxSlots(team.type, slot.label);
+          totalCapacity += max;
+
+          const scheduledCount = appointments.filter((app) =>
+            app.dates.some(
+              (d) =>
+                new Date(d.date).toISOString().split("T")[0] === date &&
+                d.team_id === team.id &&
+                parseInt(d.time.split(":")[0]) >= slot.start &&
+                parseInt(d.time.split(":")[0]) < slot.end
+            )
+          ).length;
+
+          totalScheduled += scheduledCount;
+        });
+      }
+    });
+
+    return {
+      scheduled: totalScheduled,
+      capacity: totalCapacity,
+      available: totalCapacity - totalScheduled,
+    };
+  };
+
 
   return (
     <Card className="overflow-hidden">
@@ -48,9 +98,9 @@ export const InstallationTeamSection = ({
             <div className="p-2 md:p-3 font-medium border-r">Team</div>
             <div className="grid grid-cols-7">
               {dates.map(date => (
-                <DateHeader 
-                  key={date} 
-                  date={date} 
+                <DateHeader
+                  key={date}
+                  date={date}
                   isToday={isToday(parseISO(date))}
                   onDateClick={onDateClick}
                   isMobile={isMobile}
@@ -62,12 +112,12 @@ export const InstallationTeamSection = ({
           {teams.map(team => (
             <div key={team.id} className="grid grid-cols-[100px,1fr] md:grid-cols-[120px,1fr] border-t hover:bg-muted/5 min-w-[700px]">
               <div className="p-2 md:p-3 flex items-start md:items-center gap-1 md:gap-2 border-r">
-                <div 
-                  className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full mt-1 md:mt-0" 
+                <div
+                  className="w-2 h-2 md:w-2.5 md:h-2.5 rounded-full mt-1 md:mt-0"
                   style={{ backgroundColor: team.color }}
                 />
-                <Button 
-                  variant="ghost" 
+                <Button
+                  variant="ghost"
                   className="h-auto px-1 md:px-2 py-0.5 text-xs md:text-sm font-medium hover:bg-transparent hover:underline truncate"
                   onClick={() => onTeamNameEdit && onTeamNameEdit(team)}
                 >
@@ -93,7 +143,7 @@ export const InstallationTeamSection = ({
                       </div>
                     ) : (
                       timeSlots.map((slot, idx) => (
-                        <AvailabilityCell 
+                        <AvailabilityCell
                           key={idx}
                           date={date}
                           team={team}

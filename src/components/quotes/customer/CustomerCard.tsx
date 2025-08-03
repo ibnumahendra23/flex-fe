@@ -1,18 +1,19 @@
 import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { SelectSearchAsyncCreatable, Option } from "@/components/ui/react-select/select-search-async-creatable";
 import { LeadRes } from "@/zustand/types/leadT";
-import { getLeadsService } from "@/zustand/services/leadService"; // pastikan endpoint service kamu
+import { getLeadsService } from "@/zustand/services/leadService";
 import { useFormContext } from "react-hook-form";
 import { QuotationReq } from "@/zustand/types/quotationT";
 
 interface CustomerCardProps {
   disabled?: boolean;
+  isCard?: boolean;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
-  disabled = false
+  disabled = false,
+  isCard = true,
 }) => {
   const {
     control,
@@ -40,33 +41,47 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
     }));
   };
 
-  return (
+  return isCard ? (
     <Card>
       <CardHeader>
         <CardTitle>Klant</CardTitle>
         <CardDescription>Selecteer meerdere klanten</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <Label>Klant selecteren</Label>
-
-          <SelectSearchAsyncCreatable
-            isMulti
-            isClearable
-            defaultOptions={defaultOptions}
-            loadOptions={loadOptions}
-            isDisabled={disabled}
-            rules={{
-              name: "leads",
-              control,
-              options: {
-                required: "Selecteer ten minste één klant",
-              },
-              errors
-            }}
-          />
-        </div>
+        <SelectSearchAsyncCreatable
+          isMulti
+          label="Klant"
+          isClearable
+          defaultOptions={defaultOptions}
+          loadOptions={loadOptions}
+          isDisabled={disabled}
+          rules={{
+            name: "leads",
+            control,
+            options: {
+              required: "Selecteer ten minste één klant",
+            },
+            errors
+          }}
+        />
       </CardContent>
     </Card>
+  ) : (
+    <SelectSearchAsyncCreatable
+      isMulti
+      label="Klant"
+      isClearable
+      defaultOptions={defaultOptions}
+      loadOptions={loadOptions}
+      isDisabled={disabled}
+      rules={{
+        name: "leads",
+        control,
+        options: {
+          required: "Selecteer ten minste één klant",
+        },
+        errors
+      }}
+    />
   );
 };

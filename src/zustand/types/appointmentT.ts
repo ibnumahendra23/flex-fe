@@ -1,0 +1,225 @@
+// appointmentT.ts
+import { Appointment } from "@/types";
+import { AddressReq, AddressRes } from "./addressT";
+import { LeadRes } from "./leadT";
+import { TeamRes } from "./teamT";
+
+
+export type AppointmentParams = {
+    search?: string;
+    type?: string;
+    filters?: {
+        date: [string, string]
+    };
+    date?: string;
+    page?: number;
+    per_page?: number;
+    company_team_id?: string;
+}
+
+export type AppointmentReq = {
+    leads: string[] | { value: string; label: string }[];
+    dates: {
+        date: string;
+        time?: string;
+        company_agenda_id?: string | null;
+        company_team_id?: string | null;
+    }[]
+    title: string;
+    description: string;
+    status: string;
+    appointment_type: AppointmentType;
+    assigned_user_id?: string;
+    address: AddressReq;
+    priority?: string;
+    estimated_duration?: string;
+};
+
+export type AppointmentRes = {
+    id: string;
+    company_team_id?: string | null;
+    title: string;
+    description: string;
+    date: string;
+    created_at: string;
+    updated_at: string;
+    time: AppointmentTimeRes;
+    lead: LeadRes[];
+    team: TeamRes | null;
+    address: AddressRes;
+    status: AppointmentStatus;
+    appointment_type: AppointmentType;
+    priority?: string;
+    estimated_duration?: string;
+    assigned_user_id?: string | null;
+};
+
+export type AssignedAppointmentRes = {
+    id: string;
+    date: string;
+    title: string;
+    description: string;
+    time: AppointmentTimeRes;
+    lead: LeadRes[];
+    team: TeamRes | null;
+    address: AddressRes;
+    status: AppointmentStatus;
+    appointment_type: AppointmentType;
+    created_at: string;
+    updated_at: string;
+};
+
+export type UnclassifiedAppointmentRes = {
+    id: string;
+    date: string;
+    title: string;
+    description: string;
+    time: AppointmentTimeRes;
+    lead: LeadRes[];
+    team: TeamRes | null;
+    address: AddressRes;
+    status: AppointmentStatus;
+    appointment_type: AppointmentType;
+    created_at: string;
+    updated_at: string;
+};
+
+
+export type AppointmentSlot = {
+    date: string;
+    slot_items: AppointmentSlotItem[];
+};
+
+export type AppointmentSlotItem = {
+    time: string;
+    count_appointment: number;
+    available: number;
+    appointments: AssignedAppointmentRes[];
+};
+
+
+export type AppointmentTimeRes = {
+    id: string;
+    company_id: string;
+    title: string;
+    start_time: string;
+    end_time: string;
+    sales_appointment: number;
+    executor_appointment: number;
+    created_at: string;
+    updated_at: string;
+};
+
+export type AppointmentStatus =
+    | "scheduled"
+    | "completed"
+    | "canceled"
+    | "rescheduled"
+    | "quote_request"
+    | "warranty"
+    | "new_assignment"
+    | "extra_assignment";
+
+export const appointmentStatusMap: Record<
+    AppointmentStatus,
+    {
+        label: string;
+        variant: "primary" | "secondary" | "warning" | "danger" | "success";
+    }
+> = {
+    scheduled: { label: "Gepland", variant: "primary" },
+    completed: { label: "Voltooid", variant: "success" },
+    canceled: { label: "Geannuleerd", variant: "danger" },
+    rescheduled: { label: "Verplaatst", variant: "warning" },
+    quote_request: { label: "Offerte aanvraag", variant: "secondary" },
+    warranty: { label: "Garantie", variant: "secondary" },
+    new_assignment: { label: "Nieuwe opdracht", variant: "secondary" },
+    extra_assignment: { label: "Extra opdracht", variant: "secondary" },
+};
+
+
+export type AppointmentType =
+    | "quotation"
+    | "installation"
+
+export const appointmentTypeMap: Record<
+    AppointmentType,
+    {
+        label: string;
+        variant: "primary" | "secondary" | "warning" | "danger" | "success";
+        icon: React.FC;
+    }
+> = {
+    quotation: {
+        label: "Offerte",
+        variant: "primary",
+        icon: () => '<span>📄</span>',
+    },
+    installation: {
+        label: "Installatie",
+        variant: "secondary",
+        icon: () => '<span>🔧</span>',
+    },
+};
+export type AppointmentDate = {
+    id: string;
+    appointment_id: string;
+    company_team_id?: string | null;
+    date: string;
+    time: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type AppointmentTaskReq = {
+    appointment_id: string;
+    description: string;
+    start_date: string;
+    end_date: string;
+    status: "open" | "in_progress" | "completed" | "canceled";
+};
+
+export type AppointmentTaskRes = {
+    id: string;
+    appointment_id: string;
+    description: string;
+    start_date: string;
+    end_date: string;
+    status: "open" | "in_progress" | "completed" | "canceled";
+    created_at: string;
+    updated_at: string;
+};
+
+export type AppointmentTeamDetailsRes = {
+    id: string;
+    name: string;
+    type: AppointmentTeamType;
+    environmentId?: string;
+    color: string;
+    members?: string[];
+};
+
+
+export type AppointmentTeamType =
+    | "sales"
+    | "installation"
+    | "repair"
+    | "maintenance";
+
+
+export type AppointmentWorkEnvironmentRes = {
+    id: string;
+    name: string;
+    region: string;
+    color: string;
+};
+
+export type AppointmentScheduleSettingsRes = {
+    salesMorningSlots: number;
+    salesAfternoonSlots: number;
+    salesEveningSlots: number;
+    installationMorningSlots: number;
+    installationAfternoonSlots: number;
+    installationEveningSlots: number;
+    defaultJobDuration: string;
+};

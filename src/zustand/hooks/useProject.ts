@@ -208,7 +208,7 @@ export const useDeleteProjectNotes = (id: string) => {
 // Project Employees Hooks
 export const useGetProjectEmployees = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<ProjectEmployeeRes>, ApiError>({
-        queryKey: ['projectEmployees', id],
+        queryKey: ['projectEmployees', id, params],
         queryFn: () => getProjectEmployeesService(id, params),
         enabled: !!id,
     });

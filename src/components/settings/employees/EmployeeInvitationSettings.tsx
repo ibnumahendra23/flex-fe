@@ -21,6 +21,7 @@ const defaultValues: EmployeeReq = {
   work_days: [],
   start_time: "09:00",
   end_time: "17:00",
+  day_rate: 0
 };
 
 const RESEND_KEY = "employee_resend_timers";

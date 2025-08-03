@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { QuotationReq, QuotationRes } from "../types/quotationT";
+import { QuotationRes } from "../types/quotationT";
 import {
     createQuotationService,
     deleteQuotationService,
@@ -30,9 +30,10 @@ export const useCreateQuotation = () => {
     const navigate = useNavigate();
     return useMutation<ApiSuccess<QuotationRes>, ApiError, FormData>({
         mutationFn: createQuotationService,
-        onSuccess: () => {
+        onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['quotations'] });
             navigate('/quotes');
+            console.log("Offerte succesvol aangemaakt:", res);
         },
     });
 };
@@ -41,8 +42,10 @@ export const useUpdateQuotation = () => {
     const queryClient = useQueryClient();
     return useMutation<ApiSuccess<QuotationRes>, ApiError, { id: string; formData: Partial<FormData> }>({
         mutationFn: updateQuotationService,
-        onSuccess: () => {
+        onSuccess: (res) => {
             queryClient.invalidateQueries({ queryKey: ['quotations'] });
+            console.log("Offerte succesvol aangemaakt:", res);
+
         },
     });
 };

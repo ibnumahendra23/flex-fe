@@ -1,4 +1,4 @@
-import { useFormContext, useWatch } from "react-hook-form";
+import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { QuotationReq } from "@/zustand/types/quotationT";
 import * as Toggle from "@radix-ui/react-toggle";
 import CurrencyInputCore from "react-currency-input-field";
@@ -11,7 +11,7 @@ interface DiscountSectionProps {
 }
 
 export const DiscountSection: React.FC<DiscountSectionProps> = ({ subtotal, className }) => {
-  const { control, setValue } = useFormContext<QuotationReq>();
+  const { control, setValue, formState } = useFormContext<QuotationReq>();
   const discountType = useWatch({ control, name: "discount_type" });
   const discountValue = useWatch({ control, name: "discount_amount" });
 
@@ -37,22 +37,39 @@ export const DiscountSection: React.FC<DiscountSectionProps> = ({ subtotal, clas
         </Toggle.Root>
 
         <div className="relative w-[120px]">
-          <CurrencyInputCore
-            value={discountValue}
-            onValueChange={(value) =>
-              setValue("discount_amount", value as unknown as number)
-            }
-            decimalsLimit={2}
-            decimalSeparator=","
-            groupSeparator="."
-            allowNegativeValue={false}
-            allowDecimals={true}
-            suffix={discountType === "percentage" ? " %" : ""}
-            prefix={discountType === "fixed" ? "€ " : ""}
-            className="w-full text-right border rounded px-3 py-2 focus-visible:outline-none"
+          <Controller
+            control={control}
+            name="discount_amount"
+            rules={{
+              required: "Korting bedrag is verplicht",
+              validate: {
+                positive: value => Number(value) >= 0 || "Korting moet groter of gelijk zijn aan 0",
+                number: value => !isNaN(Number(value)) || "Korting moet een getal zijn",
+                percentage: value => discountType !== "percentage" || (Number(value) <= 100 && Number(value) >= 0) || "Maximum 100%",
+              },
+            }}
+            render={({ field }) => (
+              <CurrencyInputCore
+                value={field.value}
+                onValueChange={(value) => field.onChange(value)}
+                decimalsLimit={2}
+                decimalSeparator=","
+                groupSeparator="."
+                allowNegativeValue={false}
+                allowDecimals={true}
+                suffix={discountType === "percentage" ? " %" : ""}
+                prefix={discountType === "fixed" ? "€ " : ""}
+                className="w-full text-right border rounded px-3 py-2 focus-visible:outline-none"
+              />
+            )}
           />
         </div>
       </div>
+      {formState.errors.discount_amount && (
+        <span className="text-red-500 text-xs text-end w-full block">
+          {formState.errors.discount_amount.message}
+        </span>
+      )}
 
       <div className="flex items-center justify-between gap-2 text-base border-t pt-2 mt-2">
         <span className="font-medium">

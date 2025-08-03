@@ -1,5 +1,3 @@
-
-import React from "react";
 import {
   Select,
   SelectContent,
@@ -7,32 +5,38 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { appointmentTypeMap } from "@/zustand/types/appointmentT";
+import { useController, useFormContext } from "react-hook-form";
 
-export type AppointmentType = "quote" | "assignment" | "warranty" | "payment";
+export const AppointmentTypeField = () => {
+  const { control } = useFormContext();
+  const {
+    field,
+    fieldState: { error },
+  } = useController({
+    name: "appointment_type",
+    control,
+    rules: { required: "Type afspraak is verplicht" },
+  });
 
-interface AppointmentTypeFieldProps {
-  value: AppointmentType;
-  onChange: (value: AppointmentType) => void;
-}
-
-export const AppointmentTypeField: React.FC<AppointmentTypeFieldProps> = ({
-  value,
-  onChange,
-}) => {
   return (
     <div className="space-y-2">
       <label className="text-sm font-medium">Type afspraak</label>
-      <Select value={value} onValueChange={onChange}>
+      <Select value={field.value} onValueChange={field.onChange}>
         <SelectTrigger>
-          <SelectValue />
+          <SelectValue placeholder="Selecteer type" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="quote">Offerte opstellen</SelectItem>
-          <SelectItem value="assignment">Opdracht maken</SelectItem>
-          <SelectItem value="warranty">Garantie maken</SelectItem>
-          <SelectItem value="payment">Geld ophalen</SelectItem>
+          {Object.entries(appointmentTypeMap).map(([value, option]) => (
+            <SelectItem key={value} value={value}>
+              {option.label}
+            </SelectItem>
+          ))}
         </SelectContent>
       </Select>
+      {error?.message && (
+        <p className="text-sm text-red-500 mt-1">{error.message}</p>
+      )}
     </div>
   );
 };

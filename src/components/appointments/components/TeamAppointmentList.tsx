@@ -2,13 +2,16 @@
 import React from "react";
 import { Appointment } from "@/types";
 import { Clock, MapPin, User, GripVertical, Info, FileText } from "lucide-react";
-import { cn } from "@/utils/format";
+import { cn, formatAddressToString } from "@/utils/format";
 import { Badge } from "@/components/ui/badge";
 import { mockLeads } from "@/data/mockData";
+import { AssignedAppointmentRes, UnclassifiedAppointmentRes } from "@/zustand/types/appointmentT";
+import AppointmentTypeBadge from "./AppointmentTypeBadge";
+import AppointmentStatusBadge from "./AppointmentStatusBadge";
 
 interface TeamAppointmentListProps {
-  appointments: Appointment[];
-  onDragStart?: (e: React.DragEvent, appointment: Appointment) => void;
+  assignedAppointments: AssignedAppointmentRes[];
+  onDragStart?: (e: React.DragEvent, appointment: UnclassifiedAppointmentRes) => void;
 }
 
 const appointmentTypeLabels = {
@@ -23,28 +26,19 @@ const appointmentTypeLabels = {
 };
 
 export const TeamAppointmentList: React.FC<TeamAppointmentListProps> = ({
-  appointments,
+  assignedAppointments,
   onDragStart
 }) => {
-  const sortedAppointments = [...appointments].sort((a, b) =>
-    a.startTime.localeCompare(b.startTime)
-  );
-
-  const getLeadInfo = (leadId: string) => {
-    return mockLeads.find(lead => lead.id === leadId);
-  };
 
   return (
     <div className="space-y-2">
-      {sortedAppointments.map((appointment) => {
-        const leadInfo = getLeadInfo(appointment.leadId);
-
+      {assignedAppointments.map((appointment) => {
         return (
           <div
             key={appointment.id}
             className={cn(
               "p-2 rounded-lg border shadow-sm",
-              appointment.teamType === "sales"
+              appointment.team?.type === "sales"
                 ? "bg-blue-50 border-blue-200"
                 : "bg-green-50 border-green-200",
               onDragStart ? "cursor-move hover:shadow-md transition-shadow" : ""
@@ -59,44 +53,43 @@ export const TeamAppointmentList: React.FC<TeamAppointmentListProps> = ({
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2 mb-0.5">
                   <p className="font-medium text-sm truncate">{appointment.title}</p>
-                  <Badge variant="secondary" className="text-xs flex-shrink-0">
-                    {appointmentTypeLabels[appointment.status]}
-                  </Badge>
                 </div>
 
                 {appointment.description && (
-                  <div className="flex items-start gap-1 mb-1.5 text-xs text-muted-foreground">
-                    <FileText className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                  <div className="flex items-start gap-1 mb-4 text-xs text-muted-foreground">
+                    <FileText className="h-3 w-fit mt-0.5 flex-shrink-0" />
                     <p className="line-clamp-2">{appointment.description}</p>
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
                   <div className="flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    <span className="truncate">{appointment.startTime} - {appointment.endTime}</span>
+                    <Clock className="h-3 w-fit" />
+                    <span className="truncate w-full">{appointment.time.start_time} - {appointment.time.end_time}</span>
                   </div>
 
-                  {leadInfo && (
+                  {appointment.lead && appointment.lead.length > 0 && (
                     <div className="flex items-center gap-1">
-                      <User className="h-3 w-3" />
-                      <span className="truncate">{leadInfo.name}</span>
+                      <User className="h-3 w-fit" />
+                      <span className="truncate w-full">{appointment.lead.map(lead => lead.name).join(", ")}</span>
                     </div>
                   )}
 
-                  {appointment.location && (
+                  {appointment.address && (
                     <div className="flex items-center gap-1">
-                      <MapPin className="h-3 w-3" />
-                      <span className="truncate">{appointment.location}</span>
+                      <MapPin className="h-3 w-fit" />
+                      <span className="truncate w-full">{formatAddressToString(appointment.address)}</span>
                     </div>
                   )}
 
-                  {leadInfo?.phone && (
-                    <div className="flex items-center gap-1">
-                      <Info className="h-3 w-3" />
-                      <span className="truncate">{leadInfo.phone}</span>
-                    </div>
-                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2 !mt-5">
+                  <AppointmentTypeBadge
+                    status={appointment.appointment_type || "installation"}
+                  />
+                  <AppointmentStatusBadge
+                    status={appointment.status || "scheduled"}
+                  />
                 </div>
               </div>
             </div>

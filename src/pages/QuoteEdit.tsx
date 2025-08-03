@@ -63,7 +63,6 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean) => {
   appendAttachments(formData, data.attachments);
   appendItems(formData, data);
 
-
   return formData;
 }
 
@@ -182,8 +181,8 @@ const QuoteEdit = () => {
 
               <Card className="lg:col-span-3">
                 <CardHeader>
-                  <CardTitle>Offerte statistieken</CardTitle>
-                  <CardDescription>Inzicht in hoe vaak de offerte is bekeken (niet zichtbaar voor klanten)</CardDescription>
+                  <CardTitle>Offerte bijlagen</CardTitle>
+                  <CardDescription>Upload hier bestanden die relevant zijn voor de offerte, zoals contracten of aanvullende documenten.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <DropZoneAlpha

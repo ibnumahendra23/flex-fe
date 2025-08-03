@@ -2,12 +2,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { formatCurrency } from "@/utils/format";
+import { formatEuro } from "@/utils/format";
 import { ProjectEmployeeReq, ProjectEmployeeRes } from "@/zustand/types/projectT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { useCreateProjectEmployee, useDeleteProjectEmployees, useGetProjectEmployees } from "@/zustand/hooks/useProject";
 import { useParams } from "react-router-dom";
-import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
+import { ParamGlobal } from "@/zustand/types/apiT";
 import { FormProvider, useForm } from "react-hook-form";
 import { EmployeeDialog } from "./EmployeeDialog";
 
@@ -21,7 +21,13 @@ export const ProjectPersonnelTab: React.FC = () => {
     }
   });
 
-  const [params, setParams] = useState<ParamGlobal>(defaultParams);
+  const [params, setParams] = useState<ParamGlobal>({
+    page: 1,
+    per_page: 10,
+    search: "",
+    filters: {},
+    sorts: {},
+  });
 
   const getProjectEmployeesZ = useGetProjectEmployees(id || "", params);
   const deleteProjectEmployeeZ = useDeleteProjectEmployees(id || "");
@@ -34,7 +40,7 @@ export const ProjectPersonnelTab: React.FC = () => {
     {
       accessorKey: "day_rate",
       header: "Dag tarief",
-      cell: info => formatCurrency(info.getValue() as string),
+      cell: info => formatEuro(info.getValue() as string),
     },
     {
       accessorKey: "number_of_days",
@@ -100,11 +106,11 @@ export const ProjectPersonnelTab: React.FC = () => {
         columns={columns}
         data={data}
         meta={meta}
-        isLoading={getProjectEmployeesZ.isLoading}
-        isLoadingAction={deleteProjectEmployeeZ.isPending}
         params={params}
         onParamsChange={handleParamsChange}
         onDelete={handleDelete}
+        isLoading={getProjectEmployeesZ.isLoading}
+        isLoadingAction={deleteProjectEmployeeZ.isPending}
       />
 
       <FormProvider {...formProjectEmployee}>
