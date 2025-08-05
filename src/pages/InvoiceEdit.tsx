@@ -23,6 +23,7 @@ import { CreditInvoiceDialog } from "@/components/invoices/CreditInvoiceDialog";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useTranslation } from "react-i18next";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
+import { formatDateToPayload } from "@/utils/format";
 
 const defaultInvoiceData: InvoiceReq = {
   leads: [],
@@ -57,13 +58,13 @@ const appendInvoice = (data: InvoiceReq, isUpdate: boolean): FormData => {
   const formData = new FormData();
 
   if (isUpdate) {
-    formData.append('_method', "patch");
+    appendIfExists(formData, '_method', "patch");
   }
 
   appendIfExists(formData, "description", data.description);
   appendIfExists(formData, "notes", data.notes);
-  appendIfExists(formData, "payment_date", data.payment_date);
-  appendIfExists(formData, "expiration_date", data.expiration_date);
+  appendIfExists(formData, "payment_date", formatDateToPayload(data.payment_date));
+  appendIfExists(formData, "expiration_date", formatDateToPayload(data.expiration_date));
   appendIfExists(formData, "status", data.status);
 
   appendAddress(formData, data.address);
@@ -149,9 +150,10 @@ const InvoiceEdit = () => {
         },
         items: data.items.map((item) => ({
           ...item,
+          unit: item.unit || "",
           quantity: Number(item.quantity),
-          unit_price: Number(item.unit_price),
-          vat_amount: Number(item.vat_amount),
+          unit_price: item.unit_price !== undefined ? String(item.unit_price) : "",
+          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount) : "",
           total: Number(item.total),
         })),
         subtotal: Number(data.subtotal),

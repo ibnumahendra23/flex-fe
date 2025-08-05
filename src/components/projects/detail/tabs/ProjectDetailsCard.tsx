@@ -3,7 +3,7 @@ import React from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Calendar as CalendarIcon, MapPin as MapPinIcon } from "lucide-react";
 import { ProjectOverviewRes } from "@/zustand/types/projectT";
-import { formatIsoToDate } from "@/utils/format";
+import { formatAddressToString, formatIsoToDate } from "@/utils/format";
 
 interface ProjectDetailsCardProps {
   projectOverview: ProjectOverviewRes;
@@ -51,7 +51,7 @@ export const ProjectDetailsCard: React.FC<ProjectDetailsCardProps> = ({ projectO
           <MapPinIcon className="h-4 w-4 text-muted-foreground" />
           <p className="text-sm font-medium text-muted-foreground">Locatie</p>
         </div>
-        <p className="text-base">{projectOverview.address.street}</p>
+        <p className="text-base">{formatAddressToString(projectOverview.address)}</p>
       </div>
     </CardContent>
   </Card>

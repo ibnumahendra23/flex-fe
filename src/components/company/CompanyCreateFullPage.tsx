@@ -14,6 +14,7 @@ import { CompanyReq } from '@/zustand/types/companyT';
 import { useCreateMyCompany } from '@/zustand/hooks/useSetting';
 import { useLogout } from '@/zustand/hooks/useAuth';
 import { mapApiErrorsToForm } from '@/utils/mapApiErrorsToForm';
+import { appendIfExists } from '@/utils/dataTransform';
 
 export default function CompanyCreateFullPage() {
     const createMyCompanyZ = useCreateMyCompany();
@@ -58,27 +59,27 @@ export default function CompanyCreateFullPage() {
      */
     const onSubmit = async (data: CompanyReq): Promise<void> => {
         const formData = new FormData();
-        formData.append("name", data.name);
-        formData.append("description", data.description || "");
-        formData.append("vat_number", data.vat_number || "");
-        formData.append("kvk_number", data.kvk_number || "");
-        formData.append("website", data.website || "");
-        formData.append("email", data.email || "");
-        formData.append("phone", data.phone || "");
+        appendIfExists(formData, "name", data.name);
+        appendIfExists(formData, "description", data.description || "");
+        appendIfExists(formData, "vat_number", data.vat_number || "");
+        appendIfExists(formData, "kvk_number", data.kvk_number || "");
+        appendIfExists(formData, "website", data.website || "");
+        appendIfExists(formData, "email", data.email || "");
+        appendIfExists(formData, "phone", data.phone || "");
 
         if (data.address) {
-            formData.append("address[street]", data.address.street || "");
-            formData.append("address[postal_code]", typeof data.address.postal_code === "object"
+            appendIfExists(formData, "address[street]", data.address.street || "");
+            appendIfExists(formData, "address[postal_code]", typeof data.address.postal_code === "object"
                 ? data.address.postal_code.value
                 : data.address.postal_code || "");
-            formData.append("address[house_number]", data.address.house_number || "");
-            formData.append("address[house_number_addition]", data.address.house_number_addition || "");
-            formData.append("address[city]", data.address.city || "");
-            formData.append("address[province]", data.address.province || "");
+            appendIfExists(formData, "address[house_number]", data.address.house_number || "");
+            appendIfExists(formData, "address[house_number_addition]", data.address.house_number_addition || "");
+            appendIfExists(formData, "address[city]", data.address.city || "");
+            appendIfExists(formData, "address[province]", data.address.province || "");
         }
 
         if (data.image && data.image instanceof File) {
-            formData.append("image", data.image);
+            appendIfExists(formData, "image", data.image);
         }
 
         createMyCompanyZ.mutate(formData, {

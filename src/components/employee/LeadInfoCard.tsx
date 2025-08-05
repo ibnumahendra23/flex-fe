@@ -2,20 +2,20 @@
 import React from "react";
 import { MapPin, FileText, History, Info, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LeadRes } from "@/zustand/types/leadT";
+import { formatAddressToString } from "@/utils/format";
+import { Textarea } from "../ui/textarea";
+import { useForm, useFormContext } from "react-hook-form";
+import { AppointmentNoteReq, AppointmentNoteRes } from "@/zustand/types/appointmentT";
 
 interface LeadInfoCardProps {
-  lead: {
-    name: string;
-    address: string;
-    phone: string;
-    email: string;
-  };
+  lead: LeadRes;
   historyEntries?: {
     type: string;
     description: string;
     date: string;
   }[];
-  notes?: string[];
+  notes?: AppointmentNoteRes[];
   isRescheduled?: boolean;
   rescheduleReason?: string;
   showMapButton?: boolean;
@@ -31,21 +31,27 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
   rescheduleReason,
   showMapButton = false,
   description,
-  wozValue
+  wozValue,
 }) => {
+
+  const encodedAddress = encodeURIComponent(formatAddressToString(lead.address));
+  const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
   const handleOpenMap = () => {
     if (lead.address) {
-      const encodedAddress = encodeURIComponent(lead.address);
       window.open(`https://www.google.com/maps/search/?api=1&query=${encodedAddress}`, '_blank');
     }
   };
 
   const handleOpenStreetView = () => {
     if (lead.address) {
-      const encodedAddress = encodeURIComponent(lead.address);
       window.open(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${encodedAddress}`, '_blank');
     }
   };
+
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<AppointmentNoteReq>();
 
   return (
     <div className="bg-[#F9FAFC] rounded-2xl border border-[#F1F1F1] shadow-sm overflow-hidden w-full animate-fade-in">
@@ -58,7 +64,7 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
                 <h3 className="text-xs uppercase text-[#6B7280] font-medium mb-1">Klant</h3>
                 <p className="text-lg font-semibold text-[#1A1F2C]">{lead.name}</p>
               </div>
-              
+
               {wozValue && (
                 <div className="bg-[#F0F9FF] px-3 py-1.5 rounded-lg">
                   <span className="text-xs text-[#0369A1] font-medium">WOZ Waarde</span>
@@ -66,32 +72,45 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
                 </div>
               )}
             </div>
-            
+
             <div className="flex items-start gap-2 mb-3 text-[#1A1F2C]">
               <MapPin className="w-5 h-5 text-[#6B7280] shrink-0 mt-0.5" />
-              <span className="text-sm">{lead.address}</span>
+              <span className="text-sm">{formatAddressToString(lead.address)}</span>
             </div>
-            
+
             <div className="mt-auto">
-              <Button 
-                onClick={handleOpenStreetView} 
-                variant="outline" 
-                size="sm" 
+              <Button
+                onClick={handleOpenStreetView}
+                variant="outline"
+                type="button"
+                size="sm"
                 className="w-full text-[#0EA5E9] border-[#0EA5E9] hover:bg-[#0EA5E9]/10">
                 <MapPin className="w-4 h-4 mr-2" />
                 Street View
               </Button>
             </div>
           </div>
-          
+
           {/* Afspraak omschrijving */}
-          <div className="bg-white rounded-xl p-4 shadow-sm flex-[2]">
-            <h3 className="text-xs uppercase text-[#6B7280] font-medium mb-2">Afspraak omschrijving</h3>
-            <div className="bg-[#F9FAFC] rounded-lg p-3 min-h-[100px] border border-gray-100">
-              <p className="text-[#1A1F2C] whitespace-pre-line break-words">
-                {description ? description : <span className="text-gray-400 italic">Geen omschrijving ingevuld</span>}
-              </p>
-            </div>
+          <div className="bg-white rounded-xl p-4 shadow-sm flex flex-[2] flex-col gap-2">
+            <Textarea
+              id="notes"
+              label="Notities"
+              placeholder="Interne notities voor deze offerte"
+              rows={3}
+              rules={{
+                register,
+                name: "note",
+                options: {
+                  required: "Notities zijn verplicht",
+                },
+                errors,
+              }}
+            />
+
+            <Button type="submit" variant="default" size="sm">
+              Opslaan
+            </Button>
           </div>
         </div>
 
@@ -106,17 +125,17 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
               <h4 className="font-semibold text-[#23262F]">Notities</h4>
             </div>
             <div className="max-h-48 overflow-y-auto pr-1 space-y-2">
-              {notes.length > 0 
-                ? notes.map((note, i) => (
+              {notes.length > 0
+                ? notes.map((data, i) => (
                   <div key={i} className="bg-[#F9F8FF] p-2 rounded text-sm text-[#403E43] border-l-2 border-[#7E69AB]">
-                    {note}
+                    {data.note}
                   </div>
                 ))
                 : <p className="text-gray-400 text-sm italic">Geen notities beschikbaar</p>
               }
             </div>
           </div>
-          
+
           {/* History Card */}
           <div className="bg-white rounded-xl p-4 shadow-sm border border-[#F1F1F1]">
             <div className="flex items-center gap-2 mb-3">
@@ -146,7 +165,7 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
               ) : null}
             </div>
           </div>
-          
+
           {/* Map Card */}
           <div className="bg-white rounded-xl p-4 shadow-sm border border-[#F1F1F1]">
             <div className="flex items-center gap-2 mb-3">
@@ -158,12 +177,19 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
             <div className="rounded-lg overflow-hidden bg-gray-100 h-[120px] mb-3 relative">
               <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
                 <p className="text-gray-500 text-sm">Kaart preview</p>
+                {/* Embed */}
+                <iframe
+                  src={`https://www.google.com/maps/embed/v1/place?key=${MAPS_API_KEY}&q=${encodedAddress}`}
+                  className="w-full h-full"
+                  allowFullScreen
+                ></iframe>
               </div>
             </div>
-            <Button 
-              onClick={handleOpenMap} 
-              variant="default" 
-              size="sm" 
+            <Button
+              onClick={handleOpenMap}
+              type="button"
+              variant="default"
+              size="sm"
               className="w-full bg-[#0EA5E9] hover:bg-[#0991D1] text-white">
               <MapPin className="w-4 h-4 mr-2" />
               Bekijk op kaart
@@ -171,6 +197,6 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 };

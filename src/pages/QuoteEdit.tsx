@@ -22,6 +22,7 @@ import { appendAddress, appendAttachments, appendIfExists, appendItems, appendLe
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useTranslation } from "react-i18next";
+import { formatDateToPayload } from "@/utils/format";
 
 const defaultQuotationData: QuotationReq = {
   leads: [],
@@ -49,13 +50,13 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean) => {
   const formData = new FormData();
 
   if (isUpdate) {
-    formData.append('_method', "patch");
+    appendIfExists(formData, '_method', "patch");
   }
 
   appendIfExists(formData, "title", data.title);
   appendIfExists(formData, "description", data.description);
   appendIfExists(formData, "notes", data.notes);
-  appendIfExists(formData, "planned_start_date", data.planned_start_date);
+  appendIfExists(formData, "planned_start_date", formatDateToPayload(data.planned_start_date));
   appendIfExists(formData, "status", data.status);
 
   appendLeads(formData, data.leads);

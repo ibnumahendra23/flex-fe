@@ -10,7 +10,8 @@ import { useCreateExpense, useGetExpense, useUpdateExpense } from "@/zustand/hoo
 import { ExpenseForm } from "@/components/expenses/ExpenseForm";
 import { ExpenseHeader } from "@/components/expenses/ExpenseHeader";
 import { useEffect } from "react";
-import { formatNormalizeCurrency } from "@/utils/format";
+import { formatDateToPayload, formatNormalizeCurrency } from "@/utils/format";
+import { appendIfExists } from "@/utils/dataTransform";
 
 const defaultExpenseData: ExpenseReq = {
   company: "",
@@ -31,31 +32,31 @@ const appendExpenses = (data: ExpenseReq, isUpdate: boolean) => {
   const formData = new FormData();
 
   if (isUpdate) {
-    formData.append('_method', "patch");
+    appendIfExists(formData, '_method', "patch");
   }
 
-  formData.append('company', data.company);
-  formData.append('due_date', data.due_date);
-  formData.append('description', data.description);
-  formData.append('amount', String(formatNormalizeCurrency(data.amount)));
-  formData.append('percentage', String(formatNormalizeCurrency(data.percentage)));
-  formData.append('vat_amount', String(formatNormalizeCurrency(data.vat_amount)));
-  formData.append('total_amount', String(formatNormalizeCurrency(data.total_amount)));
-  formData.append('notes', data.notes || '');
-  formData.append('type', data.type);
-  formData.append('status', data.status);
-  // formData.append('voucher', data.voucher || 'no_voucher');
+  appendIfExists(formData, 'company', data.company);
+  appendIfExists(formData, 'due_date', formatDateToPayload(data.due_date));
+  appendIfExists(formData, 'description', data.description);
+  appendIfExists(formData, 'amount', String(formatNormalizeCurrency(data.amount)));
+  appendIfExists(formData, 'percentage', String(formatNormalizeCurrency(data.percentage)));
+  appendIfExists(formData, 'vat_amount', String(formatNormalizeCurrency(data.vat_amount)));
+  appendIfExists(formData, 'total_amount', String(formatNormalizeCurrency(data.total_amount)));
+  appendIfExists(formData, 'notes', data.notes || '');
+  appendIfExists(formData, 'type', data.type);
+  appendIfExists(formData, 'status', data.status);
+  // appendIfExists(formData,'voucher', data.voucher || 'no_voucher');
 
   data.tags?.forEach((tag) => {
     if (typeof tag === 'string') {
-      formData.append('tags[]', tag);
+      appendIfExists(formData, 'tags[]', tag);
     } else if (typeof tag === 'object' && tag.text) {
-      formData.append('tags[]', tag.text);
+      appendIfExists(formData, 'tags[]', tag.text);
     }
   });
 
   // data.attachments?.forEach((file) => {
-  //   formData.append('attachments[]', file);
+  //   appendIfExists(formData,'attachments[]', file);
   // });
 
   return formData;

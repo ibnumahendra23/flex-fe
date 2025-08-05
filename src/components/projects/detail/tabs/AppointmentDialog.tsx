@@ -78,7 +78,6 @@ export const AppointmentDialog: React.FC<AppointmentDialogProps> = ({
                 errors
               }}
             />
-
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>Annuleren</Button>

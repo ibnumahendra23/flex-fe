@@ -5,6 +5,7 @@ import { useDropzone } from "react-dropzone";
 import { Card } from "@/components/ui/card";
 import { Trash2, ViewIcon, X } from "lucide-react";
 import { useCreateProjectPhoto } from "@/zustand/hooks/useProject";
+import { appendIfExists } from "@/utils/dataTransform";
 
 type Props = {
     open: boolean;
@@ -27,7 +28,7 @@ export const ProjectPhotosUploadDialog: React.FC<Props> = ({ open, onClose, proj
     const handleUpload = async () => {
         for (const file of files) {
             const formData = new FormData();
-            formData.append("photos[]", file);
+            appendIfExists(formData, "photos[]", file);
             await createPhotoZ.mutateAsync(formData);
         }
         setFiles([]);

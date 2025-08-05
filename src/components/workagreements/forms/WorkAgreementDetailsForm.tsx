@@ -11,32 +11,32 @@ import { useGetQuotation, useGetQuotations } from "@/zustand/hooks/useQuotation"
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { useDebounce } from "use-debounce";
 import PostalCode from "@/components/ui/postal-code";
+import { setTime } from "node_modules/react-datepicker/dist/date_utils";
 
+interface WorkAgreementDetailsFormProps {
+  setParams: React.Dispatch<React.SetStateAction<ParamGlobal>>;
+  getQuotationZ: ReturnType<typeof useGetQuotation>;
+  getQuotationsZ: ReturnType<typeof useGetQuotations>;
+  setSelectedQuoteId: React.Dispatch<React.SetStateAction<string | null>>;
+}
 
-export const WorkAgreementDetailsForm: React.FC = () => {
+export const WorkAgreementDetailsForm = ({
+  setParams,
+  getQuotationZ,
+  getQuotationsZ,
+  setSelectedQuoteId,
+}: WorkAgreementDetailsFormProps) => {
   const {
     register,
     control,
     watch,
     setValue,
+    getValues,
     formState: { errors },
   } = useFormContext<WorkAgreementReq>();
   const { t } = useTranslation();
-  const [params, setParams] = useState<ParamGlobal>({
-    page: 1,
-    per_page: 10,
-    search: "",
-    filters: {},
-    sorts: {},
-  });
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch] = useDebounce(searchInput, 500);
-
-  const quotes = watch("quotes");
-
-  const getQuotationsZ = useGetQuotations(params);
-  const getQuotationZ = useGetQuotation(quotes && quotes.length > 0 ? quotes[0] : "");
-
 
   useEffect(() => {
     setParams(prev => ({
@@ -45,23 +45,13 @@ export const WorkAgreementDetailsForm: React.FC = () => {
     }));
   }, [debouncedSearch]);
 
-
-  // load if quotation is selected
-  useEffect(() => {
-    if (getQuotationZ.isSuccess && getQuotationZ.data.result) {
-      const data = getQuotationZ.data.result;
-      setValue("items", data.items.map(item => ({
-        ...item,
-        quantity: Number(item.quantity),
-        unit_price: Number(item.unit_price),
-        vat_amount: Number(item.vat_amount),
-        total: Number(item.total),
-      })));
-    }
-  }, [getQuotationZ.isSuccess, getQuotationZ.data, setValue]);
+  // const handleSelectQuotation = (quotationId: string) => {
+  //   setValue("quotes", getValues("quotes")?.includes(quotationId) ? [] : [quotationId]);
+  // };
 
   const handleSelectQuotation = (quotationId: string) => {
-    setValue("quotes", [quotationId]);
+    setValue("quotes", getValues("quotes")?.includes(quotationId) ? [] : [quotationId]);
+    setSelectedQuoteId(quotationId);
   };
 
   return (

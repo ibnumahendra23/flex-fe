@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { useGetMailTemplates, useUpdateMailTemplates } from "@/zustand/hooks/useSetting";
 import { MailReq, MailType, MailTypeMap } from "@/zustand/types/mailT";
 import { ParamGlobal } from "@/zustand/types/apiT";
+import { appendIfExists } from "@/utils/dataTransform";
 
 const defaultType: MailType = "agreement";
 const defaultMailTemplate: MailReq = {
@@ -58,10 +59,10 @@ export const EmailTemplatesSettings = () => {
     try {
       const formData = new FormData();
 
-      formData.append("_method", "patch");
-      formData.append("type", data.type);
-      formData.append("subject", data.subject);
-      formData.append("content", data.content);
+      appendIfExists(formData, "_method", "patch");
+      appendIfExists(formData, "type", data.type);
+      appendIfExists(formData, "subject", data.subject);
+      appendIfExists(formData, "content", data.content);
 
       await updateMailTemplateZ.mutateAsync(formData);
     } catch (error) {

@@ -10,6 +10,7 @@ import Signature from "@/components/customer/Signature";
 import { SignatureReq } from "@/zustand/types/signatureT";
 import { useGetMySignature, useUpdateMySignature } from "@/zustand/hooks/useSetting";
 import { ParamGlobal } from "@/zustand/types/apiT";
+import { appendIfExists } from "@/utils/dataTransform";
 
 const defaultValues: SignatureReq = {
   mail_signature: "",
@@ -55,12 +56,12 @@ export const SignatureSettings = () => {
 
   const onSubmit = async (data: SignatureReq) => {
     const formData = new FormData();
-    formData.append("_method", "patch");
-    formData.append("mail_signature", data.mail_signature || "");
+    appendIfExists(formData, "_method", "patch");
+    appendIfExists(formData, "mail_signature", data.mail_signature || "");
 
     if (data.blob && typeof data.blob === "string") {
       const file = base64ToFile(data.blob, "signature.png");
-      formData.append("attachments", file);
+      appendIfExists(formData, "attachments", file);
     }
     await updateSignatureTemplateZ.mutateAsync(formData);
   };

@@ -99,7 +99,7 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
             options: statusFilterOptions,
           },
           planned_start_date: {
-            placeholder: "Planed Start Date",
+            placeholder: "Datum Start Planning",
             type: FilterType.DATE
           }
         }}

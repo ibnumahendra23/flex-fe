@@ -1,4 +1,4 @@
-import { AddressReq } from "./addressT";
+import { AddressReq, AddressRes } from "./addressT";
 import { LeadRes } from "./leadT";
 
 export interface ProjectReq {
@@ -133,7 +133,7 @@ export type ProjectOverviewRes = {
     total_document_invoice: number;
     created_at: string;
     updated_at: string;
-    address: AddressReq;
+    address: AddressRes;
     project_leads: LeadRes[];
 }
 
@@ -145,7 +145,7 @@ export type ProjectSummaryRes = {
 }
 
 export type ProjectTaskReq = {
-    assign_to: string[] | { value: string; label: string }[];
+    assign_to: string | { value: string; label: string };
     description: string;
     start_date: string;
     end_date: string;
@@ -154,7 +154,8 @@ export type ProjectTaskReq = {
 
 export type ProjectTaskRes = {
     id: string;
-    assign_to: string;
+    assign_to: string | { value: string; label: string };
+    lead: LeadRes;
     description: string;
     start_date: string;
     end_date: string;
@@ -172,13 +173,14 @@ export const projectTaskStatusMap: Record<ProjectTaskStatus, { label: string; va
 
 export type ProjectNoteReq = {
     notes: string;
-    assign_to: string[] | { value: string; label: string }[];
+    assign_to: string | { value: string; label: string };
 };
 
 export type ProjectNoteRes = {
     id: string;
     notes: string;
-    assign_to: string[] | { value: string; label: string }[];
+    assign_to: string | { value: string; label: string };
+    lead: LeadRes;
     created_at: string;
     created_by: string;
     updated_at: string;

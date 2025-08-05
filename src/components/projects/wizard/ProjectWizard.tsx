@@ -17,8 +17,8 @@ import { WizardTransportStep } from './steps/WizardTransportStep';
 import { WizardPhotosStep } from './steps/WizardPhotosStep';
 import { WizardInformation } from './steps/WizardInformation';
 import { useCreateProject } from '@/zustand/hooks/useProject';
-import { appendAddress, appendAgreements, appendInvoices, appendLeads, appendQuotes, appendStaffs } from '@/utils/dataTransform';
-import { formatNormalizeCurrency } from '@/utils/format';
+import { appendAddress, appendAgreements, appendIfExists, appendInvoices, appendLeads, appendQuotes, appendStaffs } from '@/utils/dataTransform';
+import { formatDateToPayload, formatNormalizeCurrency } from '@/utils/format';
 
 interface ProjectWizardProps {
   isOpen: boolean;
@@ -71,21 +71,21 @@ export const ProjectWizard: React.FC<ProjectWizardProps> = ({
     const formData = new FormData();
 
     // Basic project info
-    formData.append('name', data.name);
-    formData.append('description', data.description);
-    formData.append('status', data.status);
-    formData.append('start_date', data.start_date);
-    formData.append('end_date', data.end_date);
-    formData.append('budget', String(formatNormalizeCurrency(data.budget)));
+    appendIfExists(formData, 'name', data.name);
+    appendIfExists(formData, 'description', data.description);
+    appendIfExists(formData, 'status', data.status);
+    appendIfExists(formData, 'start_date', formatDateToPayload(data.start_date));
+    appendIfExists(formData, 'end_date', formatDateToPayload(data.end_date));
+    appendIfExists(formData, 'budget', String(formatNormalizeCurrency(data.budget)));
 
     // Address
-    formData.append('address[street]', data.address.street);
-    formData.append('address[postal_code]', typeof data.address.postal_code === 'object' ?
+    appendIfExists(formData, 'address[street]', data.address.street);
+    appendIfExists(formData, 'address[postal_code]', typeof data.address.postal_code === 'object' ?
       data.address.postal_code.value : data.address.postal_code);
-    formData.append('address[house_number]', data.address.house_number);
-    formData.append('address[house_number_addition]', data.address.house_number_addition || '');
-    formData.append('address[city]', data.address.city);
-    formData.append('address[province]', data.address.province);
+    appendIfExists(formData, 'address[house_number]', data.address.house_number);
+    appendIfExists(formData, 'address[house_number_addition]', data.address.house_number_addition || '');
+    appendIfExists(formData, 'address[city]', data.address.city);
+    appendIfExists(formData, 'address[province]', data.address.province);
 
     appendLeads(formData, data.leads);
     appendAddress(formData, data.address);
@@ -98,16 +98,16 @@ export const ProjectWizard: React.FC<ProjectWizardProps> = ({
     // Materials
     if (data.materials && data.materials.length > 0) {
       data.materials.forEach((material, index) => {
-        formData.append(`materials[${index}][description]`, material.description);
-        formData.append(`materials[${index}][amount]`, String(material.amount));
+        appendIfExists(formData, `materials[${index}][description]`, material.description);
+        appendIfExists(formData, `materials[${index}][amount]`, String(material.amount));
       });
     }
 
     // Transports
     if (data.transports && data.transports.length > 0) {
       data.transports.forEach((transport, index) => {
-        formData.append(`transports[${index}][description]`, transport.description);
-        formData.append(`transports[${index}][amount]`, String(transport.amount));
+        appendIfExists(formData, `transports[${index}][description]`, transport.description);
+        appendIfExists(formData, `transports[${index}][amount]`, String(transport.amount));
       });
     }
 
@@ -117,7 +117,7 @@ export const ProjectWizard: React.FC<ProjectWizardProps> = ({
         if (typeof photo === 'object' && photo !== null) {
           if (photo.file instanceof File) {
             // If it's a File object
-            formData.append('photos[]', photo.file);
+            appendIfExists(formData, 'photos[]', photo.file);
           }
         }
       });
@@ -130,7 +130,6 @@ export const ProjectWizard: React.FC<ProjectWizardProps> = ({
       })
       .catch((error) => {
         console.error('Error creating project:', error);
-        // Handle error (e.g., show notification)
       });
   };
 
@@ -182,7 +181,6 @@ export const ProjectWizard: React.FC<ProjectWizardProps> = ({
       fieldsToValidate.map(field => methods.trigger(field as unknown as keyof ProjectReq))
     );
 
-    // Return true hanya jika semua validasi berhasil
     return results.every(result => result === true);
   };
 

@@ -8,6 +8,7 @@ import { useGetMyTeams } from "@/zustand/hooks/useSetting";
 import { TeamRes } from "@/zustand/types/teamT";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { getAssignedAppointmentsService } from "@/zustand/services/appointmentService";
+import { appendIfExists } from "@/utils/dataTransform";
 
 export default function AppointmentDetail() {
     const navigate = useNavigate();
@@ -28,22 +29,21 @@ export default function AppointmentDetail() {
     const getTeamsZ = useGetMyTeams(teamsParams);
     const updateAppointmentZ = useUpdateAppointment();
 
-
     const handleBackToOverview = () => {
         navigate("/appointments");
     };
 
     const handleAppointmentAssign = (appointmentId: string, teamId: string) => {
         const formData = new FormData();
-        formData.append("_method", "put");
-        formData.append("company_team_id", teamId);
+        appendIfExists(formData, "_method", "put");
+        appendIfExists(formData, "company_team_id", teamId);
 
-        formData.append("address[street]", "Vermeerplantsoen");
-        formData.append("address[postal_code]", "5151WP");
-        formData.append("address[house_number]", "55");
-        formData.append("address[house_number_addition]", "");
-        formData.append("address[city]", "Heusden");
-        formData.append("address[province]", "Noord-Brabant");
+        appendIfExists(formData, "address[street]", "Vermeerplantsoen");
+        appendIfExists(formData, "address[postal_code]", "5151WP");
+        appendIfExists(formData, "address[house_number]", "55");
+        appendIfExists(formData, "address[house_number_addition]", "");
+        appendIfExists(formData, "address[city]", "Heusden");
+        appendIfExists(formData, "address[province]", "Noord-Brabant");
 
         updateAppointmentZ.mutate({ id: appointmentId, formData }, {
             onSuccess: () => {

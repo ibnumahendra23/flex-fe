@@ -8,12 +8,13 @@ import { Building2, MapPin, Ban, Building2Icon, MailIcon } from "lucide-react";
 
 import { useTranslation } from "react-i18next";
 import StripeWrapper from "@/components/ui/payment-stripe/wrapper";
-import { Company } from "@/types/company";
 import { useForm } from "react-hook-form";
 import PhoneNumber from "@/components/ui/phone-number";
 import PostalCode from "@/components/ui/postal-code";
 import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
 import { useShowMyCompany, useUpdateMyCompany } from "@/zustand/hooks/useSetting";
+import { CompanyReq } from "@/zustand/types/companyT";
+import { appendIfExists } from "@/utils/dataTransform";
 
 export const CompanySettings: React.FC = () => {
   const { t } = useTranslation('dashboard');
@@ -28,7 +29,7 @@ export const CompanySettings: React.FC = () => {
     setValue,
     reset,
     formState: { errors }
-  } = useForm<Company>({
+  } = useForm<CompanyReq>({
     defaultValues: {
       name: '',
       description: '',
@@ -60,6 +61,7 @@ export const CompanySettings: React.FC = () => {
       if (typeof address === "object" && address !== null) {
         reset({
           ...result,
+          image: typeof result.image === "string" ? result.image : undefined,
           address: {
             ...address,
             postal_code:
@@ -73,31 +75,31 @@ export const CompanySettings: React.FC = () => {
   }, [showMyCompanyZ.isSuccess, showMyCompanyZ.data, reset]);
 
 
-  const handleUpdate = async (data: Company) => {
+  const handleUpdate = async (data: CompanyReq) => {
     const formData = new FormData();
 
-    formData.append("_method", "PUT");
-    formData.append("name", data.name);
-    formData.append("description", data.description || "");
-    formData.append("vat_number", data.vat_number || "");
-    formData.append("kvk_number", data.kvk_number || "");
-    formData.append("website", data.website || "");
-    formData.append("email", data.email || "");
-    formData.append("phone", data.phone || "");
+    appendIfExists(formData, "_method", "PUT");
+    appendIfExists(formData, "name", data.name);
+    appendIfExists(formData, "description", data.description || "");
+    appendIfExists(formData, "vat_number", data.vat_number || "");
+    appendIfExists(formData, "kvk_number", data.kvk_number || "");
+    appendIfExists(formData, "website", data.website || "");
+    appendIfExists(formData, "email", data.email || "");
+    appendIfExists(formData, "phone", data.phone || "");
 
     if (data.address) {
-      formData.append("address[street]", data.address.street || "");
-      formData.append("address[postal_code]", typeof data.address.postal_code === "object"
+      appendIfExists(formData, "address[street]", data.address.street || "");
+      appendIfExists(formData, "address[postal_code]", typeof data.address.postal_code === "object"
         ? data.address.postal_code.value
         : data.address.postal_code || "");
-      formData.append("address[house_number]", data.address.house_number || "");
-      formData.append("address[house_number_addition]", data.address.house_number_addition || "");
-      formData.append("address[city]", data.address.city || "");
-      formData.append("address[province]", data.address.province || "");
+      appendIfExists(formData, "address[house_number]", data.address.house_number || "");
+      appendIfExists(formData, "address[house_number_addition]", data.address.house_number_addition || "");
+      appendIfExists(formData, "address[city]", data.address.city || "");
+      appendIfExists(formData, "address[province]", data.address.province || "");
     }
 
     if (data.image && data.image instanceof File) {
-      formData.append("image", data.image);
+      appendIfExists(formData, "image", data.image);
     }
     updateMyCompanyZ.mutateAsync(formData)
   };

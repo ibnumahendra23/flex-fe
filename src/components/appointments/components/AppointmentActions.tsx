@@ -15,7 +15,8 @@ import { FormProvider, useForm } from "react-hook-form";
 import { AppointmentReq, appointmentStatusMap } from "@/zustand/types/appointmentT";
 import { TeamRes } from "@/zustand/types/teamT";
 import { useCreateAppointment } from "@/zustand/hooks/useAppointment";
-import { appendAddress, appendLeads } from "@/utils/dataTransform";
+import { appendAddress, appendIfExists, appendLeads } from "@/utils/dataTransform";
+import { formatDateToPayload } from "@/utils/format";
 
 
 interface AppointmentActionsProps {
@@ -61,22 +62,20 @@ export const AppointmentActions: React.FC<AppointmentActionsProps> = ({
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  console.log(methods.formState.errors);
-
   const onSubmit = async (data: AppointmentReq) => {
     const formData = new FormData();
 
-    formData.append("title", data.title);
-    formData.append("description", data.description);
-    formData.append("status", data.status);
-    formData.append("appointment_type", data.appointment_type);
+    appendIfExists(formData, "title", data.title);
+    appendIfExists(formData, "description", data.description);
+    appendIfExists(formData, "status", data.status);
+    appendIfExists(formData, "appointment_type", data.appointment_type);
 
     appendLeads(formData, data.leads);
     appendAddress(formData, data.address);
 
     data.dates.forEach((date, index) => {
-      formData.append(`dates[${index}][date]`, new Date(date.date).toISOString());
-      formData.append(`dates[${index}][company_agenda_id]`, date.company_agenda_id || "");
+      appendIfExists(formData, `dates[${index}][date]`, formatDateToPayload(date.date));
+      appendIfExists(formData, `dates[${index}][company_agenda_id]`, date.company_agenda_id || "");
     });
 
     try {

@@ -1,12 +1,3 @@
-//  <div key={n.id} className="border-t pt-2">
-//                   <div className="text-xs text-muted-foreground mb-1">
-//                     {new Date(n.createdAt).toLocaleString()} | Door: {n.createdBy} · Voor: {n.createdFor}
-//                   </div>
-//                   <div className="text-sm">{n.note}</div>
-//                 </div>
-
-
-
 import React, { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,7 +13,7 @@ import { NoteDialog } from "./NoteDialog";
 
 const defaultProjectNotes: ProjectNoteReq = {
   notes: "",
-  assign_to: []
+  assign_to: "",
 }
 
 export const ProjectNotesSection: React.FC = () => {
@@ -50,12 +41,11 @@ export const ProjectNotesSection: React.FC = () => {
   }
 
   const handleStoreNote = async (data: ProjectNoteReq) => {
-    await createProjectNoteZ.mutateAsync({
+    const newData = {
       ...data,
-      assign_to: data.assign_to.map((user) =>
-        typeof user === "string" ? user : user.value
-      ),
-    });
+      assign_to: typeof data.assign_to === "string" ? data.assign_to : data.assign_to.value
+    }
+    await createProjectNoteZ.mutateAsync(newData);
   }
 
   useEffect(() => {
@@ -84,7 +74,7 @@ export const ProjectNotesSection: React.FC = () => {
               {projectNotes.map((note) => (
                 <div key={note.id} className="border-t pt-2">
                   <div className="text-xs text-muted-foreground mb-1">
-                    {note.created_at && formatIsoToDate(note.created_at)} | Door: {note.created_by} · Voor: {note.assign_to.map((user) => (typeof user === "string" ? user : user.value)).join(", ")}
+                    {note.created_at && formatIsoToDate(note.created_at)} | Door: {note.created_by} | Toegewezen aan: {note?.lead?.name}
                   </div>
                   <div className="text-sm">{note.notes}</div>
                 </div>

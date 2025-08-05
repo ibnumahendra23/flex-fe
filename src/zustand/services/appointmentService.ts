@@ -1,7 +1,21 @@
 // appointmentService.ts
 import { mainApi } from "@/utils/axios";
-import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
-import { AppointmentParams, AssignedAppointmentRes, AppointmentRes, AppointmentTaskReq, AppointmentTaskRes, UnclassifiedAppointmentRes } from "../types/appointmentT";
+import {
+    ApiSuccess,
+    ApiSuccessPaginated,
+    ParamGlobal
+} from "../types/apiT";
+import {
+    AppointmentParams,
+    AssignedAppointmentRes,
+    AppointmentRes,
+    AppointmentTaskReq,
+    AppointmentTaskRes,
+    UnclassifiedAppointmentRes,
+    AppointmentTeamRes,
+    AppointmentNoteReq,
+    AppointmentNoteRes
+} from "../types/appointmentT";
 
 export const getAssignedAppointmentsService = async (params: AppointmentParams): Promise<ApiSuccessPaginated<AssignedAppointmentRes>> => {
     const { data } = await mainApi.get("/appointments/list-day", { params });
@@ -15,8 +29,14 @@ export const getUnclassifiedAppointmentsService = async (params: AppointmentPara
     return data;
 };
 
-export const getAppointmentService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<AppointmentRes>> => {
+export const getAppointmentsTeamService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<AppointmentTeamRes>> => {
     const { data } = await mainApi.get(`/appointment-team/${id}/list`, { params });
+    if (!data.success) throw data;
+    return data;
+};
+
+export const getAppointmentService = async (id: string): Promise<ApiSuccess<AppointmentRes>> => {
+    const { data } = await mainApi.get(`/appointments/${id}`);
     if (!data.success) throw data;
     return data;
 };
@@ -71,6 +91,19 @@ export const deleteAppointmentTaskService = async (taskId: string[]): Promise<Ap
     const { data } = await mainApi.delete(`/appointments/task`, {
         data: { ids: taskId }
     });
+    if (!data.success) throw data;
+    return data;
+};
+
+// Appointment Note Services
+export const getAppointmentNotesService = async (appointmentId: string, params: ParamGlobal): Promise<ApiSuccessPaginated<AppointmentNoteRes>> => {
+    const { data } = await mainApi.get(`/appointments/${appointmentId}/notes`, { params });
+    if (!data.success) throw data;
+    return data;
+};
+
+export const createAppointmentNoteService = async (appointmentId: string, formData: FormData): Promise<ApiSuccess<AppointmentNoteRes>> => {
+    const { data } = await mainApi.post(`/appointments/${appointmentId}/notes`, formData);
     if (!data.success) throw data;
     return data;
 };

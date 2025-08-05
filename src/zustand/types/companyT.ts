@@ -12,7 +12,7 @@ export type CompanyReq = {
     logo_url?: string;
     logo_public_id?: string;
     address: AddressReq;
-    image: File;
+    image: File | string; // Allow both File and string for image
 };
 
 export type CompanyRes = {
@@ -26,6 +26,7 @@ export type CompanyRes = {
     phone: string;
     logo_url?: string;
     logo_public_id?: string;
+    image?: File | string;
     address: AddressRes;
     created_at: string;
     updated_at: string;

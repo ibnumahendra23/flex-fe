@@ -1,12 +1,20 @@
 import { TeamDetails } from "@/types";
 import { Layout } from "@/components/layout/Layout";
 import { EmployeePlanningHeader } from "@/components/employee/planning/EmployeePlanningHeader";
-import { AppointmentRes, appointmentStatusMap } from "@/zustand/types/appointmentT";
+import { AppointmentRes, appointmentStatusMap, AppointmentTeamRes } from "@/zustand/types/appointmentT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { useCallback, useMemo, useState } from "react";
-import { useGetAppointment } from "@/zustand/hooks/useAppointment";
+import { useGetAppointment, useGetAppointmentsTeam } from "@/zustand/hooks/useAppointment";
 import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
-import { useGetMyTeams } from "@/zustand/hooks/useSetting";
+import { Option } from "@/components/ui/react-select/select-search-async-creatable";
+import { getMyTeamsService } from "@/zustand/services/settingService";
+import AppointmentStatusBadge from "@/components/appointments/components/AppointmentStatusBadge";
+
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+
+import { CalendarPlus, DotIcon, EllipsisVerticalIcon, EyeIcon, FileText, Info, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { EmployeePlanningDetailDialog } from "@/components/employee/planning/EmployeePlanningDetailDialog";
 
 const teams: TeamDetails[] = [
   { id: "1", name: "Verkoop Team A", type: "sales", environmentId: "1", color: "#0EA5E9" },
@@ -15,64 +23,167 @@ const teams: TeamDetails[] = [
 
 
 export default function EmployeePlanningPage() {
-  const [paramsAppointments, setParamsAppointments] = useState<ParamGlobal>(defaultParams);
+  const [paramsAppointments, setParamsAppointments] = useState<ParamGlobal>({
+    page: 1,
+    per_page: 10,
+    search: "",
+    filters: {
+      date: "",
+    },
+  });
   const [paramsTeams, setParamsTeams] = useState<ParamGlobal>(defaultParams);
-  const [selectedTeamId, setSelectedTeamId] = useState<string>("");
+  // const [selectedTeamId, setSelectedTeamId] = useState<string>("");
+  const [selectedTeam, setSelectedTeam] = useState<Option | null>(null);
+  const [selectedAppointment, setSelectedAppointment] = useState<AppointmentTeamRes | null>(null);
+  const [hasAutoSelected, setHasAutoSelected] = useState(false);
+  const [modal, setModalOpen] = useState({
+    detail: false,
+    edit: false,
+    create: false,
+  })
 
-  const getAppointmentServiceZ = useGetAppointment(selectedTeamId, paramsAppointments);
-  const getTeamsZ = useGetMyTeams(paramsTeams);
+  const getAppointmentsTeamZ = useGetAppointmentsTeam(selectedTeam?.value ?? "", paramsAppointments);
+  const getDetailAppointmentZ = useGetAppointment(selectedAppointment?.id ?? "");
+  const data = getAppointmentsTeamZ.data?.result.data ?? [];
+  const meta = getAppointmentsTeamZ.data?.result.meta;
 
+  const loadTeams = async (inputValue: string) => {
+    const response = await getMyTeamsService({
+      ...paramsTeams,
+      search: inputValue,
+    });
 
-  const data = getAppointmentServiceZ.data?.result.data ?? [];
-  const meta = getAppointmentServiceZ.data?.result.meta;
+    const options = response.result.data.map((item) => ({
+      value: item.id,
+      label: item.name,
+    }));
 
-  const columns = useMemo<CustomColumnDef<AppointmentRes>[]>(() => [
+    if (!hasAutoSelected && options.length > 0) {
+      setSelectedTeam(options[0]);
+      setHasAutoSelected(true);
+    }
+
+    return options;
+  };
+
+  const columns = useMemo<CustomColumnDef<AppointmentTeamRes>[]>(() => [
+    {
+      accessorKey: "time",
+      header: "Tijd",
+      cell: info => (
+        <span>
+          {info.row.original.time.start_time}
+          {" - "}
+          {info.row.original.time.end_time}
+        </span>
+      )
+    },
+    {
+      accessorKey: "date",
+      header: "Datum",
+      cell: info => new Date(info.getValue() as string).toLocaleDateString(),
+    },
     { accessorKey: "title", header: "Titel", cell: info => info.getValue() },
-    // time
     {
-      accessorKey: "start_time",
-      header: "Starttijd",
-      cell: info => new Date(info.getValue() as string).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      accessorKey: "lead",
+      header: "Klant",
+      cell: info => {
+        const leads = info.getValue();
+        if (Array.isArray(leads) && leads.length > 0) {
+          return (
+            <div className="flex flex-col">
+              {leads.map(lead => (
+                <span key={lead.id} className="text-sm text-gray-700">
+                  {lead.name} ({lead.email})
+                </span>
+              ))}
+            </div>
+          )
+        }
+        return "-";
+      }
     },
     {
-      accessorKey: "end_time",
-      header: "Eindtijd",
-      cell: info => new Date(info.getValue() as string).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      accessorKey: "status", header: "Status", cell: info =>
+      (
+        <AppointmentStatusBadge
+          status={info.row.original.status}
+        />
+      )
     },
-    // {
-    //   accessorKey: "leads",
-    //   header: "Klant",
-    //   cell: info => {
-    //     const leads = info.row.original.leads;
-    //     if (Array.isArray(leads) && leads.length > 0) {
-    //       return (
-    //         <div className="flex flex-col">
-    //           {leads.map(lead => (
-    //             <span key={lead.id} className="text-sm text-gray-700">
-    //               {lead.name} ({lead.email})
-    //             </span>
-    //           ))}
-    //         </div>
-    //       )
-    //     }
-    //     return "-";
-    //   }
-    // },
-    // {
-    //   accessorKey: "planned_start_date",
-    //   header: "Datum Start Planning",
-    //   cell: info => formatIsoToDate(info.row.original.planned_start_date),
-    // },
-    // { accessorKey: "total_amount", header: "Bedrag", cell: info => formatEuro(info.getValue() as string) },
-    // { accessorKey: "description", header: "Omschrijving", cell: info => info.getValue() },
-    // {
-    //   accessorKey: "status", header: "Status", cell: info =>
-    //   (
-    //     <QuoteStatusBadge
-    //       status={info.row.original.status}
-    //     />
-    //   )
-    // },
+    // actions
+    {
+      id: "actions",
+      header: "Acties",
+      cell: info => {
+        const appointment = info.row.original;
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="p-2 rounded hover:bg-gray-100">
+                <EllipsisVerticalIcon className="h-5 w-5 text-gray-500" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleShow(appointment);
+              }}>
+                <EyeIcon className="mr-2 h-4 w-4" /> Bekijk afspraak
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleCreateQuote(appointment);
+              }}>
+                <FileText className="mr-2 h-4 w-4" /> Offerte maken
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleUploadQuote(appointment);
+              }}>
+                <Upload className="mr-2 h-4 w-4" /> Offerte uploaden
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleCreateInvoice(appointment);
+              }}>
+                <FileText className="mr-2 h-4 w-4" /> Factuur maken
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleUploadInvoice(appointment);
+              }}>
+                <Upload className="mr-2 h-4 w-4" /> Factuur uploaden
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleCreateAgreement(appointment);
+              }}>
+                <FileText className="mr-2 h-4 w-4" /> Werkopdracht maken
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleUploadAgreement(appointment);
+              }}>
+                <Upload className="mr-2 h-4 w-4" /> Werkopdracht uploaden
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleReschedule(appointment);
+              }}>
+                <CalendarPlus className="mr-2 h-4 w-4" /> Afspraak verzetten
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={(e) => {
+                e.stopPropagation();
+                handleProcessAppointment(appointment);
+              }}>
+                <Info className="mr-2 h-4 w-4" /> Verwerk afspraak
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      }
+    }
   ], []);
 
   /**
@@ -95,20 +206,58 @@ export default function EmployeePlanningPage() {
     ([value, { label }]) => ({ value, label })
   );
 
-  const onEdit = useCallback((data: AppointmentRes) => {
+  const handleAppointmentClick = (appointment: AppointmentTeamRes) => {
+    console.log("Appointment clicked:", appointment);
+  };
+  const handleCreateQuote = (appointment: AppointmentTeamRes) => {
+    console.log("Create quote for lead:", appointment);
+  };
+
+  const handleUploadQuote = (appointment: AppointmentTeamRes) => {
+    console.log("Upload quote for appointment:", appointment);
+  };
+
+  const handleCreateInvoice = (appointment: AppointmentTeamRes) => {
+    console.log("Create invoice for lead:", appointment);
+  };
+
+  const handleUploadInvoice = (appointment: AppointmentTeamRes) => {
+    console.log("Upload invoice for appointment:", appointment);
+  };
+
+  const handleCreateAgreement = (appointment: AppointmentTeamRes) => {
+    console.log("Create work agreement for lead:", appointment);
+  };
+
+  const handleUploadAgreement = (appointment: AppointmentTeamRes) => {
+    console.log("Upload work agreement for appointment:", appointment);
+  };
+
+  const handleReschedule = (appointment: AppointmentTeamRes) => {
+    console.log("Reschedule appointment:", appointment);
+  };
+
+  const handleProcessAppointment = (appointment: AppointmentTeamRes) => {
+    console.log("Process appointment:", appointment);
+  };
+
+
+  const handleEdit = useCallback((appointment: AppointmentTeamRes) => {
     // navigate(`/appointments/edit/${data.id}`);
   }, []);
 
-  const onShow = useCallback((data: AppointmentRes) => {
-    // navigate(`/appointments/${data.id}`);
+  const handleShow = useCallback((appointment: AppointmentTeamRes) => {
+    // console.log(appointment);
+    setModalOpen({ ...modal, detail: true });
+    setSelectedAppointment(appointment);
   }, []);
 
-  const onDelete = useCallback((ids: AppointmentRes[]) => {
+  const handleDelete = useCallback((ids: AppointmentRes[]) => {
     // const appointmentIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
     // deleteAppointmentZ.mutateAsync({ ids: appointmentIds, force: false });
   }, []);
 
-  const onArchive = useCallback((ids: AppointmentRes[]) => {
+  const handleArchive = useCallback((ids: AppointmentRes[]) => {
     // const appointmentIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
     // archiveAppointmentZ.mutateAsync({ ids: appointmentIds });
   }, []);
@@ -158,32 +307,43 @@ export default function EmployeePlanningPage() {
         </div>
       </div> */}
       <div className="px-[24px] py-6 space-y-6">
-        <EmployeePlanningHeader onNewQuotation={function (): void {
-          throw new Error("Function not implemented.");
-        }} />
+        <EmployeePlanningHeader
+          onNewQuotation={function (): void {
+            throw new Error("Function not implemented.");
+          }}
+          selectedTeam={selectedTeam}
+          setSelectedTeam={setSelectedTeam}
+          loadOptions={loadTeams}
+        />
 
         <TableTanstack
           columns={columns}
           data={data}
           meta={meta}
-          isLoading={getAppointmentServiceZ.isLoading}
+          isLoading={getAppointmentsTeamZ.isLoading}
           params={paramsAppointments}
           onParamsChange={handleParamsChange}
-          onEdit={onEdit}
-          onShow={onShow}
-          onDelete={onDelete}
-          onArchive={onArchive}
+          // onEdit={onEdit}
+          // onShow={onShow}
+          onDelete={handleDelete}
+          onArchive={handleArchive}
           filterOptions={{
             status: {
               label: "Status",
               type: FilterType.SELECT,
               options: statusFilterOptions,
             },
-            planned_start_date: {
-              placeholder: "Planed Start Date",
+            date: {
+              placeholder: "Datum",
               type: FilterType.DATE
             }
           }}
+        />
+
+        <EmployeePlanningDetailDialog
+          open={modal.detail}
+          onOpenChange={(setOpen) => setModalOpen({ ...modal, detail: setOpen })}
+          appointment={getDetailAppointmentZ.data?.result ?? null}
         />
       </div>
     </Layout>

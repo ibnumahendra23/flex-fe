@@ -9,6 +9,8 @@ import { mockLeads } from "@/data/mockLeads";
 import { Badge } from "@/components/ui/badge";
 import { PlanningHeader } from "./planning/PlanningHeader";
 import { AppointmentsTable } from "./planning/AppointmentsTable";
+import { EmployeePlanningDetailDialog } from "./planning/EmployeePlanningDetailDialog";
+import { LeadRes } from "@/zustand/types/leadT";
 
 interface DayTab {
   label: string;
@@ -29,6 +31,8 @@ export const EmployeePlanningTabs: React.FC<EmployeePlanningTabsProps> = ({
   const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
   const [appointmentDialogOpen, setAppointmentDialogOpen] = useState(false);
 
+
+
   // Define fixed tabs for yesterday, today, and tomorrow
   const fixedTabs = [
     { id: "yesterday", label: "Gisteren", date: subDays(new Date(), 1) },
@@ -47,7 +51,7 @@ export const EmployeePlanningTabs: React.FC<EmployeePlanningTabsProps> = ({
 
   const filteredAppointments = currentAppointments.filter(
     app => app.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-           app.description.toLowerCase().includes(searchQuery.toLowerCase())
+      app.description.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const handleAppointmentClick = (appointment: Appointment) => {
@@ -91,7 +95,7 @@ export const EmployeePlanningTabs: React.FC<EmployeePlanningTabsProps> = ({
 
   return (
     <div className="w-full bg-white rounded-lg shadow-sm">
-      <PlanningHeader 
+      <PlanningHeader
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
@@ -99,8 +103,8 @@ export const EmployeePlanningTabs: React.FC<EmployeePlanningTabsProps> = ({
       <Tabs defaultValue="today" value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="w-full justify-start px-4 py-1 bg-gray-50 border-b">
           {fixedTabs.map(tab => (
-            <TabsTrigger 
-              key={tab.id} 
+            <TabsTrigger
+              key={tab.id}
               value={tab.id}
               className="px-4 py-2 data-[state=active]:bg-white"
             >
@@ -131,55 +135,7 @@ export const EmployeePlanningTabs: React.FC<EmployeePlanningTabsProps> = ({
       </Tabs>
 
       {/* Completely redesigned appointment modal */}
-      <Dialog open={appointmentDialogOpen} onOpenChange={setAppointmentDialogOpen}>
-        <DialogContent className="max-w-4xl overflow-y-auto max-h-[90vh]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold">
-              {selectedAppointment?.title}
-              <Badge variant="outline" className="ml-2 capitalize">
-                {selectedAppointment?.status}
-              </Badge>
-            </DialogTitle>
-            <p className="text-gray-600 mt-1">
-              {selectedAppointment && format(new Date(selectedAppointment.date), "EEEE d MMMM yyyy")} • {selectedAppointment?.startTime} - {selectedAppointment?.endTime}
-            </p>
-          </DialogHeader>
-          
-          {selectedAppointment && selectedAppointment.leadId && (
-            <div className="mt-4">
-              <LeadInfoCard 
-                lead={getLead(selectedAppointment.leadId) || {
-                  name: "Unknown Customer",
-                  address: "Unknown Address",
-                  phone: "Unknown Phone",
-                  email: "Unknown Email"
-                }}
-                historyEntries={[
-                  {
-                    type: "Bezichtiging",
-                    description: "Eerste bezichtiging voltooid",
-                    date: "21 April 2025"
-                  },
-                  {
-                    type: "Contact",
-                    description: "Telefonisch contact gehad over offerte",
-                    date: "20 April 2025"
-                  }
-                ]}
-                notes={[
-                  "Klant heeft specifiek gevraagd naar zonnepanelen op het schuine dak",
-                  "Let op: er is een hond aanwezig die in de tuin loopt"
-                ]}
-                isRescheduled={selectedAppointment.status === "rescheduled"}
-                rescheduleReason="Klant was niet beschikbaar op de oorspronkelijke datum"
-                showMapButton={true}
-                description={selectedAppointment.description}
-                wozValue={780000}
-              />
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+
     </div>
   );
 };

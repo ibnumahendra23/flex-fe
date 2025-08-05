@@ -1,6 +1,6 @@
 import { AddressReq, AddressRes } from "./addressT";
 import { LeadRes } from "./leadT";
-import { QuotationItemRes, QuotationRes } from "./quotationT";
+import { QuotationItemReq, QuotationItemRes, QuotationRes } from "./quotationT";
 
 export type WorkAgreementReq = {
     leads: string[] | { value: string; label: string }[];
@@ -11,7 +11,7 @@ export type WorkAgreementReq = {
     start_date: string;
     status: WorkAgreementStatus;
     general_term_conditions: string;
-    items: WorkAgreementItemReq[];
+    items: QuotationItemReq[];
     address: AddressReq;
     subtotal: number;
     discount_amount: number;
@@ -75,18 +75,18 @@ export type WorkContractExclusionsRes = {
     updated_at: string;
 };
 
-
-export type WorkAgreementItemReq = {
-    id?: string;
-    quantity: number;
-    product_id?: string;
-    unit?: string;
-    title: string;
-    description?: string;
-    unit_price: number;
-    vat_amount?: number;
-    total: number;
-};
+// export type WorkAgreementItemReq = {
+//     id?: string;
+//     quantity: number;
+//     product_id?: string;
+//     quote_id?: string;
+//     unit?: string;
+//     title: string;
+//     description?: string;
+//     unit_price: number;
+//     vat_amount?: number;
+//     total: number;
+// };
 
 export type WorkAgreementPaymentReq = {
     payment_method: WorkAgreementPaymentMethod;

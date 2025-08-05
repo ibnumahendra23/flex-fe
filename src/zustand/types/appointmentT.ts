@@ -1,5 +1,4 @@
 // appointmentT.ts
-import { Appointment } from "@/types";
 import { AddressReq, AddressRes } from "./addressT";
 import { LeadRes } from "./leadT";
 import { TeamRes } from "./teamT";
@@ -36,22 +35,49 @@ export type AppointmentReq = {
 };
 
 export type AppointmentRes = {
+    // id: string;
+    // company_team_id?: string | null;
+    // title: string;
+    // description: string;
+    // date: string;
+    // created_at: string;
+    // updated_at: string;
+    // time: AppointmentTimeRes;
+    // lead: LeadRes[];
+    // team: TeamRes | null;
+    // address: AddressRes;
+    // status: AppointmentStatus;
+    // appointment_type: AppointmentType;
+    // priority?: string;
+    // estimated_duration?: string;
+    // assigned_user_id?: string | null;
     id: string;
-    company_team_id?: string | null;
     title: string;
     description: string;
     date: string;
-    created_at: string;
-    updated_at: string;
-    time: AppointmentTimeRes;
+    status: AppointmentStatus;
+    appointment_type: AppointmentType;
     lead: LeadRes[];
     team: TeamRes | null;
     address: AddressRes;
-    status: AppointmentStatus;
-    appointment_type: AppointmentType;
+    time: AppointmentTimeRes;
     priority?: string;
     estimated_duration?: string;
     assigned_user_id?: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type AppointmentNoteReq = {
+    note: string;
+};
+
+export type AppointmentNoteRes = {
+    id: string;
+    appointment_id: string;
+    note: string;
+    created_at: string;
+    updated_at: string;
 };
 
 export type AssignedAppointmentRes = {
@@ -84,6 +110,24 @@ export type UnclassifiedAppointmentRes = {
     updated_at: string;
 };
 
+export type AppointmentTeamRes = {
+    id: string;
+    company_team_id: string;
+    title: string;
+    description: string;
+    date: string;
+    created_at: string;
+    updated_at: string;
+    time: AppointmentTimeRes;
+    lead: LeadRes[];
+    team: TeamRes | null;
+    address: AddressRes;
+    status: AppointmentStatus;
+    appointment_type: AppointmentType;
+    priority?: string;
+    estimated_duration?: string;
+    assigned_user_id?: string | null;
+}
 
 export type AppointmentSlot = {
     date: string;

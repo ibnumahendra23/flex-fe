@@ -8,18 +8,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExpenseStatus, ExpenseStatusEnum, ExpenseStatusMap } from "@/zustand/types/expenseT";
 import { useGetExpense, useGetExpenseAttachments, useUpdateExpense, useUploadExpenseAttachment } from "@/zustand/hooks/useExpense";
 
-import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Edit, Receipt, Download, FileText, ArrowLeft, Check } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ExpenseRes } from "@/zustand/types/expenseT";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
 import { ExpenseTypeIcon, getTypeLabel } from "@/components/expenses/ExpenseTypeIcon";
-import { formatEuro, formatIsoToDate, formatStringToDate } from "@/utils/format";
+import { formatDateToPayload, formatEuro, formatIsoToDate, formatStringToDate } from "@/utils/format";
 import { Badge } from "@/components/ui/badge";
-import AttachmentDropzone from "@/components/ui/drop-zone-beta/DropzoneBeta";
+import DropZoneBeta from "@/components/ui/drop-zone-beta/DropZoneBeta";
 import { useEffect, useState } from "react";
 import { ParamGlobal } from "@/zustand/types/apiT";
+import { appendIfExists } from "@/utils/dataTransform";
 
 const placeholderExpense: ExpenseRes = {
   id: "",
@@ -75,39 +75,38 @@ const ExpenseDetailPage = () => {
     // });
 
     const formData = new FormData();
-    formData.append("_method", "PATCH");
-    formData.append("status", newStatus);
+    appendIfExists(formData, "_method", "PATCH");
+    appendIfExists(formData, "status", newStatus);
 
     // company
     if (getExpenseZ.data?.result?.company) {
-      formData.append("company", getExpenseZ.data.result.company);
+      appendIfExists(formData, "company", getExpenseZ.data.result.company);
     }
 
     // description
     if (getExpenseZ.data?.result?.description) {
-      formData.append("description", getExpenseZ.data.result.description);
+      appendIfExists(formData, "description", getExpenseZ.data.result.description);
     }
 
     // type
     if (getExpenseZ.data?.result?.type) {
-      formData.append("type", getExpenseZ.data.result.type);
+      appendIfExists(formData, "type", getExpenseZ.data.result.type);
     }
 
     // due_date
     if (getExpenseZ.data?.result?.due_date) {
-      const formattedDate = formatStringToDate(getExpenseZ.data.result.due_date);
-      formData.append("due_date", format(formattedDate, 'yyyy-MM-dd'));
+      appendIfExists(formData, "due_date", formatDateToPayload(getExpenseZ.data.result.due_date));
     }
 
     // amount
     if (getExpenseZ.data?.result?.amount) {
-      formData.append("amount", String(getExpenseZ.data.result.amount));
+      appendIfExists(formData, "amount", String(getExpenseZ.data.result.amount));
     }
 
 
     // for (const [key, value] of Object.entries(getExpenseZ.data?.result || {})) {
     //   if (value !== undefined && value !== null && key !== "id") {
-    //     formData.append(key, String(value));
+    //     appendIfExists(formData,key, String(value));
     //   }
     // }
 
@@ -126,7 +125,7 @@ const ExpenseDetailPage = () => {
     if (!id) return;
 
     const formData = new FormData();
-    formData.append("file", file);
+    appendIfExists(formData, "file", file);
     uploadExpenseAttachmentZ.mutate({ id, formData }, {
       onSuccess: () => {
         getExpenseZ.refetch();
@@ -144,8 +143,8 @@ const ExpenseDetailPage = () => {
     const urls = files.filter((f) => typeof f === "string");
     const newFiles = files.filter((f) => f instanceof File);
 
-    urls.forEach((url: string) => formData.append("urls[]", url));
-    newFiles.forEach((file: File) => formData.append("attachments[]", file));
+    urls.forEach((url: string) => appendIfExists(formData, "urls[]", url));
+    newFiles.forEach((file: File) => appendIfExists(formData, "attachments[]", file));
 
     uploadExpenseAttachmentZ.mutate({ id, formData }, {
       onSuccess: () => {
@@ -394,7 +393,7 @@ const ExpenseDetailPage = () => {
                         <CardTitle className="text-lg">Bon toevoegen</CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                        <AttachmentDropzone name="attachments" defaultUrls={
+                        <DropZoneBeta name="attachments" defaultUrls={
                           methods.getValues("attachments") || []}
                         />
                         <Button variant="outline">

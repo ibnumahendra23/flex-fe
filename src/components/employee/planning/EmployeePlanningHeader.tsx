@@ -1,38 +1,25 @@
 import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
-import { SelectSearchAsyncCreatable, Option } from "@/components/ui/react-select/select-search-async-creatable";
+import { Option } from "@/components/ui/react-select/select-search-async-creatable";
 import { SelectSearchAsync } from "@/components/ui/react-select/select-search-async";
 import { getMyTeamsService } from "@/zustand/services/settingService";
 import { defaultParams } from "@/zustand/types/apiT";
 
 interface EmployeePlanningHeaderProps {
   onNewQuotation: () => void;
+  selectedTeam: Option | null;
+  setSelectedTeam: (team: Option | null) => void;
+  loadOptions: (inputValue: string) => Promise<Option[]>;
 }
 
 export const EmployeePlanningHeader: React.FC<EmployeePlanningHeaderProps> = ({
   onNewQuotation,
+  selectedTeam,
+  setSelectedTeam,
+  loadOptions
 }) => {
-  const [params, setParams] = useState(defaultParams);
-  const [defaultOptions, setDefaultOptions] = useState<Option[]>([]);
 
-  const loadOptions = async (inputValue: string) => {
-    const response = await getMyTeamsService({
-      ...params,
-      search: inputValue,
-    });
-
-    return response.result.data.map((item) => ({
-      value: item.id,
-      label: item.name
-    }));
-  };
-
-  // useEffect(() => {
-  //   if (open) {
-  //     loadOptions("").then(setDefaultOptions);
-  //   }
-  // }, [open]);
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -48,9 +35,12 @@ export const EmployeePlanningHeader: React.FC<EmployeePlanningHeaderProps> = ({
         <div className="w-full">
           <SelectSearchAsync
             loadOptions={loadOptions}
-            defaultOptions={defaultOptions}
+            defaultOptions={true}
+            value={selectedTeam as unknown as Option}
+            onChange={(val) => setSelectedTeam(val as Option)}
             placeholder="Selecteer team"
             className="w-[200px]"
+            isClearable={false}
           />
         </div>
         <Button onClick={onNewQuotation} className="w-full sm:w-auto">

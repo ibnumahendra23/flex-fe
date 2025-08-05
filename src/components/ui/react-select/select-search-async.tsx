@@ -1,6 +1,6 @@
 import "./style.css"
 import AsyncSelect, { AsyncProps } from "react-select/async";
-import { GroupBase, SingleValue, MultiValue } from 'react-select';
+import { GroupBase, SingleValue, MultiValue, OptionsOrGroups } from 'react-select';
 import { Path } from "react-hook-form";
 import { Label } from '../label';
 import { ActionMeta } from "react-select";
@@ -12,6 +12,7 @@ import {
     FieldValues,
     RegisterOptions,
 } from "react-hook-form";
+import { useEffect, useRef } from "react";
 
 export interface Option {
     readonly label: string;
@@ -30,6 +31,7 @@ interface SelectSearchAsyncProps<T extends FieldValues> extends Omit<AsyncProps<
     isLoading?: boolean;
     isDisabled?: boolean;
     onChange?: (newValue: SingleValue<Option> | MultiValue<Option>, actionMeta: ActionMeta<Option>) => void;
+    debounceTime?: number;
 }
 
 const SelectSearchAsync = <T extends FieldValues>({
@@ -39,8 +41,51 @@ const SelectSearchAsync = <T extends FieldValues>({
     isLoading = false,
     isDisabled = false,
     onChange,
+    loadOptions,
+    debounceTime = 500,
     ...props
 }: SelectSearchAsyncProps<T>) => {
+    const originalLoadOptions = useRef(loadOptions);
+    const timeoutRef = useRef<NodeJS.Timeout>();
+
+    useEffect(() => {
+        originalLoadOptions.current = loadOptions;
+    }, [loadOptions]);
+
+    const debouncedLoadOptions = (
+        inputValue: string,
+        callback: (options: OptionsOrGroups<Option, GroupBase<Option>>) => void
+    ) => {
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+        }
+
+        timeoutRef.current = setTimeout(async () => {
+            try {
+                if (originalLoadOptions.current) {
+                    const result = await originalLoadOptions.current(inputValue, callback);
+                    if (Array.isArray(result)) {
+                        callback(result as Option[]);
+                    } else if (result && typeof result === "object" && "options" in result) {
+                        const optionsOrGroups = result as unknown as { options: Option[] }[];
+                        const options: Option[] = optionsOrGroups.flatMap(group =>
+                            Array.isArray(group.options) ? group.options : []
+                        );
+                        callback(options);
+                    } else {
+                        callback([]);
+                    }
+                }
+
+            } catch (error) {
+                console.error("Failed to load options", error);
+                callback([]);
+            }
+
+        }, debounceTime);
+    };
+
+
     return (
         <div className='relative space-y-1'>
             {label && (
@@ -67,6 +112,7 @@ const SelectSearchAsync = <T extends FieldValues>({
                                     onChange(newValue as Option | null, actionMeta as ActionMeta<Option>);
                                 }
                             }}
+                            loadOptions={debouncedLoadOptions}
                             {...props}
                         />
                     )}
@@ -80,6 +126,7 @@ const SelectSearchAsync = <T extends FieldValues>({
                     className='text-sm'
                     styles={selectStyles}
                     onChange={onChange}
+                    loadOptions={debouncedLoadOptions}
                     {...props}
                 />
             )}

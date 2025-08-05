@@ -16,7 +16,7 @@ const defaultProjectTasks: ProjectTaskReq = {
   start_date: "",
   end_date: "",
   status: "open",
-  assign_to: [],
+  assign_to: "",
 }
 
 
@@ -41,17 +41,15 @@ export const ProjectOpenTasksCard: React.FC = () => {
     setIsTaskDialogOpen(true);
   }
 
-
   const projectTasks = getProjectTasksZ.data?.result?.data || []
 
-
   const handleStoreTask = async (data: ProjectTaskReq) => {
-    await createProjectTaskZ.mutateAsync({
+    const newData = {
       ...data,
-      assign_to: data.assign_to.map((user) =>
-        typeof user === "string" ? user : user.value
-      ),
-    });
+      assign_to: typeof data.assign_to === "string" ? data.assign_to : data.assign_to.value
+    }
+
+    await createProjectTaskZ.mutateAsync(newData);
   }
 
 
@@ -91,7 +89,7 @@ export const ProjectOpenTasksCard: React.FC = () => {
                   <div className="flex-1">
                     <div className="text-sm font-medium">{task.description}</div>
                     <div className="text-xs text-muted-foreground">
-                      {/* Voor: {task.createdFor} • Gemaakt door: {task.createdBy} */}
+                      {/* Voor: {task?.lead?.name} • Gemaakt door: {task.createdBy} */}
                     </div>
                     {task.end_date && (
                       <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">

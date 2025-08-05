@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DropZoneAlpha } from '@/components/ui/drop-zone-alpha/DropZoneAlpha';
 import { ProjectAttachmentType } from '@/zustand/types/projectT';
 import { AttachmentType } from '@/zustand/types/attachmentT';
+import { appendIfExists } from '@/utils/dataTransform';
 
 interface ProjectDocumentUploadDialogProps {
     open: boolean;
@@ -26,8 +27,8 @@ export const ProjectDocumentUploadDialog: React.FC<ProjectDocumentUploadDialogPr
 
     const onSubmit = (data: { documents: File[]; type: string }) => {
         const formData = new FormData();
-        data.documents.forEach((file) => formData.append('documents[]', file));
-        formData.append('type', defaultType);
+        data.documents.forEach((file) => appendIfExists(formData, 'documents[]', file));
+        appendIfExists(formData, 'type', defaultType);
 
         createProjectDocumentZ.mutate(formData, {
             onSuccess: () => {

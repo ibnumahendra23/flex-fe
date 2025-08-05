@@ -3,9 +3,10 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 // import { ProjectStatusBadge } from "../ProjectStatusBadge";
 import { Edit } from "lucide-react";
-import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { formatEuro } from "@/utils/format";
 import { ProjectOverviewRes, ProjectSummaryRes } from "@/zustand/types/projectT";
 import ProjectStatusBadge from "../ProjectStatusBadge";
+import { AddressJSX } from "@/components/ui/address";
 
 interface ProjectHeaderProps {
   onAddTask?: () => void;
@@ -22,10 +23,7 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({ projectOverview, p
             {projectOverview.name}
             <ProjectStatusBadge status={projectOverview.status} />
           </h1>
-          <p className="text-muted-foreground mt-1">
-            {projectOverview.address.city} • Start: {projectOverview.start_date && formatIsoToDate(projectOverview.start_date)}
-            {projectOverview.end_date && ` • Eind: ${formatIsoToDate(projectOverview.end_date)}`}
-          </p>
+          <AddressJSX address={projectOverview.address} />
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm">

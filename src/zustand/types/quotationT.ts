@@ -50,7 +50,8 @@ export type QuotationItemReq = {
     vat_amount: string;
     total: number;
     product_id?: string;
-    product_title: string;
+    product_title?: string;
+    quote_id?: string;
 };
 
 
@@ -64,6 +65,7 @@ export type QuotationItemRes = {
     vat_amount: number;
     total: number;
     product_id?: string;
+    quote_id?: string;
     product?: ProductRes;
     created_at: string;
     updated_at: string;

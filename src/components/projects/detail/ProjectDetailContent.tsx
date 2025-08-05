@@ -20,18 +20,20 @@ const defaultProjectOverview: ProjectOverviewRes = {
   total_document_quote: 0,
   total_document_agreement: 0,
   total_document_invoice: 0,
-  created_at: "",
-  updated_at: "",
   address: {
     street: "",
     postal_code: "",
     house_number: "",
     house_number_addition: undefined,
     city: "",
-    province: ""
+    province: "",
+    created_at: "",
+    updated_at: ""
   },
   project_leads: [],
-  end_date: ""
+  end_date: "",
+  created_at: "",
+  updated_at: ""
 }
 
 const defaultProjectSummary: ProjectSummaryRes = {

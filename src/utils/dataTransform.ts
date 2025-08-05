@@ -53,13 +53,13 @@ export const objectToFormData = (obj: Record<string, unknown>, form: FormData = 
                 objectToFormData(value as Record<string, unknown>, form, formKey);
             }
         } else if (value !== undefined && value !== null) {
-            form.append(formKey, String(value));
+            appendIfExists(form, formKey, String(value));
         }
     }
     return form;
 };
 
-export const appendIfExists = (formData: FormData, key: string, value: string | number | undefined) => {
+export const appendIfExists = (formData: FormData, key: string, value: string | number | undefined | File) => {
     if (value !== undefined && value !== null && value !== '') {
         formData.append(key, String(value));
     }
@@ -68,9 +68,9 @@ export const appendIfExists = (formData: FormData, key: string, value: string | 
 export const appendLeads = (formData: FormData, leads: (string | { value: string; label: string })[]) => {
     leads.forEach(lead => {
         if (typeof lead === "string") {
-            formData.append("leads[]", lead);
+            appendIfExists(formData, "leads[]", lead);
         } else if (lead && typeof lead.value === "string") {
-            formData.append("leads[]", lead.value);
+            appendIfExists(formData, "leads[]", lead.value);
         }
     });
 }
@@ -78,9 +78,9 @@ export const appendLeads = (formData: FormData, leads: (string | { value: string
 export const appendQuotes = (formData: FormData, quotes: (string | { value: string; label: string })[]) => {
     quotes.forEach(quote => {
         if (typeof quote === "string") {
-            formData.append("quotes[]", quote);
+            appendIfExists(formData, "quotes[]", quote);
         } else if (quote && typeof quote.value === "string") {
-            formData.append("quotes[]", quote.value);
+            appendIfExists(formData, "quotes[]", quote.value);
         }
     });
 }
@@ -88,9 +88,9 @@ export const appendQuotes = (formData: FormData, quotes: (string | { value: stri
 export const appendInvoices = (formData: FormData, invoices: (string | { value: string; label: string })[]) => {
     invoices.forEach(invoice => {
         if (typeof invoice === "string") {
-            formData.append("invoices[]", invoice);
+            appendIfExists(formData, "invoices[]", invoice);
         } else if (invoice && typeof invoice.value === "string") {
-            formData.append("invoices[]", invoice.value);
+            appendIfExists(formData, "invoices[]", invoice.value);
         }
     });
 }
@@ -98,9 +98,9 @@ export const appendInvoices = (formData: FormData, invoices: (string | { value: 
 export const appendAgreements = (formData: FormData, agreements: (string | { value: string; label: string })[]) => {
     agreements.forEach(agreement => {
         if (typeof agreement === "string") {
-            formData.append("agreements[]", agreement);
+            appendIfExists(formData, "agreements[]", agreement);
         } else if (agreement && typeof agreement.value === "string") {
-            formData.append("agreements[]", agreement.value);
+            appendIfExists(formData, "agreements[]", agreement.value);
         }
     });
 }
@@ -108,22 +108,22 @@ export const appendAgreements = (formData: FormData, agreements: (string | { val
 export const appendStaffs = (formData: FormData, staffs: (string | { value: string; label: string })[]) => {
     staffs.forEach(staff => {
         if (typeof staff === "string") {
-            formData.append("staffs[]", staff);
+            appendIfExists(formData, "staffs[]", staff);
         } else if (staff && typeof staff.value === "string") {
-            formData.append("staffs[]", staff.value);
+            appendIfExists(formData, "staffs[]", staff.value);
         }
     });
 };
 
 export const appendAddress = (formData: FormData, address: AddressReq) => {
-    formData.append("address[street]", address.street || "");
-    formData.append("address[postal_code]", typeof address.postal_code === "object"
+    appendIfExists(formData, "address[street]", address.street || "");
+    appendIfExists(formData, "address[postal_code]", typeof address.postal_code === "object"
         ? address.postal_code.value
         : address.postal_code || "");
-    formData.append("address[house_number]", address.house_number || "");
-    formData.append("address[house_number_addition]", address.house_number_addition || "");
-    formData.append("address[city]", address.city || "");
-    formData.append("address[province]", address.province || "");
+    appendIfExists(formData, "address[house_number]", address.house_number || "");
+    appendIfExists(formData, "address[house_number_addition]", address.house_number_addition || "");
+    appendIfExists(formData, "address[city]", address.city || "");
+    appendIfExists(formData, "address[province]", address.province || "");
 };
 
 export const appendItems = (
@@ -135,7 +135,7 @@ export const appendItems = (
         appendIfExists(formData, `items[${idx}][unit_price]`, formatNormalizeCurrency(item.unit_price));
         appendIfExists(formData, `items[${idx}][vat_amount]`, formatNormalizeCurrency(item.vat_amount) ?? 0);
         appendIfExists(formData, `items[${idx}][total]`, formatNormalizeCurrency(item.total));
-
+        appendIfExists(formData, `items[${idx}][quote_id]`, item.quote_id);
         appendIfExists(formData, `items[${idx}][product_id]`, item.product_id);
         appendIfExists(formData, `items[${idx}][title]`, item.title);
         appendIfExists(formData, `items[${idx}][description]`, item.description);
@@ -154,16 +154,16 @@ export const appendAttachments = (formData: FormData, attachments: File[] | Work
 
     attachments.forEach(file => {
         if (file instanceof File) {
-            formData.append("attachments[]", file);
+            appendIfExists(formData, "attachments[]", file);
         } else if (typeof file === "object" && file !== null && 'url' in file) {
-            formData.append("urls[]", file.url || "");
+            appendIfExists(formData, "urls[]", file.url || "");
         }
     });
 }
 
 export const appendExclusions = (formData: FormData, exclusions: { description: string }[]) => {
     exclusions?.forEach(exclusion => {
-        formData.append("exclusions[]", exclusion.description);
+        appendIfExists(formData, "exclusions[]", exclusion.description);
     });
 }
 

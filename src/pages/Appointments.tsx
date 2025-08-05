@@ -1,7 +1,6 @@
 // Appointments.tsx
 
 import { Layout } from "@/components/layout/Layout";
-import { Appointment, WorkEnvironment } from "@/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppointmentsHeader } from "@/components/appointments/components/AppointmentsHeader";
 import { AppointmentsTabs } from "@/components/appointments/components/AppointmentsTabs";
@@ -67,9 +66,6 @@ const Appointments = () => {
   >>({
     // team1: ["2025-07-29", "2025-07-28"],
   });
-
-
-  console.log(scheduleSettings);
 
 
   const getTeamsZ = useGetMyTeams(teamsParams);
