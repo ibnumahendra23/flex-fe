@@ -9,8 +9,8 @@ import {
     AppointmentTeamRes,
     AssignedAppointmentRes,
     UnclassifiedAppointmentRes,
-    AppointmentNoteReq,
-    AppointmentNoteRes
+    AppointmentNoteRes,
+    AppointmentRawSlot
 } from "../types/appointmentT";
 import {
     createAppointmentService,
@@ -27,6 +27,7 @@ import {
     getAppointmentService,
     getAppointmentNotesService,
     createAppointmentNoteService,
+    getAppointmentsService,
 } from "../services/appointmentService";
 import { useNavigate } from "react-router-dom";
 
@@ -52,6 +53,20 @@ export const useGetAppointmentsTeam = (id: string, params: ParamGlobal) => {
     });
 };
 
+export const useGetAppointmentsSales = (params: ParamGlobal) => {
+    return useQuery<ApiSuccess<AppointmentRawSlot[]>, ApiError>({
+        queryKey: ['appointment', params],
+        queryFn: () => getAppointmentsService(params),
+    });
+};
+
+export const useGetAppointmentsExecutive = (params: ParamGlobal) => {
+    return useQuery<ApiSuccess<AppointmentRawSlot[]>, ApiError>({
+        queryKey: ['appointment', params],
+        queryFn: () => getAppointmentsService(params),
+    });
+};
+
 export const useGetAppointment = (id: string) => {
     return useQuery<ApiSuccess<AppointmentRes>, ApiError>({
         queryKey: ['appointment', id],
@@ -60,13 +75,6 @@ export const useGetAppointment = (id: string) => {
     });
 };
 
-// export const useGetAppointmentTeam = (id: string, params: ParamGlobal) => {
-//     return useQuery<ApiSuccessPaginated<AppointmentRes>, ApiError>({
-//         queryKey: ['appointment', id],
-//         queryFn: () => getAppointmentService(id, params),
-//         enabled: !!id,
-//     });
-// };
 
 export const useCreateAppointment = () => {
     const queryClient = useQueryClient();

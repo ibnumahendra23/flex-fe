@@ -4,14 +4,10 @@ import { AppointmentActions } from "./AppointmentActions";
 import { TeamRes } from "@/zustand/types/teamT";
 
 interface AppointmentsHeaderProps {
-  onNewAppointment: () => void;
-  onSettingsOpen: () => void;
   teams: TeamRes[];
 }
 
 export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
-  onNewAppointment,
-  onSettingsOpen,
   teams,
 }) => {
   return (
@@ -23,8 +19,6 @@ export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
         </p>
       </div>
       <AppointmentActions
-        onNewAppointment={onNewAppointment}
-        onSettingsOpen={onSettingsOpen}
         teams={teams}
       />
     </div>

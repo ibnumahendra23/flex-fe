@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LeadInfoCard } from "../LeadInfoCard";
-import { AppointmentNoteReq, AppointmentRes } from "@/zustand/types/appointmentT";
+import { AppointmentNoteReq, AppointmentRes, AppointmentStatus, appointmentStatusMap } from "@/zustand/types/appointmentT";
 import { LeadRes } from "@/zustand/types/leadT";
 import { formatIsoToDate } from "@/utils/format";
 import AppointmentStatusBadge from "@/components/appointments/components/AppointmentStatusBadge";
@@ -9,19 +9,22 @@ import { FormProvider, useForm } from "react-hook-form";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { useState } from "react";
 import { appendIfExists } from "@/utils/dataTransform";
+import { CheckCircleIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface EmployeePlanningDetailDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     appointment: AppointmentRes | null;
+    handleOpenModalStatus: (status: AppointmentStatus) => void;
 }
 
 export function EmployeePlanningDetailDialog({
     open,
     onOpenChange,
     appointment,
+    handleOpenModalStatus
 }: EmployeePlanningDetailDialogProps) {
-    // It should return the JSX for the dialog.
     const appointmentId = appointment?.id || "";
     const methods = useForm<AppointmentNoteReq>();
 
@@ -40,17 +43,36 @@ export function EmployeePlanningDetailDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-4xl overflow-y-auto max-h-[90vh]">
                 <DialogHeader>
-                    <DialogTitle className="text-xl font-bold">
-                        <div className="flex items-center gap-2">
-                            {appointment?.title}
-                            <AppointmentStatusBadge
-                                status={appointment?.status}
-                            />
+                    <div className="flex justify-between gap-2">
+                        <div className="flex flex-col">
+                            <DialogTitle>
+                                <div className="flex items-center gap-2">
+                                    <span className="font-semibold text-xl">
+                                        {appointment?.title}
+                                    </span>
+                                    <AppointmentStatusBadge
+                                        status={appointment?.status}
+                                    />
+                                </div>
+                            </DialogTitle>
+                            <p className="text-gray-600 mt-1">
+                                {appointment && formatIsoToDate(appointment.date)} • {appointment?.time.start_time} - {appointment?.time.end_time}
+                            </p>
                         </div>
-                    </DialogTitle>
-                    <p className="text-gray-600 mt-1">
-                        {appointment && formatIsoToDate(appointment.date)} • {appointment?.time.start_time} - {appointment?.time.end_time}
-                    </p>
+                        {appointment?.status === Object.keys(appointmentStatusMap)[0] && (
+                            <div className="flex items-center gap-2">
+                                <Button onClick={() => handleOpenModalStatus('completed')}>
+                                    <CheckCircleIcon className="h-4 w-4 mr-2" />
+                                    Compleet
+                                </Button>
+
+                                <Button onClick={() => handleOpenModalStatus('canceled')} variant="destructive">
+                                    <CheckCircleIcon className="h-4 w-4 mr-2" />
+                                    Annuleren
+                                </Button>
+                            </div>
+                        )}
+                    </div>
                 </DialogHeader>
 
                 <FormProvider {...methods}>

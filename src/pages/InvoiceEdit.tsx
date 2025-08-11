@@ -26,7 +26,7 @@ import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { formatDateToPayload } from "@/utils/format";
 
 const defaultInvoiceData: InvoiceReq = {
-  leads: [],
+  leads: "",
   description: "",
   notes: "",
   payment_date: "",
@@ -66,9 +66,10 @@ const appendInvoice = (data: InvoiceReq, isUpdate: boolean): FormData => {
   appendIfExists(formData, "payment_date", formatDateToPayload(data.payment_date));
   appendIfExists(formData, "expiration_date", formatDateToPayload(data.expiration_date));
   appendIfExists(formData, "status", data.status);
+  appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 
   appendAddress(formData, data.address);
-  appendLeads(formData, data.leads);
+  // appendLeads(formData, data.leads);
   appendAttachments(formData, data.attachments);
   appendItems(formData, data);
 
@@ -136,9 +137,7 @@ const InvoiceEdit = () => {
       const data = getInvoiceZ.data.result;
       methods.reset({
         ...data,
-        leads: data.leads.map((lead) =>
-          typeof lead === "string" ? lead : { value: lead.id, label: lead.name }
-        ),
+        leads: data.leads[0] ? { value: data.leads[0].id, label: data.leads[0].name } : "",
         address: {
           ...data.address,
           postal_code: typeof data.address.postal_code === "string"

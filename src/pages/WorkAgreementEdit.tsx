@@ -27,7 +27,7 @@ import { useGetQuotation, useGetQuotations } from "@/zustand/hooks/useQuotation"
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 
 const defaultWorkAgreement: WorkAgreementReq = {
-  leads: [],
+  leads: "",
   description: "",
   status: Object.keys(WorkAgreementStatusMap)[0] as keyof typeof WorkAgreementStatusMap,
   subtotal: 0,
@@ -71,8 +71,9 @@ const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean): FormData
   appendIfExists(formData, "start_date", formatDateToPayload(data.start_date));
   appendIfExists(formData, "status", data.status || "concept");
   appendIfExists(formData, "general_term_conditions", data.general_term_conditions);
+  appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 
-  appendLeads(formData, data.leads);
+  // appendLeads(formData, data.leads);
   appendQuotes(formData, data.quotes);
   appendAddress(formData, data.address);
   appendAttachments(formData, data.attachments);
@@ -126,7 +127,7 @@ const WorkAgreementEdit = () => {
       const data = getWorkAgreementZ.data.result;
       methods.reset({
         ...data,
-        leads: data.leads.map((lead) => ({ value: lead.id, label: lead.name })),
+        leads: data.leads[0] ? { value: data.leads[0].id, label: data.leads[0].name } : "",
         quotes: data.quotes.map((q) => q.id),
         warranty: Number(data.warranty ?? 0),
         subtotal: Number(data.subtotal),
@@ -193,7 +194,12 @@ const WorkAgreementEdit = () => {
 
       const mergedItems = [...filteredItems, ...formattedItems];
 
-      methods.setValue("items", mergedItems);
+      if (id) {
+        methods.setValue("items", mergedItems);
+      } else {
+        methods.setValue("items", formattedItems);
+      }
+
     }
   }, [getQuotationZ.isSuccess, getQuotationZ.data]);
   return (

@@ -35,17 +35,17 @@ function Calendar({
         cell: "w-9 h-9 text-center text-sm relative",
         day: cn(
           buttonVariants({ variant: "ghost" }),
-          "w-9 h-9 p-0 font-normal aria-selected:opacity-100 rounded-md"
+          "w-9 h-9 p-0 font-normal aria-selected:opacity-100"
         ),
         day_selected:
-          "bg-primary text-white hover:bg-primary/90 focus:bg-primary/90",
+          "bg-primary text-white hover:bg-primary/90 hover:!text-white hover:!rounded-md focus:bg-primary/90",
         day_today: "border border-primary text-primary",
         day_outside:
           "text-muted-foreground opacity-50",
         day_disabled: "text-muted-foreground opacity-50 line-through",
-        day_range_start: "bg-primary text-white rounded-l-md",
-        day_range_end: "bg-primary text-white rounded-r-md",
-        day_range_middle: "bg-primary/10 text-primary",
+        day_range_start: "bg-primary text-white !rounded-l-md",
+        day_range_end: "bg-primary text-white !rounded-r-md",
+        day_range_middle: "bg-primary/10 !text-primary !rounded-none",
         day_hidden: "invisible",
         ...classNames,
       }}

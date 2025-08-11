@@ -5,18 +5,26 @@ import { LeadRes } from "@/zustand/types/leadT";
 import { getLeadsService } from "@/zustand/services/leadService";
 import { useFormContext } from "react-hook-form";
 import { QuotationReq } from "@/zustand/types/quotationT";
+import PostalCode from "@/components/ui/postal-code";
+import { AddressRes } from "@/zustand/types/addressT";
 
 interface CustomerCardProps {
   disabled?: boolean;
   isCard?: boolean;
+  className?: string;
 }
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
   disabled = false,
   isCard = true,
+  className = "",
 }) => {
   const {
     control,
+    register,
+    setValue,
+    watch,
+    reset,
     formState: { errors },
   } = useFormContext<QuotationReq>();
 
@@ -38,18 +46,22 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
     return response.result.data.map((lead: LeadRes) => ({
       label: `${lead.name} (${lead.email})`,
       value: lead.id,
+      name: lead.name,
+      email: lead.email,
+      phone: lead.phone,
+      address: lead.address,
     }));
   };
 
   return isCard ? (
-    <Card>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Klant</CardTitle>
         <CardDescription>Selecteer meerdere klanten</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <SelectSearchAsyncCreatable
-          isMulti
+          // isMulti
           label="Klant"
           isClearable
           defaultOptions={defaultOptions}
@@ -63,12 +75,35 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             },
             errors
           }}
+          onChange={(value) => {
+            const address: AddressRes = value?.address as AddressRes;
+            reset((prev) => ({
+              ...prev,
+              address: {
+                ...address,
+                postal_code: typeof address.postal_code === "string"
+                  ? {
+                    label: address.postal_code,
+                    value: address.postal_code,
+                  }
+                  : address.postal_code,
+              },
+            }));
+          }}
+        />
+        <PostalCode
+          register={register}
+          fieldPrefix="address"
+          errors={errors}
+          control={control}
+          watch={watch}
+          setValue={setValue}
         />
       </CardContent>
     </Card>
   ) : (
     <SelectSearchAsyncCreatable
-      isMulti
+      // isMulti
       label="Klant"
       isClearable
       defaultOptions={defaultOptions}
@@ -81,6 +116,22 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
           required: "Selecteer ten minste één klant",
         },
         errors
+      }}
+      onChange={(value) => {
+        const address = value?.address;
+
+        reset((prev) => ({
+          ...prev,
+          address: {
+            ...address,
+            postal_code: typeof address.postal_code === "string"
+              ? {
+                label: address.postal_code,
+                value: address.postal_code,
+              }
+              : address.postal_code,
+          },
+        }));
       }}
     />
   );

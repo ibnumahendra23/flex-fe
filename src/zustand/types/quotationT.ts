@@ -4,7 +4,7 @@ import { ProductRes } from "./productT";
 
 export type QuotationReq = {
     id?: string;
-    leads: string[] | { value: string; label: string }[];
+    leads: string | { value: string; label: string };
     title: string;
     description: string;
     notes: string;

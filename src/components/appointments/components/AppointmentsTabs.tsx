@@ -6,60 +6,50 @@ import { DailyTeamAppointments } from "../DailyTeamAppointments";
 import { Appointment, TeamDetails, WorkEnvironment } from "@/types";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
-import { AppointmentRes } from "@/zustand/types/appointmentT";
+import { useNavigate } from "react-router-dom";
+import { AppointmentParams, AppointmentRawSlot, AppointmentRes } from "@/zustand/types/appointmentT";
 import { TeamRes } from "@/zustand/types/teamT";
 import { AgendaSettingRes } from "@/zustand/types/agendaT";
-import { useNavigate } from "react-router-dom";
 
 interface AppointmentsTabsProps {
   activeTab: string;
   setActiveTab: (value: string) => void;
-  selectedDate: string;
-  appointments: AppointmentRes[];
   teams: TeamRes[];
-  environments: WorkEnvironment[];
+  appointmentsSales: AppointmentRawSlot[];
+  appointmentsExecutive: AppointmentRawSlot[];
   scheduleSettings: AgendaSettingRes[];
   unavailableDates: Record<string, string[]>;
-  onDateSelect: (date: string) => void;
-  onTeamUpdate: (team: TeamRes) => void;
-  onUnavailableDateAdd: (teamId: string, date: string) => void;
-  onUnavailableDateRemove: (teamId: string, date: string) => void;
-  onAppointmentAssign?: (appointmentId: string, teamId: string) => void;
+  handlePreviousDays: () => void;
+  handleNextDays: () => void;
+  handleDateSelect: (date: [Date | null, Date | null]) => void;
+  selectedDate: [Date | null, Date | null];
+  dateOffset: number;
+  handleTeamNameEdit: (team: TeamRes) => void;
+  isMobile: boolean;
+  dates: string[];
+  appointmentsParams: AppointmentParams;
+  handleSearch: (value: string) => void;
+  onDateClick: (date: string) => void;
 }
 
 export const AppointmentsTabs: React.FC<AppointmentsTabsProps> = ({
   selectedDate,
-  appointments,
+  appointmentsSales,
+  appointmentsExecutive,
   teams,
-  environments,
   scheduleSettings,
   unavailableDates,
-  onTeamUpdate,
-  onUnavailableDateAdd,
-  onUnavailableDateRemove,
-  onDateSelect,
-  onAppointmentAssign,
+  handlePreviousDays,
+  handleNextDays,
+  handleDateSelect,
+  dateOffset,
+  handleTeamNameEdit,
+  isMobile,
+  dates,
+  appointmentsParams,
+  handleSearch,
+  onDateClick
 }) => {
-  const navigate = useNavigate();
-  const [showDailyView, setShowDailyView] = useState(false);
-  const [showTeamDailyView, setShowTeamDailyView] = useState(false);
-
-  const handleDateClick = (date: string) => {
-    // onDateSelect(date);
-    // setShowTeamDailyView(true);
-    navigate(`/appointments/${date}`);
-  };
-
-  const handleBackToOverview = () => {
-    setShowDailyView(false);
-    setShowTeamDailyView(false);
-  };
-
-  const handleAppointmentAssign = (appointmentId: string, teamId: string) => {
-    if (onAppointmentAssign) {
-      onAppointmentAssign(appointmentId, teamId);
-    }
-  };
 
   // if (showTeamDailyView) {
   //   return (
@@ -99,16 +89,22 @@ export const AppointmentsTabs: React.FC<AppointmentsTabsProps> = ({
   return (
     <div className="space-y-6">
       <TeamAvailabilityOverview
-        startDate={selectedDate}
-        appointments={appointments}
+        selectedDate={selectedDate}
+        appointmentsSales={appointmentsSales}
+        appointmentsExecutive={appointmentsExecutive}
         teams={teams}
-        environments={environments}
         scheduleSettings={scheduleSettings}
         unavailableDates={unavailableDates}
-        onTeamUpdate={onTeamUpdate}
-        onUnavailableDateAdd={onUnavailableDateAdd}
-        onUnavailableDateRemove={onUnavailableDateRemove}
-        onDateClick={handleDateClick}
+        handlePreviousDays={handlePreviousDays}
+        handleNextDays={handleNextDays}
+        handleDateSelect={handleDateSelect}
+        dateOffset={dateOffset}
+        handleTeamNameEdit={handleTeamNameEdit}
+        isMobile={isMobile}
+        dates={dates}
+        appointmentsParams={appointmentsParams}
+        handleSearch={handleSearch}
+        onDateClick={onDateClick}
       />
     </div>
   );

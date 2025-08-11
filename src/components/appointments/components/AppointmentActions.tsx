@@ -20,13 +20,11 @@ import { formatDateToPayload } from "@/utils/format";
 
 
 interface AppointmentActionsProps {
-  onNewAppointment: () => void;
-  onSettingsOpen: () => void;
   teams: TeamRes[];
 }
 
 const defaultAppointmentData: AppointmentReq = {
-  leads: [],
+  leads: "",
   dates: [
     {
       date: "",
@@ -60,6 +58,7 @@ export const AppointmentActions: React.FC<AppointmentActionsProps> = ({
     defaultValues: defaultAppointmentData,
   });
 
+
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   const onSubmit = async (data: AppointmentReq) => {
@@ -69,8 +68,9 @@ export const AppointmentActions: React.FC<AppointmentActionsProps> = ({
     appendIfExists(formData, "description", data.description);
     appendIfExists(formData, "status", data.status);
     appendIfExists(formData, "appointment_type", data.appointment_type);
+    appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
+    // appendLeads(formData, data.leads);
 
-    appendLeads(formData, data.leads);
     appendAddress(formData, data.address);
 
     data.dates.forEach((date, index) => {

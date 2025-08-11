@@ -17,7 +17,7 @@ export type AppointmentParams = {
 }
 
 export type AppointmentReq = {
-    leads: string[] | { value: string; label: string }[];
+    leads: string | { value: string; label: string };
     dates: {
         date: string;
         time?: string;
@@ -35,35 +35,26 @@ export type AppointmentReq = {
 };
 
 export type AppointmentRes = {
-    // id: string;
-    // company_team_id?: string | null;
-    // title: string;
-    // description: string;
-    // date: string;
-    // created_at: string;
-    // updated_at: string;
-    // time: AppointmentTimeRes;
-    // lead: LeadRes[];
-    // team: TeamRes | null;
-    // address: AddressRes;
-    // status: AppointmentStatus;
-    // appointment_type: AppointmentType;
-    // priority?: string;
-    // estimated_duration?: string;
-    // assigned_user_id?: string | null;
     id: string;
-    title: string;
-    description: string;
-    date: string;
-    status: AppointmentStatus;
-    appointment_type: AppointmentType;
-    lead: LeadRes[];
-    team: TeamRes | null;
-    address: AddressRes;
-    time: AppointmentTimeRes;
-    priority?: string;
-    estimated_duration?: string;
-    assigned_user_id?: string | null;
+    team_id: string;
+    team_name: string;
+    team_color: string;
+    slot_date: {
+        date: string;
+        slot_times: {
+            time: AppointmentTimeRes;
+            appointments: {
+                id: string;
+                title: string;
+                description: string;
+                status: AppointmentStatus;
+                appointment_type: AppointmentType;
+                created_at: string;
+                updated_at: string;
+                address: AddressRes | null;
+            }
+        }[];
+    }[];
     created_at: string;
     updated_at: string;
 };
@@ -267,3 +258,38 @@ export type AppointmentScheduleSettingsRes = {
     installationEveningSlots: number;
     defaultJobDuration: string;
 };
+
+export interface AppointmentBySlot {
+    team_id: string;
+    date: string;
+    start_hour: number;
+    end_hour: number;
+    start_time: string;
+    end_time: string;
+    appointments: AppointmentSlotRes[];
+}
+
+export interface AppointmentSlotRes {
+    id: string;
+    title: string;
+    description: string;
+    status: AppointmentStatus;
+    appointment_type: AppointmentType;
+    created_at: string;
+    updated_at: string;
+    address: AddressRes | null;
+}
+
+export interface AppointmentRawSlot {
+    team_id: string;
+    slot_date: {
+        date: string;
+        slot_times: {
+            time: {
+                start_time: string; // "03:00:00"
+                end_time: string;   // "04:00:00"
+            };
+            appointments: AppointmentSlotRes[];
+        }[];
+    }[];
+}

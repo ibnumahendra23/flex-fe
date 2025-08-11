@@ -59,12 +59,19 @@ export const objectToFormData = (obj: Record<string, unknown>, form: FormData = 
     return form;
 };
 
-export const appendIfExists = (formData: FormData, key: string, value: string | number | undefined | File) => {
+export const appendIfExists = (
+    formData: FormData,
+    key: string,
+    value: string | number | undefined | File | null
+) => {
     if (value !== undefined && value !== null && value !== '') {
-        formData.append(key, String(value));
+        if (value instanceof File) {
+            formData.append(key, value);
+        } else {
+            formData.append(key, String(value));
+        }
     }
 };
-
 export const appendLeads = (formData: FormData, leads: (string | { value: string; label: string })[]) => {
     leads.forEach(lead => {
         if (typeof lead === "string") {

@@ -1,4 +1,3 @@
-import React from "react";
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -9,29 +8,40 @@ import {
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { AvailabilityCellProps } from "../types";
-import { appointmentStatusMap } from "@/zustand/types/appointmentT";
+import { AppointmentBySlot, appointmentStatusMap } from "@/zustand/types/appointmentT";
+import { TeamRes } from "@/zustand/types/teamT";
+
+interface AvailabilityCellProps {
+  date: string;
+  team: TeamRes;
+  timeSlot: {
+    label: string;
+    start: number;
+    end: number;
+  };
+  mappedAppointments: AppointmentBySlot[];
+
+  maxSlots: number;
+  searchLocation?: string;
+  isMobile?: boolean;
+}
 
 export const AvailabilityCell = ({
   date,
   team,
   timeSlot,
-  appointments,
+  mappedAppointments,
   maxSlots,
   searchLocation,
   isMobile,
 }: AvailabilityCellProps) => {
-  const dateAppointments = appointments.filter((app) =>
-    app.dates.some((d) => {
-      const slotHour = parseInt(d.time.split(":")[0]);
-      return (
-        d.team_id === team.id &&
-        new Date(d.date).toISOString().split("T")[0] === date &&
-        slotHour >= timeSlot.start &&
-        slotHour < timeSlot.end
-      );
-    })
-  );
+  const dateAppointments = mappedAppointments.find(
+    (item) =>
+      item.team_id === team.id &&
+      item.date === date &&
+      item.start_hour === timeSlot.start &&
+      item.end_hour === timeSlot.end
+  )?.appointments ?? [];
 
   const count = dateAppointments.length;
   const available = maxSlots - count;
@@ -84,35 +94,62 @@ export const AvailabilityCell = ({
 
           {dateAppointments.length > 0 ? (
             <div className="space-y-2">
-              {dateAppointments.map((app, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-sm border-l-2 border-primary pl-2">
-                  <div className="flex-1 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium">{app.title}</p>
-                      <Badge variant="secondary" className="text-xs">
-                        {appointmentStatusMap[app.status]?.label ?? app.status}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      <span>
-                        {app.dates.map((d) => d.time).join(", ")}
-                      </span>
-                    </div>
-                    {app.address?.street && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="h-3 w-3" />
-                        <span>{app.address.street}</span>
+              {dateAppointments.map((app, idx) => {
+                // Cari slot_time dari mappedAppointments (pakai parent data yang sudah kamu mapping sebelumnya)
+                const slot = mappedAppointments
+                  .find(item =>
+                    item.team_id === team.id &&
+                    item.date === date &&
+                    item.start_hour === timeSlot.start &&
+                    item.end_hour === timeSlot.end
+                  );
+
+                return (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2 text-sm border-l-2 border-primary pl-2"
+                  >
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium">{app.title}</p>
+                        <Badge variant="secondary" className="text-xs">
+                          {appointmentStatusMap[app.status]?.label ?? app.status}
+                        </Badge>
                       </div>
-                    )}
-                    {app.description && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                        {app.description}
-                      </p>
-                    )}
+
+                      {/* ⏰ Waktu */}
+                      {slot && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          <span>
+                            {slot.start_time} - {slot.end_time} {isMobile ? "u" : ""}
+                          </span>
+                        </div>
+                      )}
+
+                      {/* 📍 Lokasi */}
+                      {app.address?.street && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <MapPin className="h-3 w-3" />
+                          <span>{app.address.street}</span>
+                        </div>
+                      )}
+
+                      {/* 📝 Deskripsi */}
+                      {app.description && (
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                          {app.description}
+                        </p>
+                      )}
+
+                      {/* 👥 Team */}
+                      <div className="text-xs text-muted-foreground">
+                        Team: <span className="font-medium">{team.name}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">

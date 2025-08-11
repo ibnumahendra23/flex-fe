@@ -14,7 +14,8 @@ import {
     UnclassifiedAppointmentRes,
     AppointmentTeamRes,
     AppointmentNoteReq,
-    AppointmentNoteRes
+    AppointmentNoteRes,
+    AppointmentRawSlot
 } from "../types/appointmentT";
 
 export const getAssignedAppointmentsService = async (params: AppointmentParams): Promise<ApiSuccessPaginated<AssignedAppointmentRes>> => {
@@ -34,6 +35,12 @@ export const getAppointmentsTeamService = async (id: string, params: ParamGlobal
     if (!data.success) throw data;
     return data;
 };
+
+export const getAppointmentsService = async (params: ParamGlobal): Promise<ApiSuccess<AppointmentRawSlot[]>> => {
+    const { data } = await mainApi.get(`/appointments`, { params });
+    if (!data.success) throw data;
+    return data;
+}
 
 export const getAppointmentService = async (id: string): Promise<ApiSuccess<AppointmentRes>> => {
     const { data } = await mainApi.get(`/appointments/${id}`);

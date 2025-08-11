@@ -154,7 +154,30 @@ export type ProjectTaskReq = {
 
 export type ProjectTaskRes = {
     id: string;
-    assign_to: string | { value: string; label: string };
+    assign_to: {
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    };
+    created_by: {
+        avatar_public_id: string | null;
+        avatar_url: string | null;
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        email_verification_code: string | null;
+        email_verification_code_expires_at: string | null;
+        email_verified_at: string;
+        global_role_id: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    }
     lead: LeadRes;
     description: string;
     start_date: string;
@@ -179,10 +202,32 @@ export type ProjectNoteReq = {
 export type ProjectNoteRes = {
     id: string;
     notes: string;
-    assign_to: string | { value: string; label: string };
+    assign_to: {
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    }
     lead: LeadRes;
     created_at: string;
-    created_by: string;
+    created_by: {
+        avatar_public_id: string | null;
+        avatar_url: string | null;
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        email_verification_code: string | null;
+        email_verification_code_expires_at: string | null;
+        email_verified_at: string;
+        global_role_id: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    }
     updated_at: string;
 };
 

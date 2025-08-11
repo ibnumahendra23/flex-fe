@@ -11,8 +11,10 @@ import { SignatureReq } from "@/zustand/types/signatureT";
 import { useGetMySignature, useUpdateMySignature } from "@/zustand/hooks/useSetting";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { appendIfExists } from "@/utils/dataTransform";
+import { Input } from "@/components/ui/input";
 
 const defaultValues: SignatureReq = {
+  signature_name: "",
   mail_signature: "",
   attachments: null,
   blob: "",
@@ -51,12 +53,16 @@ export const SignatureSettings = () => {
       if (fetched.mail_signature) {
         setValue("mail_signature", fetched.mail_signature);
       }
+      if (fetched.signature_name) {
+        setValue("signature_name", fetched.signature_name);
+      }
     }
   }, [getMySignatureZ.data, setValue]);
 
   const onSubmit = async (data: SignatureReq) => {
     const formData = new FormData();
     appendIfExists(formData, "_method", "patch");
+    appendIfExists(formData, "signature_name", data.signature_name || "");
     appendIfExists(formData, "mail_signature", data.mail_signature || "");
 
     if (data.blob && typeof data.blob === "string") {
@@ -82,7 +88,16 @@ export const SignatureSettings = () => {
               </div>
             </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <Input label="Naam van de handtekening" rules={{
+              name: "signature_name",
+              register,
+              options: {
+                required: "Naam is verplicht",
+              },
+              errors: methods.formState.errors,
+            }} />
+
             <div className="space-y-4">
               <Controller
                 name="blob"

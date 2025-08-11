@@ -5,12 +5,20 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppointmentsHeader } from "@/components/appointments/components/AppointmentsHeader";
 import { AppointmentsTabs } from "@/components/appointments/components/AppointmentsTabs";
 import { useEffect, useState } from "react";
-import { AppointmentParams, AppointmentRes, AppointmentScheduleSettingsRes, AppointmentTeamDetailsRes, AppointmentWorkEnvironmentRes } from "@/zustand/types/appointmentT";
+import { AppointmentParams, AppointmentRawSlot, AppointmentScheduleSettingsRes, AppointmentTeamDetailsRes, AppointmentWorkEnvironmentRes } from "@/zustand/types/appointmentT";
 import { useGetMyAgendaSettings, useGetMyTeams } from "@/zustand/hooks/useSetting";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { TeamRes } from "@/zustand/types/teamT";
 // import { useGetAppointments } from "@/zustand/hooks/useAppointment";
 import { AgendaSettingRes } from "@/zustand/types/agendaT";
+import { useGetAppointmentsExecutive, useGetAppointmentsSales } from "@/zustand/hooks/useAppointment";
+import {
+  format,
+  addDays,
+  startOfWeek,
+} from "date-fns";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useNavigate } from "react-router-dom";
 
 const mockTeams: AppointmentTeamDetailsRes[] = [{
   id: "team1",
@@ -45,21 +53,20 @@ const mockEnvironments: AppointmentWorkEnvironmentRes[] = [
   { id: "3", name: "Warehouse", region: "North America", color: "red" }
 ];
 
-
-
 const Appointments = () => {
-  const [teamsParams, setTeamsParams] = useState<ParamGlobal>(defaultParams);
-  const [appointmentsParams, setAppointmentsParams] = useState<AppointmentParams>({
-    search: "",
-    filters: {
-      date: ["", ""]
-    },
-    type: "all"
-  });
-  const [agendaParams, setAgendaParams] = useState<ParamGlobal>(defaultParams);
+  // const [searchLocation, setSearchLocation] = useState("");
+  // const [editingTeam, setEditingTeam] = useState<TeamRes | null>(null);
 
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0]);
-  const [appointments, setAppointments] = useState<AppointmentRes[]>([]);
+  const defaultRange = [
+    startOfWeek(new Date(), { weekStartsOn: 1 }),
+    addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), 6)
+  ]
+
+  // const daysToShow = 7;
+  const isMobile = useIsMobile();
+  const [dateOffset, setDateOffset] = useState(0);
+  const [appointmentsSales, setAppointmentsSales] = useState<AppointmentRawSlot[]>([]);
+  const [appointmentsExecutive, setAppointmentsExecutive] = useState<AppointmentRawSlot[]>([]);
   const [teams, setTeams] = useState<TeamRes[]>([]);
   const [scheduleSettings, setScheduleSettings] = useState<AgendaSettingRes[]>([]);
   const [unavailableDates, setUnavailableDates] = useState<Record<string, string[]
@@ -67,9 +74,29 @@ const Appointments = () => {
     // team1: ["2025-07-29", "2025-07-28"],
   });
 
+  const [selectedDate, setSelectedDate] = useState<[Date | null, Date | null]>([
+    defaultRange[0],
+    defaultRange[1]
+  ]);
+  const [teamsParams, setTeamsParams] = useState<ParamGlobal>(defaultParams);
+  const [agendaParams, setAgendaParams] = useState<ParamGlobal>(defaultParams);
+  const [appointmentsParams, setAppointmentsParams] = useState<AppointmentParams>({
+    search: "",
+    filters: {
+      date: [
+        selectedDate[0] ? format(selectedDate[0], 'yyyy-MM-dd') : "",
+        selectedDate[1] ? format(selectedDate[1], 'yyyy-MM-dd') : ""
+      ],
+    },
+    type: "",
+    page: 1,
+    per_page: 99,
+  });
+
 
   const getTeamsZ = useGetMyTeams(teamsParams);
-  // const getAppointmentsZ = useGetAppointments(appointmentsParams);
+  const getAppointmentsSalesZ = useGetAppointmentsSales({ ...appointmentsParams, type: "sales" });
+  const getAppointmentExecutiveZ = useGetAppointmentsExecutive({ ...appointmentsParams, type: "executive" });
   const getAgendaZ = useGetMyAgendaSettings(agendaParams);
 
   // Fetch appointments and teams when component mounts
@@ -80,58 +107,86 @@ const Appointments = () => {
   }, [getTeamsZ.isSuccess, getTeamsZ.data]);
 
   // Fetch appointments when teams are loaded
-  // useEffect(() => {
-  //   if (getAppointmentsZ.isSuccess) {
-  //     setAppointments(getAppointmentsZ.data.result);
-  //   }
-  // }, [getAppointmentsZ.isSuccess, getAppointmentsZ.data]);
+  useEffect(() => {
+    if (getAppointmentsSalesZ.isSuccess && getAppointmentsSalesZ.data?.result?.length > 0) {
+      console.log(getAppointmentsSalesZ.data);
+      setAppointmentsSales(getAppointmentsSalesZ.data.result);
+    }
+  }, [getAppointmentsSalesZ.isSuccess, getAppointmentsSalesZ.data]);
+
+  useEffect(() => {
+    if (getAppointmentExecutiveZ.isSuccess && getAppointmentExecutiveZ.data?.result?.length > 0) {
+      console.log(getAppointmentExecutiveZ.data);
+
+      setAppointmentsExecutive(getAppointmentExecutiveZ.data.result);
+    }
+  }, [getAppointmentExecutiveZ.isSuccess, getAppointmentExecutiveZ.data]);
 
   // Fetch agenda settings when component mounts
   useEffect(() => {
     if (getAgendaZ.isSuccess) {
       setScheduleSettings(getAgendaZ.data.result.data);
-      // setUnavailableDates(getAgendaZ.data.result.data.unavailableDates || {});
     }
   }, [getAgendaZ.isSuccess, getAgendaZ.data]);
-
-
-
-  const handleDateSelect = (date: string) => {
-    setSelectedDate(date);
-  };
-
-  const handleNewAppointment = () => {
-
-  };
-
-  const handleTeamUpdate = (updatedTeam: TeamRes) => {
-
-  };
-
-  const handleUnavailableDateAdd = (teamId: string, date: string) => {
-
-  };
-
-  const handleUnavailableDateRemove = (teamId: string, date: string) => {
-
-  };
-
-  const handleTeamDelete = (teamId: string) => {
-
-
-  };
 
   const handleTeamNameEdit = (team: TeamRes) => {
 
   };
 
-  const handleAppointmentAssign = (appointmentId: string, teamId: string) => {
+  // Ambil range tanggal dari selectedDate (start dan end)
+  const dates = (() => {
+    const [start, end] = selectedDate;
+    if (!start || !end) return [];
+    const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    return Array.from({ length: days }, (_, i) => format(addDays(start, i), 'yyyy-MM-dd'));
+  })();
 
+
+  const handlePreviousDays = () => {
+    setDateOffset(prev => Math.max(prev - 1, 0));
   };
 
-  const handleSettingsOpen = () => {
-
+  const handleNextDays = () => {
+    setDateOffset(prev => prev + 1);
   };
+
+  // const handleTeamNameEdit = (team: TeamRes) => {
+  //   setEditingTeam(team);
+  // };
+
+  const handleDateSelect = (range: [Date | null, Date | null]) => {
+    setSelectedDate(range);
+
+    if (range[1]) {
+      setAppointmentsParams(prev => ({
+        ...prev,
+        filters: {
+          ...prev.filters,
+          date: range.map(date => date ? format(date, 'yyyy-MM-dd') : null) as [string, string]
+        }
+      }));
+    }
+  };
+
+  const handleSearch = (value: string) => {
+    setAppointmentsParams(prev => ({
+      ...prev,
+      search: value
+    }));
+  };
+
+  const navigate = useNavigate();
+  const onDateClick = (date: string) => {
+    navigate(`/appointments/${date}`, {
+      state: {
+        date,
+        appointmentsParams,
+        teams,
+        scheduleSettings,
+        unavailableDates,
+      },
+    });
+  }
 
 
   return (
@@ -139,8 +194,6 @@ const Appointments = () => {
       <TooltipProvider>
         <div className="px-[24px] py-6 space-y-6">
           <AppointmentsHeader
-            onNewAppointment={handleNewAppointment}
-            onSettingsOpen={handleSettingsOpen}
             teams={[]}
           />
 
@@ -148,16 +201,21 @@ const Appointments = () => {
             activeTab="planning"
             setActiveTab={() => { }}
             selectedDate={selectedDate}
-            appointments={appointments}
+            appointmentsSales={appointmentsSales}
+            appointmentsExecutive={appointmentsExecutive}
             teams={teams}
-            environments={mockEnvironments}
             scheduleSettings={scheduleSettings}
             unavailableDates={unavailableDates}
-            onDateSelect={handleDateSelect}
-            onTeamUpdate={handleTeamUpdate}
-            onUnavailableDateAdd={handleUnavailableDateAdd}
-            onUnavailableDateRemove={handleUnavailableDateRemove}
-            onAppointmentAssign={handleAppointmentAssign}
+            handlePreviousDays={handlePreviousDays}
+            handleNextDays={handleNextDays}
+            handleDateSelect={handleDateSelect}
+            dateOffset={dateOffset}
+            handleTeamNameEdit={handleTeamNameEdit}
+            isMobile={isMobile ?? false}
+            dates={dates}
+            appointmentsParams={appointmentsParams}
+            handleSearch={handleSearch}
+            onDateClick={onDateClick}
           />
         </div>
       </TooltipProvider>

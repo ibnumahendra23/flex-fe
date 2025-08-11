@@ -6,7 +6,7 @@ import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { useNavigate } from "react-router-dom";
 import { useGetExpenses } from "@/zustand/hooks/useExpense";
-import { ExpenseRes, ExpenseStatusMap } from "@/zustand/types/expenseT";
+import { ExpenseRes, ExpenseStatusMap, ExpenseTypeMap } from "@/zustand/types/expenseT";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
 import { ExpenseTypeIcon } from "@/components/expenses/ExpenseTypeIcon";
@@ -55,14 +55,18 @@ const Expenses = () => {
       accessorKey: "type",
       header: "Type",
       cell: info => (
-        <span className="text-sm text-gray-700 flex items-center">
-          {ExpenseTypeIcon({
-            type: info.row.original.type,
-            className: "inline-block",
-            size: 16
-          })}
-          {" "}{info.row.original.type.charAt(0).toUpperCase() + info.row.original.type.slice(1)}
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-700 flex items-center">
+            {ExpenseTypeIcon({
+              type: info.row.original.type,
+              className: "inline-block",
+              size: 16
+            })}
+          </span>
+          <span>
+            {ExpenseTypeMap[info.row.original.type]?.label ? `${ExpenseTypeMap[info.row.original.type].label}` : ""}
+          </span>
+        </div>
       )
     },
     {

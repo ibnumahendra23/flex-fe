@@ -10,14 +10,33 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { TeamSectionProps } from "../types"; // gunakan props generik
+import { TeamRes } from "@/zustand/types/teamT";
+import { AppointmentRes, AppointmentRawSlot } from "@/zustand/types/appointmentT";
+import { AgendaSettingRes } from "@/zustand/types/agendaT";
+import { mapAppointmentsFromBackend } from "@/utils/appointmentUtlis";
+
+interface TeamSectionProps {
+    title: string;
+    icon: React.ReactNode;
+    teams: TeamRes[];
+    dates: string[];
+    appointmentsSales: AppointmentRawSlot[];
+    appointmentsExecutive: AppointmentRawSlot[];
+    scheduleSettings: AgendaSettingRes[];
+    searchLocation: string;
+    unavailableDates: Record<string, string[]>;
+    onTeamNameEdit: (team: TeamRes) => void;
+    onDateClick: (date: string) => void;
+    isMobile: boolean;
+}
 
 export const GenericTeamSection = ({
     title,
     icon,
     teams,
     dates,
-    appointments,
+    appointmentsSales,
+    appointmentsExecutive,
     scheduleSettings,
     searchLocation,
     unavailableDates = {},
@@ -54,17 +73,15 @@ export const GenericTeamSection = ({
                     const max = getMaxSlots(team.type, slot.label);
                     totalCapacity += max;
 
-                    const scheduledCount = appointments.filter((app) =>
-                        app.dates.some(
-                            (d) =>
-                                new Date(d.date).toISOString().split("T")[0] === date &&
-                                d.company_team_id === team.id &&
-                                parseInt(d.time.split(":")[0]) >= slot.start &&
-                                parseInt(d.time.split(":")[0]) < slot.end
-                        )
-                    ).length;
+                    const matchingSlot = mappedAppointments.find(
+                        (item) =>
+                            item.team_id === team.id &&
+                            item.date === date &&
+                            item.start_hour === slot.start &&
+                            item.end_hour === slot.end
+                    );
 
-                    totalScheduled += scheduledCount;
+                    totalScheduled += matchingSlot?.appointments.length ?? 0;
                 });
             }
         });
@@ -75,6 +92,11 @@ export const GenericTeamSection = ({
             available: totalCapacity - totalScheduled,
         };
     };
+
+    const mappedAppointmentsSales = mapAppointmentsFromBackend(appointmentsSales);
+    const mappedAppointmentsExecutive = mapAppointmentsFromBackend(appointmentsExecutive);
+
+    const mappedAppointments = [...mappedAppointmentsSales, ...mappedAppointmentsExecutive];
 
     return (
         <Card className="overflow-hidden">
@@ -184,10 +206,10 @@ export const GenericTeamSection = ({
                                                     date={date}
                                                     team={team}
                                                     timeSlot={slot}
-                                                    appointments={appointments}
                                                     maxSlots={getMaxSlots(team.type, slot.label)}
                                                     searchLocation={searchLocation}
                                                     isMobile={isMobile}
+                                                    mappedAppointments={mappedAppointments}
                                                 />
                                             ))
                                         )}

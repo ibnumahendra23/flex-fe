@@ -37,14 +37,6 @@ export default function AppointmentDetail() {
         const formData = new FormData();
         appendIfExists(formData, "_method", "put");
         appendIfExists(formData, "company_team_id", teamId);
-
-        appendIfExists(formData, "address[street]", "Vermeerplantsoen");
-        appendIfExists(formData, "address[postal_code]", "5151WP");
-        appendIfExists(formData, "address[house_number]", "55");
-        appendIfExists(formData, "address[house_number_addition]", "");
-        appendIfExists(formData, "address[city]", "Heusden");
-        appendIfExists(formData, "address[province]", "Noord-Brabant");
-
         updateAppointmentZ.mutate({ id: appointmentId, formData }, {
             onSuccess: () => {
                 handleRealTimeUpdate(appointmentId, teamId);

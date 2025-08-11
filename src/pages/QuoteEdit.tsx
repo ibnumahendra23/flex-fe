@@ -25,7 +25,7 @@ import { useTranslation } from "react-i18next";
 import { formatDateToPayload } from "@/utils/format";
 
 const defaultQuotationData: QuotationReq = {
-  leads: [],
+  leads: "",
   title: "",
   description: "",
   notes: "",
@@ -58,8 +58,9 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean) => {
   appendIfExists(formData, "notes", data.notes);
   appendIfExists(formData, "planned_start_date", formatDateToPayload(data.planned_start_date));
   appendIfExists(formData, "status", data.status);
+  appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 
-  appendLeads(formData, data.leads);
+  // appendLeads(formData, data.leads);
   appendAddress(formData, data.address);
   appendAttachments(formData, data.attachments);
   appendItems(formData, data);
@@ -113,9 +114,7 @@ const QuoteEdit = () => {
       methods.reset({
         ...data,
         status: data.status,
-        leads: data.leads.map((lead) =>
-          typeof lead === "string" ? lead : { value: lead.id, label: lead.name }
-        ),
+        leads: data.leads[0] ? { value: data.leads[0].id, label: data.leads[0].name } : "",
         address: {
           ...data.address,
           postal_code: typeof data.address.postal_code === "string"
@@ -156,10 +155,10 @@ const QuoteEdit = () => {
               quotationNumber={getQuotationZ.isSuccess ? getQuotationZ.data.result.quote_number : ""}
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <CustomerCard />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <CustomerCard className="lg:col-span-5" />
 
-              <Card className="lg:col-span-2">
+              <Card className="lg:col-span-7">
                 <CardHeader>
                   <CardTitle>Offerte details</CardTitle>
                   <CardDescription>Vul de details van de offerte in</CardDescription>
@@ -169,7 +168,7 @@ const QuoteEdit = () => {
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-span-3">
+              <Card className="lg:col-span-12">
                 <CardHeader>
                   <CardTitle>Offerteregels</CardTitle>
                   <CardDescription>Voeg producten en diensten toe aan de offerte</CardDescription>
@@ -180,7 +179,7 @@ const QuoteEdit = () => {
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-span-3">
+              <Card className="lg:col-span-12">
                 <CardHeader>
                   <CardTitle>Offerte bijlagen</CardTitle>
                   <CardDescription>Upload hier bestanden die relevant zijn voor de offerte, zoals contracten of aanvullende documenten.</CardDescription>
@@ -212,7 +211,7 @@ const QuoteEdit = () => {
               </Card>
 
               {id && (
-                <Card className="lg:col-span-3">
+                <Card className="lg:col-span-12">
                   <CardHeader>
                     <CardTitle>Offerte statistieken</CardTitle>
                     <CardDescription>Inzicht in hoe vaak de offerte is bekeken (niet zichtbaar voor klanten)</CardDescription>

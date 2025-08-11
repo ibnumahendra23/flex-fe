@@ -55,6 +55,8 @@ export const ProjectNotesSection: React.FC = () => {
     }
   }, [createProjectNoteZ.isSuccess, formProjectNote]);
 
+  console.log(projectNotes);
+
   return (
     <>
       <Card>
@@ -74,7 +76,7 @@ export const ProjectNotesSection: React.FC = () => {
               {projectNotes.map((note) => (
                 <div key={note.id} className="border-t pt-2">
                   <div className="text-xs text-muted-foreground mb-1">
-                    {note.created_at && formatIsoToDate(note.created_at)} | Door: {note.created_by} | Toegewezen aan: {note?.lead?.name}
+                    {note.created_at && formatIsoToDate(note.created_at)} | Door: {note.created_by.name} | Toegewezen aan: {note?.assign_to.name}
                   </div>
                   <div className="text-sm">{note.notes}</div>
                 </div>

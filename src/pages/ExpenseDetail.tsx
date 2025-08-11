@@ -398,15 +398,8 @@ const ExpenseDetailPage = () => {
                         />
                         <Button variant="outline">
                           <Receipt className="h-4 w-4 mr-2" />
-                          Bon uploaden
+                          Update bon
                         </Button>
-                        {/* <div className="border-2 border-dashed border-gray-300 rounded-md p-6 flex flex-col items-center justify-center">
-                          <Receipt className="h-10 w-10 text-gray-400 mb-2" />
-
-                          <p className="text-sm text-center text-muted-foreground mb-4">
-                            Er is nog geen bon gekoppeld aan deze uitgave. Upload een foto of scan van je bon.
-                          </p>
-                        </div> */}
                       </CardContent>
                     </Card>
                   )}

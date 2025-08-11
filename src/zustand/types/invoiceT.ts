@@ -5,7 +5,7 @@ import { QuotationItemReq, QuotationItemRes } from "./quotationT";
 
 export type InvoiceReq = {
     id?: string;
-    leads: string[] | { value: string; label: string }[];
+    leads: string | { value: string; label: string };
     description: string;
     notes: string;
     expiration_date: string;

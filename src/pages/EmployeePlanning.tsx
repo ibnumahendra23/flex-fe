@@ -1,10 +1,10 @@
 import { TeamDetails } from "@/types";
 import { Layout } from "@/components/layout/Layout";
 import { EmployeePlanningHeader } from "@/components/employee/planning/EmployeePlanningHeader";
-import { AppointmentRes, appointmentStatusMap, AppointmentTeamRes } from "@/zustand/types/appointmentT";
+import { AppointmentRes, AppointmentStatus, appointmentStatusMap, AppointmentTeamRes } from "@/zustand/types/appointmentT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { useCallback, useMemo, useState } from "react";
-import { useGetAppointment, useGetAppointmentsTeam } from "@/zustand/hooks/useAppointment";
+import { useGetAppointment, useGetAppointmentsTeam, useUpdateAppointment } from "@/zustand/hooks/useAppointment";
 import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { Option } from "@/components/ui/react-select/select-search-async-creatable";
 import { getMyTeamsService } from "@/zustand/services/settingService";
@@ -15,6 +15,8 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { CalendarPlus, DotIcon, EllipsisVerticalIcon, EyeIcon, FileText, Info, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmployeePlanningDetailDialog } from "@/components/employee/planning/EmployeePlanningDetailDialog";
+import { appendIfExists } from "@/utils/dataTransform";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const teams: TeamDetails[] = [
   { id: "1", name: "Verkoop Team A", type: "sales", environmentId: "1", color: "#0EA5E9" },
@@ -40,10 +42,13 @@ export default function EmployeePlanningPage() {
     detail: false,
     edit: false,
     create: false,
+    completed: false,
+    canceled: false,
   })
 
   const getAppointmentsTeamZ = useGetAppointmentsTeam(selectedTeam?.value ?? "", paramsAppointments);
   const getDetailAppointmentZ = useGetAppointment(selectedAppointment?.id ?? "");
+  const updateAppointmentZ = useUpdateAppointment();
   const data = getAppointmentsTeamZ.data?.result.data ?? [];
   const meta = getAppointmentsTeamZ.data?.result.meta;
 
@@ -262,6 +267,24 @@ export default function EmployeePlanningPage() {
     // archiveAppointmentZ.mutateAsync({ ids: appointmentIds });
   }, []);
 
+  const handleStatusChange = useCallback((status: AppointmentStatus) => {
+    if (selectedAppointment) {
+      const formData = new FormData();
+      appendIfExists(formData, "_method", "put");
+      appendIfExists(formData, "status", status);
+
+      updateAppointmentZ.mutateAsync({
+        id: selectedAppointment.id,
+        formData: formData
+      })
+    }
+  }, [selectedAppointment, updateAppointmentZ]);
+
+  const handleOpenModalStatus = useCallback((status: AppointmentStatus) => {
+    setModalOpen({ ...modal, [status]: true });
+    // console.log("Open modal for status:", status);
+  }, [modal]);
+
   return (
     <Layout>
       {/* <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-20 py-6 sm:py-8">
@@ -344,6 +367,23 @@ export default function EmployeePlanningPage() {
           open={modal.detail}
           onOpenChange={(setOpen) => setModalOpen({ ...modal, detail: setOpen })}
           appointment={getDetailAppointmentZ.data?.result ?? null}
+          handleOpenModalStatus={handleOpenModalStatus}
+        />
+
+        <ConfirmDialog
+          open={modal.completed}
+          title="Bevestig Voltooiing"
+          description="Weet je zeker dat je deze afspraak wilt markeren als voltooid?"
+          onCancel={() => setModalOpen({ ...modal, completed: false })}
+          onConfirm={() => handleStatusChange('completed')}
+        />
+
+        <ConfirmDialog
+          open={modal.canceled}
+          title="Bevestig Annulering"
+          description="Weet je zeker dat je deze afspraak wilt annuleren?"
+          onCancel={() => setModalOpen({ ...modal, canceled: false })}
+          onConfirm={() => handleStatusChange('canceled')}
         />
       </div>
     </Layout>

@@ -89,7 +89,7 @@ export const ProjectOpenTasksCard: React.FC = () => {
                   <div className="flex-1">
                     <div className="text-sm font-medium">{task.description}</div>
                     <div className="text-xs text-muted-foreground">
-                      {/* Voor: {task?.lead?.name} • Gemaakt door: {task.createdBy} */}
+                      Voor: {task?.lead?.name} • Gemaakt door: {task.created_by.name}
                     </div>
                     {task.end_date && (
                       <div className="flex items-center gap-1 text-xs text-amber-600 mt-1">

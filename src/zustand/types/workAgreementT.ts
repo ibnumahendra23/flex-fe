@@ -3,7 +3,7 @@ import { LeadRes } from "./leadT";
 import { QuotationItemReq, QuotationItemRes, QuotationRes } from "./quotationT";
 
 export type WorkAgreementReq = {
-    leads: string[] | { value: string; label: string }[];
+    leads: string | { value: string; label: string };
     quotes: string[];
     description: string;
     description_work: string;
