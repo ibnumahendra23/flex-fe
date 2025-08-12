@@ -14,6 +14,8 @@ interface DailyTeamAppointmentsProps {
   teams: TeamRes[];
   onBackToOverview: () => void;
   onAppointmentAssign: (appointmentId: string, teamId: string) => void;
+  onUnclassifiedDragEnd?: (sourceIndex: number, destIndex: number) => void;
+  onAppointmentUnassign?: (appointmentId: string) => void;
 }
 
 export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
@@ -22,7 +24,9 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
   assignedAppointments,
   teams,
   onBackToOverview,
-  onAppointmentAssign
+  onAppointmentAssign,
+  onUnclassifiedDragEnd,
+  onAppointmentUnassign
 }) => {
   const [optimizingRoute, setOptimizingRoute] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState<string | null>(null);
@@ -30,16 +34,72 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
   const handleDragStart = (e: React.DragEvent, appointment: UnclassifiedAppointmentRes) => {
     e.dataTransfer.setData("appointmentId", appointment.id);
     e.dataTransfer.effectAllowed = "move";
+  };
 
+  const handleDragStartUnclassified = (
+    e: React.DragEvent,
+    appointment: UnclassifiedAppointmentRes
+  ) => {
+    const payload = { id: appointment.id, source: "unclassified" as const };
+    e.dataTransfer.setData("text/plain", JSON.stringify(payload));
+    e.dataTransfer.effectAllowed = "move";
+  };
+
+  const handleDragStartAssigned = (
+    e: React.DragEvent,
+    appointment: AssignedAppointmentRes
+  ) => {
+    const payload = {
+      id: appointment.id,
+      source: "assigned" as const,
+      fromTeamId: appointment.team?.id,
+    };
+    e.dataTransfer.setData("text/plain", JSON.stringify(payload));
+    e.dataTransfer.effectAllowed = "move";
   };
 
   const handleDrop = (e: React.DragEvent, teamId: string | null = null) => {
     e.preventDefault();
-    const appointmentId = e.dataTransfer.getData("appointmentId");
-    if (appointmentId && teamId) {
-      onAppointmentAssign(appointmentId, teamId);
+    const payload = e.dataTransfer.getData("text/plain");
+    if (!payload) return;
+
+    const data = JSON.parse(payload) as {
+      id: string; source: "unclassified" | "assigned"; fromTeamId?: string;
+    };
+    if (!data.id) return;
+
+    if (teamId) {
+      onAppointmentAssign(data.id, teamId);     // assign / reassign
+    } else {
+      onAppointmentUnassign?.(data.id);         // unassign ke kolom Unassigned
     }
   };
+
+  // const handleDrop = (e: React.DragEvent, teamId: string | null = null) => {
+  //   e.preventDefault();
+  //   const appointmentId = e.dataTransfer.getData("appointmentId");
+  //   if (appointmentId && teamId) {
+  //     onAppointmentAssign(appointmentId, teamId);
+  //   }
+  // };
+
+  // const handleDrop = (e: React.DragEvent, teamId: string | null = null) => {
+  //   e.preventDefault();
+  //   const payload = e.dataTransfer.getData("text/plain"); // lihat #3
+  //   if (!payload) return;
+
+  //   const data = JSON.parse(payload) as { id: string; source: "unclassified" | "assigned"; fromTeamId?: string };
+
+  //   if (!data.id) return;
+
+  //   if (teamId) {
+  //     // assign / reassign
+  //     onAppointmentAssign(data.id, teamId);
+  //   } else {
+  //     // unassign (drag dari team ke Unassigned)
+  //     onAppointmentUnassign?.(data.id);
+  //   }
+  // };
 
   const handleOptimizeRoutes = (type: "all" | "assigned" | "unassigned") => {
     // setOptimizingRoute(true);
@@ -112,24 +172,23 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
       <UnassignedAppointments
         date={date}
         appointments={unclassifiedAppointments}
-        onDragStart={handleDragStart}
+        onDragStart={handleDragStartUnclassified}   // ⬅️ pakai yang unclassified
         onDrop={(e) => handleDrop(e)}
       />
 
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {teams.map(team => {
-          return (
-            <TeamAppointmentCard
-              key={team.id}
-              team={team}
-              assignedAppointments={teamAppointments[team.id] || []}
-              onDragStart={handleDragStart}
-              onGeneratePdf={generateWorklistPdf}
-              isGeneratingPdf={generatingPdf === team.id}
-              onDrop={e => handleDrop(e, team.id)}
-            />
-          );
-        })}
+        {teams.map(team => (
+          <TeamAppointmentCard
+            key={team.id}
+            team={team}
+            assignedAppointments={teamAppointments[team.id] || []}
+            onDragStartAssigned={handleDragStartAssigned}   // ⬅️ prop baru
+            onGeneratePdf={generateWorklistPdf}
+            isGeneratingPdf={generatingPdf === team.id}
+            onDrop={e => handleDrop(e, team.id)}
+          />
+        ))}
       </div>
     </div>
   );

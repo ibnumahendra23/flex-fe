@@ -10,13 +10,17 @@ import { CustomerCard } from "@/components/quotes/customer/CustomerCard";
 import { AppointmentTypeField } from "./AppointmentTypeField";
 import { Input } from "@/components/ui/input";
 import PostalCode from "@/components/ui/postal-code";
+import { useGetMyAgendaSettings } from "@/zustand/hooks/useSetting";
+import { defaultParams } from "@/zustand/types/apiT";
 
 interface NewAppointmentFormProps {
   onSubmit: (data: AppointmentReq) => Promise<void>;
+  isLoading?: boolean;
 }
 
 export const NewAppointmentForm: React.FC<NewAppointmentFormProps> = ({
   onSubmit,
+  isLoading = false,
 }) => {
   const { t } = useTranslation();
   const {
@@ -27,6 +31,8 @@ export const NewAppointmentForm: React.FC<NewAppointmentFormProps> = ({
     setValue,
     formState: { errors },
   } = useFormContext<AppointmentReq>();
+  const agendaZ = useGetMyAgendaSettings(defaultParams);
+  const blocks = agendaZ.data?.result.data ?? [];
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -52,9 +58,9 @@ export const NewAppointmentForm: React.FC<NewAppointmentFormProps> = ({
           errors,
         }}
       />
-      <CustomerCard isCard={false} />
-      <DateRangeField />
+      <DateRangeField blocks={blocks} />
       <AppointmentTypeField />
+      <CustomerCard isCard={false} />
       <PostalCode
         register={register}
         fieldPrefix="address"
@@ -64,11 +70,10 @@ export const NewAppointmentForm: React.FC<NewAppointmentFormProps> = ({
         setValue={setValue}
       />
 
-
       {/* <RelatedDocumentsField customer={selectedCustomer} /> */}
 
       <div className="flex justify-end gap-3 pt-4">
-        <Button type="submit">Afspraak inplannen</Button>
+        <Button type="submit" loading={isLoading}>Afspraak inplannen</Button>
       </div>
     </form>
   );

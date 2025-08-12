@@ -11,7 +11,7 @@ import AppointmentStatusBadge from "./AppointmentStatusBadge";
 
 interface TeamAppointmentListProps {
   assignedAppointments: AssignedAppointmentRes[];
-  onDragStart?: (e: React.DragEvent, appointment: UnclassifiedAppointmentRes) => void;
+  onDragStart?: (e: React.DragEvent, appointment: AssignedAppointmentRes) => void;
 }
 
 const appointmentTypeLabels = {

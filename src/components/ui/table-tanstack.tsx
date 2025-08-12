@@ -7,7 +7,7 @@ import {
   RowSelectionState,
   Table as ReactTable,
 } from "@tanstack/react-table";
-import { ChevronLeftIcon, ChevronRightIcon, MoveRightIcon, PencilIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, EllipsisVerticalIcon, MoveRightIcon, PencilIcon } from "lucide-react";
 import { Checkbox } from "./checkbox";
 import { Button } from "./button";
 import { toastCreate } from "./toast/toast-create";
@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useDebounce } from "use-debounce";
 import { FilterOptionsMap, Meta, ParamGlobal } from "@/zustand/types/apiT";
 import { TableTanstackFilter } from "./table-tanstack-filter";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 
 // Constrain TData to have an 'id' field
@@ -32,6 +33,7 @@ type DataTableProps<TData> = {
   onEdit?: (row: TData) => void;
   onDelete?: (rows: TData[]) => void;
   onArchive?: (rows: TData[]) => void;
+  onDropdown?: { label: string; icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; onClick: (rows: TData) => void }[];
 };
 
 type CustomColumnMeta = {
@@ -95,6 +97,7 @@ export default function TableTanstack<TData>({
   onEdit,
   onDelete,
   onArchive,
+  onDropdown,
 }: DataTableProps<TData>) {
   const safeMeta = meta ?? defaultMeta;
   const { per_page, search = "", filters = {}, sorts = {} } = params;
@@ -159,13 +162,36 @@ export default function TableTanstack<TData>({
                 <MoveRightIcon className="h-4 w-4" />
               </Button>
             )}
+            {onDropdown && onDropdown.length > 0 && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="p-2 rounded hover:bg-gray-100 focus-visible:outline-none">
+                    <EllipsisVerticalIcon className="h-5 w-5 text-gray-500" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  {onDropdown.map((item, index) => {
+                    const IconComponent = item.icon;
+                    return (
+                      <DropdownMenuItem
+                        key={index}
+                        onClick={() => item.onClick(row.original)}
+                      >
+                        <IconComponent className="mr-2 h-4 w-4" />
+                        {item.label}
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         ),
       });
     }
 
     return base;
-  }, [columns, onEdit, onShow, onDelete, onArchive]);
+  }, [columns, onDelete, onArchive, onEdit, onShow, onDropdown]);
 
   const handleSort = useCallback((columnId: string) => {
     // 1) clone existing sorts

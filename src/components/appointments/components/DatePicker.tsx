@@ -21,9 +21,10 @@ interface DatePickerProps<T extends FieldValues> {
   };
   label?: string;
   mode?: "single" | "range";
+  containerClassName?: string;
 }
 
-export function DatePicker<T extends FieldValues>({ name, control, label, rules }: DatePickerProps<T>) {
+export function DatePicker<T extends FieldValues>({ name, control, label, rules, containerClassName }: DatePickerProps<T>) {
   const {
     field: { value, onChange },
     fieldState: { error },
@@ -38,7 +39,7 @@ export function DatePicker<T extends FieldValues>({ name, control, label, rules 
   };
 
   return (
-    <div className="space-y-1">
+    <div className={cn("flex flex-col space-y-1", containerClassName)}>
       {label && <label className="text-sm font-medium">{label}</label>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>

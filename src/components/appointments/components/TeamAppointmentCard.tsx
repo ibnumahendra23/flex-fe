@@ -15,7 +15,9 @@ interface TeamAppointmentCardProps {
   onGeneratePdf: (teamId: string, teamName: string) => void;
   isGeneratingPdf: boolean;
   onDrop: (e: React.DragEvent, teamId: string) => void;
-  onDragStart?: (e: React.DragEvent, appointment: UnclassifiedAppointmentRes) => void;
+  // onDragStart?: (e: React.DragEvent, appointment: UnclassifiedAppointmentRes) => void;
+  onDragStartAssigned?: (e: React.DragEvent, appointment: AssignedAppointmentRes) => void;
+
 }
 
 export const TeamAppointmentCard: React.FC<TeamAppointmentCardProps> = ({
@@ -24,7 +26,8 @@ export const TeamAppointmentCard: React.FC<TeamAppointmentCardProps> = ({
   onGeneratePdf,
   isGeneratingPdf,
   onDrop,
-  onDragStart
+  // onDragStart,
+  onDragStartAssigned
 }) => {
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -74,7 +77,8 @@ export const TeamAppointmentCard: React.FC<TeamAppointmentCardProps> = ({
         ) : (
           <TeamAppointmentList
             assignedAppointments={assignedAppointments}
-            onDragStart={onDragStart}
+            // onDragStart={onDragStart}
+            onDragStart={onDragStartAssigned}
           />
         )}
       </CardContent>

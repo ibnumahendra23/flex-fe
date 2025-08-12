@@ -7,6 +7,7 @@ import { formatAddressToString } from "@/utils/format";
 import { Textarea } from "../ui/textarea";
 import { useForm, useFormContext } from "react-hook-form";
 import { AppointmentNoteReq, AppointmentNoteRes } from "@/zustand/types/appointmentT";
+import { format } from "date-fns";
 
 interface LeadInfoCardProps {
   lead: LeadRes;
@@ -117,23 +118,27 @@ export const LeadInfoCard: React.FC<LeadInfoCardProps> = ({
         {/* Notes, History & Map Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Notes Card */}
-          <div className="bg-white rounded-xl p-4 shadow-sm border border-[#F1F1F1]">
-            <div className="flex items-center gap-2 mb-3">
-              <div className="bg-[#7E69AB]/10 rounded-full p-1.5">
-                <FileText className="w-4 h-4 text-[#7E69AB]" />
-              </div>
-              <h4 className="font-semibold text-[#23262F]">Notities</h4>
-            </div>
-            <div className="max-h-48 overflow-y-auto pr-1 space-y-2">
-              {notes.length > 0
-                ? notes.map((data, i) => (
-                  <div key={i} className="bg-[#F9F8FF] p-2 rounded text-sm text-[#403E43] border-l-2 border-[#7E69AB]">
-                    {data.note}
-                  </div>
-                ))
-                : <p className="text-gray-400 text-sm italic">Geen notities beschikbaar</p>
-              }
-            </div>
+          <div className="max-h-[15rem] overflow-y-auto pr-1 space-y-2">
+            {notes.length > 0 ? (
+              notes.map((data) => (
+                <div
+                  key={data.id}
+                  className="bg-[#F9F8FF] p-2 rounded text-sm text-[#403E43] border-l-2 border-[#7E69AB]"
+                >
+                  <p className="mb-1">{data.note}</p>
+                  {data.created_by && (
+                    <div className="flex justify-between items-center text-xs text-gray-500">
+                      <span className="truncate max-w-[60%]">{data.created_by.name}</span>
+                      <span>{format(new Date(data.created_at), 'dd/MM/yyyy HH:mm')}</span>
+                    </div>
+                  )}
+                </div>
+              ))
+            ) : (
+              <p className="text-gray-400 text-sm italic">
+                Geen notities beschikbaar
+              </p>
+            )}
           </div>
 
           {/* History Card */}

@@ -42,7 +42,7 @@ export const getAppointmentsService = async (params: ParamGlobal): Promise<ApiSu
     return data;
 }
 
-export const getAppointmentService = async (id: string): Promise<ApiSuccess<AppointmentRes>> => {
+export const getAppointmentService = async (id: string): Promise<ApiSuccess<AppointmentTeamRes>> => {
     const { data } = await mainApi.get(`/appointments/${id}`);
     if (!data.success) throw data;
     return data;
@@ -70,8 +70,8 @@ export const deleteAppointmentService = async (ids: string[], force: boolean): P
 };
 
 // Appointment Task Services
-export const getAppointmentTasksService = async (appointmentId: string): Promise<ApiSuccessPaginated<AppointmentTaskRes>> => {
-    const { data } = await mainApi.get(`/appointments/${appointmentId}/task`);
+export const getAppointmentTasksService = async (taskId: string, params: ParamGlobal): Promise<ApiSuccessPaginated<AppointmentTaskRes>> => {
+    const { data } = await mainApi.get(`/appointments/${taskId}/task`, { params });
     if (!data.success) throw data;
     return data;
 };
@@ -103,14 +103,14 @@ export const deleteAppointmentTaskService = async (taskId: string[]): Promise<Ap
 };
 
 // Appointment Note Services
-export const getAppointmentNotesService = async (appointmentId: string, params: ParamGlobal): Promise<ApiSuccessPaginated<AppointmentNoteRes>> => {
-    const { data } = await mainApi.get(`/appointments/${appointmentId}/notes`, { params });
+export const getAppointmentNotesService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<AppointmentNoteRes>> => {
+    const { data } = await mainApi.get(`/appointments/${id}/notes`, { params });
     if (!data.success) throw data;
     return data;
 };
 
-export const createAppointmentNoteService = async (appointmentId: string, formData: FormData): Promise<ApiSuccess<AppointmentNoteRes>> => {
-    const { data } = await mainApi.post(`/appointments/${appointmentId}/notes`, formData);
+export const createAppointmentNoteService = async (id: string, formData: FormData): Promise<ApiSuccess<AppointmentNoteRes>> => {
+    const { data } = await mainApi.post(`/appointments/${id}/notes`, formData);
     if (!data.success) throw data;
     return data;
 };

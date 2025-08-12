@@ -153,6 +153,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
         delete: false,
     });
     const [selectedFile, setSelectedFile] = useState<string | null>(null);
+    const error = rules?.errors?.[rules?.name as keyof FieldErrors<T>];
 
     const {
         field: { value = [], onChange, ...rest },
@@ -164,9 +165,11 @@ export const DropZoneAlpha = <T extends FieldValues>({
 
     const onDrop = useCallback(
         (acceptedFiles: File[]) => {
-            const newFiles = multiple ? [...value, ...acceptedFiles] : acceptedFiles;
-            const limitedFiles = newFiles.slice(0, maxFiles);
-            onChange(limitedFiles);
+            const existing = new Map(value.map((f: File) => [`${f.name}-${f.size}-${f.lastModified}`, true]));
+            const deduped = acceptedFiles.filter(f => !existing.has(`${f.name}-${f.size}-${f.lastModified}`));
+            const newFiles = multiple ? [...value, ...deduped] : deduped.slice(0, 1);
+            const limited = newFiles.slice(0, maxFiles);
+            onChange(limited);
             trigger(rules?.name as Path<T>);
         },
         [onChange, value, maxFiles, multiple, trigger, rules]
@@ -179,7 +182,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
         trigger(rules?.name as Path<T>);
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
         onDrop,
         multiple,
         accept,
@@ -208,8 +211,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
     };
 
     const getMaxSizeText = () => {
-        const maxSize = 10 * 1024 * 1024; // 10
-        return `Max: ${formatBytes(maxSize)}`;
+        return `Max size: ${formatBytes(maxSize)} per file`;
     };
 
 
@@ -226,12 +228,15 @@ export const DropZoneAlpha = <T extends FieldValues>({
 
 
     const handleRemove = async () => {
-        await deleteUploaded?.mutateAsync({
-            ids: [selectedFile ?? ""],
-            force: false,
-            type,
-        });
-    }
+        try {
+            await deleteUploaded?.mutateAsync({ ids: [selectedFile ?? ""], force: false, type });
+        } catch (e) {
+            // optionally surface toast/error
+        } finally {
+            setModal((p) => ({ ...p, delete: false }));
+            setSelectedFile(null);
+        }
+    };
 
     useEffect(() => {
         if (deleteUploaded?.isSuccess) {
@@ -239,6 +244,15 @@ export const DropZoneAlpha = <T extends FieldValues>({
             setSelectedFile(null);
         }
     }, [deleteUploaded?.isSuccess]);
+
+    useEffect(() => {
+        if (fileRejections.length > 0) {
+            const messages = fileRejections.flatMap(r =>
+                r.errors.map(e => `${r.file.name}: ${e.message}`)
+            );
+            rules?.control?.setError?.(rules.name, { type: "manual", message: messages.join(" · ") });
+        }
+    }, [fileRejections, rules]);
 
     return (
         <div className={cn("space-y-2", className)}>
@@ -295,7 +309,11 @@ export const DropZoneAlpha = <T extends FieldValues>({
             )}
 
 
-            {/* {error && <p className="text-sm text-red-500">{error.message}</p>} */}
+            {error && (
+                <p className="text-sm text-red-500">
+                    {error.message?.toString()}
+                </p>
+            )}
             {/* {helperText && !error && <p className="text-sm text-muted-foreground">{helperText}</p>} */}
 
             <FileViewer
@@ -308,8 +326,8 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 open={modal.delete}
                 onCancel={() => setModal((prev) => ({ ...prev, delete: false }))}
                 onConfirm={() => handleRemove()}
-                title="Annuleren uitnodiging"
-                description="Ben je zeker dat je deze uitnodiging wilt annuleren? Deze actie kan niet ongedaan worden gemaakt."
+                title="Delete Attachment"
+                description="Are you sure you want to delete this attachment?"
                 loading={deleteUploaded?.isPending}
             />
         </div>

@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LeadInfoCard } from "../LeadInfoCard";
-import { AppointmentNoteReq, AppointmentRes, AppointmentStatus, appointmentStatusMap } from "@/zustand/types/appointmentT";
+import { AppointmentNoteReq, AppointmentStatus, appointmentStatusMap, AppointmentTeamRes } from "@/zustand/types/appointmentT";
 import { LeadRes } from "@/zustand/types/leadT";
 import { formatIsoToDate } from "@/utils/format";
 import AppointmentStatusBadge from "@/components/appointments/components/AppointmentStatusBadge";
@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 interface EmployeePlanningDetailDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    appointment: AppointmentRes | null;
+    appointment: AppointmentTeamRes | null;
     handleOpenModalStatus: (status: AppointmentStatus) => void;
 }
 
@@ -34,9 +34,14 @@ export function EmployeePlanningDetailDialog({
     const createAppointmentNote = useCreateAppointmentNote();
 
     const onSubmit = async (data: AppointmentNoteReq) => {
-        const formData = new FormData();
-        appendIfExists(formData, "note", data.note);
-        await createAppointmentNote.mutateAsync({ appointmentId, formData });
+        try {
+            const formData = new FormData();
+            appendIfExists(formData, "note", data.note);
+            await createAppointmentNote.mutateAsync({ id: appointmentId, formData });
+            methods.reset();
+        } catch (error) {
+            console.error("Error creating appointment note:", error);
+        }
     };
 
     return (

@@ -5,29 +5,17 @@ import { PlusCircle, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFormContext, useFieldArray, Controller } from "react-hook-form";
 import { AppointmentReq } from "@/zustand/types/appointmentT";
-import { useGetMyAgendaSettings } from "@/zustand/hooks/useSetting";
-import { defaultParams } from "@/zustand/types/apiT";
 
+export const DateRangeField: React.FC<{
+  blocks: { id: string; title: string; start_time: string; end_time: string }[];
+}> = ({ blocks }) => {
+  const { control, formState: { errors }, } = useFormContext<AppointmentReq>();
 
-export const DateRangeField: React.FC = () => {
-  const { control, getValues, formState: { errors }, } = useFormContext<AppointmentReq>();
-
-  const { fields, append, remove, update } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: "dates",
-    // rules: {
-    //   minLength: 1,
-    //   validate: (value) => value.every((item) => item.date && item.time),
-    // },
   });
 
-  const agendaZ = useGetMyAgendaSettings(defaultParams);
-  const blocks = agendaZ.data?.result.data ?? [];
-
-  // const handleTimeBlockChange = (index: number, blockId: string) => {
-  //   const current = getValues(`dates.${index}`);
-  //   update(index, { ...current, time: blockId });
-  // };
 
   return (
     <div className="space-y-4">
@@ -35,7 +23,6 @@ export const DateRangeField: React.FC = () => {
 
       {fields.map((field, index) => (
         <div key={field.id} className="flex items-start gap-4">
-
           <DatePicker
             name={`dates.${index}.date`}
             control={control}

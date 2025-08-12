@@ -1,6 +1,6 @@
 import "./style.css"
 import AsyncSelect, { AsyncProps } from "react-select/async";
-import { GroupBase, SingleValue, MultiValue, OptionsOrGroups } from 'react-select';
+import { GroupBase, SingleValue, MultiValue, OptionsOrGroups, PropsValue } from 'react-select';
 import { Path } from "react-hook-form";
 import { Label } from '../label';
 import { ActionMeta } from "react-select";
@@ -32,6 +32,8 @@ interface SelectSearchAsyncProps<T extends FieldValues> extends Omit<AsyncProps<
     isDisabled?: boolean;
     onChange?: (newValue: SingleValue<Option> | MultiValue<Option>, actionMeta: ActionMeta<Option>) => void;
     debounceTime?: number;
+    value?: PropsValue<Option>
+    defaultValue?: PropsValue<Option> | null;
 }
 
 const SelectSearchAsync = <T extends FieldValues>({
@@ -43,6 +45,8 @@ const SelectSearchAsync = <T extends FieldValues>({
     onChange,
     loadOptions,
     debounceTime = 500,
+    value,
+    defaultValue,
     ...props
 }: SelectSearchAsyncProps<T>) => {
     const originalLoadOptions = useRef(loadOptions);
@@ -127,6 +131,8 @@ const SelectSearchAsync = <T extends FieldValues>({
                     styles={selectStyles}
                     onChange={onChange}
                     loadOptions={debouncedLoadOptions}
+                    value={value}
+                    defaultValue={defaultValue ?? null}
                     {...props}
                 />
             )}

@@ -18,7 +18,7 @@ export type AppointmentParams = {
 
 export type AppointmentReq = {
     leads: string | { value: string; label: string };
-    dates: {
+    dates?: {
         date: string;
         time?: string;
         company_agenda_id?: string | null;
@@ -34,11 +34,28 @@ export type AppointmentReq = {
     estimated_duration?: string;
 };
 
+export type AppointmentUpdateReq = {
+    company_agenda_id?: string | null;
+    company_team_id?: string | null;
+    leads: string | { value: string; label: string };
+    title: string;
+    description: string;
+    status?: string;
+    appointment_type: AppointmentType;
+    assigned_user_id?: string;
+    address: AddressReq;
+    priority?: string;
+    date: string | Date;
+    estimated_duration?: string;
+};
+
+
 export type AppointmentRes = {
     id: string;
     team_id: string;
     team_name: string;
     team_color: string;
+    company_team_id?: string | null;
     slot_date: {
         date: string;
         slot_times: {
@@ -55,9 +72,30 @@ export type AppointmentRes = {
             }
         }[];
     }[];
+    team: TeamRes;
     created_at: string;
     updated_at: string;
 };
+
+export type AppointmentTeamRes = {
+    id: string;
+    company_team_id: string;
+    title: string;
+    description: string;
+    date: string;
+    created_at: string;
+    updated_at: string;
+    time: AppointmentTimeRes;
+    lead: LeadRes[];
+    team: TeamRes | null;
+    address: AddressRes;
+    status: AppointmentStatus;
+    appointment_type: AppointmentType;
+    priority?: string;
+    estimated_duration?: string;
+    assigned_user_id?: string | null;
+}
+
 
 export type AppointmentNoteReq = {
     note: string;
@@ -67,6 +105,10 @@ export type AppointmentNoteRes = {
     id: string;
     appointment_id: string;
     note: string;
+    created_by: {
+        id: string;
+        name: string;
+    }
     created_at: string;
     updated_at: string;
 };
@@ -100,25 +142,6 @@ export type UnclassifiedAppointmentRes = {
     created_at: string;
     updated_at: string;
 };
-
-export type AppointmentTeamRes = {
-    id: string;
-    company_team_id: string;
-    title: string;
-    description: string;
-    date: string;
-    created_at: string;
-    updated_at: string;
-    time: AppointmentTimeRes;
-    lead: LeadRes[];
-    team: TeamRes | null;
-    address: AddressRes;
-    status: AppointmentStatus;
-    appointment_type: AppointmentType;
-    priority?: string;
-    estimated_duration?: string;
-    assigned_user_id?: string | null;
-}
 
 export type AppointmentSlot = {
     date: string;

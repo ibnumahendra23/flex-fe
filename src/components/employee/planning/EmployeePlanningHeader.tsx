@@ -3,23 +3,20 @@ import { Button } from "@/components/ui/button";
 import { PlusCircle } from "lucide-react";
 import { Option } from "@/components/ui/react-select/select-search-async-creatable";
 import { SelectSearchAsync } from "@/components/ui/react-select/select-search-async";
-import { getMyTeamsService } from "@/zustand/services/settingService";
-import { defaultParams } from "@/zustand/types/apiT";
 
 interface EmployeePlanningHeaderProps {
-  onNewQuotation: () => void;
+  onCreate: () => void;
   selectedTeam: Option | null;
   setSelectedTeam: (team: Option | null) => void;
   loadOptions: (inputValue: string) => Promise<Option[]>;
 }
 
 export const EmployeePlanningHeader: React.FC<EmployeePlanningHeaderProps> = ({
-  onNewQuotation,
+  onCreate,
   selectedTeam,
   setSelectedTeam,
   loadOptions
 }) => {
-
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -35,15 +32,15 @@ export const EmployeePlanningHeader: React.FC<EmployeePlanningHeaderProps> = ({
         <div className="w-full">
           <SelectSearchAsync
             loadOptions={loadOptions}
-            defaultOptions={true}
-            value={selectedTeam as unknown as Option}
+            defaultOptions
+            value={selectedTeam}
             onChange={(val) => setSelectedTeam(val as Option)}
             placeholder="Selecteer team"
             className="w-[200px]"
             isClearable={false}
           />
         </div>
-        <Button onClick={onNewQuotation} className="w-full sm:w-auto">
+        <Button onClick={onCreate} className="w-full sm:w-auto">
           <PlusCircle className="mr-2 h-4 w-4" />
           Nieuwe Afspraak
         </Button>
