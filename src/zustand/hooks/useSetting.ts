@@ -337,6 +337,7 @@ export const useGetMailTemplates = (params: ParamGlobal) => {
         queryFn: () => getMailTemplatesService(params),
         retry: false,
         retryOnMount: false,
+        enabled: params.type !== undefined && params.type !== "",
     });
 }
 

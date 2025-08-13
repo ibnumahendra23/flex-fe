@@ -81,12 +81,12 @@ export const AvailabilityCell = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b pb-2">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-medium">
+              <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+              <p className="text-[12px] font-medium">
                 {format(parseISO(date), "EEEE d MMMM", { locale: nl })}
               </p>
             </div>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1 text-[12px] text-muted-foreground">
               <Clock className="h-3.5 w-3.5" />
               <span>{timeSlot.start}:00 - {timeSlot.end}:00</span>
             </div>
@@ -117,7 +117,12 @@ export const AvailabilityCell = ({
                         </Badge>
                       </div>
 
-                      {/* ⏰ Waktu */}
+                      {app.description && (
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                          {app.description}
+                        </p>
+                      )}
+
                       {slot && (
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
@@ -127,7 +132,6 @@ export const AvailabilityCell = ({
                         </div>
                       )}
 
-                      {/* 📍 Lokasi */}
                       {app.address?.street && (
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <MapPin className="h-3 w-3" />
@@ -135,14 +139,6 @@ export const AvailabilityCell = ({
                         </div>
                       )}
 
-                      {/* 📝 Deskripsi */}
-                      {app.description && (
-                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                          {app.description}
-                        </p>
-                      )}
-
-                      {/* 👥 Team */}
                       <div className="text-xs text-muted-foreground">
                         Team: <span className="font-medium">{team.name}</span>
                       </div>

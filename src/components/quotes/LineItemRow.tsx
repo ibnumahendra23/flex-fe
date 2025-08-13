@@ -17,8 +17,9 @@ interface LineItemRowProps {
 }
 
 export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disabled = false }) => {
-  const { register, control, setValue, formState: { errors } } = useFormContext<QuotationReq>();
+  const { register, control, setValue, formState: { errors }, trigger } = useFormContext<QuotationReq>();
 
+  const items = useWatch({ control, name: "items" });
   const productId = useWatch({ control, name: `items.${index}.product_id` });
   const productTitle = useWatch({ control, name: `items.${index}.product_title` });
 
@@ -40,7 +41,15 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
     setValue(`items.${index}.description`, product.description || "");
     setValue(`items.${index}.unit`, product.unit);
     setValue(`items.${index}.unit_price`, product.price);
-    setValue(`items.${index}.vat_amount`, product.btw_percentage);
+    setValue(`items.${index}.vat_amount`, product.btw_percentage.replace(".00", ""));
+
+    trigger(`items.${index}.unit_price`);
+    trigger(`items.${index}.vat_amount`);
+    trigger(`items.${index}.quantity`);
+    trigger(`items.${index}.title`);
+    trigger(`items.${index}.description`);
+    trigger(`items.${index}.unit`);
+
   };
 
   const handleUnlinkProduct = () => {
@@ -126,9 +135,12 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
             rules={{
               required: "Prijs per eenheid is verplicht",
               validate: {
-                positive: value => Number(value) > 0 || "Prijs moet groter zijn dan 0",
-                number: value => !isNaN(Number(value)) || "Prijs moet een getal zijn",
-              },
+                positive: value => {
+                  const numValue = parseFloat(value as string);
+                  return numValue >= 0 || "Prijs moet groter zijn dan of gelijk aan 0";
+                },
+                number: value => !isNaN(parseFloat(value as string)) || "Prijs moet een getal zijn",
+              }
             }}
             render={({ field }) => (
               <CurrencyInputCore
@@ -158,9 +170,11 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
             rules={{
               required: "BTW percentage is verplicht",
               validate: {
-                positive: value => Number(value) >= 0 || "BTW percentage moet groter of gelijk zijn aan 0",
-                max: value => Number(value) <= 100 || "BTW percentage mag niet meer dan 100% zijn",
-              },
+                range: value => {
+                  const numValue = parseFloat(value as string);
+                  return (numValue >= 0 && numValue <= 100) || "BTW percentage moet tussen 0 en 100 liggen";
+                }
+              }
             }}
             render={({ field }) => (
               <CurrencyInputCore
@@ -190,11 +204,13 @@ export const LineItemRow: React.FC<LineItemRowProps> = ({ index, onRemove, disab
         </td>
 
         {/* Remove button */}
-        <td className={COLUMN_CLASSES[6]}>
-          <Button type="button" variant="ghost" size="icon" onClick={onRemove} className="h-8 w-8" disabled={disabled}>
-            <Trash className="w-4 h-4" />
-          </Button>
-        </td>
+        {items.length > 1 &&
+          <td className={COLUMN_CLASSES[6]}>
+            <Button type="button" variant="ghost" size="icon" onClick={onRemove} className="h-8 w-8" disabled={disabled}>
+              <Trash className="w-4 h-4" />
+            </Button>
+          </td>
+        }
       </tr>
 
       <Controller

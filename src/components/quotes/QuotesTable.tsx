@@ -92,6 +92,10 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
         onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
+        permission={{
+          edit: (data) => quotationStatusMap.concept.value === data.status,
+          delete: (data) => quotationStatusMap.concept.value === data.status,
+        }}
         filterOptions={{
           status: {
             label: "Status",

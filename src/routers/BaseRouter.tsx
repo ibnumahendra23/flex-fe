@@ -62,6 +62,7 @@ import ResetPasswordSuccessfully from '@/pages/auth/ResetPasswordSuccessfully';
 import QuoteDetail from '@/pages/QuoteDetail';
 import ExpenseEdit from '@/pages/ExpenseEdit';
 import AppointmentDetail from '@/components/appointments/components/AppointmentDetail';
+import CustomerLayout from '@/layouts/CustomerLayout';
 
 const baseRouter = createBrowserRouter([
     {
@@ -184,7 +185,8 @@ const baseRouter = createBrowserRouter([
         ],
     },
     {
-        path: "/portal",
+        path: "/portal/:id",
+        element: <CustomerLayout />,
         children: [
             { index: true, element: <CustomerPortal />, handle: { title: "Customer Portal" } },
             { path: "quotes/:id", element: <CustomerPortalQuote />, handle: { title: "Quote" } },

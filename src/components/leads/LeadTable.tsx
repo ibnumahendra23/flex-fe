@@ -25,7 +25,7 @@ export const LeadTable: React.FC<LeadTableProps> = ({ params, setParams, onShow,
   const columns = useMemo<CustomColumnDef<LeadRes>[]>(() => [
     { accessorKey: "name", header: "Name", cell: info => info.getValue() },
     { accessorKey: "email", header: "Email", cell: info => info.getValue() },
-    { accessorKey: "phone", header: "Phone", cell: info => info.getValue() },
+    // { accessorKey: "phone", header: "Phone", cell: info => info.getValue() },
     {
       accessorKey: "status", header: "Status", cell: info =>
       (
@@ -49,11 +49,11 @@ export const LeadTable: React.FC<LeadTableProps> = ({ params, setParams, onShow,
         return "-";
       }
     },
-    {
-      accessorKey: "created_at",
-      header: "Created At",
-      cell: info => formatIsoToDate(info.row.original.created_at),
-    },
+    // {
+    //   accessorKey: "created_at",
+    //   header: "Created At",
+    //   cell: info => formatIsoToDate(info.row.original.created_at),
+    // },
   ], []);
 
   /**

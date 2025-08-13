@@ -15,8 +15,8 @@ interface AppointmentUpdateActionsProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: AppointmentUpdateReq) => Promise<void>;
-  appointmentId?: string;
   isLoading?: boolean;
+  isReschedule?: boolean;
 }
 
 
@@ -24,20 +24,19 @@ export const AppointmentUpdateActions: React.FC<AppointmentUpdateActionsProps> =
   isOpen,
   onOpenChange,
   onSubmit,
-  appointmentId,
   isLoading = false,
+  isReschedule = false,
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:w-[600px]">
         <DialogHeader>
-          <DialogTitle>Nieuwe Afspraak Inplannen</DialogTitle>
+          <DialogTitle>Afspraak Bijwerken</DialogTitle>
           <DialogDescription>
-            Vul het formulier in om een nieuwe afspraak in te plannen.
+            Vul de details in om de afspraak bij te werken.
           </DialogDescription>
         </DialogHeader>
-        <UpdateAppointmentForm onSubmit={onSubmit} isLoading={isLoading}
-          appointmentId={appointmentId} />
+        <UpdateAppointmentForm onSubmit={onSubmit} isLoading={isLoading} isReschedule={isReschedule} />
       </DialogContent>
     </Dialog>
   );

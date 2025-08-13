@@ -1,18 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { PlusCircle } from "lucide-react";
+import React from "react";
 import { Option } from "@/components/ui/react-select/select-search-async-creatable";
 import { SelectSearchAsync } from "@/components/ui/react-select/select-search-async";
 
 interface EmployeePlanningHeaderProps {
-  onCreate: () => void;
   selectedTeam: Option | null;
   setSelectedTeam: (team: Option | null) => void;
   loadOptions: (inputValue: string) => Promise<Option[]>;
 }
 
 export const EmployeePlanningHeader: React.FC<EmployeePlanningHeaderProps> = ({
-  onCreate,
   selectedTeam,
   setSelectedTeam,
   loadOptions
@@ -40,10 +36,6 @@ export const EmployeePlanningHeader: React.FC<EmployeePlanningHeaderProps> = ({
             isClearable={false}
           />
         </div>
-        <Button onClick={onCreate} className="w-full sm:w-auto">
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Nieuwe Afspraak
-        </Button>
       </div>
     </div>
   );

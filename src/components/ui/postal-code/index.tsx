@@ -126,7 +126,7 @@ export default function PostalCode<T extends FieldValues>({ register, errors, wa
                     options: { required: "Dit veld is verplicht" },
                     errors: getPrefixedErrors(),
                 }}
-                placeholder="Typing a postal code"
+                placeholder="Search..."
                 loadOptions={loadOptions}
                 defaultOptions={zipCodeResults.map((item) => ({ label: item.postalCode, value: item.postalCode }))}
                 // value={normalizePostalCode(rawPostalCode) as Option | null}

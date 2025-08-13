@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, Download, Share } from "lucide-react";
 import { useGetWorkAgreement } from "@/zustand/hooks/useWorkAgreement";
 import WorkAgreementStatusBadge from "@/components/workagreements/WorkAgreementStatusBadge";
+import { useState } from "react";
+import { SendEmailDialog } from "@/components/dashboard/SendEmailDialog";
+import { EmailSendType, emailSendTypeMap } from "@/zustand/types/emailT";
 
 const WorkAgreementDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -19,9 +22,18 @@ const WorkAgreementDetail = () => {
   const getWorkAgreementZ = useGetWorkAgreement(id || "");
   const agreement = getWorkAgreementZ.data?.result;
 
+  const [modal, setModal] = useState({
+    email: false,
+  })
+
   const handleEdit = () => {
     navigate(`/workagreements/edit/${id}`);
   };
+
+  const handleSendEmailModal = () => {
+    setModal((prev) => ({ ...prev, email: true }));
+  };
+
 
   if (getWorkAgreementZ.isPending) {
     return (
@@ -59,7 +71,7 @@ const WorkAgreementDetail = () => {
               <Pencil className="mr-2 h-4 w-4" />
               Bewerken
             </Button>
-            <Button>
+            <Button onClick={handleSendEmailModal}>
               <Share className="mr-2 h-4 w-4" />
               Delen
             </Button>
@@ -229,6 +241,18 @@ const WorkAgreementDetail = () => {
           </div>
         </div>
       </div>
+
+      <SendEmailDialog
+        open={modal.email}
+        onOpenChange={(open) => setModal({ ...modal, email: open })}
+        type={emailSendTypeMap.agreements.value}
+        defaultData={{
+          email: agreement?.leads[0]?.email || "",
+          name: agreement?.leads[0]?.name || "",
+          reference: agreement?.agreement_number || "",
+          date: agreement?.start_date || "",
+        }}
+      />
     </Layout>
   );
 };

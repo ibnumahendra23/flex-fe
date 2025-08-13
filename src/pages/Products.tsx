@@ -9,24 +9,42 @@ import { useGetProducts, useCreateProduct, useUpdateProduct, useDeleteProduct, u
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { ProductCategoryReq, ProductReq, ProductRes } from "@/zustand/types/productT";
 import { FormProvider, useForm } from "react-hook-form";
-import { formatCurrency } from "@/utils/format";
+import { formatNormalizeCurrency } from "@/utils/format";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import ProductCategoryCanvas from "@/components/products/ProductCategoryCanvas";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Offcanvas } from "tw-elements";
+import { appendIfExists } from "@/utils/dataTransform";
 const defaultProductData: ProductReq = {
   title: "",
   description: "",
   price: "0",
   category_id: "",
   unit: "",
-  btw_percentage: "0"
+  btw_percentage: "0",
 };
 
 const defaultCategoryData: ProductCategoryReq = {
   name: "",
   description: "",
 };
+
+const appendProduct = (data: ProductRes | ProductReq, isEdit: boolean) => {
+  const formData = new FormData();
+
+  if (isEdit) {
+    appendIfExists(formData, '_method', "patch");
+  }
+
+  appendIfExists(formData, "title", data.title);
+  appendIfExists(formData, "description", data.description);
+  appendIfExists(formData, "category_id", typeof data.category_id === "string" ? data.category_id : data.category_id.value);
+  appendIfExists(formData, "unit", data.unit);
+  appendIfExists(formData, "price", formatNormalizeCurrency(data.price));
+  appendIfExists(formData, "btw_percentage", formatNormalizeCurrency(data.btw_percentage));
+
+  return formData;
+}
 
 const Products = () => {
   // const [productDialogOpen, setProductDialogOpen] = useState(false);
@@ -68,7 +86,6 @@ const Products = () => {
   const updateProductZ = useUpdateProduct();
   const deleteProductZ = useDeleteProduct();
 
-
   const getProductCategoryZ = useGetProductCategories(paramsCategory)
   const createProductCategoryZ = useCreateProductCategory();
   const updateProductCategoryZ = useUpdateProductCategory();
@@ -94,12 +111,7 @@ const Products = () => {
    */
   const handleStore = async (data: ProductReq) => {
     try {
-      await createProductZ.mutateAsync({
-        ...data,
-        category_id: typeof data.category_id === "string" ? data.category_id : data.category_id.value,
-        price: formatCurrency(data.price),
-        btw_percentage: formatCurrency(data.btw_percentage)
-      });
+      await createProductZ.mutateAsync(appendProduct(data, false));
       setModal(prev => ({ ...prev, product: false }));
     } catch (error) {
       throw new Error("Failed to create lead: " + error);
@@ -112,8 +124,18 @@ const Products = () => {
    * @param data 
    * @returns void
    */
-  const handleEdit = (data: ProductReq) => {
+  const handleEdit = (data: ProductRes) => {
     setProductId(data.id ?? "");
+    console.log(data);
+
+    methods.reset({
+      ...data,
+      category_id: typeof data.category_id === "string"
+        ? { value: data.category_id, label: data.category.name }
+        : { value: data.category.id, label: data.category.name },
+      price: data.price,
+      btw_percentage: data.btw_percentage,
+    });
     setModal(prev => ({ ...prev, product: true }));
   };
 
@@ -125,7 +147,7 @@ const Products = () => {
    */
   const handleUpdate = async (data: ProductReq) => {
     try {
-      await updateProductZ.mutateAsync({ id: data.id!, formData: data });
+      await updateProductZ.mutateAsync({ id: data.id!, formData: appendProduct(data, true) });
       setModal(prev => ({ ...prev, product: false }));
     } catch (error) {
       throw new Error("Failed to update lead: " + error);
@@ -138,7 +160,7 @@ const Products = () => {
    * @param data 
    * @returns void
    */
-  const handleShow = (data: ProductReq) => {
+  const handleShow = (data: ProductRes) => {
     // navigate(`/lead/${data.id}`);
   };
 
@@ -265,6 +287,7 @@ const Products = () => {
           onDelete={handleDelete}
           onShow={handleShow}
           getProductsZ={getProductsZ}
+          getCategoriesZ={getProductCategoryZ}
         />
 
         <FormProvider {...methods}>

@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import {
   Card,
@@ -20,7 +20,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { WorkAgreementPaymentMethod, WorkAgreementReq, WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
 import { useCreateWorkAgreement, useGetWorkAgreement, useUpdateWorkAgreement } from "@/zustand/hooks/useWorkAgreement";
 import { useEffect, useState } from "react";
-import { appendAddress, appendAttachments, appendExclusions, appendIfExists, appendItems, appendLeads, appendPayment, appendQuotes } from "@/utils/dataTransform";
+import { appendAddress, appendAttachments, appendExclusions, appendIfExists, appendItems, appendPayment, appendQuotes } from "@/utils/dataTransform";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { formatDateToPayload } from "@/utils/format";
 import { useGetQuotation, useGetQuotations } from "@/zustand/hooks/useQuotation";
@@ -31,7 +31,7 @@ const defaultWorkAgreement: WorkAgreementReq = {
   description: "",
   status: Object.keys(WorkAgreementStatusMap)[0] as keyof typeof WorkAgreementStatusMap,
   subtotal: 0,
-  discount_amount: 0,
+  discount_amount: "0",
   discount_type: "percentage",
   total_amount: 0,
   payment: {
@@ -53,16 +53,34 @@ const defaultWorkAgreement: WorkAgreementReq = {
   warranty: 0,
   start_date: "",
   general_term_conditions: "",
-  items: [],
+  items: [
+    {
+      id: "",
+      quantity: 1,
+      unit: "",
+      title: "",
+      description: "",
+      unit_price: "0",
+      vat_amount: "0",
+      total: 0,
+      product_id: "",
+      product_title: "",
+      quote_id: "",
+    },
+  ],
   exclusions: [],
   attachments: []
 };
 
-const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean): FormData => {
+const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean, appointmentId: string | null): FormData => {
   const formData = new FormData();
 
   if (isUpdate) {
     appendIfExists(formData, '_method', "patch");
+  }
+
+  if (appointmentId) {
+    appendIfExists(formData, "appointment_id", appointmentId);
   }
 
   appendIfExists(formData, "description", data.description);
@@ -86,6 +104,9 @@ const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean): FormData
 
 const WorkAgreementEdit = () => {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const appointmentId = searchParams.get("appointment");
+
   const methods = useForm<WorkAgreementReq>({
     defaultValues: defaultWorkAgreement,
   });
@@ -98,26 +119,23 @@ const WorkAgreementEdit = () => {
     type: "agreement",
   });
 
-  const quotes = methods.watch("quotes");
-
   const createWorkAgreementZ = useCreateWorkAgreement();
   const updateWorkAgreementZ = useUpdateWorkAgreement();
   const getWorkAgreementZ = useGetWorkAgreement(id || "");
 
   const getQuotationsZ = useGetQuotations(paramsQuotation);
-  // const getQuotationZ = useGetQuotation(quotes && quotes.length > 0 ? quotes[0] : "");
 
   const [selectedQuoteId, setSelectedQuoteId] = useState<string | null>(null);
   const getQuotationZ = useGetQuotation(selectedQuoteId || "");
 
 
   const handleStore = async (data: WorkAgreementReq) => {
-    const formData = appendWorkContract(data, false);
+    const formData = appendWorkContract(data, false, appointmentId);
     await createWorkAgreementZ.mutateAsync(formData);
   };
 
   const handleUpdate = async (data: WorkAgreementReq) => {
-    const formData = appendWorkContract(data, true);
+    const formData = appendWorkContract(data, true, null);
     appendIfExists(formData, "_method", "PATCH");
     await updateWorkAgreementZ.mutateAsync({ id: id || "", formData });
   };
@@ -131,7 +149,7 @@ const WorkAgreementEdit = () => {
         quotes: data.quotes.map((q) => q.id),
         warranty: Number(data.warranty ?? 0),
         subtotal: Number(data.subtotal),
-        discount_amount: Number(data.discount_amount ?? 0),
+        discount_amount: String(data.discount_amount).replace(".00", ""),
         discount_type: data.discount_type,
         // vat_amount: Number(data.vat_amount ?? 0),
         total_amount: Number(data.total_amount),
@@ -149,7 +167,7 @@ const WorkAgreementEdit = () => {
           unit: item.unit || "",
           quantity: Number(item.quantity),
           unit_price: item.unit_price !== undefined ? String(item.unit_price) : "",
-          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount) : "",
+          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount).replace(".00", "") : "",
           total: Number(item.total),
         })),
         payment: {

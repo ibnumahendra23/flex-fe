@@ -14,7 +14,7 @@ export type InvoiceReq = {
     address: AddressReq;
     items: QuotationItemReq[];
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: string;
     total_amount: number;
     attachments: InvoiceAttachmentsRes[] | File[];
@@ -31,7 +31,7 @@ export type InvoiceRes = {
     address: AddressRes;
     items: QuotationItemRes[];
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: string;
     total_amount: number;
     attachments: InvoiceAttachmentsRes[] | File[];

@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { mockQuotes } from "@/data/mockData";
 import { mockLeads } from "@/data/mockData";
@@ -14,7 +14,7 @@ import { RejectQuoteDialog } from "@/components/customer-portal/quote/RejectQuot
 
 const CustomerPortalQuote = () => {
   const { id } = useParams<{ id: string }>();
-  
+
   const [quote, setQuote] = useState<any | null>(null);
   const [customer, setCustomer] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,7 +46,7 @@ const CustomerPortalQuote = () => {
     bankName: "ING Bank",
     iban: "NL00 INGB 0000 0000 00"
   };
-  
+
   const demoAttachments = [
     { name: "Situatie foto's.jpg", url: "https://source.unsplash.com/random/800x600/?construction" },
     { name: "Materiaal specificaties.jpg", url: "https://source.unsplash.com/random/800x600/?material" },
@@ -59,9 +59,9 @@ const CustomerPortalQuote = () => {
 
   const handleAcceptWithSignature = (signatureData: string) => {
     console.log("Quote accepted with signature:", signatureData);
-    
 
-    
+
+
     // In a real app, we would update the quote status in the database here
   };
 
@@ -73,20 +73,20 @@ const CustomerPortalQuote = () => {
     setRevisionDialogOpen(false);
     console.log("Revision requested with comment:", revisionComment);
     setRevisionComment("");
-    
-    
+
+
     // In a real app, we would update the quote status in the database here
   };
 
   const handleReject = () => {
     setRejectDialogOpen(true);
   };
-  
+
   const handleRejectWithReason = (reason: string) => {
     console.log("Quote rejected with reason:", reason);
-    
-  
-    
+
+
+
     // In a real app, we would update the quote status in the database here
   };
 
@@ -122,13 +122,13 @@ const CustomerPortalQuote = () => {
         onRevisionCommentChange={setRevisionComment}
         onSubmit={handleRevisionSubmit}
       />
-      
+
       <AcceptQuoteDialog
         open={acceptDialogOpen}
         onOpenChange={setAcceptDialogOpen}
         onAcceptWithSignature={handleAcceptWithSignature}
       />
-      
+
       <RejectQuoteDialog
         open={rejectDialogOpen}
         onOpenChange={setRejectDialogOpen}

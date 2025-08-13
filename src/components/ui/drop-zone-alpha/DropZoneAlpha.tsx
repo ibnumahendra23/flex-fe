@@ -20,15 +20,15 @@ import { handlePreviewFile } from "./preview";
 
 interface ListFileItemProps {
     file: File;
-    onRemove: () => void;
-    onPreview: () => void;
+    onRemove?: () => void;
+    onPreview?: () => void;
 }
 
 interface ListUrlItemProps {
     name: string;
-    onRemove: () => void;
-    onPreview: () => void;
-    disabled: boolean;
+    onRemove?: () => void;
+    onPreview?: () => void;
+    isTemplate: boolean;
 }
 
 interface PreviewFileType {
@@ -64,7 +64,7 @@ export const ListFileItem: React.FC<ListFileItemProps> = ({ file, onRemove, onPr
                         if (file instanceof Blob && "name" in file) {
                             return;
                         }
-                        onPreview();
+                        if (onPreview) onPreview();
                     }}
                     role={file instanceof Blob && "name" in file ? undefined : "button"}
                     tabIndex={0}
@@ -76,14 +76,16 @@ export const ListFileItem: React.FC<ListFileItemProps> = ({ file, onRemove, onPr
                 }
             </div>
 
-            <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
-                <X className="w-4 h-4" />
-            </button>
+            {onRemove &&
+                <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
+                    <X className="w-4 h-4" />
+                </button>
+            }
         </div>
     );
 };
 
-export const ListUrlItem: React.FC<ListUrlItemProps> = ({ name, onRemove, onPreview, disabled = false }) => {
+export const ListUrlItem: React.FC<ListUrlItemProps> = ({ name, onRemove, onPreview, isTemplate }) => {
     return (
         <div className="flex items-center justify-between bg-muted rounded-md p-2 text-sm shadow-sm">
             <div className="flex items-center gap-2 overflow-hidden">
@@ -97,12 +99,12 @@ export const ListUrlItem: React.FC<ListUrlItemProps> = ({ name, onRemove, onPrev
                 </span>
             </div>
 
-            {disabled &&
+            {isTemplate &&
                 <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
                     <X className="w-4 h-4" />
                 </button>
             }
-        </div>
+        </div >
     );
 };
 
@@ -292,7 +294,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
                         handleModalRemove(item.id);
                     }}
                     onPreview={() => handlePreview(item)}
-                    disabled={isTemplate}
+                    isTemplate={isTemplate}
                 />
             ))}
 

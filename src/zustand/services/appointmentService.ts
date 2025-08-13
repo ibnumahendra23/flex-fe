@@ -82,20 +82,24 @@ export const getAppointmentTaskService = async (taskId: string): Promise<ApiSucc
     return data;
 };
 
-export const createAppointmentTaskService = async (task: AppointmentTaskReq): Promise<ApiSuccess<AppointmentTaskRes>> => {
-    const { data } = await mainApi.post("/appointments/task", task);
+export const createAppointmentTaskService = async (teamId: string, task: FormData): Promise<ApiSuccess<AppointmentTaskRes>> => {
+    const { data } = await mainApi.post(`/appointments/${teamId}/task`, task);
     if (!data.success) throw data;
     return data;
 };
 
-export const updateAppointmentTaskService = async (taskId: string, task: AppointmentTaskReq): Promise<ApiSuccess<AppointmentTaskRes>> => {
-    const { data } = await mainApi.put(`/appointments/${taskId}/task`, task);
+export const updateAppointmentTaskService = async (teamId: string, task: FormData): Promise<ApiSuccess<AppointmentTaskRes>> => {
+    const { data } = await mainApi.post(`/appointments/${teamId}/task`, task);
     if (!data.success) throw data;
     return data;
 };
 
-export const deleteAppointmentTaskService = async (taskId: string[]): Promise<ApiSuccess<AppointmentTaskRes>> => {
-    const { data } = await mainApi.delete(`/appointments/task`, {
+export const deleteAppointmentTaskService = async (taskId: string[], force: boolean, teamId: string): Promise<ApiSuccess<AppointmentTaskRes[]>> => {
+    if (!taskId || taskId.length === 0) {
+        throw new Error("No task IDs provided for deletion");
+    }
+    const { data } = await mainApi.delete(`/appointments/${teamId}/task`, {
+        params: { force },
         data: { ids: taskId }
     });
     if (!data.success) throw data;

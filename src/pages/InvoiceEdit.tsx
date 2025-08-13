@@ -1,5 +1,5 @@
 
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import {
   Card,
@@ -13,8 +13,8 @@ import { LineItemsList } from "@/components/quotes/LineItemsList";
 import { InvoiceHeader } from "@/components/invoices/header/InvoiceHeader";
 import { CustomerCard } from "@/components/quotes/customer/CustomerCard";
 import { Control, FieldValues, FormProvider, useForm } from "react-hook-form";
-import { InvoiceCreditReq, InvoiceCreditType, InvoiceReq, InvoiceSendReq, InvoiceStatusMap } from "@/zustand/types/invoiceT";
-import { appendAddress, appendAttachments, appendIfExists, appendItems, appendLeads, flattenAddressToObject } from "@/utils/dataTransform";
+import { InvoiceCreditType, InvoiceReq, InvoiceSendReq, InvoiceStatusMap } from "@/zustand/types/invoiceT";
+import { appendAddress, appendAttachments, appendIfExists, appendItems } from "@/utils/dataTransform";
 import { useCreateInvoice, useCreditInvoice, useGetInvoice, useSendInvoice, useUpdateInvoice } from "@/zustand/hooks/useInvoice";
 import { QuoteSummary } from "@/components/quotes/QuoteSummary";
 import { useEffect, useState } from "react";
@@ -39,9 +39,23 @@ const defaultInvoiceData: InvoiceReq = {
     house_number: "",
     province: "",
   },
-  items: [],
+  items: [
+    {
+      id: "",
+      quantity: 1,
+      unit: "",
+      title: "",
+      description: "",
+      unit_price: "0",
+      vat_amount: "0",
+      total: 0,
+      product_id: "",
+      product_title: "",
+      quote_id: "",
+    },
+  ],
   subtotal: 0,
-  discount_amount: 0,
+  discount_amount: "0",
   discount_type: "percentage",
   total_amount: 0,
   attachments: [],
@@ -54,11 +68,15 @@ const defaultInvoiceSendData: InvoiceSendReq = {
   email: "",
 };
 
-const appendInvoice = (data: InvoiceReq, isUpdate: boolean): FormData => {
+const appendInvoice = (data: InvoiceReq, isUpdate: boolean, appointmentId: string | null): FormData => {
   const formData = new FormData();
 
   if (isUpdate) {
     appendIfExists(formData, '_method', "patch");
+  }
+
+  if (appointmentId) {
+    appendIfExists(formData, "appointment_id", appointmentId);
   }
 
   appendIfExists(formData, "description", data.description);
@@ -79,6 +97,9 @@ const appendInvoice = (data: InvoiceReq, isUpdate: boolean): FormData => {
 const InvoiceEdit = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const appointmentId = searchParams.get("appointment");
+
 
   const createInvoiceZ = useCreateInvoice();
   const updateInvoiceZ = useUpdateInvoice();
@@ -108,12 +129,12 @@ const InvoiceEdit = () => {
   });
 
   const handleStore = async (data: InvoiceReq) => {
-    const formData = appendInvoice(data, false);
+    const formData = appendInvoice(data, false, appointmentId);
     await createInvoiceZ.mutateAsync(formData);
   };
 
   const handleUpdate = async (data: InvoiceReq) => {
-    const formData = appendInvoice(data, true);
+    const formData = appendInvoice(data, true, null);
     await updateInvoiceZ.mutateAsync({ id: id || "", formData });
   }
 
@@ -152,11 +173,11 @@ const InvoiceEdit = () => {
           unit: item.unit || "",
           quantity: Number(item.quantity),
           unit_price: item.unit_price !== undefined ? String(item.unit_price) : "",
-          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount) : "",
+          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount).replace(".00", "") : "",
           total: Number(item.total),
         })),
         subtotal: Number(data.subtotal),
-        discount_amount: Number(data.discount_amount),
+        discount_amount: Number(data.discount_amount).toString(),
         total_amount: Number(data.total_amount),
         attachments: data?.attachments.map((file) =>
           file instanceof File

@@ -1,5 +1,5 @@
 // useAppointment.ts
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { QueryKey, useMutation, useQuery, useQueryClient, UseQueryOptions } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
 import {
     AppointmentParams,
@@ -31,6 +31,12 @@ import {
 } from "../services/appointmentService";
 import { useNavigate } from "react-router-dom";
 
+type QueryOpts<TData> = Omit<
+    UseQueryOptions<TData, ApiError, TData, QueryKey>,
+    "queryKey" | "queryFn"
+>;
+
+
 export const useGetAssignedAppointments = (params: AppointmentParams) => {
     return useQuery<ApiSuccessPaginated<AssignedAppointmentRes>, ApiError>({
         queryKey: ['appointments', params],
@@ -45,13 +51,22 @@ export const useGetUnclassifiedAppointments = (params: AppointmentParams) => {
     });
 };
 
-export const useGetAppointmentsTeam = (id: string, params: ParamGlobal) => {
+export const useGetAppointmentsTeam = (
+    teamId: string,
+    params: ParamGlobal,
+    options?: QueryOpts<ApiSuccessPaginated<AppointmentTeamRes>>
+) => {
+    const { enabled: optEnabled, ...rest } = options ?? {};
+    const enabled = (optEnabled ?? true) && Boolean(teamId);
+
     return useQuery<ApiSuccessPaginated<AppointmentTeamRes>, ApiError>({
-        queryKey: ['appointmentTeam', id, params],
-        queryFn: () => getAppointmentsTeamService(id, params),
-        enabled: !!id,
+        queryKey: ["appointmentTeam", teamId, { ...params }],
+        queryFn: () => getAppointmentsTeamService(teamId, params),
+        enabled,
+        ...rest,
     });
 };
+
 
 export const useGetAppointmentsSales = (params: ParamGlobal) => {
     return useQuery<ApiSuccess<AppointmentRawSlot[]>, ApiError>({
@@ -67,14 +82,20 @@ export const useGetAppointmentsExecutive = (params: ParamGlobal) => {
     });
 };
 
-export const useGetAppointment = (id: string) => {
+export const useGetAppointment = (
+    id: string,
+    options?: QueryOpts<ApiSuccess<AppointmentTeamRes>>
+) => {
+    const { enabled: optEnabled, ...rest } = options ?? {};
+    const enabled = (optEnabled ?? true) && Boolean(id);
+
     return useQuery<ApiSuccess<AppointmentTeamRes>, ApiError>({
-        queryKey: ['appointment', id],
+        queryKey: ["appointment", id],
         queryFn: () => getAppointmentService(id),
-        enabled: !!id,
+        enabled,
+        ...rest,
     });
 };
-
 
 export const useCreateAppointment = () => {
     const queryClient = useQueryClient();
@@ -124,11 +145,19 @@ export const useDeleteAppointment = () => {
 };
 
 // Appointment Task Hooks
-export const useGetAppointmentTasks = (id: string, params: ParamGlobal) => {
+export const useGetAppointmentTasks = (
+    id: string,
+    params: ParamGlobal,
+    options?: QueryOpts<ApiSuccessPaginated<AppointmentTaskRes>>
+) => {
+    const { enabled: optEnabled, ...rest } = options ?? {};
+    const enabled = (optEnabled ?? true) && Boolean(id);
+
     return useQuery<ApiSuccessPaginated<AppointmentTaskRes>, ApiError>({
-        queryKey: ['appointmentTasks', id, params],
+        queryKey: ["appointmentTasks", id, { ...params }],
         queryFn: () => getAppointmentTasksService(id, params),
-        enabled: !!id,
+        enabled,
+        ...rest,
     });
 };
 
@@ -142,34 +171,34 @@ export const useGetAppointmentTask = (id: string) => {
 
 export const useCreateAppointmentTask = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<AppointmentTaskRes>, ApiError, AppointmentTaskReq>({
-        mutationFn: createAppointmentTaskService,
-        onSuccess: (res) => {
-            queryClient.invalidateQueries({ queryKey: ['appointmentTasks', res.result.appointment_id] });
+    return useMutation<ApiSuccess<AppointmentTaskRes>, ApiError, { teamId: string; task: FormData }>({
+        mutationFn: ({ teamId, task }) => createAppointmentTaskService(teamId, task),
+        onSuccess: (res, { teamId }) => {
+            queryClient.invalidateQueries({ queryKey: ['appointmentTasks', teamId] });
         },
     });
 };
 
 export const useUpdateAppointmentTask = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<AppointmentTaskRes>, ApiError, { taskId: string; task: AppointmentTaskReq }>({
-        mutationFn: ({ taskId, task }) => updateAppointmentTaskService(taskId, task),
-        onSuccess: (res) => {
-            queryClient.invalidateQueries({ queryKey: ['appointmentTasks', res.result.appointment_id] });
+    return useMutation<ApiSuccess<AppointmentTaskRes>, ApiError, { teamId: string; task: FormData; }>({
+        mutationFn: ({ teamId, task }) => updateAppointmentTaskService(teamId, task),
+        onSuccess: (res, { teamId }) => {
+            queryClient.invalidateQueries({ queryKey: ['appointmentTasks', teamId] });
         },
     });
 };
 
 export const useDeleteAppointmentTask = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<AppointmentTaskRes>, ApiError, string[]>({
-        mutationFn: deleteAppointmentTaskService,
-        onSuccess: (res) => {
-            queryClient.invalidateQueries({ queryKey: ['appointmentTasks', res.result.appointment_id] });
+    return useMutation<ApiSuccess<AppointmentTaskRes[]>, ApiError, { ids: string[]; force: boolean, teamId: string }>({
+        mutationFn: ({ ids, force, teamId }) => deleteAppointmentTaskService(ids, force, teamId),
+        onSuccess: (res, { teamId }) => {
+            queryClient.invalidateQueries({ queryKey: ['appointmentTasks', teamId] });
+            queryClient.invalidateQueries({ queryKey: ['appointmentTeam', teamId] });
         },
     });
 };
-
 
 // Appointment Notes Hooks
 export const useGetAppointmentNotes = (id: string, params: ParamGlobal) => {

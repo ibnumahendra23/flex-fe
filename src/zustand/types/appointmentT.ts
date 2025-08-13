@@ -183,16 +183,17 @@ export const appointmentStatusMap: Record<
     {
         label: string;
         variant: "primary" | "secondary" | "warning" | "danger" | "success";
+        value: AppointmentStatus;
     }
 > = {
-    scheduled: { label: "Gepland", variant: "primary" },
-    completed: { label: "Voltooid", variant: "success" },
-    canceled: { label: "Geannuleerd", variant: "danger" },
-    rescheduled: { label: "Verplaatst", variant: "warning" },
-    quote_request: { label: "Offerte aanvraag", variant: "secondary" },
-    warranty: { label: "Garantie", variant: "secondary" },
-    new_assignment: { label: "Nieuwe opdracht", variant: "secondary" },
-    extra_assignment: { label: "Extra opdracht", variant: "secondary" },
+    scheduled: { label: "Gepland", variant: "primary", value: "scheduled" },
+    completed: { label: "Voltooid", variant: "success", value: "completed" },
+    canceled: { label: "Geannuleerd", variant: "danger", value: "canceled" },
+    rescheduled: { label: "Verplaatst", variant: "warning", value: "rescheduled" },
+    quote_request: { label: "Offerte aanvraag", variant: "secondary", value: "quote_request" },
+    warranty: { label: "Garantie", variant: "secondary", value: "warranty" },
+    new_assignment: { label: "Nieuwe opdracht", variant: "secondary", value: "new_assignment" },
+    extra_assignment: { label: "Extra opdracht", variant: "secondary", value: "extra_assignment" },
 };
 
 
@@ -230,22 +231,41 @@ export type AppointmentDate = {
 };
 
 export type AppointmentTaskReq = {
-    appointment_id: string;
     description: string;
     start_date: string;
     end_date: string;
-    status: "open" | "in_progress" | "completed" | "canceled";
+    status: AppointmentTaskStatus;
 };
 
 export type AppointmentTaskRes = {
     id: string;
     appointment_id: string;
+    company_team_id?: string | null;
     description: string;
     start_date: string;
     end_date: string;
-    status: "open" | "in_progress" | "completed" | "canceled";
+    status: AppointmentTaskStatus;
     created_at: string;
     updated_at: string;
+};
+
+export type AppointmentTaskStatus =
+    | "open"
+    | "in_progress"
+    | "completed"
+    | "canceled";
+
+export const appointmentTaskStatusMap: Record<
+    AppointmentTaskStatus,
+    {
+        label: string;
+        variant: "primary" | "secondary" | "warning" | "danger" | "success";
+    }
+> = {
+    open: { label: "Open", variant: "primary" },
+    in_progress: { label: "In uitvoering", variant: "secondary" },
+    completed: { label: "Voltooid", variant: "success" },
+    canceled: { label: "Geannuleerd", variant: "danger" },
 };
 
 export type AppointmentTeamDetailsRes = {

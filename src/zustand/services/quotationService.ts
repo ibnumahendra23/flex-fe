@@ -1,6 +1,6 @@
 import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
-import { QuotationReq, QuotationRes } from "../types/quotationT";
+import { QuotationRes } from "../types/quotationT";
 
 export const getQuotationsService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<QuotationRes>> => {
     const { data } = await mainApi.get("/quotes", { params });

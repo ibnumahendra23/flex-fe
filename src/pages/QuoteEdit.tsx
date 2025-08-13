@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import {
   Card,
@@ -13,7 +13,6 @@ import { LineItemsList } from "@/components/quotes/LineItemsList";
 import { QuoteSummary } from "@/components/quotes/QuoteSummary";
 import { QuoteHeader } from "@/components/quotes/header/QuoteHeader";
 import { CustomerCard } from "@/components/quotes/customer/CustomerCard";
-import { QuoteStats } from "@/components/quotes/QuoteStats";
 import { Control, FieldValues, FormProvider, useForm } from "react-hook-form";
 import { QuotationReq, quotationStatusMap } from "@/zustand/types/quotationT";
 import { useCreateQuotation, useGetQuotation, useUpdateQuotation } from "@/zustand/hooks/useQuotation";
@@ -23,6 +22,7 @@ import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useTranslation } from "react-i18next";
 import { formatDateToPayload } from "@/utils/format";
+import { defaultParams } from "@/zustand/types/apiT";
 
 const defaultQuotationData: QuotationReq = {
   leads: "",
@@ -38,19 +38,37 @@ const defaultQuotationData: QuotationReq = {
     house_number: "",
     province: "",
   },
-  items: [],
+  items: [
+    {
+      id: "",
+      quantity: 1,
+      unit: "",
+      title: "",
+      description: "",
+      unit_price: "0",
+      vat_amount: "0",
+      total: 0,
+      product_id: "",
+      product_title: "",
+      quote_id: "",
+    },
+  ],
   subtotal: 0,
-  discount_amount: 0,
+  discount_amount: "0",
   discount_type: "percentage",
   total_amount: 0,
   attachments: []
 };
 
-const appendQuotation = (data: QuotationReq, isUpdate: boolean) => {
+const appendQuotation = (data: QuotationReq, isUpdate: boolean, appointmentId: string | null) => {
   const formData = new FormData();
 
   if (isUpdate) {
     appendIfExists(formData, '_method', "patch");
+  }
+
+  if (appointmentId) {
+    appendIfExists(formData, "appointment_id", appointmentId);
   }
 
   appendIfExists(formData, "title", data.title);
@@ -70,14 +88,11 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean) => {
 
 const QuoteEdit = () => {
   const { t } = useTranslation();
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string; }>();
+  const [searchParams] = useSearchParams();
+  const appointmentId = searchParams.get("appointment");
 
-  const getMyAttachmentsZ = useGetMyAttachments({
-    page: 1,
-    per_page: 10,
-    search: "",
-    type: "quotation",
-  });
+  const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type: "quotation" });
 
   const createQuotationZ = useCreateQuotation();
   const updateQuotationZ = useUpdateQuotation();
@@ -88,12 +103,12 @@ const QuoteEdit = () => {
   });
 
   const handleStore = async (data: QuotationReq) => {
-    const formData = appendQuotation(data, false);
+    const formData = appendQuotation(data, false, appointmentId);
     await createQuotationZ.mutateAsync(formData);
   };
 
   const handleUpdate = async (data: QuotationReq) => {
-    await updateQuotationZ.mutateAsync({ id: id || "", formData: appendQuotation(data, true) });
+    await updateQuotationZ.mutateAsync({ id: id || "", formData: appendQuotation(data, true, null) });
   }
 
   useEffect(() => {
@@ -129,16 +144,14 @@ const QuoteEdit = () => {
           unit: item.unit || "",
           quantity: Number(item.quantity),
           unit_price: item.unit_price !== undefined ? String(item.unit_price) : "",
-          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount) : "",
+          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount).replace(".00", "") : "",
           total: Number(item.total),
         })),
         subtotal: Number(data.subtotal),
-        discount_amount: Number(data.discount_amount),
+        discount_amount: String(data.discount_amount).replace(".00", ""),
         total_amount: Number(data.total_amount),
         attachments: data?.attachments?.map((file) =>
-          file instanceof File
-            ? new File([], file.name || "attachment.pdf", { type: "application/pdf" })
-            : file
+          file
         ),
       });
     }
@@ -209,18 +222,6 @@ const QuoteEdit = () => {
                   />
                 </CardContent>
               </Card>
-
-              {id && (
-                <Card className="lg:col-span-12">
-                  <CardHeader>
-                    <CardTitle>Offerte statistieken</CardTitle>
-                    <CardDescription>Inzicht in hoe vaak de offerte is bekeken (niet zichtbaar voor klanten)</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <QuoteStats quoteId={id || ""} />
-                  </CardContent>
-                </Card>
-              )}
             </div>
           </div>
         </form>

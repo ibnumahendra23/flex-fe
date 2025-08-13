@@ -21,3 +21,5 @@ export const AttachmentTypesMap: Record<AttachmentType, string> = {
     invoice: "Facturen",
     quotation: "Offertes"
 }
+
+export type PreviewFileType = { uri: string; fileType?: string };

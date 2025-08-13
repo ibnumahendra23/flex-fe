@@ -110,8 +110,6 @@ export const ProjectOpenTasksCard: React.FC = () => {
         </CardContent>
       </Card>
 
-
-
       <FormProvider {...formProjectTask}>
         <TaskDialog
           open={isTaskDialogOpen}

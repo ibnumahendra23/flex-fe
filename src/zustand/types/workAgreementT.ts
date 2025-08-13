@@ -14,7 +14,7 @@ export type WorkAgreementReq = {
     items: QuotationItemReq[];
     address: AddressReq;
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: WorkAgreementDiscountType;
     total_amount: number;
     payment: WorkAgreementPaymentReq;
@@ -25,6 +25,7 @@ export type WorkAgreementReq = {
 export type WorkAgreementRes = {
     id: string;
     leads: LeadRes[];
+    agreement_number: string;
     quotes: QuotationRes[];
     description: string;
     description_work: string;
@@ -35,7 +36,7 @@ export type WorkAgreementRes = {
     items: QuotationItemRes[];
     address: AddressRes;
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: WorkAgreementDiscountType;
     total_amount: number;
     payment: WorkAgreementPaymentRes;

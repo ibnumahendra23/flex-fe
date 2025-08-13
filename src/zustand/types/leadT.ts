@@ -23,21 +23,13 @@ export type LeadRes = {
 }
 
 export type LeadStatus =
-    | "new"
-    | "in_progress"
-    | "converted"
-    | "lost"
-    | "archived"
-    | "follow_up"
-    | "not_interested"
-    | "contacted"
-    | "qualified"
-    | "unqualified"
-    | "pending"
-    | "closed"
-    | "accepted"
-    | "rejected";
-
+    | "new_lead"
+    | "appointment_scheduled"
+    | "legal_case_ongoing"
+    | "satisfied_customer"
+    | "outstanding_payment"
+    | "running_direct_debt"
+    | "warranty_appointment";
 
 export const leadStatusMap: Record<
     LeadStatus,
@@ -46,19 +38,11 @@ export const leadStatusMap: Record<
         variant: "primary" | "secondary" | "warning" | "danger" | "success"
     }
 > = {
-    new: { label: "New", variant: "primary" },
-    in_progress: { label: "In Progress", variant: "secondary" },
-    converted: { label: "Converted", variant: "success" },
-    lost: { label: "Lost", variant: "danger" },
-    archived: { label: "Archived", variant: "secondary" },
-    follow_up: { label: "Follow Up", variant: "warning" },
-    not_interested: { label: "Not Interested", variant: "danger" },
-    contacted: { label: "Contacted", variant: "primary" },
-    qualified: { label: "Qualified", variant: "success" },
-    unqualified: { label: "Unqualified", variant: "danger" },
-    pending: { label: "Pending", variant: "warning" },
-    closed: { label: "Closed", variant: "success" },
-    accepted: { label: "Accepted", variant: "success" },
-    rejected: { label: "Rejected", variant: "danger" },
-
+    new_lead: { label: "Nieuw", variant: "primary" },
+    appointment_scheduled: { label: "Afspraak gepland", variant: "secondary" },
+    legal_case_ongoing: { label: "Juridische zaak aan de gang", variant: "warning" },
+    satisfied_customer: { label: "Tevreden klant", variant: "success" },
+    outstanding_payment: { label: "Openstaande betaling", variant: "danger" },
+    running_direct_debt: { label: "Lopende automatische incasso", variant: "secondary" },
+    warranty_appointment: { label: "Garantie afspraak", variant: "primary" }
 };

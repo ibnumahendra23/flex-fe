@@ -1,3 +1,5 @@
+import { EmailSendReq } from "./emailT";
+
 export type ApiSuccess<T> = {
     success: true;
     code: number;

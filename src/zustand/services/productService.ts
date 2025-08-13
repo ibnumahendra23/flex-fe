@@ -14,14 +14,14 @@ export const getProductService = async (id: string): Promise<ApiSuccess<ProductR
     return data;
 };
 
-export const createProductService = async (formData: ProductReq): Promise<ApiSuccess<ProductRes>> => {
+export const createProductService = async (formData: FormData): Promise<ApiSuccess<ProductRes>> => {
     const { data } = await mainApi.post("/products/create", formData);
     if (!data.success) throw data;
     return data;
 };
 
-export const updateProductService = async ({ id, formData }: { id: string, formData: Partial<ProductReq> }): Promise<ApiSuccess<ProductRes>> => {
-    const { data } = await mainApi.put(`/products/update/${id}`, formData);
+export const updateProductService = async ({ id, formData }: { id: string, formData: Partial<FormData> }): Promise<ApiSuccess<ProductRes>> => {
+    const { data } = await mainApi.post(`/products/update/${id}`, formData);
     if (!data.success) throw data;
     return data;
 };
