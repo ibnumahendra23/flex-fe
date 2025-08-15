@@ -7,6 +7,12 @@ import {
     getQuotationsService,
     getQuotationService,
     updateQuotationService,
+    getQuotationPortalService,
+    getQuotationsPortalService,
+    revisionQuotationPortalService,
+    acceptQuotationPortalService,
+    rejectQuotationPortalService,
+    downloadQuotationPortalService
 } from "../services/quotationService";
 import { useNavigate } from "react-router-dom";
 
@@ -55,5 +61,63 @@ export const useDeleteQuotation = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['quotes'] });
         },
+    });
+};
+
+// Portal
+export const useGetQuotationsPortal = (leadId: string, params: ParamGlobal) => {
+    return useQuery<ApiSuccessPaginated<QuotationRes>, ApiError>({
+        queryKey: ['portal', 'lead', leadId, 'quotes', params],
+        queryFn: () => getQuotationsPortalService(leadId, params),
+        enabled: !!leadId,
+    });
+};
+
+export const useGetQuotationPortal = (leadId: string, quoteId: string) => {
+    return useQuery<ApiSuccess<QuotationRes>, ApiError>({
+        queryKey: ['portal', 'lead', leadId, 'quote', quoteId],
+        queryFn: () => getQuotationPortalService(leadId, quoteId),
+        enabled: !!leadId && !!quoteId,
+    });
+};
+
+export const useRevisionQuotationPortal = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<QuotationRes>, ApiError, { leadId: string; quoteId: string; formData: FormData }>({
+        mutationFn: ({ leadId, quoteId, formData }) => revisionQuotationPortalService(leadId, quoteId, formData),
+        onSuccess: (res, { leadId, quoteId }) => {
+            queryClient.invalidateQueries({ queryKey: ['portal', 'lead', leadId, 'quote', quoteId] });
+        },
+    });
+};
+
+export const useAcceptQuotationPortal = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<QuotationRes>, ApiError, { leadId: string; quoteId: string; formData: FormData }>({
+        mutationFn: ({ leadId, quoteId, formData }) => acceptQuotationPortalService(leadId, quoteId, formData),
+        onSuccess: (res, { leadId, quoteId }) => {
+            queryClient.invalidateQueries({ queryKey: ['portal', 'lead', leadId, 'quote', quoteId] });
+        },
+    });
+};
+
+export const useRejectQuotationPortal = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<QuotationRes>, ApiError, { leadId: string; quoteId: string; formData: FormData }>({
+        mutationFn: ({ leadId, quoteId, formData }) => rejectQuotationPortalService(leadId, quoteId, formData),
+        onSuccess: (res, { leadId, quoteId }) => {
+            queryClient.invalidateQueries({ queryKey: ['portal', 'lead', leadId, 'quote', quoteId] });
+        },
+    });
+};
+
+export const useDownloadQuotationPortal = () => {
+    return useMutation<
+        { blob: Blob; filename?: string },
+        ApiError,
+        { leadId: string; quoteId: string }
+    >({
+        mutationFn: ({ leadId, quoteId }) =>
+            downloadQuotationPortalService(leadId, quoteId),
     });
 };

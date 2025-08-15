@@ -1,5 +1,4 @@
 
-import React from "react";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { WorkAgreementReq } from "@/zustand/types/workAgreementT";

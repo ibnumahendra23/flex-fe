@@ -3,7 +3,6 @@ import { toast, ToastOptions } from "react-toastify";
 import { ToastStyle } from "./toast-style";
 import ToastContent from "./toast-content";
 import { ReactNode } from "react";
-import { LucideIcon } from "lucide-react";
 
 const baseClass =
   "relative border rounded-xl shadow-md p-0 h-full overflow-hidden";

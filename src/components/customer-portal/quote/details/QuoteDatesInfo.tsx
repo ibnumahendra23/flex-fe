@@ -1,14 +1,10 @@
 
-import React from "react";
 import { Calendar } from "lucide-react";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
+import { QuotationRes } from "@/zustand/types/quotationT";
+import { formatIsoToDate } from "@/utils/format";
 
 interface QuoteDatesInfoProps {
-  quote: {
-    createdAt: string;
-    plannedStartDate?: string;
-  };
+  quote: QuotationRes;
 }
 
 export const QuoteDatesInfo = ({ quote }: QuoteDatesInfoProps) => {
@@ -18,16 +14,12 @@ export const QuoteDatesInfo = ({ quote }: QuoteDatesInfoProps) => {
       <div className="bg-white border rounded-md p-4 shadow-sm hover:shadow-md transition-shadow space-y-2">
         <div className="flex items-center gap-2">
           <Calendar className="h-4 w-4 text-primary" />
-          <span>Datum: {format(new Date(quote.createdAt), "d MMMM yyyy", {
-            locale: nl,
-          })}</span>
+          <span>Datum: {formatIsoToDate(quote.created_at)}</span>
         </div>
-        {quote.plannedStartDate && (
+        {quote.planned_start_date && (
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-primary" />
-            <span>Geplande startdatum: {format(new Date(quote.plannedStartDate), "d MMMM yyyy", {
-              locale: nl,
-            })}</span>
+            <span>Geplande startdatum: {formatIsoToDate(quote.planned_start_date)}</span>
           </div>
         )}
       </div>

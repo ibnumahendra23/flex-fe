@@ -238,3 +238,22 @@
 .selectedClass {
   @apply flex items-center gap-2 flex-wrap;
 }
+
+
+/* React Print */
+
+.printContent {
+  display: none;
+
+  @media print {
+    display: block;
+  }
+}
+
+.hidePrintContent {
+  display: block;
+
+  @media print {
+    display: none;
+  }
+}

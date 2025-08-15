@@ -63,6 +63,7 @@ import QuoteDetail from '@/pages/QuoteDetail';
 import ExpenseEdit from '@/pages/ExpenseEdit';
 import AppointmentDetail from '@/components/appointments/components/AppointmentDetail';
 import CustomerLayout from '@/layouts/CustomerLayout';
+import CustomerPortalQuoteDetail from '@/pages/CustomerPortalQuoteDetail';
 
 const baseRouter = createBrowserRouter([
     {
@@ -188,17 +189,75 @@ const baseRouter = createBrowserRouter([
         path: "/portal/:id",
         element: <CustomerLayout />,
         children: [
-            { index: true, element: <CustomerPortal />, handle: { title: "Customer Portal" } },
-            { path: "quotes/:id", element: <CustomerPortalQuote />, handle: { title: "Quote" } },
-            { path: "work-agreements/:id", element: <CustomerPortalWorkAgreement />, handle: { title: "Work Agreement" } },
-            { path: "work-orders/:id", element: <CustomerPortalWorkOrder />, handle: { title: "Work Order" } },
-            { path: "invoices/:id", element: <CustomerPortalInvoice />, handle: { title: "Invoice" } },
-            { path: "dashboard", element: <CustomerDashboard />, handle: { title: "Customer Dashboard" } },
+            {
+                index: true,
+                element: <CustomerPortal />,
+                handle: {
+                    title: () => "Customer Portal",
+                    description: () => i18n.t("customerPortal.text.description"),
+                }
+            },
+            {
+                path: "quotes",
+                element: <CustomerPortalQuote />,
+                handle: {
+                    title: () => i18n.t("customerPortalQuote.text.title"),
+                    description: () => i18n.t("customerPortalQuote.text.description"),
+                }
+            },
+            {
+                path: "quotes/:quoteId", element: <CustomerPortalQuoteDetail />,
+                handle: {
+                    title: () => i18n.t("customerPortalQuoteDetail.text.title"),
+                    description: () => i18n.t("customerPortalQuoteDetail.text.description"),
+                }
+            },
+            {
+                path: "work-agreements/:id", element: <CustomerPortalWorkAgreement />,
+                handle: {
+                    title: () => i18n.t("customerPortalWorkAgreement.text.title"),
+                    description: () => i18n.t("customerPortalWorkAgreement.text.description"),
+                }
+            },
+            {
+                path: "work-orders/:id", element: <CustomerPortalWorkOrder />,
+                handle: {
+                    title: () => i18n.t("customerPortalWorkOrder.text.title"),
+                    description: () => i18n.t("customerPortalWorkOrder.text.description"),
+                }
+            },
+            {
+                path: "invoices/:id", element: <CustomerPortalInvoice />,
+                handle: {
+                    title: () => i18n.t("customerPortalInvoice.text.title")
+                }
+            },
+            {
+                path: "dashboard", element: <CustomerDashboard />,
+                handle: {
+                    title: () => i18n.t("customerDashboard.text.title")
+                }
+            },
         ],
     },
-    { path: "/pricing", element: <Pricing />, handle: { title: "Pricing" } },
-    { path: "/landing", element: <Landing />, handle: { title: "Landing" } },
-    { path: "*", element: <NotFound />, handle: { title: "Not Found" } },
+    {
+        path: "/pricing", element: <Pricing />,
+        handle: {
+            title: () => i18n.t("pricing.text.title")
+        }
+    },
+    {
+        path: "/landing", element: <Landing />,
+        handle: {
+            title: () => i18n.t("landing.text.title")
+        }
+    },
+    {
+        path: "*", element: <NotFound />,
+        handle: {
+            title: () => i18n.t("notFound.text.title")
+        }
+    },
 ]);
 
 export default baseRouter;

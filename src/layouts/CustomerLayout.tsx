@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, Outlet, useMatches, useParams } from 'react-router-dom';
 import { Logo } from "@/components/ui/logo";
 // import LocalizationToggle from "@/components/ui/localization-toggle";
-import { useTranslation } from 'react-i18next';
+// import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { Bell, ChevronRight, Menu, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,13 +18,14 @@ const CustomerLayout: React.FC = () => {
     usePageTitle();
 
     const { id } = useParams<{ id: string }>();
-    const { t } = useTranslation();
+    // const { t } = useTranslation();
 
     const matches = useMatches();
     const currentHandle = matches.find((match) => match.handle)?.handle as Handle;
     const resolveHandleValue = (value?: string | (() => string)) =>
         typeof value === "function" ? value() : value || "";
     const titleKey = resolveHandleValue(currentHandle?.title || "login.text.title");
+    const descriptionKey = resolveHandleValue(currentHandle?.description || "login.text.description");
     // <LocalizationToggle />
 
 
@@ -46,9 +47,9 @@ const CustomerLayout: React.FC = () => {
                             <Logo />
                             <nav className="hidden md:flex ml-8 space-x-6">
                                 <Link to={`/portal/${id}`} className="text-sm font-medium hover:text-primary transition-colors">Dashboard</Link>
-                                <Link to={`/portal/${id}/offertes`} className="text-sm font-medium hover:text-primary transition-colors">Offertes</Link>
+                                <Link to={`/portal/${id}/quotes`} className="text-sm font-medium hover:text-primary transition-colors">Offertes</Link>
                                 <Link to={`/portal/${id}/facturen`} className="text-sm font-medium hover:text-primary transition-colors">Facturen</Link>
-                                <Link to={`/portal/${id}/werkzaamheden`} className="text-sm font-medium hover:text-primary transition-colors">Werkzaamheden</Link>
+                                <Link to={`/portal/${id}/work-agreements`} className="text-sm font-medium hover:text-primary transition-colors">Werkzaamheden</Link>
                             </nav>
                         </div>
                         <div className="flex items-center space-x-4">
@@ -75,9 +76,15 @@ const CustomerLayout: React.FC = () => {
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                         <div>
                             <h1 className="text-2xl md:text-3xl font-bold text-primary">{titleKey}</h1>
-                            <p className="text-muted-foreground mt-2 max-w-xl">
-                                Welkom {getLeadZ.data?.result.name}, bekijk uw offertes en beheer uw account.
-                            </p>
+                            {titleKey !== "Customer Portal" ? (
+                                <p className="text-muted-foreground mt-2 max-w-xl">
+                                    {descriptionKey || "Welkom bij uw klantportaal, hier kunt u uw offertes bekijken en beheren."}
+                                </p>
+                            ) : (
+                                <p className="text-muted-foreground mt-2 max-w-xl">
+                                    Welkom {getLeadZ.data?.result.name}, bekijk uw offertes en beheer uw account.
+                                </p>
+                            )}
                         </div>
                         <div className="flex items-center mt-4 md:mt-0 text-sm text-muted-foreground">
                             {titleKey !== "Customer Portal" ? (

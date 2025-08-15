@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Pencil, Share } from "lucide-react";
 import { useGetQuotation } from "@/zustand/hooks/useQuotation";
 import QuoteStatusBadge from "@/components/leads/badges/QuoteStatusBadge";
-import { formatEuro } from "@/utils/format";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { Skeleton } from "@/components/ui/skeleton";
 import { emailSendTypeMap } from "@/zustand/types/emailT";
 import { SendEmailDialog } from "@/components/dashboard/SendEmailDialog";
@@ -25,66 +25,7 @@ import { handlePreviewFile } from "@/components/ui/drop-zone-alpha/preview";
 import { AttachmentRes, PreviewFileType } from "@/zustand/types/attachmentT";
 import { defaultParams } from "@/zustand/types/apiT";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
-
-
-/** ===== Helpers ===== */
-
-// Safe number parse
-const toNum = (val?: string | number | null): number =>
-  typeof val === "number" ? val : val ? parseFloat(val) : 0;
-
-// Compute VAT grouped per rate from items (assumes line totals are excl. VAT)
-function computeVatGroups(items: QuotationItemRes[]): Record<string, { base: number; vat: number }> {
-  const groups: Record<string, { base: number; vat: number }> = {};
-  for (const it of items) {
-    const base = toNum(it.total);
-    const rateStr = (it.vat_amount ?? "0").trim(); // backend provides rate as "21.00"
-    const key = rateStr; // keep as "21.00" for label, you can format later
-    const rate = toNum(rateStr);
-
-    if (!groups[key]) groups[key] = { base: 0, vat: 0 };
-    groups[key].base += base;
-    groups[key].vat += base * (rate / 100);
-  }
-  return groups;
-}
-
-function formatVatLabel(rateKey: string): string {
-  // "21.00" -> "21 %"
-  const n = toNum(rateKey);
-  return `${n % 1 === 0 ? n.toFixed(0) : n}%`;
-}
-
-// Compute derived financials from items + discount
-function computeFinancials(quote: QuotationRes) {
-  const items = quote.items ?? [];
-
-  // Subtotal excl. VAT from items (fallback to backend subtotal if empty)
-  const subtotalItems = items.reduce((acc, it) => acc + toNum(it.total), 0);
-  const subtotal = items.length > 0 ? subtotalItems : toNum(quote.subtotal);
-
-  const vatGroups = computeVatGroups(items);
-  const totalVat = Object.values(vatGroups).reduce((acc, g) => acc + g.vat, 0);
-
-  const discountRaw = toNum(quote.discount_amount);
-  const discount =
-    (quote.discount_type === "percentage" || quote.discount_type === "percent")
-      ? subtotal * (discountRaw / 100)
-      : discountRaw;
-
-  const grand = subtotal + totalVat - discount;
-
-  return {
-    subtotal,
-    vatGroups,
-    totalVat,
-    discount,
-    discountRaw,
-    grand,
-  };
-}
-
-/** ===== Main Component ===== */
+import { computeFinancials, formatVatLabel, toNum } from "@/utils/productItemsUtils";
 
 const QuoteDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -114,7 +55,7 @@ const QuoteDetail = () => {
 
   const [previewFile, setPreviewFile] = useState<PreviewFileType | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [confirm, setConfirm] = useState<{ open: boolean; id?: string | null }>({ open: false, id: null });
+  // const [confirm, setConfirm] = useState<{ open: boolean; id?: string | null }>({ open: false, id: null });
 
   const openPreview = (file: AttachmentRes) => {
     const p = handlePreviewFile(file);
@@ -130,7 +71,7 @@ const QuoteDetail = () => {
     setModal((prev) => ({ ...prev, email: true }));
   };
 
-  if (getQuoteZ.isPending) {
+  if (getQuoteZ.isLoading) {
     return (
       <Layout>
         <div className="px-6 py-6 space-y-4">
@@ -170,25 +111,25 @@ const QuoteDetail = () => {
                 Offerte bewerken - {quote.quote_number}
               </h1>
               <p className="text-sm text-muted-foreground">
-                Bewerkt op {quote.updated_at?.split("T")[0] ?? quote.created_at?.split("T")[0]}
+                Bewerkt op {formatIsoToDate(quote.created_at)}
               </p>
             </div>
           </div>
 
-          {quote.status === quotationStatusMap.concept.value && (
-            <div className="flex gap-2">
+          <div className="flex gap-2">
+            {quote.status === quotationStatusMap.concept.value && (
               <Button variant="outline" onClick={handleEdit}>
                 <Pencil className="mr-2 h-4 w-4" />
                 Bewerken
               </Button>
-            </div>
-          )}
-          {quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.sent.value && (
-            <Button onClick={handleSendEmailModal}>
-              <Share className="mr-2 h-4 w-4" />
-              {quote.status === quotationStatusMap.sent.value ? "Opnieuw verzenden" : "Verzenden"}
-            </Button>
-          )}
+            )}
+            {(quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.sent.value) && (
+              <Button onClick={handleSendEmailModal}>
+                <Share className="mr-2 h-4 w-4" />
+                {quote.status === quotationStatusMap.sent.value ? "Opnieuw verzenden" : "Verzenden"}
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Top: 2 cards like edit/create */}
@@ -254,7 +195,7 @@ const QuoteDetail = () => {
             <CardContent className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Geplande startdatum</p>
-                <p className="font-medium">{quote.planned_start_date ?? "-"}</p>
+                <p className="font-medium">{formatIsoToDate(quote.planned_start_date) ?? "-"}</p>
               </div>
               <div>
                 <p className="text-sm text-muted-foreground">Status</p>
@@ -301,17 +242,17 @@ const QuoteDetail = () => {
 
                       return (
                         <tr key={item.id} className="border-t">
-                          <td className="px-3 py-2">{qty}</td>
+                          <td className="px-3 py-2 text-center">{qty}</td>
                           <td className="px-3 py-2">{item.unit}</td>
                           <td className="px-3 py-2">
                             <div className="flex flex-col">
                               <span className="font-medium">{item.title}</span>
                               {item.product_id && item.product_title && (
                                 <span className="text-xs text-blue-600">
-                                  Linked Product:&nbsp;
+                                  Linked Product:{" "}
                                   <Link
                                     to={`/products/${item.product_id}`}
-                                    className="underline hover:text-blue-700"
+                                    className="hover:text-blue-700"
                                   >
                                     {item.product_title}
                                   </Link>
@@ -341,29 +282,28 @@ const QuoteDetail = () => {
                 </table>
               </div>
 
-              <div className="mt-4 flex flex-col justify-end">
-                <div className="flex justify-between text-sm">
+              <div className="mt-4 ml-auto w-full max-w-xs space-y-1">
+                <div className="grid grid-cols-2 justify-items-end text-sm">
                   <span>Subtotal (excl. BTW)</span>
                   <span>{formatEuro(subtotal)}</span>
                 </div>
 
-                {/* VAT grouped by rate */}
-                {Object.entries(vatGroups).map(([rateKey, g]) => (
-                  <div key={rateKey} className="flex justify-between text-sm">
-                    <span>BTW {formatVatLabel(rateKey)}</span>
-                    <span>{formatEuro(g.vat)}</span>
-                  </div>
-                ))}
+                {Object.entries(vatGroups)
+                  .sort(([a], [b]) => Number(a) - Number(b))
+                  .map(([rateKey, g]) => (
+                    <div key={rateKey} className="grid grid-cols-2 justify-items-end text-sm">
+                      <span>BTW {formatVatLabel(rateKey)}</span>
+                      <span>{formatEuro(g.vat)}</span>
+                    </div>
+                  ))}
 
-                {/* Total incl. VAT */}
-                <div className="flex justify-between text-sm">
+                <div className="grid grid-cols-2 justify-items-end text-sm">
                   <span>Totaal incl. BTW</span>
                   <span>{formatEuro(subtotal + totalVat)}</span>
                 </div>
 
-                {/* Discount */}
                 {discount > 0 && (
-                  <div className={cn("flex justify-between text-sm", "text-red-600 font-medium")}>
+                  <div className={cn("grid grid-cols-2 justify-items-end text-sm", "text-red-600 font-medium")}>
                     <span>
                       Korting{" "}
                       {quote.discount_type === "percentage" || quote.discount_type === "percent"
@@ -374,8 +314,7 @@ const QuoteDetail = () => {
                   </div>
                 )}
 
-                {/* Grand total */}
-                <div className="flex justify-between font-bold text-base pt-2">
+                <div className="grid grid-cols-2 justify-items-end font-bold text-base pt-2 border-t mt-2">
                   <span>Grand Total</span>
                   <span>{formatEuro(grand)}</span>
                 </div>

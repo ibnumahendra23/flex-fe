@@ -125,7 +125,7 @@ export interface QuoteLead {
     name: string;
     email: string;
     phone: string;
-}
+};
 export interface QuoteAddress {
     id: string;
     quote_id: string;
@@ -137,7 +137,7 @@ export interface QuoteAddress {
     province: string;
     created_at?: string;
     updated_at?: string;
-}
+};
 export interface QuoteItem {
     id: string;
     quote_id: string;
@@ -146,13 +146,13 @@ export interface QuoteItem {
     product_title?: string | null;
     description?: string | null;
     quantity: number;
-    unit: string; // "piece" etc.
-    unit_price: string; // decimal as string
-    vat_amount: string; // VAT rate in percent as string, e.g. "21.00"
-    total: string; // line total (assumed excl. VAT)
+    unit: string;
+    unit_price: string;
+    vat_amount: string;
+    total: string;
     created_at?: string;
     updated_at?: string;
-}
+};
 export interface QuoteAttachment {
     id: string;
     quote_id: string;
@@ -161,7 +161,7 @@ export interface QuoteAttachment {
     path: string;
     created_at?: string;
     updated_at?: string;
-}
+};
 export interface QuoteDetailRes {
     id: string;
     quote_number: string;
@@ -171,9 +171,9 @@ export interface QuoteDetailRes {
     planned_start_date?: string | null;
     status: string;
     notes?: string | null;
-    subtotal?: string;     // may be provided by backend
-    vat_amount?: string;   // total vat (but we'll recompute grouped)
-    discount_amount?: string; // or number as string
+    subtotal?: string;
+    vat_amount?: string;
+    discount_amount?: string;
     discount_type?: "percentage" | "fixed" | string;
     total_amount?: string;
     valid_until?: string | null;
@@ -187,4 +187,17 @@ export interface QuoteDetailRes {
     leads: QuoteLead[];
     items: QuoteItem[];
     attachments: QuoteAttachment[];
-}
+};
+
+
+export type QuotationRevisionReq = {
+    revision_note: string;
+};
+
+export type QuotationAcceptReq = {
+    signature: string;
+};
+
+export type QuotationRejectReq = {
+    reason: string;
+};

@@ -1,6 +1,6 @@
 
-import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { mockQuotes } from "@/data/mockData";
 import { mockLeads } from "@/data/mockData";
 
@@ -11,130 +11,121 @@ import { FloatingActions } from "@/components/customer-portal/quote/FloatingActi
 import { QuoteRevisionDialog } from "@/components/customer-portal/quote/QuoteRevisionDialog";
 import { AcceptQuoteDialog } from "@/components/customer-portal/quote/AcceptQuoteDialog";
 import { RejectQuoteDialog } from "@/components/customer-portal/quote/RejectQuoteDialog";
+import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
+import QuoteStatusBadge from "@/components/leads/badges/QuoteStatusBadge";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { QuotationRes, quotationStatusMap } from "@/zustand/types/quotationT";
+import { useGetQuotationsPortal } from "@/zustand/hooks/useQuotation";
+import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 
 const CustomerPortalQuote = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
-  const [quote, setQuote] = useState<any | null>(null);
-  const [customer, setCustomer] = useState<any | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [revisionDialogOpen, setRevisionDialogOpen] = useState(false);
-  const [acceptDialogOpen, setAcceptDialogOpen] = useState(false);
-  const [rejectDialogOpen, setRejectDialogOpen] = useState(false);
-  const [revisionComment, setRevisionComment] = useState("");
+  const [params, setParams] = useState<ParamGlobal>({
+    page: 1,
+    per_page: 10,
+    search: "",
+    filters: {},
+    sorts: {},
+  });
 
-  useEffect(() => {
-    if (id) {
-      const foundQuote = mockQuotes.find(q => q.id === id);
-      if (foundQuote) {
-        setQuote(foundQuote);
-        const foundCustomer = mockLeads.find(l => l.id === foundQuote.leadId);
-        if (foundCustomer) {
-          setCustomer(foundCustomer);
+  const getQuotationsPortalZ = useGetQuotationsPortal(id || "", params);
+  const data = getQuotationsPortalZ.data?.result.data ?? [];
+  const meta = getQuotationsPortalZ.data?.result.meta;
+
+  const columns = useMemo<CustomColumnDef<QuotationRes>[]>(() => [
+    { accessorKey: "quote_number", header: "Nummer", cell: info => info.getValue() },
+    {
+      accessorKey: "leads",
+      header: "Klant",
+      cell: info => {
+        const leads = info.row.original.leads;
+        if (Array.isArray(leads) && leads.length > 0) {
+          return (
+            <div className="flex flex-col">
+              {leads.map(lead => (
+                <span key={lead.id} className="text-sm text-gray-700">
+                  {lead.name} ({lead.email})
+                </span>
+              ))}
+            </div>
+          )
         }
+        return "-";
       }
-    }
-    setLoading(false);
-  }, [id]);
+    },
+    {
+      accessorKey: "planned_start_date",
+      header: "Datum Start Planning",
+      cell: info => formatIsoToDate(info.row.original.planned_start_date),
+    },
+    { accessorKey: "total_amount", header: "Bedrag", cell: info => formatEuro(info.getValue() as string) },
+    { accessorKey: "description", header: "Omschrijving", cell: info => info.getValue() },
+    {
+      accessorKey: "status", header: "Status", cell: info =>
+      (
+        <QuoteStatusBadge
+          status={info.row.original.status}
+        />
+      )
+    },
+  ], []);
 
-  const companyDetails = {
-    name: "Mijn Dakbedrijf B.V.",
-    address: "Dakstraat 10, 1234 AB Amsterdam",
-    email: "info@dakbedrijf.nl",
-    phone: "020-1234567",
-    taxId: "NL123456789B01",
-    bankName: "ING Bank",
-    iban: "NL00 INGB 0000 0000 00"
-  };
+  /**
+   * Handles changes to the table parameters such as pagination, sorting, and filtering.
+   * 
+   * @param changed - Partial object containing the parameters that have changed.
+   * This function merges the new parameters with the existing ones in the state.
+   */
+  const handleParamsChange = useCallback(
+    (changed: Partial<ParamGlobal>) => setParams(prev => ({ ...prev, ...changed })),
+    [setParams]
+  );
 
-  const demoAttachments = [
-    { name: "Situatie foto's.jpg", url: "https://source.unsplash.com/random/800x600/?construction" },
-    { name: "Materiaal specificaties.jpg", url: "https://source.unsplash.com/random/800x600/?material" },
-    { name: "Algemene voorwaarden.pdf", url: "#" }
-  ];
+  /**
+    * Maps the quotation status to filter options for the table.
+    * 
+    * @returns An array of objects containing value and label for each quotation status.
+    */
+  const statusFilterOptions = Object.entries(quotationStatusMap).map(
+    ([value, { label }]) => ({ value, label })
+  );
 
-  const handleAccept = () => {
-    setAcceptDialogOpen(true);
-  };
-
-  const handleAcceptWithSignature = (signatureData: string) => {
-    console.log("Quote accepted with signature:", signatureData);
-
-
-
-    // In a real app, we would update the quote status in the database here
-  };
-
-  const handleRevisionRequest = () => {
-    setRevisionDialogOpen(true);
-  };
-
-  const handleRevisionSubmit = () => {
-    setRevisionDialogOpen(false);
-    console.log("Revision requested with comment:", revisionComment);
-    setRevisionComment("");
-
-
-    // In a real app, we would update the quote status in the database here
-  };
-
-  const handleReject = () => {
-    setRejectDialogOpen(true);
-  };
-
-  const handleRejectWithReason = (reason: string) => {
-    console.log("Quote rejected with reason:", reason);
-
-
-
-    // In a real app, we would update the quote status in the database here
-  };
-
-  if (loading) {
-    return <QuotePortalLoading />;
-  }
-
-  if (!quote || !customer) {
-    return <QuotePortalNotFound />;
+  const onShow = (data: QuotationRes) => {
+    // Navigate to the quotation detail page
+    navigate(`/portal/${id}/quotes/${data.id}`);
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-24">
-      <div className="max-w-4xl mx-auto p-4">
-        <QuotePortalContent
-          quote={quote}
-          customer={customer}
-          companyDetails={companyDetails}
-          demoAttachments={demoAttachments}
-        />
-      </div>
+    <TableTanstack
+      columns={columns}
+      data={data}
+      meta={meta}
+      isLoading={getQuotationsPortalZ.isLoading}
+      params={params}
+      onParamsChange={handleParamsChange}
+      onShow={onShow}
+      // onEdit={onEdit}
+      // onDelete={onDelete}
+      // onArchive={onArchive}
+      permission={{
+        edit: (data) => quotationStatusMap.concept.value === data.status,
+        delete: (data) => quotationStatusMap.concept.value === data.status,
+      }}
+      filterOptions={{
+        status: {
+          label: "Status",
+          type: FilterType.SELECT,
+          options: statusFilterOptions,
+        },
+        planned_start_date: {
+          placeholder: "Datum Start Planning",
+          type: FilterType.DATE
+        }
+      }}
+    />
 
-      <FloatingActions
-        onAccept={handleAccept}
-        onRequestRevision={handleRevisionRequest}
-        onReject={handleReject}
-      />
-
-      <QuoteRevisionDialog
-        open={revisionDialogOpen}
-        onOpenChange={setRevisionDialogOpen}
-        revisionComment={revisionComment}
-        onRevisionCommentChange={setRevisionComment}
-        onSubmit={handleRevisionSubmit}
-      />
-
-      <AcceptQuoteDialog
-        open={acceptDialogOpen}
-        onOpenChange={setAcceptDialogOpen}
-        onAcceptWithSignature={handleAcceptWithSignature}
-      />
-
-      <RejectQuoteDialog
-        open={rejectDialogOpen}
-        onOpenChange={setRejectDialogOpen}
-        onReject={handleRejectWithReason}
-      />
-    </div>
   );
 };
 
