@@ -23,7 +23,6 @@ export const WizardInformation: React.FC = () => {
   const endDate = watch("end_date");
 
   useEffect(() => {
-    // ketika salah satu berubah, trigger validasi keduanya
     trigger(["start_date", "end_date"]);
   }, [startDate, endDate, trigger]);
 
@@ -37,17 +36,29 @@ export const WizardInformation: React.FC = () => {
       </div>
 
       <div className="space-y-4">
-        <Input
-          name="name"
-          label="Projectnaam"
-          placeholder="Naam"
-          rules={{
-            register,
-            name: "name",
-            options: { required: "Naam is verplicht" },
-            errors,
-          }}
-        />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Input
+            name="name"
+            label="Projectnaam"
+            placeholder="Naam"
+            rules={{
+              register,
+              name: "name",
+              options: { required: "Naam is verplicht" },
+              errors,
+            }}
+          />
+          <InputCurrency
+            id="budget"
+            label="Budget"
+            rules={{
+              control,
+              name: "budget",
+              options: { required: "Budget is verplicht" },
+              errors,
+            }}
+          />
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
             id="plannedStartDate"
@@ -86,16 +97,6 @@ export const WizardInformation: React.FC = () => {
                   return true;
                 },
               },
-              errors,
-            }}
-          />
-          <InputCurrency
-            id="budget"
-            label="Budget"
-            rules={{
-              control,
-              name: "budget",
-              options: { required: "Budget is verplicht" },
               errors,
             }}
           />

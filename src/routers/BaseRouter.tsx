@@ -64,6 +64,7 @@ import ExpenseEdit from '@/pages/ExpenseEdit';
 import AppointmentDetail from '@/components/appointments/components/AppointmentDetail';
 import CustomerLayout from '@/layouts/CustomerLayout';
 import CustomerPortalQuoteDetail from '@/pages/CustomerPortalQuoteDetail';
+import InvoiceDetail from '@/pages/InvoiceDetail';
 
 const baseRouter = createBrowserRouter([
     {
@@ -162,6 +163,7 @@ const baseRouter = createBrowserRouter([
             { path: "invoices", element: <Invoices />, handle: { title: "Invoices" } },
             { path: "invoices/create", element: <InvoiceEdit />, handle: { title: "Create Invoice" } },
             { path: "invoices/edit/:id", element: <InvoiceEdit />, handle: { title: "Edit Invoice" } },
+            { path: "invoices/:id", element: <InvoiceDetail />, handle: { title: "Invoice Detail" } },
             { path: "expenses", element: <Expenses />, handle: { title: "Expenses" } },
             { path: "expenses/:id", element: <ExpenseDetail />, handle: { title: "Expense Detail" } },
             { path: "expenses/create", element: <ExpenseEdit />, handle: { title: "Expense Detail" } },

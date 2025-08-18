@@ -104,7 +104,7 @@ export const ListUrlItem: React.FC<ListUrlItemProps> = ({ name, onRemove, onPrev
                     <X className="w-4 h-4" />
                 </button>
             }
-        </div >
+        </div>
     );
 };
 

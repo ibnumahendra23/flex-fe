@@ -111,11 +111,11 @@ export type QuotationAttachmentsRes = {
     name: string;
     agreement_id: string;
     url: string;
+    company_id: string;
+    type: AttachmentType;
     path: string;
     created_at: string;
     updated_at: string;
-    company_id: string;
-    type: AttachmentType;
 };
 
 

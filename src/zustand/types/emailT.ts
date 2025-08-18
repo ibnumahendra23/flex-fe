@@ -18,18 +18,20 @@ export type EmailSendRes = {
     body: string;
 };
 export type EmailSendType = 'quotes' | 'invoices' | 'agreements' | 'appointments'
+export type EmailSendKey = 'quote' | 'invoice' | 'agreement' | 'appointment';
 
 export const emailSendTypeMap: Record<EmailSendType, {
     label: string;
     template: 'quotation' | 'invoice' | 'agreement' | 'appointment';
     value: EmailSendType;
+    key: EmailSendKey;
     variant: "primary" | "secondary" | "warning" | "danger" | "success";
 }
 > = {
-    quotes: { label: "Offertes", template: "quotation", value: "quotes", variant: "primary" },
-    invoices: { label: "Facturen", template: "invoice", value: "invoices", variant: "secondary" },
-    agreements: { label: "Overeenkomsten", template: "agreement", value: "agreements", variant: "warning" },
-    appointments: { label: "Afspraakbevestigingen", template: "appointment", value: "appointments", variant: "success" },
+    quotes: { label: "Offertes", template: "quotation", value: "quotes", key: "quote", variant: "primary" },
+    invoices: { label: "Facturen", template: "invoice", value: "invoices", key: "invoice", variant: "secondary" },
+    agreements: { label: "Overeenkomsten", template: "agreement", value: "agreements", key: "agreement", variant: "warning" },
+    appointments: { label: "Afspraakbevestigingen", template: "appointment", value: "appointments", key: "appointment", variant: "success" },
 };
 
 export type EmailDefaultData = {

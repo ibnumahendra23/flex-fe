@@ -13,7 +13,7 @@ import { LineItemsList } from "@/components/quotes/LineItemsList";
 import { InvoiceHeader } from "@/components/invoices/header/InvoiceHeader";
 import { CustomerCard } from "@/components/quotes/customer/CustomerCard";
 import { Control, FieldValues, FormProvider, useForm } from "react-hook-form";
-import { InvoiceCreditType, InvoiceReq, InvoiceSendReq, InvoiceStatusMap } from "@/zustand/types/invoiceT";
+import { InvoiceCreditType, InvoiceReq, InvoiceSendReq, invoiceStatusMap } from "@/zustand/types/invoiceT";
 import { appendAddress, appendAttachments, appendIfExists, appendItems } from "@/utils/dataTransform";
 import { useCreateInvoice, useCreditInvoice, useGetInvoice, useSendInvoice, useUpdateInvoice } from "@/zustand/hooks/useInvoice";
 import { QuoteSummary } from "@/components/quotes/QuoteSummary";
@@ -31,7 +31,7 @@ const defaultInvoiceData: InvoiceReq = {
   notes: "",
   payment_date: "",
   expiration_date: "",
-  status: Object.keys(InvoiceStatusMap)[0] as keyof typeof InvoiceStatusMap,
+  status: Object.keys(invoiceStatusMap)[0] as keyof typeof invoiceStatusMap,
   address: {
     street: "",
     city: "",
@@ -180,9 +180,7 @@ const InvoiceEdit = () => {
         discount_amount: Number(data.discount_amount).toString(),
         total_amount: Number(data.total_amount),
         attachments: data?.attachments.map((file) =>
-          file instanceof File
-            ? new File([], file.name || "attachment.pdf", { type: "application/pdf" })
-            : file
+          file
         ),
       });
     }

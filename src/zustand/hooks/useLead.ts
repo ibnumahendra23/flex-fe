@@ -1,12 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { LeadReq, LeadRes } from "../types/leadT";
+import { LeadReq, LeadRes, LeadDetailMediaRes, LeadDetailNoteRes, LeadDetailWozRes } from "../types/leadT";
 import {
     createLeadService,
     deleteLeadService,
     getLeadsService,
     getLeadService,
     updateLeadService,
+    getLeadDetailMediaService,
+    getLeadDetailNoteService,
+    getLeadDetailWozService,
+    createLeadDetailMediaService,
+    createLeadDetailNoteService
 } from "../services/leadService";
 
 export const useGetLeads = (params: ParamGlobal) => {
@@ -51,5 +56,49 @@ export const useDeleteLead = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['leads'] });
         },
+    });
+};
+
+export const useGetLeadDetailMedia = (id: string, params: ParamGlobal) => {
+    return useQuery<ApiSuccessPaginated<LeadDetailMediaRes>, ApiError>({
+        queryKey: ['leadDetailMedia', id, params],
+        queryFn: () => getLeadDetailMediaService(id, params),
+        enabled: !!id,
+    });
+};
+
+export const useCreateLeadDetailMedia = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<LeadDetailMediaRes>, ApiError, { id: string; formData: FormData }>({
+        mutationFn: ({ id, formData }) => createLeadDetailMediaService(id, formData),
+        onSuccess: (res, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ['leadDetailMedia', id] });
+        },
+    });
+};
+
+export const useGetLeadDetailNote = (id: string, params: ParamGlobal) => {
+    return useQuery<ApiSuccessPaginated<LeadDetailNoteRes>, ApiError>({
+        queryKey: ['leadDetailNote', id, params],
+        queryFn: () => getLeadDetailNoteService(id, params),
+        enabled: !!id,
+    });
+};
+
+export const useCreateLeadDetailNote = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<LeadDetailNoteRes>, ApiError, { id: string; formData: FormData }>({
+        mutationFn: ({ id, formData }) => createLeadDetailNoteService(id, formData),
+        onSuccess: (res, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ['leadDetailNote', id] });
+        },
+    });
+};
+
+export const useGetLeadDetailWoz = (id: string) => {
+    return useQuery<ApiSuccess<LeadDetailWozRes[]>, ApiError>({
+        queryKey: ['leadDetailWoz', id],
+        queryFn: () => getLeadDetailWozService(id),
+        enabled: !!id,
     });
 };

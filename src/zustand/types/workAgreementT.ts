@@ -1,4 +1,5 @@
 import { AddressReq, AddressRes } from "./addressT";
+import { AttachmentType } from "./attachmentT";
 import { LeadRes } from "./leadT";
 import { QuotationItemReq, QuotationItemRes, QuotationRes } from "./quotationT";
 
@@ -41,7 +42,7 @@ export type WorkAgreementRes = {
     total_amount: number;
     payment: WorkAgreementPaymentRes;
     exclusions: WorkContractExclusionsRes[];
-    attachments: WorkAgreementAttachmentsRes[] | File[];
+    attachments: WorkAgreementAttachmentsRes[];
     created_at: string;
     updated_at: string;
 };
@@ -103,12 +104,14 @@ export type WorkAgreementAttachmentsRes = {
     agreement_id: string;
     url: string;
     path: string;
+    company_id: string;
+    type: AttachmentType;
     created_at: string;
     updated_at: string;
 };
 
 export type WorkAgreementPaymentRes = {
-    payment_method: string;
+    payment_method: WorkAgreementPaymentMethod;
     total_cash: number;
     terms: WorkAgreementPaymentTermRes[];
 };
@@ -141,17 +144,50 @@ export const WorkAgreementStatusMap: Record<
     WorkAgreementStatus,
     {
         label: string;
+        value: WorkAgreementStatus;
         variant: "primary" | "secondary" | "warning" | "danger" | "success";
     }
 > = {
-    concept: { label: "Concept", variant: "secondary" },
-    sent: { label: "Verzonden", variant: "primary" },
-    revision: { label: "Herzien", variant: "warning" },
-    signed: { label: "Getekend", variant: "success" },
-    refused: { label: "Geweigerd", variant: "danger" },
-    expired: { label: "Verlopen", variant: "danger" },
-    completed: { label: "Voltooid", variant: "success" },
-    cancelled: { label: "Geannuleerd", variant: "danger" },
+    concept: {
+        label: "Concept",
+        value: "concept",
+        variant: "secondary"
+    },
+    sent: {
+        label: "Verzonden",
+        value: "sent",
+        variant: "primary"
+    },
+    revision: {
+        label: "Herzien",
+        value: "revision",
+        variant: "warning"
+    },
+    signed: {
+        label: "Getekend",
+        value: "signed",
+        variant: "success"
+    },
+    refused: {
+        label: "Geweigerd",
+        value: "refused",
+        variant: "danger"
+    },
+    expired: {
+        label: "Verlopen",
+        value: "expired",
+        variant: "danger"
+    },
+    completed: {
+        label: "Voltooid",
+        value: "completed",
+        variant: "success"
+    },
+    cancelled: {
+        label: "Geannuleerd",
+        value: "cancelled",
+        variant: "danger"
+    },
 };
 
 

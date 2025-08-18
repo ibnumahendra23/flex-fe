@@ -17,6 +17,7 @@ import { useDebounce } from "use-debounce";
 import { FilterOptionsMap, Meta, ParamGlobal } from "@/zustand/types/apiT";
 import { TableTanstackFilter } from "./table-tanstack-filter";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import Paginate from "./paginate";
 
 
 type RowPermission<TData> = {
@@ -319,24 +320,24 @@ export default function TableTanstack<TData>({
   }, [search]);
 
   // Handle page change
-  const generatePages = () => {
-    const pages: (number | "ellipsis")[] = [];
-    for (let i = 1; i <= last_page; i++) {
-      if (
-        i === 1 ||
-        i === last_page ||
-        (i >= current_page - 2 && i <= current_page + 2)
-      ) {
-        pages.push(i);
-      } else if (
-        i === current_page - 3 ||
-        i === current_page + 3
-      ) {
-        pages.push("ellipsis");
-      }
-    }
-    return pages;
-  };
+  // const generatePages = () => {
+  //   const pages: (number | "ellipsis")[] = [];
+  //   for (let i = 1; i <= last_page; i++) {
+  //     if (
+  //       i === 1 ||
+  //       i === last_page ||
+  //       (i >= current_page - 2 && i <= current_page + 2)
+  //     ) {
+  //       pages.push(i);
+  //     } else if (
+  //       i === current_page - 3 ||
+  //       i === current_page + 3
+  //     ) {
+  //       pages.push("ellipsis");
+  //     }
+  //   }
+  //   return pages;
+  // };
 
   const pageSize = [5, 10, 20, 50];
 
@@ -430,7 +431,7 @@ export default function TableTanstack<TData>({
         </table>
       </div>
 
-      <div className="flex flex-col md:flex-row justify-between items-center mt-4 text-sm space-y-2 md:space-y-0">
+      {/* <div className="flex flex-col md:flex-row justify-between items-center mt-4 text-sm space-y-2 md:space-y-0">
         <div className="flex items-center gap-2">
           <button
             onClick={() => onParamsChange({ page: current_page - 1 })}
@@ -496,8 +497,20 @@ export default function TableTanstack<TData>({
             </Select>
           </div>
         </div>
-      </div>
+      </div> */}
 
-    </div >
+      <Paginate
+        current_page={current_page}
+        last_page={last_page}
+        total={total}
+        from={from}
+        to={to}
+        per_page={per_page ?? 10}
+        onParamsChange={onParamsChange}
+        first_page_url={null}
+        last_page_url={null}
+        next_page_url={null} prev_page_url={null} />
+
+    </div>
   );
 }

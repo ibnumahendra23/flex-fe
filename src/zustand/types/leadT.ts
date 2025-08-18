@@ -46,3 +46,58 @@ export const leadStatusMap: Record<
     running_direct_debt: { label: "Lopende automatische incasso", variant: "secondary" },
     warranty_appointment: { label: "Garantie afspraak", variant: "primary" }
 };
+
+
+export type LeadDetailWozRes = {
+    id: string;
+    woz_value: number;
+    woz_year: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export type LeadDetailNoteReq = {
+    lead_id: string;
+    content: string;
+}
+
+export type LeadDetailNoteRes = {
+    id: string;
+    lead_id: string;
+    content: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export type LeadDetailMediaReq = {
+    category: LeadDetailMediaType;
+    title: string;
+    documents: File[];
+}
+
+export type LeadDetailMediaRes = {
+    id: string;
+    lead_id: string;
+    category: LeadDetailMediaType;
+    title: string;
+    name: string;
+    url: string;
+    uri: string;
+    path: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export type LeadDetailMediaType = "photo" | "document" | "inspection";
+
+export const leadDetailMediaCategoryMap: Record<
+    LeadDetailMediaType,
+    {
+        label: string;
+        value: LeadDetailMediaType;
+    }
+> = {
+    photo: { label: "Foto", value: "photo" },
+    document: { label: "Document", value: "document" },
+    inspection: { label: "Inspectie", value: "inspection" },
+};

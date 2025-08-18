@@ -15,7 +15,7 @@ import { MailReq, MailType, MailTypeMap } from "@/zustand/types/mailT";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { appendIfExists } from "@/utils/dataTransform";
 
-const defaultType: MailType = "agreement";
+const defaultType: MailType = "quotation";
 const defaultMailTemplate: MailReq = {
   subject: "",
   content: "",

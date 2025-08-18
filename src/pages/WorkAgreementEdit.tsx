@@ -181,9 +181,7 @@ const WorkAgreementEdit = () => {
         },
         exclusions: data.exclusions.map((e) => ({ description: e.description })),
         attachments: data?.attachments.map((file) =>
-          file instanceof File
-            ? new File([], file.name || "attachment.pdf", { type: "application/pdf" })
-            : file
+          file
         ),
       });
     }

@@ -1,5 +1,5 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ProjectWizardSteps } from './ProjectWizardSteps';
@@ -29,7 +29,7 @@ const defaultProjectData: ProjectReq = {
   name: '',
   description: '',
   status: 'active',
-  start_date: '',
+  start_date: new Date().toISOString().split('T')[0], // Default to today
   budget: 0,
   address: {
     street: '',
@@ -47,7 +47,7 @@ const defaultProjectData: ProjectReq = {
   materials: [],
   transports: [],
   photos: [],
-  end_date: ''
+  end_date: new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0] // Default to one year later
 }
 
 export const ProjectWizard: React.FC<ProjectWizardProps> = ({

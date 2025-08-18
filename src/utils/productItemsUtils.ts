@@ -1,18 +1,16 @@
-/** ===== Helpers ===== */
-
+import { InvoiceRes } from "@/zustand/types/invoiceT";
 import { QuotationItemRes, QuotationRes } from "@/zustand/types/quotationT";
+import { WorkAgreementRes } from "@/zustand/types/workAgreementT";
 
-// Safe number parse
 export const toNum = (val?: string | number | null): number =>
     typeof val === "number" ? val : val ? parseFloat(val) : 0;
 
-// Compute VAT grouped per rate from items (assumes line totals are excl. VAT)
 export function computeVatGroups(items: QuotationItemRes[]): Record<string, { base: number; vat: number }> {
     const groups: Record<string, { base: number; vat: number }> = {};
     for (const it of items) {
         const base = toNum(it.total);
-        const rateStr = (it.vat_amount ?? "0").trim(); // backend provides rate as "21.00"
-        const key = rateStr; // keep as "21.00" for label, you can format later
+        const rateStr = (it.vat_amount ?? "0").trim();
+        const key = rateStr;
         const rate = toNum(rateStr);
 
         if (!groups[key]) groups[key] = { base: 0, vat: 0 };
@@ -23,25 +21,24 @@ export function computeVatGroups(items: QuotationItemRes[]): Record<string, { ba
 }
 
 export function formatVatLabel(rateKey: string): string {
-    // "21.00" -> "21 %"
+
     const n = toNum(rateKey);
     return `${n % 1 === 0 ? n.toFixed(0) : n}%`;
 }
 
-// Compute derived financials from items + discount
-export function computeFinancials(quote: QuotationRes) {
-    const items = quote.items ?? [];
 
-    // Subtotal excl. VAT from items (fallback to backend subtotal if empty)
+export function computeFinancials(data: QuotationRes | WorkAgreementRes | InvoiceRes) {
+    const items = data.items ?? [];
+
     const subtotalItems = items.reduce((acc, it) => acc + toNum(it.total), 0);
-    const subtotal = items.length > 0 ? subtotalItems : toNum(quote.subtotal);
+    const subtotal = items.length > 0 ? subtotalItems : toNum(data.subtotal);
 
     const vatGroups = computeVatGroups(items);
     const totalVat = Object.values(vatGroups).reduce((acc, g) => acc + g.vat, 0);
 
-    const discountRaw = toNum(quote.discount_amount);
+    const discountRaw = toNum(data.discount_amount);
     const discount =
-        (quote.discount_type === "percentage" || quote.discount_type === "percent")
+        (data.discount_type === "percentage" || data.discount_type === "percent")
             ? subtotal * (discountRaw / 100)
             : discountRaw;
 

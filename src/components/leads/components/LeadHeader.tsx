@@ -1,7 +1,7 @@
 
 import React from "react";
-import { LeadStatusBadge } from "../LeadStatusBadge";
 import { LeadRes } from "@/zustand/types/leadT";
+import LeadStatusBadge from "../LeadStatusBadge";
 
 interface LeadHeaderProps {
   lead: LeadRes;

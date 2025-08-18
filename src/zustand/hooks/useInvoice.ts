@@ -44,8 +44,9 @@ export const useUpdateInvoice = () => {
     const queryClient = useQueryClient();
     return useMutation<ApiSuccess<InvoiceRes>, ApiError, { id: string; formData: FormData }>({
         mutationFn: updateInvoiceService,
-        onSuccess: () => {
+        onSuccess: (res, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['invoices'] });
+            queryClient.invalidateQueries({ queryKey: ['invoice', id] });
         },
     });
 };

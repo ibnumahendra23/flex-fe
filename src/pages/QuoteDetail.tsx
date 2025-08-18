@@ -55,7 +55,6 @@ const QuoteDetail = () => {
 
   const [previewFile, setPreviewFile] = useState<PreviewFileType | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  // const [confirm, setConfirm] = useState<{ open: boolean; id?: string | null }>({ open: false, id: null });
 
   const openPreview = (file: AttachmentRes) => {
     const p = handlePreviewFile(file);
@@ -126,7 +125,7 @@ const QuoteDetail = () => {
             {(quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.sent.value) && (
               <Button onClick={handleSendEmailModal}>
                 <Share className="mr-2 h-4 w-4" />
-                {quote.status === quotationStatusMap.sent.value ? "Opnieuw verzenden" : "Verzenden"}
+                {quote.status === quotationStatusMap.concept.value ? "Verzenden" : "Opnieuw verzenden"}
               </Button>
             )}
           </div>
@@ -335,8 +334,8 @@ const QuoteDetail = () => {
             <CardContent className="space-y-2">
               {getMyAttachmentsZ.isSuccess && getMyAttachmentsZ.data.result.data.length > 0 && (
                 <ul className="space-y-2">
-                  {getMyAttachmentsZ.data.result.data.map((file) => (
-                    <li key={file.id}>
+                  {getMyAttachmentsZ.data.result.data.map((file, key) => (
+                    <li key={key}>
                       <ListUrlItem
                         name={file.name}
                         onPreview={() => openPreview(file)}
@@ -352,7 +351,6 @@ const QuoteDetail = () => {
                     <li key={file.id}>
                       <ListUrlItem
                         name={file.name}
-                        // klik nama file → preview
                         onPreview={() => openPreview(file)}
                         isTemplate={false}
                       />
@@ -364,14 +362,6 @@ const QuoteDetail = () => {
               )}
             </CardContent>
           </Card>
-
-          {/* Preview modal */}
-          <FileViewer
-            documents={previewFile ? [previewFile] : []}
-            open={isPreviewOpen}
-            onOpen={setIsPreviewOpen}
-          />
-
 
           {/* Summary (1/3) */}
           <Card>
@@ -404,10 +394,17 @@ const QuoteDetail = () => {
         <QuoteStats quoteId={id || ""} />
       </div>
 
+      <FileViewer
+        documents={previewFile ? [previewFile] : []}
+        open={isPreviewOpen}
+        onOpen={setIsPreviewOpen}
+      />
+
       <SendEmailDialog
         open={modal.email}
         onOpenChange={(open) => setModal({ ...modal, email: open })}
         type={emailSendTypeMap.quotes.value}
+        queryKey={emailSendTypeMap.quotes.key}
         defaultData={{
           email: quote.leads?.[0]?.email || "",
           name: quote.leads?.[0]?.name || "",

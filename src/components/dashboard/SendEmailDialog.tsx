@@ -13,6 +13,7 @@ import { Input } from "../ui/input";
 import { useForm } from "react-hook-form";
 import {
   EmailDefaultData,
+  EmailSendKey,
   EmailSendReq,
   EmailSendType,
   emailSendTypeMap,
@@ -29,6 +30,7 @@ interface SendEmailDialogProps {
   onOpenChange: (open: boolean) => void;
   type: EmailSendType;
   defaultData?: EmailDefaultData;
+  queryKey: EmailSendKey;
 }
 
 export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
@@ -36,6 +38,7 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
   onOpenChange,
   type,
   defaultData,
+  queryKey,
 }) => {
   const { id } = useParams<{ id: string }>();
   const paramId = id ?? "";
@@ -43,7 +46,6 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
   const sendEmailZ = useSendEmail();
   const getCompany = useShowMyCompany();
 
-  // Map special case: quotes -> quotation (fallback ke type as-is)
   const getMailTemplatesZ = useGetMailTemplates({ ...defaultParams, type: emailSendTypeMap[type].template });
 
   const {
@@ -62,7 +64,6 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
 
   const closeAndReset = () => {
     onOpenChange(false);
-    // reset agar tidak menyisakan subject/body lama saat dialog dibuka lagi
     reset({
       emails: defaultData?.email ?? "",
       subject: "",
@@ -77,7 +78,7 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
     appendIfExists(formData, "body", data.body);
 
     sendEmailZ
-      .mutateAsync({ id: paramId, type, data: formData })
+      .mutateAsync({ id: paramId, type, queryKey, data: formData })
       .then(() => {
         closeAndReset();
       })
@@ -86,14 +87,12 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
       });
   };
 
-  // Prefill emails jika defaultData berubah
   useEffect(() => {
     if (defaultData?.email) {
       setValue("emails", defaultData.email);
     }
   }, [defaultData, setValue]);
 
-  // Prefill subject & body dari template (dengan placeholder replacement)
   useEffect(() => {
     const hasTemplates =
       getMailTemplatesZ.isSuccess &&
@@ -104,10 +103,10 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
 
     if (!hasTemplates || !hasCompany) return;
 
-    const tpl = getMailTemplatesZ.data!.result.data[0]; // aman karena sudah dicek
+    const tpl = getMailTemplatesZ.data!.result.data[0];
     const companyName = getCompany.data!.result.name ?? "";
 
-    // Subject
+
     if (tpl.subject) {
       const subject = tpl.subject
         .replace(/\[Referentie\]/g, defaultData?.reference || "")
@@ -115,7 +114,7 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
       setValue("subject", subject);
     }
 
-    // Body
+
     if (tpl.content) {
       const body = tpl.content
         .replace(/\[Naam\]/g, defaultData?.name || "")
@@ -127,7 +126,7 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
     }
   }, [getMailTemplatesZ.isSuccess, getMailTemplatesZ.data, getCompany.isSuccess, getCompany.data, defaultData, setValue]);
 
-  // Judul dinamis berdasarkan tipe (opsional)
+
   const titleByType: Record<EmailSendType, string> = {
     [emailSendTypeMap.quotes.value]: "Offerte verzenden",
     [emailSendTypeMap.invoices.value]: "Factuur verzenden",

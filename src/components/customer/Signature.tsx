@@ -5,9 +5,11 @@ import { Eraser } from "lucide-react";
 
 interface SignatureProps {
   onSignatureChange: (signatureData: string | null) => void;
+  resetTrigger?: number
+  customButton?: React.ReactNode;
 }
 
-const Signature: React.FC<SignatureProps> = ({ onSignatureChange }) => {
+const Signature: React.FC<SignatureProps> = ({ onSignatureChange, resetTrigger, customButton }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasSignature, setHasSignature] = useState(false);
@@ -45,7 +47,7 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange }) => {
 
     // Get position
     let x, y;
-    
+
     if ('touches' in e) {
       // Touch event
       const rect = canvas.getBoundingClientRect();
@@ -72,7 +74,7 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange }) => {
 
     // Get position
     let x, y;
-    
+
     if ('touches' in e) {
       // Touch event
       const rect = canvas.getBoundingClientRect();
@@ -90,17 +92,17 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange }) => {
 
   const stopDrawing = () => {
     if (!isDrawing) return;
-    
+
     setIsDrawing(false);
-    
+
     const canvas = canvasRef.current;
     if (!canvas) return;
-    
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    
+
     ctx.closePath();
-    
+
     // Save signature data
     const signatureData = canvas.toDataURL("image/png");
     onSignatureChange(signatureData);
@@ -115,14 +117,21 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange }) => {
 
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
+
     setHasSignature(false);
     onSignatureChange(null);
   };
 
+  useEffect(() => {
+    if (resetTrigger !== undefined) {
+      clearSignature();
+    }
+  }, [resetTrigger]);
+
+
   return (
     <div className="space-y-2">
-      <div 
+      <div
         className="border rounded-md bg-white overflow-hidden"
         style={{ touchAction: "none" }}
       >
@@ -138,17 +147,17 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange }) => {
           onTouchEnd={stopDrawing}
         />
       </div>
-      <div className="flex justify-end">
-        <Button 
-          type="button" 
-          variant="outline" 
-          size="sm" 
+      <div className="flex gap-2 justify-end">
+        <Button
+          type="button"
+          variant="outline"
           onClick={clearSignature}
           disabled={!hasSignature}
         >
           <Eraser className="h-4 w-4 mr-2" />
           Wissen
         </Button>
+        {customButton && customButton}
       </div>
     </div>
   );

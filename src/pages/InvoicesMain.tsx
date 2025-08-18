@@ -40,6 +40,10 @@ const InvoicesMain = () => {
     });
   };
 
+  const handleShow = (data: InvoiceRes) => {
+    navigate(`/invoices/${data.id}`);
+  };
+
 
   return (
     <Layout>
@@ -54,7 +58,10 @@ const InvoicesMain = () => {
           setParams={setParams}
           onEdit={handleEdit}
           onDelete={handleDelete}
-          getInvoicesZ={getInvoicesZ} />
+          onShow={handleShow}
+          getInvoicesZ={getInvoicesZ}
+
+        />
       </div>
       {/* <CreditInvoiceDialog
         open={creditDialogOpen}

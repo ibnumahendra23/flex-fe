@@ -1,6 +1,6 @@
 import { AddressReq, AddressRes } from "./addressT";
+import { AttachmentType } from "./attachmentT";
 import { LeadRes } from "./leadT";
-import { ProductRes } from "./productT";
 import { QuotationItemReq, QuotationItemRes } from "./quotationT";
 
 export type InvoiceReq = {
@@ -27,6 +27,7 @@ export type InvoiceRes = {
     description: string;
     notes: string;
     expiration_date: string;
+    payment_date: string;
     status: InvoiceStatus;
     address: AddressRes;
     items: QuotationItemRes[];
@@ -34,7 +35,7 @@ export type InvoiceRes = {
     discount_amount: string;
     discount_type: string;
     total_amount: number;
-    attachments: InvoiceAttachmentsRes[] | File[];
+    attachments: InvoiceAttachmentsRes[];
     created_at: string;
     updated_at: string;
 };
@@ -71,17 +72,49 @@ export type InvoiceRes = {
 // };
 export type InvoiceStatus = "concept" | "sent" | "paid" | "expired" | "cancelled" | "with_bailiff" | "lawsuit";
 
-export const InvoiceStatusMap: Record<
+export const invoiceStatusMap: Record<
     InvoiceStatus,
-    { label: string; variant: "primary" | "default" | "success" | "destructive" | "secondary" | "warning" }
+    {
+        label: string;
+        value: InvoiceStatus;
+        variant: "primary" | "default" | "success" | "destructive" | "secondary" | "warning"
+    }
 > = {
-    concept: { label: "Concept", variant: "primary" },
-    sent: { label: "Verzonden", variant: "default" },
-    paid: { label: "Betaald", variant: "success" },
-    expired: { label: "Verlopen", variant: "destructive" },
-    cancelled: { label: "Geannuleerd", variant: "secondary" },
-    with_bailiff: { label: "Bij deurwaarder", variant: "warning" },
-    lawsuit: { label: "Rechtszaak", variant: "destructive" },
+    concept: {
+        label: "Concept",
+        variant: "secondary",
+        value: "concept"
+    },
+    sent: {
+        label: "Verzonden",
+        variant: "primary",
+        value: "sent"
+    },
+    paid: {
+        label: "Betaald",
+        variant: "success",
+        value: "paid"
+    },
+    expired: {
+        label: "Verlopen",
+        variant: "destructive",
+        value: "expired"
+    },
+    cancelled: {
+        label: "Geannuleerd",
+        variant: "primary",
+        value: "cancelled"
+    },
+    with_bailiff: {
+        label: "Bij deurwaarder",
+        variant: "warning",
+        value: "with_bailiff"
+    },
+    lawsuit: {
+        label: "Rechtszaak",
+        variant: "destructive",
+        value: "lawsuit"
+    },
 };
 
 
@@ -145,8 +178,10 @@ export type InvoiceAttachmentsRes = {
     id: string;
     name: string;
     size: number;
-    type: string;
     url: string;
+    company_id: string;
+    type: AttachmentType;
+    path: string;
     created_at: string;
     updated_at: string;
 };
