@@ -1,4 +1,7 @@
 import { AddressReq, AddressRes } from "./addressT";
+import { InvoiceRes, InvoiceStatus } from "./invoiceT";
+import { QuotationRes, QuotationStatus, QuoteDetailRes } from "./quotationT";
+import { WorkAgreementRes, WorkAgreementStatus } from "./workAgreementT";
 
 
 export type LeadReq = {
@@ -8,6 +11,7 @@ export type LeadReq = {
     email: string;
     phone: string;
     address: AddressReq;
+    source: string;
 };
 
 export type LeadRes = {
@@ -18,6 +22,7 @@ export type LeadRes = {
     address: AddressRes;
     status: LeadStatus;
     status_label: string;
+    source: string;
     created_at: string;
     updated_at: string;
 }
@@ -88,7 +93,7 @@ export type LeadDetailMediaRes = {
     updated_at: string;
 }
 
-export type LeadDetailMediaType = "photo" | "document" | "inspection";
+export type LeadDetailMediaType = "all" | "photo" | "document" | "inspection";
 
 export const leadDetailMediaCategoryMap: Record<
     LeadDetailMediaType,
@@ -97,7 +102,34 @@ export const leadDetailMediaCategoryMap: Record<
         value: LeadDetailMediaType;
     }
 > = {
+    all: { label: "Alle Media", value: "all" },
     photo: { label: "Foto", value: "photo" },
     document: { label: "Document", value: "document" },
     inspection: { label: "Inspectie", value: "inspection" },
 };
+
+
+export type LeadDetailSummaryRes = {
+    total_value: number;
+    paid: number;
+    last_quote: string | null;
+    last_invoice: string | null;
+}
+
+export type LeadDetailActivityRes = {
+    id: string;
+    lead_id: string;
+    type: LeadDetailActivityType;
+    activities: {
+        status: QuotationStatus | InvoiceStatus | WorkAgreementStatus;
+        id: string;
+        invoice_number: string | null;
+        quote_number: string | null;
+        agreement_number: string | null;
+        total_amount: number | null;
+    }
+    created_at: string;
+    updated_at: string;
+}
+
+export type LeadDetailActivityType = 'quote' | 'agreement' | 'invoice';

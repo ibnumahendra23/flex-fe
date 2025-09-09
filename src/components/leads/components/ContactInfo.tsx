@@ -1,10 +1,11 @@
 
 import React from "react";
-import { LeadDetail } from "@/types";
 import { User, Mail, Phone, MapPin } from "lucide-react";
+import { LeadRes } from "@/zustand/types/leadT";
+import { formatAddressToString } from "@/utils/format";
 
 interface ContactInfoProps {
-  lead: LeadDetail;
+  lead?: LeadRes;
 }
 
 export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
@@ -21,7 +22,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
           </div>
           <div>
             <p className="text-sm font-medium text-muted-foreground">Naam</p>
-            <p className="font-medium">{lead.name}</p>
+            <p className="font-medium">{lead?.name}</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -30,7 +31,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
           </div>
           <div>
             <p className="text-sm font-medium text-muted-foreground">Email</p>
-            <p className="font-medium">{lead.email}</p>
+            <p className="font-medium">{lead?.email}</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -39,7 +40,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
           </div>
           <div>
             <p className="text-sm font-medium text-muted-foreground">Telefoon</p>
-            <p className="font-medium">{lead.phone}</p>
+            <p className="font-medium">{lead?.phone}</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
@@ -48,7 +49,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
           </div>
           <div>
             <p className="text-sm font-medium text-muted-foreground">Adres</p>
-            <p className="font-medium">{lead.address}</p>
+            <p className="font-medium">{formatAddressToString(lead?.address)}</p>
           </div>
         </div>
       </div>

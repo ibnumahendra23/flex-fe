@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Accept, useDropzone } from "react-dropzone";
+import { Accept, FileWithPath, useDropzone } from "react-dropzone";
 import { useController, Control, FieldValues, Path, useFormContext, RegisterOptions, FieldErrors } from "react-hook-form"; import {
     FileText,
     Image,
@@ -17,6 +17,7 @@ import { AttachmentRes, AttachmentType } from "@/zustand/types/attachmentT";
 import { ConfirmDialog } from "../confirm-dialog";
 import { useDeleteMyAttachment } from "@/zustand/hooks/useSetting";
 import { handlePreviewFile } from "./preview";
+import { errorHandlerDropzone } from "@/utils/errorHandler";
 
 interface ListFileItemProps {
     file: File;
@@ -128,14 +129,21 @@ interface DropZoneAlphaProps<T extends FieldValues = FieldValues> {
     listUploaded?: UseQueryResult<ApiSuccessPaginated<AttachmentRes>, ApiError>;
     deleteUploaded?: ReturnType<typeof useDeleteMyAttachment>;
     type: AttachmentType;
-    // onRemoveUploaded: (id: string) => void;
     isTemplate?: boolean;
+};
+
+const defaultAccept: Accept = {
+    "image/*": [".jpg", ".jpeg", ".png", ".webp"],
+    "application/pdf": [".pdf"],
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+    "application/vnd.ms-excel": [".xls", ".xlsx"],
+    "text/plain": [".txt"],
 };
 
 export const DropZoneAlpha = <T extends FieldValues>({
     rules,
     label,
-    accept,
+    accept = defaultAccept,
     maxFiles = 5,
     maxSize = 2 * 1024 * 1024,
     multiple = true,
@@ -145,10 +153,9 @@ export const DropZoneAlpha = <T extends FieldValues>({
     listUploaded,
     deleteUploaded,
     type,
-    // onRemoveUploaded,
     isTemplate = false,
 }: DropZoneAlphaProps<T>) => {
-    const { trigger } = useFormContext();
+    const { trigger, clearErrors } = useFormContext();
     const [previewFiles, setPreviewFiles] = useState<PreviewFileType | null>(null);
     const [isPreview, setIsPreview] = useState(false);
     const [modal, setModal] = useState({
@@ -249,12 +256,29 @@ export const DropZoneAlpha = <T extends FieldValues>({
 
     useEffect(() => {
         if (fileRejections.length > 0) {
-            const messages = fileRejections.flatMap(r =>
-                r.errors.map(e => `${r.file.name}: ${e.message}`)
+            const allowed = getAllowedFormattedFileTypes();
+            const msgs = fileRejections.flatMap((r) =>
+                r.errors.map((e) =>
+                    errorHandlerDropzone(e.code, {
+                        file: r.file,
+                        maxFiles,
+                        maxSize,
+                        allowed,
+                    })
+                )
             );
-            rules?.control?.setError?.(rules.name, { type: "manual", message: messages.join(" · ") });
+
+            const uniqueMsgs = Array.from(new Set(msgs));
+
+            rules?.control?.setError?.(rules.name, {
+                type: "manual",
+                message: uniqueMsgs.join(" · "),
+                types: Object.fromEntries(uniqueMsgs.map((m, i) => [String(i + 1), m])),
+            });
+        } else {
+            clearErrors?.(rules?.name as Path<T>);
         }
-    }, [fileRejections, rules]);
+    }, [fileRejections, rules, maxFiles, maxSize]);
 
     return (
         <div className={cn("space-y-2", className)}>
@@ -311,10 +335,25 @@ export const DropZoneAlpha = <T extends FieldValues>({
             )}
 
 
-            {error && (
+            {/* {error && (
                 <p className="text-sm text-red-500">
                     {error.message?.toString()}
                 </p>
+            )} */}
+
+            {error && (
+                Array.isArray(error.message) || error.types ? (
+                    <ul className="text-sm text-red-500 list-disc pl-5 space-y-1">
+                        {(error.types
+                            ? Object.values(error.types as Record<string, string>)
+                            : (error.message as unknown as string[])
+                        ).map((m, idx) => (
+                            <li key={idx}>{m}</li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-sm text-red-500">{String(error.message)}</p>
+                )
             )}
             {/* {helperText && !error && <p className="text-sm text-muted-foreground">{helperText}</p>} */}
 

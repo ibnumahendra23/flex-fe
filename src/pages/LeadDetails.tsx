@@ -3,26 +3,38 @@ import { LeadData } from "@/components/leads/LeadData";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { LeadDetailActions } from "@/components/leads/components/LeadActions";
-import { useGetLead, useGetLeadDetailMedia, useCreateLeadDetailMedia, useGetLeadDetailNote, useGetLeadDetailWoz, useCreateLeadDetailNote } from "@/zustand/hooks/useLead";
+import { useGetLead, useGetLeadDetailMedia, useCreateLeadDetailMedia, useGetLeadDetailNote, useGetLeadDetailWoz, useCreateLeadDetailNote, useGetLeadDetailSummary, useGetLeadDetailActivities } from "@/zustand/hooks/useLead";
 import { Layout } from "@/components/layout/Layout";
+import { useGetQuotations } from "@/zustand/hooks/useQuotation";
 
 const LeadDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const getLeadZ = useGetLead(id ?? "");
-  // const getLeadDetailNoteZ = useGetLeadDetailNote(id ?? "");
+  const getLeadDetailSummaryZ = useGetLeadDetailSummary(id ?? "");
   // const getLeadDetailWozZ = useGetLeadDetailWoz(id ?? "");
-  const createLeadDetailNoteZ = useCreateLeadDetailNote();
+  const getLastQuotationsZ = useGetQuotations({
+    page: 1,
+    per_page: 3,
+    lead: id ?? ""
+  })
+  const getLeadDetailActivities = useGetLeadDetailActivities(id ?? "", {
+    page: 1,
+    per_page: 3
+  });
 
-  const handleCreateNote = async (content: string) => {
-    if (!id) return;
-    await createLeadDetailNoteZ.mutateAsync({ lead_id: id, content });
+  const handleRedirectPortal = () => {
+    navigate(`/portal/${id}`)
+  }
+
+  const handleRedirectBack = () => {
+    navigate('/leads');
   };
 
   if (getLeadZ.isError) {
     return (
       <div className="px-[24px] py-6 space-y-6">
-        <Button variant="ghost" onClick={() => navigate("/leads")}>
+        <Button variant="ghost" onClick={handleRedirectBack}>
           <ChevronLeft className="mr-2 h-4 w-4" />
           Terug naar leads
         </Button>
@@ -34,7 +46,19 @@ const LeadDetails = () => {
   }
 
   if (getLeadZ.isSuccess) {
-    const leadDetailZ = getLeadZ?.data?.result;
+    const lead = getLeadZ?.data?.result;
+    const summary = getLeadDetailSummaryZ?.data?.result;
+    const quotations = getLastQuotationsZ?.data?.result;
+    const activities = getLeadDetailActivities?.data?.result;
+    // const woz = getLeadDetailWozZ?.data?.result;
+
+    const props = {
+      lead,
+      summary,
+      quotations,
+      activities,
+      // woz
+    };
 
     return (
       <Layout>
@@ -46,15 +70,15 @@ const LeadDetails = () => {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate(`/portal/dashboard`)}
+              onClick={handleRedirectPortal}
             >
               <ExternalLink className="mr-2 h-4 w-4" />
               Bekijk klant portaal
             </Button>
           </div>
 
-          {/* <LeadDetailActions /> */}
-          <LeadData lead={leadDetailZ} />
+          <LeadDetailActions />
+          <LeadData {...props} />
         </div>
       </Layout>
     );

@@ -132,7 +132,6 @@ const Appointments = () => {
   const getAgendaZ = useGetMyAgendaSettings(agendaParams);
   const createAppointmentZ = useCreateAppointment();
 
-
   // Fetch appointments and teams when component mounts
   useEffect(() => {
     if (getTeamsZ.isSuccess) {
@@ -143,15 +142,12 @@ const Appointments = () => {
   // Fetch appointments when teams are loaded
   useEffect(() => {
     if (getAppointmentsSalesZ.isSuccess && getAppointmentsSalesZ.data?.result?.length > 0) {
-      console.log(getAppointmentsSalesZ.data);
       setAppointmentsSales(getAppointmentsSalesZ.data.result);
     }
   }, [getAppointmentsSalesZ.isSuccess, getAppointmentsSalesZ.data]);
 
   useEffect(() => {
     if (getAppointmentExecutiveZ.isSuccess && getAppointmentExecutiveZ.data?.result?.length > 0) {
-      console.log(getAppointmentExecutiveZ.data);
-
       setAppointmentsExecutive(getAppointmentExecutiveZ.data.result);
     }
   }, [getAppointmentExecutiveZ.isSuccess, getAppointmentExecutiveZ.data]);
@@ -234,6 +230,8 @@ const Appointments = () => {
   };
 
   const handleSearch = (value: string) => {
+    console.log(value);
+
     setAppointmentsParams(prev => ({
       ...prev,
       search: value
@@ -265,7 +263,6 @@ const Appointments = () => {
       console.error("Failed to create appointment:", error);
     }
   };
-
 
   const navigate = useNavigate();
   const onDateClick = (date: string) => {

@@ -45,11 +45,11 @@ const CustomerPortalQuoteDetail = () => {
   const downloadQuotationPortalZ = useDownloadQuotationPortal();
   const quote = getQuotationPortalZ.data?.result;
 
-  const handleAccept = () => {
+  const handleAcceptModal = () => {
     setModal((prev) => ({ ...prev, accept: true }));
   };
 
-  const handleAcceptWithSignature = (data: QuotationAcceptReq) => {
+  const handleAccept = (data: QuotationAcceptReq) => {
     const formData = new FormData();
     appendIfExists(formData, "signature", data.signature);
 
@@ -65,7 +65,7 @@ const CustomerPortalQuoteDetail = () => {
     };
   }
 
-  const handleRevisionRequest = () => {
+  const handleReviseModal = () => {
     setModal((prev) => ({ ...prev, revision: true }));
   };
 
@@ -86,11 +86,11 @@ const CustomerPortalQuoteDetail = () => {
 
   };
 
-  const handleReject = () => {
+  const handleRejectModal = () => {
     setModal((prev) => ({ ...prev, reject: true }));
   };
 
-  const handleRejectWithReason = (data: QuotationRejectReq) => {
+  const handleReject = (data: QuotationRejectReq) => {
     const formData = new FormData();
     appendIfExists(formData, "reason", data.reason);
 
@@ -133,8 +133,6 @@ const CustomerPortalQuoteDetail = () => {
 
   const handlePrint = useReactToPrint({ contentRef: printRef });
 
-
-
   if (getQuotationPortalZ.isLoading) {
     return <QuotePortalLoading />;
   }
@@ -159,9 +157,9 @@ const CustomerPortalQuoteDetail = () => {
       </div>
 
       <FloatingActions
-        onAccept={handleAccept}
-        onRequestRevision={handleRevisionRequest}
-        onReject={handleReject}
+        onAccept={handleAcceptModal}
+        onRequestRevision={handleReviseModal}
+        onReject={handleRejectModal}
       />
 
       <FormProvider {...methodsRevision}>
@@ -176,7 +174,7 @@ const CustomerPortalQuoteDetail = () => {
         <AcceptQuoteDialog
           open={modal.accept}
           onOpenChange={(value) => setModal((prev) => ({ ...prev, accept: value }))}
-          onSubmit={handleAcceptWithSignature}
+          onSubmit={handleAccept}
         />
       </FormProvider>
 
@@ -184,7 +182,7 @@ const CustomerPortalQuoteDetail = () => {
         <RejectQuoteDialog
           open={modal.reject}
           onOpenChange={(value) => setModal((prev) => ({ ...prev, reject: value }))}
-          onSubmit={handleRejectWithReason}
+          onSubmit={handleReject}
         />
       </FormProvider>
     </div>

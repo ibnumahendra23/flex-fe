@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { leadDetailMediaCategoryMap, LeadDetailMediaReq, LeadDetailMediaType } from "@/zustand/types/leadT";
 import { Control, Controller, FieldValues, useFormContext } from "react-hook-form";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
+import { useTranslation } from "react-i18next";
 
 interface LeadMediaProps {
   open: boolean;
@@ -22,7 +23,7 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
     onSubmit
   }
 ) => {
-
+  const { t } = useTranslation();
   const {
     register,
     control,
@@ -46,22 +47,6 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
           <DialogTitle>Media Toevoegen</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* <div className="space-y-2">
-            <Label htmlFor="media-type">Media Type</Label>
-            <Select
-              defaultValue={mediaType}
-              onValueChange={(value) => setMediaType(value as "photo" | "document")}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecteer type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="photo">Foto</SelectItem>
-                <SelectItem value="document">Document</SelectItem>
-              </SelectContent>
-            </Select>
-          </div> */}
-
           <Input id="title" name="title" placeholder="Geef een omschrijving"
             label="Titel"
             rules={{
@@ -102,20 +87,17 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
 
           <DropZoneAlpha
             label={"Upload bestanden"}
-            multiple={true}
-            accept={{
-              "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-              "application/pdf": [".pdf"],
-              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
-              "application/vnd.ms-excel": [".xls", ".xlsx"],
-              "text/plain": [".txt"],
-            }}
-            maxFiles={5}
-            maxSize={2 * 1024 * 1024}
             rules={{
-              name: "documents[]",
+              name: "documents",
               control: control as unknown as Control<FieldValues>,
               options: {
+                required: "Bestanden zijn verplicht",
+                validate: {
+                  maxFiles: (value) => {
+                    const files = value as File[];
+                    return files.length <= 5 || t("settings.attachment.error.maxFiles.files");
+                  },
+                },
               },
               errors: errors as FieldValues,
             }}

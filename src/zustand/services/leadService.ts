@@ -1,6 +1,6 @@
 import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
-import { LeadReq, LeadRes, LeadDetailMediaRes, LeadDetailNoteRes, LeadDetailWozRes } from "../types/leadT";
+import { LeadReq, LeadRes, LeadDetailMediaRes, LeadDetailNoteRes, LeadDetailWozRes, LeadDetailSummaryRes, LeadDetailActivityRes } from "../types/leadT";
 
 export const getLeadsService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<LeadRes>> => {
     const { data } = await mainApi.get("/lead", { params });
@@ -51,6 +51,14 @@ export const createLeadDetailMediaService = async (id: string, formData: FormDat
     return data;
 };
 
+export const deleteLeadDetailMediaService = async (leadId: string, ids: string[]): Promise<ApiSuccess<LeadDetailMediaRes[]>> => {
+    const { data } = await mainApi.delete(`/lead/${leadId}/documents`, {
+        data: { ids }
+    });
+    if (!data.success) throw data;
+    return data;
+};
+
 export const getLeadDetailNoteService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadDetailNoteRes>> => {
     const { data } = await mainApi.get(`/lead/${id}/notes`, { params });
     if (!data.success) throw data;
@@ -65,6 +73,18 @@ export const createLeadDetailNoteService = async (id: string, formData: FormData
 
 export const getLeadDetailWozService = async (id: string): Promise<ApiSuccess<LeadDetailWozRes[]>> => {
     const { data } = await mainApi.get(`/lead/${id}/woz-value`);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const getLeadDetailSummaryService = async (id: string): Promise<ApiSuccess<LeadDetailSummaryRes>> => {
+    const { data } = await mainApi.get(`/lead/${id}/summary`);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const getLeadDetailActivitiesService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadDetailActivityRes>> => {
+    const { data } = await mainApi.get(`/lead/${id}/activities`, { params });
     if (!data.success) throw data;
     return data;
 };

@@ -14,21 +14,21 @@ interface CreateWorkOrderDialogProps {
 }
 
 // Component for creating a work order
-const CreateWorkOrderDialog: React.FC<CreateWorkOrderDialogProps> = ({ 
-  leadId, 
-  open, 
-  onOpenChange 
+const CreateWorkOrderDialog: React.FC<CreateWorkOrderDialogProps> = ({
+  leadId,
+  open,
+  onOpenChange
 }) => {
   const navigate = useNavigate();
-  
+
   const handleCreateWorkOrder = () => {
     // In a real app, this would create the work order
-    
+
     onOpenChange(false);
     // Navigate to the projects page after creating a work order
     navigate(`/projects?leadId=${leadId}`);
   };
-  
+
   return (
     <DialogContent>
       <DialogHeader>
@@ -63,7 +63,7 @@ export const LeadDetailActions = () => {
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isWorkOrderDialogOpen, setIsWorkOrderDialogOpen] = useState(false);
-  
+
   const leadId = window.location.pathname.split('/').pop() || '';
 
   const handleAddNote = () => {
@@ -71,7 +71,7 @@ export const LeadDetailActions = () => {
     const notesTab = document.querySelector('[data-state="inactive"][value="notes"]');
     if (notesTab) {
       (notesTab as HTMLElement).click();
-      
+
       // After the tab is loaded, focus on the editor
       setTimeout(() => {
         const editorDiv = document.querySelector('.ProseMirror');
@@ -108,38 +108,38 @@ export const LeadDetailActions = () => {
 
   return (
     <div className="flex flex-wrap items-center gap-2 w-full bg-white p-4 shadow-sm rounded-lg mb-6">
-      <Button 
+      <Button
         onClick={handleAddNote}
         className="flex-shrink-0"
       >
         <PlusCircle className="mr-2 h-4 w-4" />
         Notitie
       </Button>
-      
-      <Button 
+
+      <Button
         onClick={handleScheduleAppointment}
         className="flex-shrink-0"
       >
         <Calendar className="mr-2 h-4 w-4" />
         Afspraak
       </Button>
-      
-      <Button 
+
+      <Button
         onClick={handleCreateQuote}
         className="flex-shrink-0"
       >
         <FilePlus className="mr-2 h-4 w-4" />
         Offerte
       </Button>
-      
-      <Button 
+
+      <Button
         onClick={handleCreateInvoice}
         className="flex-shrink-0"
       >
         <FileText className="mr-2 h-4 w-4" />
         Factuur
       </Button>
-      
+
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogTrigger asChild>
           <Button className="flex-shrink-0">
@@ -147,20 +147,20 @@ export const LeadDetailActions = () => {
             Bewerken
           </Button>
         </DialogTrigger>
-        <CreateLeadDialog
+        {/* <CreateLeadDialog
           isOpen={isEditDialogOpen}
           onOpenChange={setIsEditDialogOpen}
           onSubmit={(data) => {
-            
+
             setIsEditDialogOpen(false);
           }}
           leadId={leadId}
-        />
+        /> */}
       </Dialog>
-      
+
       <Dialog open={isWorkOrderDialogOpen} onOpenChange={setIsWorkOrderDialogOpen}>
         <DialogTrigger asChild>
-          <Button 
+          <Button
             className="flex-shrink-0"
           >
             <Briefcase className="mr-2 h-4 w-4" />

@@ -55,7 +55,8 @@ export function formatStringToDate(dateString: string): Date {
   return date;
 }
 
-export function formatIsoToDate(date: string): string {
+export function formatIsoToDate(date?: string): string {
+  if (!date) return "";
   return format(new Date(date), "dd MMMM yyyy", { locale: nl });
 }
 
@@ -117,7 +118,7 @@ export const formatCurrencyToString = (value: number): string => {
   }).format(value).replace(".", ",");
 }
 
-export const formatAddressToString = (address: AddressRes): string => {
+export const formatAddressToString = (address?: AddressRes): string => {
   if (!address) return "";
 
   const postalCode =

@@ -8,19 +8,18 @@ import {
   CardTitle
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useCreateLeadDetailMedia, useGetLeadDetailMedia } from "@/zustand/hooks/useLead";
+import { useCreateLeadDetailMedia, useDeleteLeadDetailMedia, useGetLeadDetailMedia } from "@/zustand/hooks/useLead";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
-import { leadDetailMediaCategoryMap, LeadDetailMediaReq, LeadDetailMediaType } from "@/zustand/types/leadT";
+import { leadDetailMediaCategoryMap, LeadDetailMediaReq, LeadDetailMediaType, LeadRes } from "@/zustand/types/leadT";
 import { LeadMediaDialog } from "./LeadMediaDialog";
 import { FormProvider, useForm } from "react-hook-form";
 import { appendIfExists } from "@/utils/dataTransform";
-import { Calendar, FileText } from "lucide-react";
-import { formatIsoToDate } from "@/utils/format";
 import { MediaList } from "@/components/ui/media-list-preview/media-list";
 import Paginate from "@/components/ui/paginate";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface LeadMediaProps {
-  leadId: string;
+  lead?: LeadRes;
 }
 
 
@@ -34,31 +33,24 @@ const defaultLeadMedia: LeadDetailMediaReq = {
   documents: []
 }
 
-const getTypeMedia = (path: string): LeadDetailMediaType => {
-  const ext = path.split('.').pop()?.toLowerCase();
-  if (['jpg', 'jpeg', 'png', 'gif'].includes(ext || '')) {
-    return leadDetailMediaCategoryMap.photo.value;
-  } else if (['pdf', 'doc', 'docx'].includes(ext || '')) {
-    return leadDetailMediaCategoryMap.document.value;
-  } else {
-    return leadDetailMediaCategoryMap.inspection.value;
-  }
-}
-
-
-export const LeadMedia: React.FC<LeadMediaProps> = ({ leadId }) => {
+export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
+  const leadId = lead?.id || "";
   const methods = useForm<LeadDetailMediaReq>(
     { defaultValues: defaultLeadMedia }
   );
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<string>("");
+
   const [params, setParams] = useState<ParamMedia>({
     ...defaultParams,
-    category: leadDetailMediaCategoryMap.photo.value,
+    category: leadDetailMediaCategoryMap.all.value,
   });
 
 
   const getLeadDetailMediaZ = useGetLeadDetailMedia(leadId, params);
   const createLeadDetailMediaZ = useCreateLeadDetailMedia();
+  const deleteLeadDetailMediaZ = useDeleteLeadDetailMedia();
 
   const handleUploadMedia = async (data: LeadDetailMediaReq) => {
     const formData = new FormData();
@@ -71,11 +63,26 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ leadId }) => {
     }
 
     try {
-      await createLeadDetailMediaZ.mutate({ id: leadId, formData });
+      await createLeadDetailMediaZ.mutateAsync({ id: leadId, formData });
       setIsUploadOpen(false);
       methods.reset(defaultLeadMedia);
     } catch (error) {
       console.error("Error uploading media:", error);
+    }
+  };
+
+  const handleDeleteMedia = (id: string) => {
+    setIsDeleteOpen(true);
+    setSelectedMedia(id);
+  };
+
+  const handleDestroyMedia = async (id: string) => {
+    try {
+      await deleteLeadDetailMediaZ.mutateAsync({ leadId, ids: [id] });
+      setIsDeleteOpen(false);
+      setSelectedMedia("");
+    } catch (error) {
+      console.error("Error deleting media:", error);
     }
   };
 
@@ -91,6 +98,7 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ leadId }) => {
     }));
   }
 
+
   const media = getLeadDetailMediaZ.data?.result.data || [];
   const {
     current_page,
@@ -99,10 +107,6 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ leadId }) => {
     from,
     to,
     per_page,
-    first_page_url,
-    last_page_url,
-    next_page_url,
-    prev_page_url
   } = getLeadDetailMediaZ.data?.result.meta || {
     current_page: 1,
     last_page: 1,
@@ -135,78 +139,11 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ leadId }) => {
         </div>
       </CardHeader>
       <CardContent>
-        {/* <Tabs defaultValue="all" onValueChange={handleChangeTabs} className="space-y-4">
-          <TabsList className="grid grid-cols-4 mb-4">
-            <TabsTrigger value="all">Alle Media</TabsTrigger>
-            {leadDetailMediaCategoryMap && Object.entries(leadDetailMediaCategoryMap).map(([key, value]) => (
-              <TabsTrigger key={key} value={value.value}>
-                {value.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          <TabsContent value="all" className="mt-0">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {media.map((item, key) => (
-                <div key={key} className="relative group">
-                  <div className="aspect-square bg-gray-100 rounded-md overflow-hidden">
-                    {getTypeMedia(item.url) === leadDetailMediaCategoryMap.photo.value ? (
-                      <img
-                        src={item.url}
-                        alt={item.title}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-muted">
-                        <FileText className="h-12 w-12 text-muted-foreground" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="mt-1">
-                    <p className="truncate text-sm font-medium">{item.title}</p>
-                    <p className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {formatIsoToDate(item.created_at)}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </TabsContent>
-
-          {leadDetailMediaCategoryMap && Object.entries(leadDetailMediaCategoryMap).map(([key, value]) => (
-            <TabsContent key={key} value={value.value} className="mt-0">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {media.filter(item => item.category === value.value).map((item, index) => (
-                  <div key={index} className="relative group">
-                    <div className="aspect-square bg-gray-100 rounded-md overflow-hidden">
-                      {getTypeMedia(item.url) === leadDetailMediaCategoryMap.photo.value ? (
-                        <img
-                          src={item.url}
-                          alt={item.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-muted">
-                          <FileText className="h-12 w-12 text-muted-foreground" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="mt-1">
-                      <p className="truncate text-sm font-medium">{item.title}</p>
-                      <p className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        {formatIsoToDate(item.created_at)}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </TabsContent>
-          ))}
-        </Tabs> */}
-
-        <MediaList items={media} onChangeTabs={handleChangeTabs} />
+        <MediaList
+          items={media}
+          onChangeTabs={handleChangeTabs}
+          onDelete={(file) => handleDeleteMedia(file.id)}
+        />
         <Paginate
           current_page={current_page}
           last_page={last_page}
@@ -215,6 +152,14 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ leadId }) => {
           to={to}
           per_page={per_page}
           onParamsChange={handlePagination}
+        />
+
+        <ConfirmDialog
+          open={isDeleteOpen}
+          onCancel={() => setIsDeleteOpen(false)}
+          onConfirm={() => handleDestroyMedia(selectedMedia)}
+          title="Weet je het zeker?"
+          description="Weet je zeker dat je dit bestand wilt verwijderen?"
         />
       </CardContent>
     </Card>

@@ -3,7 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../dialog";
 import DocViewer, { DocViewerProps, PDFRenderer, PNGRenderer, DocViewerRenderers, BMPRenderer, HTMLRenderer, ImageProxyRenderer, JPGRenderer, MSDocRenderer, MSGRenderer, TIFFRenderer, TXTRenderer, IDocument } from "react-doc-viewer";
 import { cn, formatIsoToDate } from "@/utils/format";
-import { Calendar, FileText, Image, Trash2, ViewIcon } from "lucide-react";
+import { Calendar, FileText, Image, Trash2, ViewIcon, X } from "lucide-react";
 import { Button } from "../button";
 import ImageZoom from "react-image-zooom";
 
@@ -22,15 +22,15 @@ export default function MediaPreview({ open, onOpenChange, containerClassName, i
             <DialogContent className="">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 font-medium">
-                        {item?.name}
+                        {item?.title} - ({item?.name})
                     </DialogTitle>
                 </DialogHeader>
                 <div className={cn("flex flex-col items-center justify-center", containerClassName)}>
                     {format === mediaFormatMap.image.value ? (
-                        <div className="overflow-scroll w-full h-full">
+                        <div className="overflow-scroll text-center w-full h-auto">
                             <ImageZoom
                                 src={item?.url || ""}
-                                alt="A image to apply the ImageZoom plugin"
+                                alt={item?.name}
                                 fullWidth={true}
                             />
                         </div>
@@ -71,6 +71,7 @@ export default function MediaPreview({ open, onOpenChange, containerClassName, i
 interface MediaRes extends IDocument {
     id: string;
     name: string;
+    title: string;
     path: string;
     url: string;
     company_id?: string;
@@ -85,6 +86,7 @@ type MediaFormat = 'image' | 'pdf' | 'word' | 'excel' | 'text' | 'bmp' | 'tiff' 
 interface MediaListProps {
     items: MediaRes[]
     onChangeTabs?: (value: string) => void;
+    onDelete: (file: MediaRes) => void;
 }
 
 const mediaCategoryMap: Record<MediaCategory, { label: string; value: MediaCategory }> = {
@@ -109,7 +111,7 @@ const mediaFormatMap: Record<MediaFormat, { label: string; icon: ReactNode, valu
     other: { label: "Overig", icon: <FileText className="w-4 h-4" />, value: "other" },
 };
 
-export function MediaList({ items, onChangeTabs }: MediaListProps) {
+export function MediaList({ items, onChangeTabs, onDelete }: MediaListProps) {
     const [isPreview, setIsPreview] = useState(false);
     const [previewFile, setPreviewFile] = useState<MediaRes | null>(null);
     const [documents, setDocuments] = useState<IDocument[]>([]);
@@ -136,7 +138,6 @@ export function MediaList({ items, onChangeTabs }: MediaListProps) {
         <div className="media-previewer">
             <Tabs defaultValue="all" onValueChange={handleChangeTabs} className="space-y-4">
                 <TabsList className="grid grid-cols-4 mb-4">
-                    {/* <TabsTrigger value="all">Alle Media</TabsTrigger> */}
                     {mediaCategoryMap && Object.entries(mediaCategoryMap).map(([key, value]) => (
                         <TabsTrigger key={key} value={value.value}
                             defaultValue={value.value}
@@ -149,11 +150,21 @@ export function MediaList({ items, onChangeTabs }: MediaListProps) {
                 {mediaCategoryMap && Object.entries(mediaCategoryMap).map(([key, value]) => (
                     <TabsContent key={key} value={value.value} className="mt-0">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            {items.map((item, index) => (
-                                <div key={index} className="relative group">
-                                    <RenderMedia item={item} handleOpenPreview={handleOpenPreview} />
+                            {items.length > 0 ? (
+                                items.map((item) => (
+                                    <div key={item.id ?? `${key}-${item.category}`} className="relative group">
+                                        <RenderMedia
+                                            item={item}
+                                            handleOpenPreview={handleOpenPreview}
+                                            handleDelete={onDelete}
+                                        />
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="col-span-2 md:col-span-4 flex items-center justify-center h-48">
+                                    <p className="text-muted-foreground">Geen media gevonden.</p>
                                 </div>
-                            ))}
+                            )}
                         </div>
                     </TabsContent>
                 ))}
@@ -177,6 +188,7 @@ const handleFormatMedia = (url: string): MediaFormat => {
         case 'jpeg':
         case 'png':
         case 'gif':
+        case 'webp':
             return 'image';
         case 'pdf':
             return 'pdf';
@@ -199,11 +211,15 @@ const handleFormatMedia = (url: string): MediaFormat => {
     }
 };
 
-const RenderMedia = ({ item, handleOpenPreview }:
-    {
-        item: MediaRes,
-        handleOpenPreview: (file: MediaRes) => void
-    }): ReactNode => {
+const RenderMedia = ({
+    item,
+    handleOpenPreview,
+    handleDelete
+}: {
+    item: MediaRes,
+    handleOpenPreview: (file: MediaRes) => void
+    handleDelete: (file: MediaRes) => void
+}): ReactNode => {
     const format = handleFormatMedia(item.url);
     switch (format) {
         case 'image':
@@ -211,27 +227,30 @@ const RenderMedia = ({ item, handleOpenPreview }:
                 <div className="aspect-square bg-gray-100 rounded-md overflow-hidden">
                     <img src={item.url} alt={item.name} className="w-full h-full object-cover group" />
                     <div className="absolute inset-0 p-2 bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="flex flex-col gap-2 items-center">
-                            <p className="text-white text-sm font-medium">{item.name}</p>
-                            <p className="text-white text-xs flex items-center gap-1">
+                        <div className="flex flex-col gap-2 items-center text-white">
+                            <p className="text-sm font-medium text-center">{item.name}</p>
+                            <div className="text-xs flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                {formatIsoToDate(item.created_at)}
-                            </p>
+                                <span className="text-center">
+                                    {formatIsoToDate(item.created_at)}
+                                </span>
+                            </div>
 
                             <div className="flex items-center gap-2">
                                 <Button
                                     type="button"
                                     variant="destructive"
                                     size="icon"
-                                // onClick={() => handleDelete(photo.id)}
+                                    onClick={() => handleDelete(item)}
                                 >
                                     <Trash2 className="h-4 w-4" />
                                 </Button>
                                 <Button
                                     type="button"
-                                    variant="outline"
+                                    variant="default"
                                     size="icon"
                                     onClick={() => handleOpenPreview(item)}
+                                    className=""
                                 >
                                     <ViewIcon className="h-4 w-4" />
                                 </Button>
@@ -262,11 +281,14 @@ const RenderMedia = ({ item, handleOpenPreview }:
                         </span>
                     </div>
 
-                    {/* {isTemplate &&
-                        <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
-                            <X className="w-4 h-4" />
-                        </button>
-                    } */}
+                    {/* {isTemplate && */}
+                    <button
+                        type="button"
+                        onClick={() => handleDelete(item)}
+                        className="text-red-500 hover:text-red-700">
+                        <X className="w-4 h-4" />
+                    </button>
+                    {/* } */}
                 </div>
             );
         default:

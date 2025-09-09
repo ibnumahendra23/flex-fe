@@ -37,7 +37,7 @@ export const deleteQuotationService = async (ids: string[], force: boolean): Pro
 
 // Portal
 export const getQuotationsPortalService = async (leadId: string, params: ParamGlobal): Promise<ApiSuccessPaginated<QuotationRes>> => {
-    const { data } = await mainApi.get(`/portal/lead/${leadId}/quote`, { params });
+    const { data } = await mainApi.get(`/portal/lead/${leadId}/quotes`, { params });
     if (!data.success) throw data;
     return data;
 }

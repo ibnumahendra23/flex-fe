@@ -1,8 +1,8 @@
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/utils/format";
-import { Clock, Calendar, MapPin } from "lucide-react";
+import { cn, formatAddressToString, formatIsoToDate } from "@/utils/format";
+import { Clock, Calendar, MapPin, GroupIcon } from "lucide-react";
 import {
   HoverCard,
   HoverCardContent,
@@ -83,7 +83,7 @@ export const AvailabilityCell = ({
             <div className="flex items-center gap-2">
               <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
               <p className="text-[12px] font-medium">
-                {format(parseISO(date), "EEEE d MMMM", { locale: nl })}
+                {formatIsoToDate(date)}
               </p>
             </div>
             <div className="flex items-center gap-1 text-[12px] text-muted-foreground">
@@ -126,21 +126,22 @@ export const AvailabilityCell = ({
                       {slot && (
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
-                          <span>
+                          <span className="w-fit">
                             {slot.start_time} - {slot.end_time} {isMobile ? "u" : ""}
                           </span>
                         </div>
                       )}
 
-                      {app.address?.street && (
+                      {app.address && (
                         <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <MapPin className="h-3 w-3" />
-                          <span>{app.address.street}</span>
+                          <span className="w-fit">{formatAddressToString(app.address)}</span>
                         </div>
                       )}
 
-                      <div className="text-xs text-muted-foreground">
-                        Team: <span className="font-medium">{team.name}</span>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <GroupIcon className="h-3 w-3" />
+                        <span className="font-medium w-fit">{team.name}</span>
                       </div>
                     </div>
                   </div>

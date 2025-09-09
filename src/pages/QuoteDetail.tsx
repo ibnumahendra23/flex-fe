@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Share } from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetQuotation } from "@/zustand/hooks/useQuotation";
 import QuoteStatusBadge from "@/components/leads/badges/QuoteStatusBadge";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
@@ -70,6 +70,10 @@ const QuoteDetail = () => {
     setModal((prev) => ({ ...prev, email: true }));
   };
 
+  const handleRedirectPortal = () => {
+    navigate(`/portal/${getQuoteZ?.data?.result.leads[0].id}/quotes/${id}`);
+  };
+
   if (getQuoteZ.isLoading) {
     return (
       <Layout>
@@ -116,6 +120,13 @@ const QuoteDetail = () => {
           </div>
 
           <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={handleRedirectPortal}
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Naar klantportaal
+            </Button>
             {quote.status === quotationStatusMap.concept.value && (
               <Button variant="outline" onClick={handleEdit}>
                 <Pencil className="mr-2 h-4 w-4" />

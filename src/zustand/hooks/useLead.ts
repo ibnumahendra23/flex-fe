@@ -1,6 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { LeadReq, LeadRes, LeadDetailMediaRes, LeadDetailNoteRes, LeadDetailWozRes } from "../types/leadT";
+import {
+    LeadReq,
+    LeadRes,
+    LeadDetailMediaRes,
+    LeadDetailNoteRes,
+    LeadDetailWozRes,
+    LeadDetailSummaryRes,
+    LeadDetailActivityRes
+} from "../types/leadT";
 import {
     createLeadService,
     deleteLeadService,
@@ -8,10 +16,13 @@ import {
     getLeadService,
     updateLeadService,
     getLeadDetailMediaService,
+    deleteLeadDetailMediaService,
     getLeadDetailNoteService,
     getLeadDetailWozService,
     createLeadDetailMediaService,
-    createLeadDetailNoteService
+    createLeadDetailNoteService,
+    getLeadDetailSummaryService,
+    getLeadDetailActivitiesService
 } from "../services/leadService";
 
 export const useGetLeads = (params: ParamGlobal) => {
@@ -77,6 +88,17 @@ export const useCreateLeadDetailMedia = () => {
     });
 };
 
+export const useDeleteLeadDetailMedia = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<LeadDetailMediaRes[]>, ApiError, { leadId: string; ids: string[] }>({
+        mutationFn: ({ leadId, ids }) => deleteLeadDetailMediaService(leadId, ids),
+        onSuccess: (res, { leadId }) => {
+            queryClient.invalidateQueries({ queryKey: ['leadDetailMedia', leadId] });
+        },
+    });
+};
+
+
 export const useGetLeadDetailNote = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<LeadDetailNoteRes>, ApiError>({
         queryKey: ['leadDetailNote', id, params],
@@ -99,6 +121,22 @@ export const useGetLeadDetailWoz = (id: string) => {
     return useQuery<ApiSuccess<LeadDetailWozRes[]>, ApiError>({
         queryKey: ['leadDetailWoz', id],
         queryFn: () => getLeadDetailWozService(id),
+        enabled: !!id,
+    });
+};
+
+export const useGetLeadDetailSummary = (id: string) => {
+    return useQuery<ApiSuccess<LeadDetailSummaryRes>, ApiError>({
+        queryKey: ['leadDetailSummary', id],
+        queryFn: () => getLeadDetailSummaryService(id),
+        enabled: !!id,
+    });
+};
+
+export const useGetLeadDetailActivities = (id: string, params: ParamGlobal) => {
+    return useQuery<ApiSuccessPaginated<LeadDetailActivityRes>, ApiError>({
+        queryKey: ['leadDetailActivities', id, params],
+        queryFn: () => getLeadDetailActivitiesService(id, params),
         enabled: !!id,
     });
 };

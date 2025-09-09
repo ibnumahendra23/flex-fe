@@ -57,6 +57,7 @@ export type ParamGlobal = {
     filters?: FiltersGlobal;
     sorts?: SortsGlobal;
     type?: string;
+    lead?: string;
 };
 
 // string | number | [string, string] | [Date | null, Date | null]
