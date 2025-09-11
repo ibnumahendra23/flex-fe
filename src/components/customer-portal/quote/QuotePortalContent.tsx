@@ -15,6 +15,8 @@ import { QuotePortalHeader } from "./QuotePortalHeader";
 import { QuotationRes } from "@/zustand/types/quotationT";
 import { Button } from "@/components/ui/button";
 import { Printer, Download } from "lucide-react";
+import { useCompanyStore } from "@/zustand/stores/companyStore";
+import { CompanyDetails } from "@/components/workagreements/customer-portal/components/CompanyDetails";
 
 interface QuotePortalContentProps {
   quote: QuotationRes;
@@ -29,6 +31,8 @@ export const QuotePortalContent = ({
   onPrint,
   printRef,
 }: QuotePortalContentProps) => {
+  const company = useCompanyStore(s => s.company);
+
   return (
     <Card className="border shadow-md bg-white">
       <div ref={printRef}>
@@ -40,7 +44,7 @@ export const QuotePortalContent = ({
 
         <CardContent className="py-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* <CompanyDetails quote={quote} /> */}
+            <CompanyDetails company={company} />
             <QuoteDetails quote={quote} />
           </div>
 

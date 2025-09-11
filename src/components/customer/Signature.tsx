@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Eraser } from "lucide-react";
 
 interface SignatureProps {
-  onSignatureChange: (signatureData: string | null) => void;
+  onSignatureChange?: (signatureData: string | null) => void;
+  onSignatureFileChange?: (file: File | null) => void;
   resetTrigger?: number
   customButton?: React.ReactNode;
 }
 
-const Signature: React.FC<SignatureProps> = ({ onSignatureChange, resetTrigger, customButton }) => {
+const Signature: React.FC<SignatureProps> = ({ onSignatureChange, onSignatureFileChange, resetTrigger, customButton }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasSignature, setHasSignature] = useState(false);
@@ -103,9 +104,14 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange, resetTrigger, 
 
     ctx.closePath();
 
-    // Save signature data
+    // Emit as file (compressed JPEG) for uploading
+    const dataUrlForFile = canvas.toDataURL('image/jpeg', 0.7);
+    const file = dataURLtoFile(dataUrlForFile, `signature_${Date.now()}.jpg`);
+    if (onSignatureFileChange) onSignatureFileChange(file);
+
+    // Also emit as dataURL (PNG) for previewing/legacy consumers
     const signatureData = canvas.toDataURL("image/png");
-    onSignatureChange(signatureData);
+    if (onSignatureChange) onSignatureChange(signatureData);
   };
 
   const clearSignature = () => {
@@ -119,7 +125,8 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange, resetTrigger, 
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     setHasSignature(false);
-    onSignatureChange(null);
+    if (onSignatureFileChange) onSignatureFileChange(null);
+    if (onSignatureChange) onSignatureChange(null);
   };
 
   useEffect(() => {
@@ -164,3 +171,16 @@ const Signature: React.FC<SignatureProps> = ({ onSignatureChange, resetTrigger, 
 };
 
 export default Signature;
+
+function dataURLtoFile(dataUrl: string, filename: string): File {
+  const arr = dataUrl.split(',');
+  const match = arr[0].match(/:(.*?);/);
+  const mime = match ? match[1] : 'application/octet-stream';
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while (n--) {
+    u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], filename, { type: mime });
+}

@@ -1,5 +1,5 @@
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 
 
@@ -19,17 +19,11 @@ import { useReactToPrint } from "react-to-print";
 const CustomerPortalQuoteDetail = () => {
   const { id, quoteId } = useParams<{ id: string; quoteId: string }>();
 
-  const methodsAccept = useForm<QuotationAcceptReq>({
-    // defaultValues: defaultQuotationData,
-  });
+  const methodsAccept = useForm<QuotationAcceptReq>();
 
-  const methodsReject = useForm<QuotationRejectReq>({
-    // defaultValues: defaultQuotationData,
-  });
+  const methodsReject = useForm<QuotationRejectReq>();
 
-  const methodsRevision = useForm<QuotationRevisionReq>({
-    // defaultValues: defaultQuotationData,
-  });
+  const methodsRevision = useForm<QuotationRevisionReq>();
 
   const [modal, setModal] = useState({
     revision: false,
@@ -45,13 +39,21 @@ const CustomerPortalQuoteDetail = () => {
   const downloadQuotationPortalZ = useDownloadQuotationPortal();
   const quote = getQuotationPortalZ.data?.result;
 
+
+  const handlePrint = useReactToPrint({ contentRef: printRef });
+
+  // if status is accepted,rejected and revised
+  const isProcessedQuote = ["accepted", "rejected", "revised"].includes(quote?.status || "");
+
   const handleAcceptModal = () => {
     setModal((prev) => ({ ...prev, accept: true }));
   };
 
   const handleAccept = (data: QuotationAcceptReq) => {
     const formData = new FormData();
-    appendIfExists(formData, "signature", data.signature);
+    console.log(data);
+
+    appendIfExists(formData, "customer_signature", data.customer_signature);
 
     try {
       acceptQuotationPortalZ.mutateAsync({
@@ -60,6 +62,7 @@ const CustomerPortalQuoteDetail = () => {
         formData
       });
       setModal((prev) => ({ ...prev, accept: false }));
+      methodsAccept.reset();
     } catch (error) {
       console.error("Error accepting quotation:", error);
     };
@@ -80,6 +83,7 @@ const CustomerPortalQuoteDetail = () => {
         formData
       });
       setModal((prev) => ({ ...prev, revision: false }));
+      methodsRevision.reset();
     } catch (error) {
       console.error("Error requesting revision:", error);
     }
@@ -92,7 +96,7 @@ const CustomerPortalQuoteDetail = () => {
 
   const handleReject = (data: QuotationRejectReq) => {
     const formData = new FormData();
-    appendIfExists(formData, "reason", data.reason);
+    appendIfExists(formData, "reject_reason", data.reject_reason);
 
     try {
       rejectQuotationPortalZ.mutateAsync({
@@ -101,6 +105,7 @@ const CustomerPortalQuoteDetail = () => {
         formData
       });
       setModal((prev) => ({ ...prev, reject: false }));
+      methodsReject.reset();
     } catch (error) {
       console.error("Error rejecting quotation:", error);
     }
@@ -131,8 +136,6 @@ const CustomerPortalQuoteDetail = () => {
       });
   };
 
-  const handlePrint = useReactToPrint({ contentRef: printRef });
-
   if (getQuotationPortalZ.isLoading) {
     return <QuotePortalLoading />;
   }
@@ -156,11 +159,13 @@ const CustomerPortalQuoteDetail = () => {
         />
       </div>
 
-      <FloatingActions
-        onAccept={handleAcceptModal}
-        onRequestRevision={handleReviseModal}
-        onReject={handleRejectModal}
-      />
+      {!isProcessedQuote && (
+        <FloatingActions
+          onAccept={handleAcceptModal}
+          onRequestRevision={handleReviseModal}
+          onReject={handleRejectModal}
+        />
+      )}
 
       <FormProvider {...methodsRevision}>
         <QuoteRevisionDialog

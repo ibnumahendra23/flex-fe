@@ -156,10 +156,10 @@ const baseRouter = createBrowserRouter([
             { path: "quotes/create", element: <QuoteEdit />, handle: { title: "Create Quote" } },
             { path: "quotes/edit/:id", element: <QuoteEdit />, handle: { title: "Edit Quote" } },
             { path: "quotes/:id", element: <QuoteDetail />, handle: { title: "Quote Detail" } },
-            { path: "workagreements", element: <WorkAgreements />, handle: { title: "Work Agreements" } },
-            { path: "workagreements/create", element: <WorkAgreementEdit />, handle: { title: "Create Work Agreement" } },
-            { path: "workagreements/edit/:id", element: <WorkAgreementEdit />, handle: { title: "Edit Work Agreement" } },
-            { path: "workagreements/:id", element: <WorkAgreementDetail />, handle: { title: "Work Agreement Detail" } },
+            { path: "work-agreements", element: <WorkAgreements />, handle: { title: "Work Agreements" } },
+            { path: "work-agreements/create", element: <WorkAgreementEdit />, handle: { title: "Create Work Agreement" } },
+            { path: "work-agreements/edit/:id", element: <WorkAgreementEdit />, handle: { title: "Edit Work Agreement" } },
+            { path: "work-agreements/:id", element: <WorkAgreementDetail />, handle: { title: "Work Agreement Detail" } },
             { path: "invoices", element: <Invoices />, handle: { title: "Invoices" } },
             { path: "invoices/create", element: <InvoiceEdit />, handle: { title: "Create Invoice" } },
             { path: "invoices/edit/:id", element: <InvoiceEdit />, handle: { title: "Edit Invoice" } },
@@ -222,16 +222,16 @@ const baseRouter = createBrowserRouter([
                 }
             },
             {
+                path: "invoices/:id", element: <CustomerPortalInvoice />,
+                handle: {
+                    title: () => i18n.t("customerPortalInvoice.text.title")
+                }
+            },
+            {
                 path: "work-orders/:id", element: <CustomerPortalWorkOrder />,
                 handle: {
                     title: () => i18n.t("customerPortalWorkOrder.text.title"),
                     description: () => i18n.t("customerPortalWorkOrder.text.description"),
-                }
-            },
-            {
-                path: "invoices/:id", element: <CustomerPortalInvoice />,
-                handle: {
-                    title: () => i18n.t("customerPortalInvoice.text.title")
                 }
             },
             {

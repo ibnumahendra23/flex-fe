@@ -257,3 +257,7 @@
     display: none;
   }
 }
+
+.link-primary {
+  @apply text-primary hover:text-primary-800;
+}

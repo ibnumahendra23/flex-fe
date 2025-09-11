@@ -1,4 +1,5 @@
 import { AddressReq, AddressRes } from "./addressT";
+import { CompanyRes } from "./companyT";
 import { InvoiceRes, InvoiceStatus } from "./invoiceT";
 import { QuotationRes, QuotationStatus, QuoteDetailRes } from "./quotationT";
 import { WorkAgreementRes, WorkAgreementStatus } from "./workAgreementT";
@@ -23,6 +24,7 @@ export type LeadRes = {
     status: LeadStatus;
     status_label: string;
     source: string;
+    company: CompanyRes;
     created_at: string;
     updated_at: string;
 }

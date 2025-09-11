@@ -52,14 +52,12 @@ const CustomerPortal = () => {
       return;
     }
     setSubmitted(true);
-    console.log("Offerte geaccepteerd met handtekening:", signature);
   };
 
   const handleRevisionRequest = () => {
     if (!revisionComment) {
       return;
     }
-    console.log("Revision request submitted with comment:", revisionComment);
     setRejected(true);
   };
 

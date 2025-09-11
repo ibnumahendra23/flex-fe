@@ -50,7 +50,7 @@ export const RejectQuoteDialog: React.FC<RejectQuoteDialogProps> = ({
                 rows={4}
                 rules={{
                   register,
-                  name: "reason",
+                  name: "reject_reason",
                   options: {
                     required: "Dit veld is verplicht.",
                   },

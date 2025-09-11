@@ -1,6 +1,7 @@
 import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
-import { QuotationRes } from "../types/quotationT";
+import { QuotationRes, quotationStatusMap } from "../types/quotationT";
+import { appendIfExists } from "@/utils/dataTransform";
 
 export const getQuotationsService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<QuotationRes>> => {
     const { data } = await mainApi.get("/quotes", { params });
@@ -55,13 +56,15 @@ export const revisionQuotationPortalService = async (leadId: string, quoteId: st
 }
 
 export const acceptQuotationPortalService = async (leadId: string, quoteId: string, formData: FormData): Promise<ApiSuccess<QuotationRes>> => {
-    const { data } = await mainApi.post(`/portal/lead/${leadId}/quote/${quoteId}/accept`, formData);
+    appendIfExists(formData, "status", quotationStatusMap.accepted.value);
+    const { data } = await mainApi.post(`/portal/lead/${leadId}/quote/${quoteId}/status`, formData);
     if (!data.success) throw data;
     return data;
 }
 
 export const rejectQuotationPortalService = async (leadId: string, quoteId: string, formData: FormData): Promise<ApiSuccess<QuotationRes>> => {
-    const { data } = await mainApi.post(`/portal/lead/${leadId}/quote/${quoteId}/reject`, formData);
+    appendIfExists(formData, "status", quotationStatusMap.rejected.value);
+    const { data } = await mainApi.post(`/portal/lead/${leadId}/quote/${quoteId}/status`, formData);
     if (!data.success) throw data;
     return data;
 }

@@ -8,6 +8,8 @@ import { Bell, ChevronRight, Menu, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MainFooter } from '@/components/layout/MainFooter';
 import { useGetLead } from '@/zustand/hooks/useLead';
+import { get } from 'http';
+import { useCompanyStore } from '@/zustand/stores/companyStore';
 
 type Handle = {
     title?: string | (() => string);
@@ -16,24 +18,27 @@ type Handle = {
 
 const CustomerLayout: React.FC = () => {
     usePageTitle();
-
     const { id } = useParams<{ id: string }>();
     // const { t } = useTranslation();
 
     const matches = useMatches();
     const currentHandle = matches.find((match) => match.handle)?.handle as Handle;
-    const resolveHandleValue = (value?: string | (() => string)) =>
-        typeof value === "function" ? value() : value || "";
+    const resolveHandleValue = (value?: string | (() => string)) => typeof value === "function" ? value() : value || "";
     const titleKey = resolveHandleValue(currentHandle?.title || "login.text.title");
     const descriptionKey = resolveHandleValue(currentHandle?.description || "login.text.description");
     // <LocalizationToggle />
 
 
     const getLeadZ = useGetLead(id || "");
+    const setCompany = useCompanyStore(s => s.setCompany);
 
     useEffect(() => {
         if (getLeadZ.isError) {
             console.error("Error fetching lead data:", getLeadZ.error);
+        }
+
+        if (getLeadZ.isSuccess) {
+            setCompany(getLeadZ.data?.result?.company);
         }
     }, [getLeadZ.isError, getLeadZ.error]);
 

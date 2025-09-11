@@ -33,7 +33,7 @@ export const navigationItems: NavItem[] = [
     icon: Receipt,
     children: [
       { name: "Offertes", href: "/quotes" },
-      { name: "Werkovereenkomsten", href: "/workagreements" },
+      { name: "Werkovereenkomsten", href: "/work-agreements" },
       { name: "Facturen", href: "/invoices" },
       { name: "Kosten", href: "/expenses" },
       { name: "Producten", href: "/products" },

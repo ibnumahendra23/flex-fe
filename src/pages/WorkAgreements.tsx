@@ -65,15 +65,15 @@ const WorkAgreements = () => {
   const meta = getWorkAgreementsZ.data?.result.meta;
 
   const handleShow = (data: WorkAgreementRes) => {
-    navigate(`/workagreements/${data.id}`);
+    navigate(`/work-agreements/${data.id}`);
   };
 
   const handleEdit = (data: WorkAgreementRes) => {
-    navigate(`/workagreements/edit/${data.id}`);
+    navigate(`/work-agreements/edit/${data.id}`);
   };
 
   const handleCreate = () => {
-    navigate("/workagreements/create");
+    navigate("/work-agreements/create");
   };
 
   const handleDelete = async (ids: WorkAgreementRes[]) => {

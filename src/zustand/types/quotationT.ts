@@ -195,9 +195,9 @@ export type QuotationRevisionReq = {
 };
 
 export type QuotationAcceptReq = {
-    signature: string;
+    customer_signature: File | null;
 };
 
 export type QuotationRejectReq = {
-    reason: string;
+    reject_reason: string;
 };

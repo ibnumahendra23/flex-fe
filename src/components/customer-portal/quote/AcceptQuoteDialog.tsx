@@ -45,14 +45,16 @@ export const AcceptQuoteDialog: React.FC<AcceptQuoteDialogProps> = ({
             </p>
 
             <Controller
-              name="signature"
+              name="customer_signature"
               control={control}
-              render={({ field }) => <Signature onSignatureChange={field.onChange} />}
+              render={({ field }) => (
+                <Signature onSignatureFileChange={field.onChange} />
+              )}
             />
 
-            {errors.signature && (
+            {errors.customer_signature && (
               <p className="text-red-500 text-sm">
-                {errors.signature.message || "Handtekening is verplicht."}
+                {errors.customer_signature.message || "Handtekening is verplicht."}
               </p>
             )}
           </div>
