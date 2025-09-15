@@ -65,6 +65,7 @@ import AppointmentDetail from '@/components/appointments/components/AppointmentD
 import CustomerLayout from '@/layouts/CustomerLayout';
 import CustomerPortalQuoteDetail from '@/pages/CustomerPortalQuoteDetail';
 import InvoiceDetail from '@/pages/InvoiceDetail';
+import CustomerPortalWorkAgreementDetail from '@/pages/CustomerPortalWorkAgreementDetail';
 
 const baseRouter = createBrowserRouter([
     {
@@ -224,13 +225,13 @@ const baseRouter = createBrowserRouter([
                     description: () => i18n.t("customerPortalWorkAgreement.text.description"),
                 }
             },
-            // {
-            //     path: "work-agreements/:id", element: <CustomerPortalWorkAgreementDetail />,
-            //     handle: {
-            //         title: () => i18n.t("customerPortalWorkAgreement.text.title"),
-            //         description: () => i18n.t("customerPortalWorkAgreement.text.description"),
-            //     }
-            // },
+            {
+                path: "work-agreements/:agreementId", element: <CustomerPortalWorkAgreementDetail />,
+                handle: {
+                    title: () => i18n.t("customerPortalWorkAgreement.text.title"),
+                    description: () => i18n.t("customerPortalWorkAgreement.text.description"),
+                }
+            },
             // Invoice
             {
                 path: "invoices",
@@ -241,7 +242,7 @@ const baseRouter = createBrowserRouter([
                 }
             },
             // {
-            //     path: "invoices/:id", element: <CustomerPortalInvoiceDetail />,
+            //     path: "invoices/:invoiceId", element: <CustomerPortalInvoiceDetail />,
             //     handle: {
             //         title: () => i18n.t("customerPortalInvoice.text.title"),
             //         description: () => i18n.t("customerPortalInvoice.text.description"),

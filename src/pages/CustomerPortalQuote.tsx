@@ -85,7 +85,6 @@ const CustomerPortalQuote = () => {
   );
 
   const onShow = (data: QuotationRes) => {
-    // Navigate to the quotation detail page
     navigate(`/portal/${id}/quotes/${data.id}`);
   }
 

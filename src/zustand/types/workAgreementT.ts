@@ -224,3 +224,16 @@ export const WorkAgreementDueTypeMap: Record<
 };
 
 export type WorkAgreementDiscountType = "percentage" | "fixed";
+
+// Customer portal requests
+export type WorkAgreementRevisionReq = {
+    revision_note: string;
+};
+
+export type WorkAgreementAcceptReq = {
+    customer_signature: File | null;
+};
+
+export type WorkAgreementRejectReq = {
+    reject_reason: string;
+};

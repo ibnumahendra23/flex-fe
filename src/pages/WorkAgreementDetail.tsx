@@ -18,9 +18,8 @@ import ItemResDetail from "@/components/detail/ItemResDetail";
 import { VisitResDetail } from "@/components/detail/VisitResDetail";
 import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
 import ExclusionResDetail from "@/components/detail/ExclusionResDetail";
-import PaymentTermsDetail from "@/components/detail/PaymentTermsResDetail";
 import PaymentTermsResDetail from "@/components/detail/PaymentTermsResDetail";
-import AgreementResDetail from "@/components/detail/agreementResDetail";
+import AgreementResDetail from "@/components/detail/AgreementResDetail";
 
 const WorkAgreementDetail = () => {
   const { id } = useParams<{ id: string }>();
