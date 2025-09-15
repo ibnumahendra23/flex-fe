@@ -7,10 +7,9 @@ import {
   CardHeader,
   CardTitle
 } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useCreateLeadDetailMedia, useDeleteLeadDetailMedia, useGetLeadDetailMedia } from "@/zustand/hooks/useLead";
+import { useCreateLeadMedia, useDeleteLeadMedia, useGetLeadMedia } from "@/zustand/hooks/useLead";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
-import { leadDetailMediaCategoryMap, LeadDetailMediaReq, LeadDetailMediaType, LeadRes } from "@/zustand/types/leadT";
+import { LeadMediaCategoryMap, LeadMediaReq, LeadMediaType, LeadRes } from "@/zustand/types/leadT";
 import { LeadMediaDialog } from "./LeadMediaDialog";
 import { FormProvider, useForm } from "react-hook-form";
 import { appendIfExists } from "@/utils/dataTransform";
@@ -24,18 +23,18 @@ interface LeadMediaProps {
 
 
 interface ParamMedia extends ParamGlobal {
-  category: LeadDetailMediaType;
+  category: LeadMediaType;
 }
 
-const defaultLeadMedia: LeadDetailMediaReq = {
-  category: leadDetailMediaCategoryMap.photo.value,
+const defaultLeadMedia: LeadMediaReq = {
+  category: LeadMediaCategoryMap.photo.value,
   title: "",
   documents: []
 }
 
 export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
   const leadId = lead?.id || "";
-  const methods = useForm<LeadDetailMediaReq>(
+  const methods = useForm<LeadMediaReq>(
     { defaultValues: defaultLeadMedia }
   );
   const [isUploadOpen, setIsUploadOpen] = useState(false);
@@ -44,15 +43,15 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
 
   const [params, setParams] = useState<ParamMedia>({
     ...defaultParams,
-    category: leadDetailMediaCategoryMap.all.value,
+    category: LeadMediaCategoryMap.all.value,
   });
 
 
-  const getLeadDetailMediaZ = useGetLeadDetailMedia(leadId, params);
-  const createLeadDetailMediaZ = useCreateLeadDetailMedia();
-  const deleteLeadDetailMediaZ = useDeleteLeadDetailMedia();
+  const getLeadMediaZ = useGetLeadMedia(leadId, params);
+  const createLeadMediaZ = useCreateLeadMedia();
+  const deleteLeadMediaZ = useDeleteLeadMedia();
 
-  const handleUploadMedia = async (data: LeadDetailMediaReq) => {
+  const handleUploadMedia = async (data: LeadMediaReq) => {
     const formData = new FormData();
     appendIfExists(formData, "title", data.title);
     appendIfExists(formData, "category", data.category);
@@ -63,7 +62,7 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
     }
 
     try {
-      await createLeadDetailMediaZ.mutateAsync({ id: leadId, formData });
+      await createLeadMediaZ.mutateAsync({ id: leadId, formData });
       setIsUploadOpen(false);
       methods.reset(defaultLeadMedia);
     } catch (error) {
@@ -78,7 +77,7 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
 
   const handleDestroyMedia = async (id: string) => {
     try {
-      await deleteLeadDetailMediaZ.mutateAsync({ leadId, ids: [id] });
+      await deleteLeadMediaZ.mutateAsync({ leadId, ids: [id] });
       setIsDeleteOpen(false);
       setSelectedMedia("");
     } catch (error) {
@@ -87,7 +86,7 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
   };
 
   const handleChangeTabs = (value: string) => {
-    setParams((prev) => ({ ...prev, category: value as LeadDetailMediaType, page: 1 }));
+    setParams((prev) => ({ ...prev, category: value as LeadMediaType, page: 1 }));
   };
 
   const handlePagination = (params: { page?: number; per_page?: number }) => {
@@ -99,7 +98,7 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
   }
 
 
-  const media = getLeadDetailMediaZ.data?.result.data || [];
+  const media = getLeadMediaZ.data?.result.data || [];
   const {
     current_page,
     last_page,
@@ -107,7 +106,7 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
     from,
     to,
     per_page,
-  } = getLeadDetailMediaZ.data?.result.meta || {
+  } = getLeadMediaZ.data?.result.meta || {
     current_page: 1,
     last_page: 1,
     total: 0,

@@ -20,10 +20,6 @@ export const ActiveQuotes: React.FC<ActiveQuotesProps> = ({ quotations }) => {
     navigate(`/quotes/${quoteId}`);
   }
 
-  if (!quotations) {
-    return null;
-  }
-
   return (
     <Card className="h-full">
       <CardHeader className="pb-2">
@@ -33,7 +29,7 @@ export const ActiveQuotes: React.FC<ActiveQuotesProps> = ({ quotations }) => {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {quotations?.data?.length > 0 ? (
+        {quotations && quotations?.data?.length > 0 ? (
           <div className="space-y-3">
             {quotations?.data.map(quote => (
               <div

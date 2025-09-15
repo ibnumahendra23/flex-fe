@@ -22,7 +22,8 @@ const defaultLeadData: LeadReq = {
     house_number_addition: "",
     city: "",
     province: ""
-  }
+  },
+  source: ""
 };
 
 export const LeadList: React.FC = () => {

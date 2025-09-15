@@ -1,12 +1,12 @@
 
-import React, { useState } from "react";
+import React from "react";
 import { Button } from "@/components/ui/button";
-import { Image, FileText, Plus, Calendar } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { leadDetailMediaCategoryMap, LeadDetailMediaReq, LeadDetailMediaType } from "@/zustand/types/leadT";
+import { LeadMediaCategoryMap, LeadMediaReq, LeadMediaType } from "@/zustand/types/leadT";
 import { Control, Controller, FieldValues, useFormContext } from "react-hook-form";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 interface LeadMediaProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (data: LeadDetailMediaReq) => void;
+  onSubmit: (data: LeadMediaReq) => void;
 }
 export const LeadMediaDialog: React.FC<LeadMediaProps> = (
   {
@@ -31,7 +31,7 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
     watch,
     setValue,
     formState: { errors },
-  } = useFormContext<LeadDetailMediaReq>();
+  } = useFormContext<LeadMediaReq>();
 
 
   return (
@@ -64,17 +64,17 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
             <Controller
               name="category"
               control={control}
-              defaultValue={leadDetailMediaCategoryMap.photo.value}
+              defaultValue={LeadMediaCategoryMap.photo.value}
               render={({ field }) => (
                 <Select
                   value={field.value}
-                  onValueChange={(value) => field.onChange(value as LeadDetailMediaType)}
+                  onValueChange={(value) => field.onChange(value as LeadMediaType)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecteer categorie" />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.values(leadDetailMediaCategoryMap).map((category) => (
+                    {Object.values(LeadMediaCategoryMap).map((category) => (
                       <SelectItem key={category.value} value={category.value}>
                         {category.label}
                       </SelectItem>

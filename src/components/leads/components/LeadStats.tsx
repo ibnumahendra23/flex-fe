@@ -1,16 +1,16 @@
 
 import React from "react";
 import { Card, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
-import { LeadDetail, QuoteStatus, InvoiceStatus } from "@/types";
+import { Lead, QuoteStatus, InvoiceStatus } from "@/types";
 import { getLeadStats, formatCurrency } from "@/utils/leadStats";
 import { Badge } from "@/components/ui/badge";
-import { LeadDetailSummaryRes, LeadRes } from "@/zustand/types/leadT";
+import { LeadSummaryRes, LeadRes } from "@/zustand/types/leadT";
 import { formatEuro } from "@/utils/format";
 import LeadStatusBadge from "../LeadStatusBadge";
 
 interface LeadStatsProps {
   lead?: LeadRes;
-  summary?: LeadDetailSummaryRes;
+  summary?: LeadSummaryRes;
 }
 
 export const LeadStats: React.FC<LeadStatsProps> = ({ summary, lead }) => {

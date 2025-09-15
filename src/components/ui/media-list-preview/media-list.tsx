@@ -6,8 +6,7 @@ import { cn, formatIsoToDate } from "@/utils/format";
 import { Calendar, FileText, Image, Trash2, ViewIcon, } from "lucide-react";
 import { Button } from "../button";
 import ImageZoom from "react-image-zooom";
-
-import PDFIcon from '@/assets/svg/pdf.svg';
+import { FileExcelOutlined, FileImageOutlined, FileOutlined, FilePdfOutlined, FileTextOutlined, FileWordOutlined } from "@/components/ui/svg-icons";
 
 
 interface MediaPreviewProps extends DocViewerProps {
@@ -103,19 +102,52 @@ const mediaCategoryMap: Record<MediaCategory, { label: string; value: MediaCateg
 };
 
 const mediaFormatMap: Record<MediaFormat, { label: string; icon: ReactNode, value: MediaFormat }> = {
-    image: { label: "Afbeelding", icon: <Image className="w-4 h-4" />, value: "image" },
+    image: {
+        label: "Afbeelding",
+        icon: <FileImageOutlined width={54} height={54} />,
+        value: "image"
+    },
     pdf: {
         label: "PDF",
-        icon: <img src={PDFIcon} alt="PDF Icon" className="w-12 h-12" />,
+        icon: <FilePdfOutlined width={54} height={54} color="red" />,
         value: "pdf"
     },
-    word: { label: "Word", icon: <FileText className="w-4 h-4" />, value: "word" },
-    excel: { label: "Excel", icon: <FileText className="w-4 h-4" />, value: "excel" },
-    text: { label: "Tekst", icon: <FileText className="w-4 h-4" />, value: "text" },
-    bmp: { label: "BMP", icon: <FileText className="w-4 h-4" />, value: "bmp" },
-    tiff: { label: "TIFF", icon: <FileText className="w-4 h-4" />, value: "tiff" },
-    html: { label: "HTML", icon: <FileText className="w-4 h-4" />, value: "html" },
-    other: { label: "Overig", icon: <FileText className="w-4 h-4" />, value: "other" },
+    word: {
+        label: "Word",
+        icon: <FileWordOutlined width={54} height={54} color="blue" />,
+        value: "word"
+    },
+    excel: {
+        label: "Excel",
+        icon: <FileExcelOutlined width={54} height={54} color="green" />,
+        value: "excel"
+    },
+    text: {
+        label: "Tekst",
+        icon: <FileTextOutlined width={54} height={54} color="green" />,
+        value: "text"
+    },
+    bmp: {
+        label: "BMP",
+        icon: <FileImageOutlined width={54} height={54} />,
+        value: "bmp"
+    },
+    tiff: {
+        label: "TIFF",
+        icon: <FileImageOutlined width={54} height={54} />,
+        value: "tiff"
+    },
+    html: {
+        label: "HTML",
+        icon: <FileTextOutlined width={54} height={54} color="yellow" />,
+        value: "html"
+    },
+    other: {
+        label: "Overig",
+        icon: <FileOutlined width={54} height={54} />,
+        value: "other"
+    },
+
 };
 
 export function MediaList({ items, onChangeTabs, onDelete }: MediaListProps) {
@@ -228,116 +260,50 @@ const RenderMedia = ({
     handleDelete: (file: MediaRes) => void
 }): ReactNode => {
     const format = handleFormatMedia(item.url);
-    switch (format) {
-        case 'image':
-            return (
-                <div className="aspect-square bg-gray-100 rounded-md overflow-hidden">
-                    <img src={item.url} alt={item.name} className="w-full h-full object-cover group" />
-                    <div className="absolute inset-0 p-2 bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="flex flex-col gap-2 items-center text-white">
-                            <p className="text-sm font-medium text-center">{item.name}</p>
-                            <div className="text-xs flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                <span className="text-center">
-                                    {formatIsoToDate(item.created_at)}
-                                </span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="icon"
-                                    onClick={() => handleDelete(item)}
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="default"
-                                    size="icon"
-                                    onClick={() => handleOpenPreview(item)}
-                                    className=""
-                                >
-                                    <ViewIcon className="h-4 w-4" />
-                                </Button>
-                            </div>
+    return (
+        <div className="aspect-square bg-gray-100 rounded-md overflow-hidden flex flex-col items-center justify-center relative group gap-2">
+            {format === 'image' ? (
+                <img src={item.url} alt={item.name} className="w-full h-full object-cover group" />)
+                : (
+                    <div className="flex flex-col items-center gap-2 py-2">
+                        <div className="mb-1">{mediaFormatMap[format].icon}</div>
+                        <span className="block text-[14px] font-medium break-words">{item.name}</span>
+                    </div>
+                )}
+            <div className="absolute inset-0 p-2 bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                <div className="flex flex-col gap-2 items-center text-white">
+                    <div className="flex flex-col gap-0 items-center">
+                        <p className="text-[16px] font-medium text-center">{item.title}</p>
+                        <p className="text-[14px] font-normal text-center">{item.name}</p>
+                        <div className="text-[14px] flex items-center gap-1">
+                            <Calendar className="h-4 w-4" />
+                            <span className="text-center">
+                                {formatIsoToDate(item.created_at)}
+                            </span>
                         </div>
                     </div>
-                </div>
-            )
-        case 'pdf':
-        case 'word':
-        case 'excel':
-        case 'text':
-        case 'bmp':
-        case 'tiff':
-        case 'html':
-            return (
-                // <div className="flex items-center justify-between bg-muted rounded-md p-2 text-sm shadow-sm">
-                //     <div className="flex items-center gap-2 overflow-hidden">
-                //         <div className="flex items-center justify-center w-8 h-8 bg-gray-200 rounded-md">
-                //             {mediaFormatMap[format].icon}
-                //         </div>
-                //         <span className="truncate max-w-[200px] sm:max-w-[400px] md:max-w-[600px] lg:max-w-[1000px] text-ellipsis text-blue-600 hover:text-blue-800 cursor-pointer"
-                //             onClick={() => handleOpenPreview(item)}
-                //             role="button"
-                //             tabIndex={0}
-                //         >
-                //             {item.name}
-                //         </span>
-                //     </div>
 
-                //     {isTemplate &&
-                //         <button
-                //             type="button"
-                //             onClick={() => handleDelete(item)}
-                //             className="text-red-500 hover:text-red-700">
-                //             <X className="w-4 h-4" />
-                //         </button>
-                //     }
-                // </div>
-
-                <div className="aspect-square bg-gray-100 rounded-md overflow-hidden flex flex-col items-center justify-center relative group gap-2">
-                    {/* <img src={item.url} alt={item.name} className="w-full h-full object-cover group" /> */}
-                    {mediaFormatMap[format].icon}
-                    <span className="text-[12px]">
-                        {item.name}
-                    </span>
-                    <div className="absolute inset-0 p-2 bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <div className="flex flex-col gap-2 items-center text-white">
-                            <p className="text-sm font-medium text-center">{item.name}</p>
-                            <div className="text-xs flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                <span className="text-center">
-                                    {formatIsoToDate(item.created_at)}
-                                </span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    type="button"
-                                    variant="destructive"
-                                    size="icon"
-                                    onClick={() => handleDelete(item)}
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="default"
-                                    size="icon"
-                                    onClick={() => handleOpenPreview(item)}
-                                    className=""
-                                >
-                                    <ViewIcon className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
+                    <div className="flex items-center gap-2">
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            onClick={() => handleDelete(item)}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                        <Button
+                            type="button"
+                            variant="default"
+                            size="icon"
+                            onClick={() => handleOpenPreview(item)}
+                            className=""
+                        >
+                            <ViewIcon className="h-4 w-4" />
+                        </Button>
                     </div>
                 </div>
-            );
-        default:
-            return <div className="w-full h-full flex items-center justify-center bg-muted">Unsupported Format</div>;
-    }
+            </div>
+        </div>
+    );
 }

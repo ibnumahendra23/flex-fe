@@ -3,25 +3,21 @@ import { LeadData } from "@/components/leads/LeadData";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { LeadDetailActions } from "@/components/leads/components/LeadActions";
-import { useGetLead, useGetLeadDetailMedia, useCreateLeadDetailMedia, useGetLeadDetailNote, useGetLeadDetailWoz, useCreateLeadDetailNote, useGetLeadDetailSummary, useGetLeadDetailActivities } from "@/zustand/hooks/useLead";
+import { useGetLead, useGetLeadMedia, useCreateLeadMedia, useGetLeadNotes, useGetLeadWoz, useCreateLeadNote, useGetLeadSummary, useGetLeadRecentActivities, useGetLeadRecentQuotations } from "@/zustand/hooks/useLead";
 import { Layout } from "@/components/layout/Layout";
 import { useGetQuotations } from "@/zustand/hooks/useQuotation";
+import { useState } from "react";
+import { LeadTabEnum } from "@/zustand/types/leadT";
 
-const LeadDetails = () => {
+const Leads = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const getLeadZ = useGetLead(id ?? "");
-  const getLeadDetailSummaryZ = useGetLeadDetailSummary(id ?? "");
-  // const getLeadDetailWozZ = useGetLeadDetailWoz(id ?? "");
-  const getLastQuotationsZ = useGetQuotations({
-    page: 1,
-    per_page: 3,
-    lead: id ?? ""
-  })
-  const getLeadDetailActivities = useGetLeadDetailActivities(id ?? "", {
-    page: 1,
-    per_page: 3
-  });
+  const [selectedTab, setSelectedTab] = useState("overview");
+  // const getLeadWozZ = useGetLeadWoz(id ?? "");
+  const getLeadSummaryZ = useGetLeadSummary(id ?? "");
+  const getLeadRecentQuotationsZ = useGetLeadRecentQuotations(id ?? "")
+  const getLeadRecentActivitiesZ = useGetLeadRecentActivities(id ?? "");
 
   const handleRedirectPortal = () => {
     navigate(`/portal/${id}`)
@@ -30,6 +26,10 @@ const LeadDetails = () => {
   const handleRedirectBack = () => {
     navigate('/leads');
   };
+
+  const handleChangeTab = (selectedTab: LeadTabEnum) => {
+    setSelectedTab(selectedTab);
+  }
 
   if (getLeadZ.isError) {
     return (
@@ -47,10 +47,10 @@ const LeadDetails = () => {
 
   if (getLeadZ.isSuccess) {
     const lead = getLeadZ?.data?.result;
-    const summary = getLeadDetailSummaryZ?.data?.result;
-    const quotations = getLastQuotationsZ?.data?.result;
-    const activities = getLeadDetailActivities?.data?.result;
-    // const woz = getLeadDetailWozZ?.data?.result;
+    const summary = getLeadSummaryZ?.data?.result;
+    const quotations = getLeadRecentQuotationsZ?.data?.result;
+    const activities = getLeadRecentActivitiesZ?.data?.result;
+    // const woz = getLeadWozZ?.data?.result;
 
     const props = {
       lead,
@@ -86,4 +86,4 @@ const LeadDetails = () => {
 }
 
 
-export default LeadDetails;
+export default Leads;

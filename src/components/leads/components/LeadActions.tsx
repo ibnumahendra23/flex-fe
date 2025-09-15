@@ -66,7 +66,7 @@ export const LeadDetailActions = () => {
 
   const leadId = window.location.pathname.split('/').pop() || '';
 
-  const handleAddNote = () => {
+  const handleCreateNote = () => {
     // Find the notes tab element and click it
     const notesTab = document.querySelector('[data-state="inactive"][value="notes"]');
     if (notesTab) {
@@ -94,22 +94,26 @@ export const LeadDetailActions = () => {
     }
   };
 
-  const handleScheduleAppointment = () => {
-    navigate(`/appointments?leadId=${leadId}`);
+  const handleCreateAppointment = () => {
+    navigate(`/appointments?lead=${leadId}&is_create=true`);
   };
 
   const handleCreateQuote = () => {
-    navigate(`/quotes/create?leadId=${leadId}`);
+    navigate(`/quotes/create?lead=${leadId}`);
   };
 
   const handleCreateInvoice = () => {
-    navigate(`/invoices/create?leadId=${leadId}`);
+    navigate(`/invoices/create?lead=${leadId}`);
   };
+
+  const handleCreateWorkAgreement = () => {
+    navigate(`/work-agreements/create?lead=${leadId}`);
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-2 w-full bg-white p-4 shadow-sm rounded-lg mb-6">
       <Button
-        onClick={handleAddNote}
+        onClick={handleCreateNote}
         className="flex-shrink-0"
       >
         <PlusCircle className="mr-2 h-4 w-4" />
@@ -117,7 +121,7 @@ export const LeadDetailActions = () => {
       </Button>
 
       <Button
-        onClick={handleScheduleAppointment}
+        onClick={handleCreateAppointment}
         className="flex-shrink-0"
       >
         <Calendar className="mr-2 h-4 w-4" />
@@ -140,6 +144,14 @@ export const LeadDetailActions = () => {
         Factuur
       </Button>
 
+      <Button
+        onClick={handleCreateWorkAgreement}
+        className="flex-shrink-0"
+      >
+        <Briefcase className="mr-2 h-4 w-4" />
+        Werkovereenkomst
+      </Button>
+
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
         <DialogTrigger asChild>
           <Button className="flex-shrink-0">
@@ -156,22 +168,6 @@ export const LeadDetailActions = () => {
           }}
           leadId={leadId}
         /> */}
-      </Dialog>
-
-      <Dialog open={isWorkOrderDialogOpen} onOpenChange={setIsWorkOrderDialogOpen}>
-        <DialogTrigger asChild>
-          <Button
-            className="flex-shrink-0"
-          >
-            <Briefcase className="mr-2 h-4 w-4" />
-            Werkopdracht
-          </Button>
-        </DialogTrigger>
-        <CreateWorkOrderDialog
-          leadId={leadId}
-          open={isWorkOrderDialogOpen}
-          onOpenChange={setIsWorkOrderDialogOpen}
-        />
       </Dialog>
     </div>
   );

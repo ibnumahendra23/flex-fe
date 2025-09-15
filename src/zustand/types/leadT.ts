@@ -42,20 +42,21 @@ export const leadStatusMap: Record<
     LeadStatus,
     {
         label: string;
+        value: LeadStatus;
         variant: "primary" | "secondary" | "warning" | "danger" | "success"
     }
 > = {
-    new_lead: { label: "Nieuw", variant: "primary" },
-    appointment_scheduled: { label: "Afspraak gepland", variant: "secondary" },
-    legal_case_ongoing: { label: "Juridische zaak aan de gang", variant: "warning" },
-    satisfied_customer: { label: "Tevreden klant", variant: "success" },
-    outstanding_payment: { label: "Openstaande betaling", variant: "danger" },
-    running_direct_debt: { label: "Lopende automatische incasso", variant: "secondary" },
-    warranty_appointment: { label: "Garantie afspraak", variant: "primary" }
+    new_lead: { label: "Nieuw", value: "new_lead", variant: "primary" },
+    appointment_scheduled: { label: "Afspraak gepland", value: "appointment_scheduled", variant: "secondary" },
+    legal_case_ongoing: { label: "Juridische zaak aan de gang", value: "legal_case_ongoing", variant: "warning" },
+    satisfied_customer: { label: "Tevreden klant", value: "satisfied_customer", variant: "success" },
+    outstanding_payment: { label: "Openstaande betaling", value: "outstanding_payment", variant: "danger" },
+    running_direct_debt: { label: "Lopende automatische incasso", value: "running_direct_debt", variant: "secondary" },
+    warranty_appointment: { label: "Garantie afspraak", value: "warranty_appointment", variant: "primary" }
 };
 
 
-export type LeadDetailWozRes = {
+export type LeadWozRes = {
     id: string;
     woz_value: number;
     woz_year: number;
@@ -63,12 +64,12 @@ export type LeadDetailWozRes = {
     updated_at: string;
 }
 
-export type LeadDetailNoteReq = {
+export type LeadNoteReq = {
     lead_id: string;
     content: string;
 }
 
-export type LeadDetailNoteRes = {
+export type LeadNoteRes = {
     id: string;
     lead_id: string;
     content: string;
@@ -76,16 +77,16 @@ export type LeadDetailNoteRes = {
     updated_at: string;
 }
 
-export type LeadDetailMediaReq = {
-    category: LeadDetailMediaType;
+export type LeadMediaReq = {
+    category: LeadMediaType;
     title: string;
     documents: File[];
 }
 
-export type LeadDetailMediaRes = {
+export type LeadMediaRes = {
     id: string;
     lead_id: string;
-    category: LeadDetailMediaType;
+    category: LeadMediaType;
     title: string;
     name: string;
     url: string;
@@ -95,13 +96,13 @@ export type LeadDetailMediaRes = {
     updated_at: string;
 }
 
-export type LeadDetailMediaType = "all" | "photo" | "document" | "inspection";
+export type LeadMediaType = "all" | "photo" | "document" | "inspection";
 
-export const leadDetailMediaCategoryMap: Record<
-    LeadDetailMediaType,
+export const LeadMediaCategoryMap: Record<
+    LeadMediaType,
     {
         label: string;
-        value: LeadDetailMediaType;
+        value: LeadMediaType;
     }
 > = {
     all: { label: "Alle Media", value: "all" },
@@ -111,17 +112,17 @@ export const leadDetailMediaCategoryMap: Record<
 };
 
 
-export type LeadDetailSummaryRes = {
+export type LeadSummaryRes = {
     total_value: number;
     paid: number;
     last_quote: string | null;
     last_invoice: string | null;
 }
 
-export type LeadDetailActivityRes = {
+export type LeadActivityRes = {
     id: string;
     lead_id: string;
-    type: LeadDetailActivityType;
+    type: LeadActivityType;
     activities: {
         status: QuotationStatus | InvoiceStatus | WorkAgreementStatus;
         id: string;
@@ -134,4 +135,19 @@ export type LeadDetailActivityRes = {
     updated_at: string;
 }
 
-export type LeadDetailActivityType = 'quote' | 'agreement' | 'invoice';
+export type LeadActivityType = 'quote' | 'agreement' | 'invoice';
+
+
+export type LeadTabEnum = "overview" | "quotations" | "invoices" | "workAgreements" | "appointments" | "projects";
+
+export const leadTabMap: Record<LeadTabEnum, {
+    label: string;
+    value: LeadTabEnum;
+}> = {
+    overview: { label: "Overzicht", value: "overview" },
+    quotations: { label: "Offertes", value: "quotations" },
+    invoices: { label: "Facturen", value: "invoices" },
+    workAgreements: { label: "Werkovereenkomsten", value: "workAgreements" },
+    appointments: { label: "Afspraken", value: "appointments" },
+    projects: { label: "Projecten", value: "projects" }
+};

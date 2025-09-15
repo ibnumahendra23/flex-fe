@@ -1,27 +1,23 @@
 
 import React from "react";
-import { LeadOverview } from "./components/LeadOverview";
-import { LeadInfoCards } from "./components/LeadInfoCards";
 import { LeadTabs } from "./components/LeadTabs";
-import { LeadDetailActivityRes, LeadDetailSummaryRes, LeadDetailWozRes, LeadRes } from "@/zustand/types/leadT";
+import { LeadActivityRes, LeadSummaryRes, LeadWozRes, LeadRes } from "@/zustand/types/leadT";
 import { Layout } from "../layout/Layout";
 import { Paginated } from "@/zustand/types/apiT";
 import { QuotationRes } from "@/zustand/types/quotationT";
 
 interface LeadDataProps {
   lead?: LeadRes;
-  summary?: LeadDetailSummaryRes;
+  summary?: LeadSummaryRes;
   quotations?: Paginated<QuotationRes>;
-  woz?: LeadDetailWozRes;
-  activities?: Paginated<LeadDetailActivityRes>;
+  woz?: LeadWozRes;
+  activities?: Paginated<LeadActivityRes>;
 }
 
 export const LeadData: React.FC<LeadDataProps> = (props: LeadDataProps) => {
   return (
     <div>
-      <LeadOverview {...props} />
-      <LeadInfoCards {...props} />
-      {/* <LeadTabs lead={lead} /> */}
+      <LeadTabs {...props} />
     </div>
   );
 };

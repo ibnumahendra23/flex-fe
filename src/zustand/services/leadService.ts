@@ -1,6 +1,6 @@
 import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
-import { LeadReq, LeadRes, LeadDetailMediaRes, LeadDetailNoteRes, LeadDetailWozRes, LeadDetailSummaryRes, LeadDetailActivityRes } from "../types/leadT";
+import { LeadReq, LeadRes, LeadMediaRes, LeadNoteRes, LeadWozRes, LeadSummaryRes, LeadActivityRes } from "../types/leadT";
 
 export const getLeadsService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<LeadRes>> => {
     const { data } = await mainApi.get("/lead", { params });
@@ -35,13 +35,13 @@ export const deleteLeadService = async (ids: string[], force: boolean): Promise<
     return data;
 };
 
-export const getLeadDetailMediaService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadDetailMediaRes>> => {
+export const getLeadMediaService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadMediaRes>> => {
     const { data } = await mainApi.get(`/lead/${id}/documents`, { params });
     if (!data.success) throw data;
     return data;
 };
 
-export const createLeadDetailMediaService = async (id: string, formData: FormData): Promise<ApiSuccess<LeadDetailMediaRes>> => {
+export const createLeadMediaService = async (id: string, formData: FormData): Promise<ApiSuccess<LeadMediaRes>> => {
     const { data } = await mainApi.post(`/lead/${id}/documents`, formData, {
         headers: {
             'Content-Type': 'multipart/form-data'
@@ -51,7 +51,7 @@ export const createLeadDetailMediaService = async (id: string, formData: FormDat
     return data;
 };
 
-export const deleteLeadDetailMediaService = async (leadId: string, ids: string[]): Promise<ApiSuccess<LeadDetailMediaRes[]>> => {
+export const deleteLeadMediaService = async (leadId: string, ids: string[]): Promise<ApiSuccess<LeadMediaRes[]>> => {
     const { data } = await mainApi.delete(`/lead/${leadId}/documents`, {
         data: { ids }
     });
@@ -59,32 +59,34 @@ export const deleteLeadDetailMediaService = async (leadId: string, ids: string[]
     return data;
 };
 
-export const getLeadDetailNoteService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadDetailNoteRes>> => {
+// Lead Detail
+export const getLeadNotesService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadNoteRes>> => {
     const { data } = await mainApi.get(`/lead/${id}/notes`, { params });
     if (!data.success) throw data;
     return data;
 };
 
-export const createLeadDetailNoteService = async (id: string, formData: FormData): Promise<ApiSuccess<LeadDetailNoteRes>> => {
+export const createLeadNoteService = async (id: string, formData: FormData): Promise<ApiSuccess<LeadNoteRes>> => {
     const { data } = await mainApi.post(`/lead/${id}/notes`, formData);
     if (!data.success) throw data;
     return data;
 };
 
-export const getLeadDetailWozService = async (id: string): Promise<ApiSuccess<LeadDetailWozRes[]>> => {
+export const getLeadWozService = async (id: string): Promise<ApiSuccess<LeadWozRes[]>> => {
     const { data } = await mainApi.get(`/lead/${id}/woz-value`);
     if (!data.success) throw data;
     return data;
 };
 
-export const getLeadDetailSummaryService = async (id: string): Promise<ApiSuccess<LeadDetailSummaryRes>> => {
+export const getLeadSummaryService = async (id: string): Promise<ApiSuccess<LeadSummaryRes>> => {
     const { data } = await mainApi.get(`/lead/${id}/summary`);
     if (!data.success) throw data;
     return data;
 };
 
-export const getLeadDetailActivitiesService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadDetailActivityRes>> => {
+export const getLeadRecentActivitiesService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadActivityRes>> => {
     const { data } = await mainApi.get(`/lead/${id}/activities`, { params });
     if (!data.success) throw data;
     return data;
 };
+

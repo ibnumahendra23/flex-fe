@@ -27,7 +27,6 @@ import { DetailHeader } from "./DetailHeader";
 import LeadResDetail from "@/components/detail/LeadResDetail";
 import InvoiceResDetail from "@/components/detail/InvoiceResDetail";
 import ItemResDetail from "@/components/detail/ItemResDetail";
-import { QuoteStats } from "@/components/quotes/QuoteStats";
 import { VisitResDetail } from "@/components/detail/VisitResDetail";
 
 const InvoiceDetail = () => {
