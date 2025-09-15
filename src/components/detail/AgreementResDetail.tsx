@@ -5,7 +5,6 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { WorkAgreementPaymentRes, WorkAgreementsExclusionsRes } from "@/zustand/types/workAgreementT";
 
 interface AgreementResDetailProps {
     general_term_conditions: string;
@@ -22,7 +21,7 @@ export default function AgreementResDetail({ general_term_conditions }: Agreemen
             </CardHeader>
             <CardContent className="grid grid-cols-12 gap-4">
                 <div className="col-span-12">
-                    <p>{general_term_conditions}</p>
+                    <p className="text-[14px]">{general_term_conditions}</p>
                 </div>
             </CardContent>
         </Card>

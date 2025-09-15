@@ -1,142 +1,106 @@
+import { useState, useCallback, useMemo } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { mockWorkAgreements } from "@/data/mockWorkAgreements";
-import { mockLeads } from "@/data/mockLeads";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { useWorkAgreementStatusBadge } from "@/hooks/useWorkAgreementStatusBadge";
-import { ArrowLeft, Check } from "lucide-react";
-import { WorkAgreementDetails } from "@/components/workagreements/customer-portal/WorkAgreementDetails";
-import Signature from "@/components/customer/Signature";
-import PortalSuccessMessage from "@/components/customer-portal/PortalSuccessMessage";
+import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { WorkAgreementRes, WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
+import { useGetWorkAgreementsPortal } from "@/zustand/hooks/useWorkAgreement";
+import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
+import WorkAgreementStatusBadge from "@/components/workagreements/WorkAgreementStatusBadge";
 
 const CustomerPortalWorkAgreement = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [workAgreement, setWorkAgreement] = useState<any | null>(null);
-  const [customer, setCustomer] = useState<any | null>(null);
-  const [signature, setSignature] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [submitted, setSubmitted] = useState(false);
 
-  useEffect(() => {
-    if (id) {
-      const foundAgreement = mockWorkAgreements.find(wa => wa.id === id);
-      if (foundAgreement) {
-        // Set default attachments if there are none in mock data
-        const agreementWithAttachments = {
-          ...foundAgreement,
-          defaultAttachments: foundAgreement.defaultAttachments || [
-            { name: "Algemene Voorwaarden.pdf", url: "/attachments/algemene-voorwaarden.pdf" },
-            { name: "Projectfoto.jpg", url: "/attachments/projectfoto.jpg" }
-          ]
-        };
-        setWorkAgreement(agreementWithAttachments);
+  const [params, setParams] = useState<ParamGlobal>({
+    page: 1,
+    per_page: 10,
+    search: "",
+    filters: {},
+    sorts: {},
+  });
 
-        const foundCustomer = mockLeads.find(l => l.id === foundAgreement.leadId);
-        if (foundCustomer) {
-          setCustomer(foundCustomer);
+  const getWorkAgreementsPortalZ = useGetWorkAgreementsPortal(id || "", params);
+
+  const data = getWorkAgreementsPortalZ.data?.result.data ?? [];
+  const meta = getWorkAgreementsPortalZ.data?.result.meta;
+
+  const columns = useMemo<CustomColumnDef<WorkAgreementRes>[]>(() => [
+    { accessorKey: "agreement_number", header: "Nummer", cell: info => info.getValue() },
+    {
+      accessorKey: "leads",
+      header: "Klant",
+      cell: info => {
+        const leads = info.row.original.leads;
+        if (Array.isArray(leads) && leads.length > 0) {
+          return (
+            <div className="flex flex-col">
+              {leads.map(lead => (
+                <span key={lead.id} className="text-sm text-gray-700">
+                  {lead.name} ({lead.email})
+                </span>
+              ))}
+            </div>
+          )
         }
+        return "-";
       }
-    }
-    setLoading(false);
-  }, [id]);
+    },
+    {
+      accessorKey: "start_date",
+      header: "Datum",
+      cell: info => formatIsoToDate(info.getValue() as string)
+    },
+    { accessorKey: "amount", header: "Bedrag", cell: info => formatEuro(info.getValue() as string) },
+    {
+      accessorKey: "status", header: "Status", cell: info =>
+      (
+        <WorkAgreementStatusBadge
+          status={info.row.original.status}
+        />
+      )
+    },
+  ], []);
 
-  const statusBadge = useWorkAgreementStatusBadge(workAgreement?.status);
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("nl-NL", {
-      style: "currency",
-      currency: "EUR",
-    }).format(amount);
-  };
+  const handleParamsChange = useCallback(
+    (changed: Partial<ParamGlobal>) => setParams(prev => ({ ...prev, ...changed })),
+    [setParams]
+  );
 
-  const handleSign = () => {
-    if (!signature) {
-      alert("Plaats eerst uw handtekening om de werkovereenkomst te accepteren.");
-      return;
-    }
+  const statusFilterOptions = Object.entries(WorkAgreementStatusMap).map(
+    ([value, { label }]) => ({ value, label })
+  );
 
-    setSubmitted(true);
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Laden...</p>
-      </div>
-    );
-  }
-
-  if (!workAgreement || !customer) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Werkovereenkomst niet gevonden.</p>
-      </div>
-    );
-  }
-
-  if (submitted) {
-    return (
-      <PortalSuccessMessage
-        title="Werkovereenkomst Ondertekend"
-        description="Hartelijk dank voor het ondertekenen van de werkovereenkomst. Wij nemen spoedig contact met u op om de werkzaamheden in te plannen."
-      />
-    );
+  const onShow = (data: WorkAgreementRes) => {
+    navigate(`/portal/${id}/work-agreements/${data.id}`);
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container max-w-4xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <Button
-            variant="ghost"
-            onClick={() => navigate(-1)}
-            className="gap-2"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Terug
-          </Button>
-          <h1 className="text-2xl font-semibold">
-            Werkovereenkomst {workAgreement.id}
-          </h1>
-        </div>
-
-        <div className="space-y-8">
-          <Card>
-            <CardContent className="p-6">
-              <WorkAgreementDetails
-                customer={{
-                  name: customer.name,
-                  address: customer.address,
-                  email: customer.email,
-                  phone: customer.phone
-                }}
-                workAgreement={workAgreement}
-                formatCurrency={formatCurrency}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-6 space-y-6">
-              <div>
-                <h3 className="text-lg font-medium mb-4">Handtekening</h3>
-                <Signature onSignatureChange={setSignature} />
-              </div>
-
-              <div className="flex justify-end pt-4">
-                <Button onClick={handleSign} className="w-full sm:w-auto">
-                  <Check className="mr-2 h-4 w-4" />
-                  Ondertekenen
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </div>
+    <TableTanstack
+      columns={columns}
+      data={data}
+      meta={meta}
+      isLoading={getWorkAgreementsPortalZ.isLoading}
+      params={params}
+      onParamsChange={handleParamsChange}
+      onShow={onShow}
+      permission={{
+        edit: (data) => WorkAgreementStatusMap.concept.value === data.status,
+        delete: (data) => WorkAgreementStatusMap.concept.value === data.status,
+      }}
+      filterOptions={{
+        status: {
+          label: "Status",
+          type: FilterType.SELECT,
+          options: statusFilterOptions,
+        },
+        planned_start_date: {
+          placeholder: "Datum Start Planning",
+          type: FilterType.DATE
+        }
+      }}
+    />
   );
 };
 

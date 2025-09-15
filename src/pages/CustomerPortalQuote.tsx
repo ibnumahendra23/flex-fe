@@ -98,9 +98,6 @@ const CustomerPortalQuote = () => {
       params={params}
       onParamsChange={handleParamsChange}
       onShow={onShow}
-      // onEdit={onEdit}
-      // onDelete={onDelete}
-      // onArchive={onArchive}
       permission={{
         edit: (data) => quotationStatusMap.concept.value === data.status,
         delete: (data) => quotationStatusMap.concept.value === data.status,

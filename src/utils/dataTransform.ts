@@ -186,7 +186,7 @@ export const appendPayment = (formData: FormData, payment: {
     payment.terms?.forEach((term, idx) => {
         appendIfExists(formData, `payment[terms][${idx}][description]`, term.description);
         appendIfExists(formData, `payment[terms][${idx}][status]`, term.status);
-        appendIfExists(formData, `payment[terms][${idx}][percentage]`, term.percentage);
-        appendIfExists(formData, `payment[terms][${idx}][total_price]`, term.total_price);
+        appendIfExists(formData, `payment[terms][${idx}][percentage]`, String(term.percentage).replace(",", "."));
+        appendIfExists(formData, `payment[terms][${idx}][total_price]`, String(term.total_price).replace(",", "."));
     });
 };

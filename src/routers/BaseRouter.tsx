@@ -217,26 +217,43 @@ const baseRouter = createBrowserRouter([
             },
             // Work Agreement
             {
-                path: "work-agreements/:id", element: <CustomerPortalWorkAgreement />,
+                path: "work-agreements",
+                element: <CustomerPortalWorkAgreement />,
                 handle: {
                     title: () => i18n.t("customerPortalWorkAgreement.text.title"),
                     description: () => i18n.t("customerPortalWorkAgreement.text.description"),
                 }
             },
+            // {
+            //     path: "work-agreements/:id", element: <CustomerPortalWorkAgreementDetail />,
+            //     handle: {
+            //         title: () => i18n.t("customerPortalWorkAgreement.text.title"),
+            //         description: () => i18n.t("customerPortalWorkAgreement.text.description"),
+            //     }
+            // },
             // Invoice
             {
-                path: "invoices/:id", element: <CustomerPortalInvoice />,
+                path: "invoices",
+                element: <CustomerPortalInvoice />,
                 handle: {
-                    title: () => i18n.t("customerPortalInvoice.text.title")
+                    title: () => i18n.t("customerPortalInvoice.text.title"),
+                    description: () => i18n.t("customerPortalInvoice.text.description"),
                 }
             },
-            {
-                path: "work-orders/:id", element: <CustomerPortalWorkOrder />,
-                handle: {
-                    title: () => i18n.t("customerPortalWorkOrder.text.title"),
-                    description: () => i18n.t("customerPortalWorkOrder.text.description"),
-                }
-            },
+            // {
+            //     path: "invoices/:id", element: <CustomerPortalInvoiceDetail />,
+            //     handle: {
+            //         title: () => i18n.t("customerPortalInvoice.text.title"),
+            //         description: () => i18n.t("customerPortalInvoice.text.description"),
+            //     }
+            // },
+            // {
+            //     path: "work-orders/:id", element: <CustomerPortalWorkOrder />,
+            //     handle: {
+            //         title: () => i18n.t("customerPortalWorkOrder.text.title"),
+            //         description: () => i18n.t("customerPortalWorkOrder.text.description"),
+            //     }
+            // },
             // {
             //     path: "dashboard", element: <CustomerDashboard />,
             //     handle: {
