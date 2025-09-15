@@ -1,6 +1,7 @@
 
 import { FileText } from "lucide-react";
 import { QuotationRes } from "@/zustand/types/quotationT";
+import { formatIsoToDate } from "@/utils/format";
 import QuoteStatusBadge from "@/components/leads/badges/QuoteStatusBadge";
 
 interface QuotePortalHeaderProps {
@@ -17,7 +18,7 @@ export const QuotePortalHeader = ({ quote }: QuotePortalHeaderProps) => {
           <FileText className="h-5 w-5 text-primary" />
           Offerte {quote.quote_number}
         </h2>
-        <p className="text-muted-foreground mt-1">{quote.description}</p>
+        <p className="text-muted-foreground mt-1">Bewerkt op {formatIsoToDate(quote.created_at)}</p>
       </div>
       {quote.status && <QuoteStatusBadge status={quote.status} />}
     </div>

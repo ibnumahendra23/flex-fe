@@ -8,7 +8,7 @@ import { WorkOrderDetails } from "@/components/customer-portal/workorders/compon
 import { PaymentSection } from "@/components/customer-portal/workorders/components/PaymentSection";
 import { SignatureSection } from "@/components/customer-portal/workorders/components/SignatureSection";
 import { WorkOrderHeader } from "@/components/customer-portal/workorders/components/WorkOrderHeader";
-import { AgreementDetails } from "@/components/workagreements/customer-portal/components/AgreementDetails";
+import { AgreementDetails } from "@/components/workagreements/customer-portal/components/AgreementInfo";
 import { ProvisionsCard } from "@/components/workagreements/customer-portal/components/ProvisionsCard";
 import { ExclusionsCard } from "@/components/workagreements/customer-portal/components/ExclusionsCard";
 import { Attachments } from "@/components/workagreements/customer-portal/components/Attachments";
@@ -125,7 +125,7 @@ const CustomerPortalWorkOrder = () => {
           <CustomerInfoCard customer={customerInfo} />
         </div>
 
-        <AgreementDetails 
+        <AgreementDetails
           workAgreement={{
             totalAmount: workOrder.totalAmount,
             startDate: workOrder.startDate,
@@ -134,16 +134,16 @@ const CustomerPortalWorkOrder = () => {
           formatCurrency={formatCurrency}
         />
 
-        <WorkOrderDetails 
+        <WorkOrderDetails
           description={workOrder.notes}
           customerNotes={workOrder.customerNotes}
         />
 
         <ProvisionsCard provisions={workOrder.provisions} />
-        
+
         <ExclusionsCard exclusions={workOrder.exclusions} />
 
-        <Attachments 
+        <Attachments
           attachments={workOrder.attachments}
           defaultAttachments={workOrder.defaultAttachments}
         />

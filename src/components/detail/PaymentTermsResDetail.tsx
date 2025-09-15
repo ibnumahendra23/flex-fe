@@ -16,33 +16,6 @@ import {
 interface PaymentTermsResDetailProps {
     payment: WorkAgreementPaymentRes;
 }
-// export type WorkAgreementPaymentMethod = "bank_transfer" | "cash" | "bank_cash";
-
-// export type WorkAgreementPaymentRes = {
-//     payment_method: WorkAgreementPaymentMethod;
-//     total_cash: number;
-//     terms: WorkAgreementPaymentTermRes[];
-// };
-
-// export type WorkAgreementPaymentTermReq = {
-//     description: string;
-//     percentage: number;
-//     status: WorkAgreementDueType;
-//     total_price: number;
-// };
-
-// export type WorkAgreementPaymentTermRes = WorkAgreementPaymentTermReq & {
-//     id: string;
-//     created_at: string;
-//     updated_at: string;
-// };
-
-// export type WorkAgreementDueType =
-//     | "by_order"
-//     | "at_the_start"
-//     | "during_work"
-//     | "upon_delivery"
-
 
 export default function PaymentTermsResDetail({ payment }: PaymentTermsResDetailProps) {
     const methodLabel = WorkAgreementPaymentMethodMap[payment.payment_method]?.label || payment.payment_method;

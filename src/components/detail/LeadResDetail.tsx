@@ -24,7 +24,7 @@ export default function LeadResDetail({ leads, address }: LeadResDetailProps) {
             </CardHeader>
             <CardContent className="grid grid-cols-12 gap-4 text-[14px]">
                 <div className="col-span-12 sm:col-span-6">
-                    <h3 className="text-[14px] text-muted-foreground">Klant</h3>
+                    <h3 className="text-muted-foreground">Klant</h3>
                     {leads?.map((l) => (
                         <Link
                             to={`/lead/${l.id}`}

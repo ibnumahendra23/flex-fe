@@ -6,8 +6,9 @@ import {
   CardHeader,
   CardFooter,
 } from "@/components/ui/card";
-import { QuoteDetails } from "./QuoteDetails";
-import { QuoteLineItems } from "./QuoteLineItems";
+// Break out details to mirror QuoteDetail structure
+import { QuoteInfo } from "./details/QuoteInfo";
+import { CustomerInfoCard } from "./customer/CustomerInfoCard";
 import { WarrantySection } from "./WarrantySection";
 import { Attachments } from "@/components/workagreements/customer-portal/components/Attachments";
 import { Separator } from "@/components/ui/separator";
@@ -16,7 +17,8 @@ import { QuotationRes } from "@/zustand/types/quotationT";
 import { Button } from "@/components/ui/button";
 import { Printer, Download } from "lucide-react";
 import { useCompanyStore } from "@/zustand/stores/companyStore";
-import { CompanyDetails } from "@/components/workagreements/customer-portal/components/CompanyDetails";
+import { CompanyInfo } from "./details/CompanyInfo";
+import { PortalLineItems } from "../PortalLineItems";
 
 interface QuotePortalContentProps {
   quote: QuotationRes;
@@ -44,28 +46,23 @@ export const QuotePortalContent = ({
 
         <CardContent className="py-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <CompanyDetails company={company} />
-            <QuoteDetails quote={quote} />
+            <CustomerInfoCard leads={quote.leads} address={quote.address} />
+            <QuoteInfo quote={quote} />
           </div>
+
+          <CompanyInfo company={company} />
+
+          <PortalLineItems items={quote.items}
+            summary={{
+              subtotal: quote.subtotal,
+              discount_type: quote.discount_type,
+              discount_amount: quote.discount_amount
+            }}
+          />
 
           <Separator className="my-8" />
-
-          <div>
-            <h3 className="text-lg font-medium text-gray-800 mb-4">Specificatie</h3>
-            <div className="bg-gray-50 rounded-lg p-6 overflow-x-auto">
-              <QuoteLineItems quote={quote} />
-            </div>
-          </div>
-
-          <Separator className="my-8" />
-
-          <div className="hidePrintContent">
-            <WarrantySection warranty="Op alle installatie werkzaamheden geven wij 5 jaar garantie. Op de gebruikte materialen is de fabrieksgarantie van toepassing." />
-            <Attachments attachments={quote.attachments} />
-            {/* <FormProvider {...methods}>
-          <GeneralTerms />
-        </FormProvider> */}
-          </div>
+          <Attachments attachments={quote.attachments} />
+          <WarrantySection warranty="Op alle installatie werkzaamheden geven wij 5 jaar garantie. Op de gebruikte materialen is de fabrieksgarantie van toepassing." />
         </CardContent>
       </div>
 

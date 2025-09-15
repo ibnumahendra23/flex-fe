@@ -6,12 +6,16 @@ import { Printer, Download } from "lucide-react";
 import { WorkAgreementRes } from "@/zustand/types/workAgreementT";
 import { useCompanyStore } from "@/zustand/stores/companyStore";
 import { CompanyDetails } from "@/components/workagreements/customer-portal/components/CompanyDetails";
-import { AgreementDetails } from "@/components/workagreements/customer-portal/components/AgreementDetails";
+import { AgreementInfo } from "@/components/workagreements/customer-portal/components/AgreementInfo";
 import { WorkDescription } from "@/components/workagreements/customer-portal/components/WorkDescription";
-import { ProvisionsCard } from "@/components/workagreements/customer-portal/components/ProvisionsCard";
 import { ExclusionsCard } from "@/components/workagreements/customer-portal/components/ExclusionsCard";
 import { Attachments } from "@/components/workagreements/customer-portal/components/Attachments";
 import { WorkAgreementPortalHeader } from "./WorkAgreementPortalHeader";
+import { CustomerInfoCard } from "../quote/customer/CustomerInfoCard";
+import { CompanyInfo } from "../quote/details/CompanyInfo";
+import { PortalLineItems } from "../PortalLineItems";
+import { PaymentTermsCard } from "@/components/workagreements/customer-portal/components/ProvisionsCard";
+import { WarrantySection } from "../quote/WarrantySection";
 
 interface WorkAgreementPortalContentProps {
   agreement: WorkAgreementRes;
@@ -37,28 +41,27 @@ export const WorkAgreementPortalContent = ({
 
         <CardContent className="py-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <CompanyDetails company={company} />
-            <AgreementDetails
-              workAgreement={{
-                totalAmount: Number(agreement.total_amount ?? 0),
-                startDate: agreement.start_date,
-                warranty: String(agreement.warranty ?? ""),
-              }}
-              formatCurrency={(n) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(n)}
-            />
+            <CustomerInfoCard leads={agreement.leads} address={agreement.address} />
+            <AgreementInfo workAgreement={agreement} />
           </div>
+
+          <CompanyInfo company={company} />
+          <WorkDescription general_term_conditions={agreement.general_term_conditions} />
+          <PortalLineItems items={agreement.items}
+            summary={{
+              subtotal: agreement.subtotal,
+              discount_type: agreement.discount_type,
+              discount_amount: agreement.discount_amount
+            }}
+          />
+          <Separator className="my-8" />
+          <ExclusionsCard exclusions={agreement.exclusions} />
+          <PaymentTermsCard payment={agreement.payment} />
 
           <Separator className="my-8" />
 
-          <WorkDescription description={agreement.description_work} />
-
-          <ProvisionsCard provisions={[]} />
-
-          <ExclusionsCard exclusions={agreement.exclusions?.map((e) => e.description) ?? []} />
-
-          <div className="hidePrintContent">
-            <Attachments attachments={agreement.attachments} />
-          </div>
+          <Attachments attachments={agreement.attachments} />
+          <WarrantySection warranty="Op alle installatie werkzaamheden geven wij 5 jaar garantie. Op de gebruikte materialen is de fabrieksgarantie van toepassing." />
         </CardContent>
       </div>
 

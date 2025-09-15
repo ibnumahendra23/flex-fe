@@ -74,6 +74,7 @@ export type QuotationItemRes = {
 };
 
 export type QuotationStatus =
+    | "concept"
     | "sent"
     | "viewed"
     | "accepted"
@@ -81,7 +82,9 @@ export type QuotationStatus =
     | "revised"
     | "expired"
     | "converted"
-    | "concept";
+    | "draft"
+    | "updated"
+    | "created";
 
 export const quotationStatusMap: Record<
     QuotationStatus,
@@ -93,12 +96,15 @@ export const quotationStatusMap: Record<
 > = {
     concept: { label: "Concept", variant: "secondary", value: "concept" },
     sent: { label: "Verzonden", variant: "primary", value: "sent" },
-    viewed: { label: "Bekeken", variant: "primary", value: "viewed" },
+    viewed: { label: "Bekeken", variant: "warning", value: "viewed" },
     accepted: { label: "Geaccepteerd", variant: "success", value: "accepted" },
-    rejected: { label: "Afgewezen", variant: "danger", value: "rejected" },
+    rejected: { label: "Geweigerd", variant: "danger", value: "rejected" },
     revised: { label: "Herzien", variant: "warning", value: "revised" },
     expired: { label: "Verlopen", variant: "danger", value: "expired" },
-    converted: { label: "Geconverteerd", variant: "success", value: "converted" },
+    converted: { label: "Omgezet", variant: "success", value: "converted" },
+    draft: { label: "Concept", variant: "secondary", value: "draft" },
+    updated: { label: "Bijgewerkt", variant: "primary", value: "updated" },
+    created: { label: "Aangemaakt door klant", variant: "primary", value: "created" },
 };
 
 export type QuotationAttachmentsReq = {

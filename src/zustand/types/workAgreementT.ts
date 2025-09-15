@@ -129,7 +129,6 @@ export type WorkAgreementPaymentTermRes = WorkAgreementPaymentTermReq & {
     updated_at: string;
 };
 
-
 export type WorkAgreementStatus =
     | "concept"
     | "sent"
@@ -138,7 +137,11 @@ export type WorkAgreementStatus =
     | "refused"
     | "expired"
     | "completed"
-    | "cancelled";
+    | "cancelled"
+    | "created"
+    | "accepted"
+    | "rejected"
+    | "revised";
 
 export const WorkAgreementStatusMap: Record<
     WorkAgreementStatus,
@@ -148,46 +151,18 @@ export const WorkAgreementStatusMap: Record<
         variant: "primary" | "secondary" | "warning" | "danger" | "success";
     }
 > = {
-    concept: {
-        label: "Concept",
-        value: "concept",
-        variant: "secondary"
-    },
-    sent: {
-        label: "Verzonden",
-        value: "sent",
-        variant: "primary"
-    },
-    revision: {
-        label: "Herzien",
-        value: "revision",
-        variant: "warning"
-    },
-    signed: {
-        label: "Getekend",
-        value: "signed",
-        variant: "success"
-    },
-    refused: {
-        label: "Geweigerd",
-        value: "refused",
-        variant: "danger"
-    },
-    expired: {
-        label: "Verlopen",
-        value: "expired",
-        variant: "danger"
-    },
-    completed: {
-        label: "Voltooid",
-        value: "completed",
-        variant: "success"
-    },
-    cancelled: {
-        label: "Geannuleerd",
-        value: "cancelled",
-        variant: "danger"
-    },
+    concept: { label: "Concept", value: "concept", variant: "secondary" },
+    sent: { label: "Verzonden", value: "sent", variant: "primary" },
+    revision: { label: "In revisie", value: "revision", variant: "warning" },
+    signed: { label: "Ondertekend", value: "signed", variant: "success" },
+    refused: { label: "Weigering", value: "refused", variant: "danger" },
+    expired: { label: "Verlopen", value: "expired", variant: "danger" },
+    completed: { label: "Voltooid", value: "completed", variant: "success" },
+    cancelled: { label: "Geannuleerd", value: "cancelled", variant: "danger" },
+    created: { label: "Aangemaakt door klant", value: "created", variant: "primary" },
+    accepted: { label: "Geaccepteerd door klant", value: "accepted", variant: "success" },
+    rejected: { label: "Afgewezen door klant", value: "rejected", variant: "danger" },
+    revised: { label: "Herzien", value: "revised", variant: "warning" },
 };
 
 

@@ -14,7 +14,7 @@ export const WarrantySection: React.FC<WarrantySectionProps> = ({ warranty }) =>
         <Shield className="h-5 w-5 text-primary" />
         Garantie
       </h3>
-      <p className="text-gray-700">{warranty}</p>
+      <p className="text-gray-700 text-[14px]">{warranty}</p>
     </Card>
   );
 };

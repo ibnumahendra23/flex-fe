@@ -40,44 +40,26 @@ export type InvoiceRes = {
     updated_at: string;
 };
 
-// export type InvoiceItemReq = {
-//     id?: string;
-//     quantity: number;
-//     unit: string;
-//     title: string;
-//     description: string;
-//     unit_price: number;
-//     vat_amount: number;
-//     total: number;
-//     product_id?: string;
-//     product_title: string;
-//     quotation_id?: string;
-// };
-
-
-// export type InvoiceItemRes = {
-//     id: string;
-//     title: string;
-//     quantity: number;
-//     unit: string;
-//     description: string;
-//     unit_price: number;
-//     vat_amount: number;
-//     total: number;
-//     product_id?: string;
-//     product?: ProductRes;
-//     quotation_id?: string;
-//     created_at: string;
-//     updated_at: string;
-// };
-export type InvoiceStatus = "concept" | "sent" | "paid" | "expired" | "cancelled" | "with_bailiff" | "lawsuit";
+export type InvoiceStatus =
+    | "concept"
+    | "sent"
+    | "paid"
+    | "expired"
+    | "cancelled"
+    | "with_bailiff"
+    | "lawsuit";
 
 export const invoiceStatusMap: Record<
     InvoiceStatus,
     {
         label: string;
         value: InvoiceStatus;
-        variant: "primary" | "default" | "success" | "destructive" | "secondary" | "warning"
+        variant: "primary" |
+        "default" |
+        "success" |
+        "destructive" |
+        "secondary" |
+        "warning"
     }
 > = {
     concept: {

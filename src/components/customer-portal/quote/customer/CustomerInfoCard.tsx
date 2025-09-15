@@ -1,25 +1,43 @@
-import { User, MapPin } from "lucide-react";
-import { QuotationRes } from "@/zustand/types/quotationT";
-import { AddressJSX } from "@/components/ui/address";
+import { Card } from "@/components/ui/card";
+import { formatAddressToString } from "@/utils/format";
+import { AddressRes } from "@/zustand/types/addressT";
+import { LeadRes } from "@/zustand/types/leadT";
 
 interface CustomerInfoCardProps {
-  quote: QuotationRes;
+  leads: LeadRes[];
+  address: AddressRes
 }
 
-export const CustomerInfoCard = ({ quote }: CustomerInfoCardProps) => {
+export const CustomerInfoCard = ({ leads, address }: CustomerInfoCardProps) => {
   return (
-    <div>
-      <h3 className="text-sm font-medium text-gray-500 mb-2">Klantgegevens</h3>
-      <div className="bg-white border rounded-md p-4 shadow-sm hover:shadow-md transition-shadow space-y-2">
-        <div className="flex items-center gap-2">
-          <User className="h-4 w-4 text-primary" />
-          <span className="font-medium">{quote.leads[0].name}</span>
+    <Card className="p-4">
+      <div className="grid grid-cols-12 gap-4 text-[14px]">
+        <div className="col-span-12 sm:col-span-6">
+          <h3 className="text-muted-foreground">Klant</h3>
+          <div className="flex flex-wrap gap-2 mt-1">
+            {leads?.map((l) => (
+              <span
+                key={l.id}
+                className="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700 ring-1 ring-inset ring-blue-200"
+              >
+                {l.name}
+              </span>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <MapPin className="h-4 w-4 text-primary" />
-          <AddressJSX address={quote.address} />
+        <div className="col-span-12 sm:col-span-6">
+          <h3 className="text-muted-foreground">Email</h3>
+          <p className="font-medium">{leads?.[0]?.email || "-"}</p>
+        </div>
+        <div className="col-span-12 sm:col-span-6">
+          <h3 className="text-muted-foreground">Phone</h3>
+          <p className="font-medium">{leads?.[0]?.phone || "-"}</p>
+        </div>
+        <div className="col-span-12 sm:col-span-6">
+          <h3 className="text-muted-foreground">Address</h3>
+          <p className="font-medium">{formatAddressToString(address)}</p>
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
