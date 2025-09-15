@@ -1,13 +1,6 @@
 
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetWorkAgreement } from "@/zustand/hooks/useWorkAgreement";
@@ -16,16 +9,18 @@ import { SendEmailDialog } from "@/components/dashboard/SendEmailDialog";
 import { emailSendTypeMap } from "@/zustand/types/emailT";
 import { formatIsoToDate } from "@/utils/format";
 import { WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
-import { ListUrlItem } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import { AttachmentRes, PreviewFileType } from "@/zustand/types/attachmentT";
-import { handlePreviewFile } from "@/components/ui/drop-zone-alpha/preview";
-import FileViewer from "@/components/ui/file-viewer/FileViewer";
 import DetailSkeleton from "./DetailSkeleton";
 import DetailNotFound from "./DetailNotFound";
 import { DetailHeader } from "./DetailHeader";
 import LeadResDetail from "@/components/detail/LeadResDetail";
 import WorkAgreementResDetail from "@/components/detail/WorkAgreementResDetail";
 import ItemResDetail from "@/components/detail/ItemResDetail";
+import { VisitResDetail } from "@/components/detail/VisitResDetail";
+import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
+import ExclusionResDetail from "@/components/detail/ExclusionResDetail";
+import PaymentTermsDetail from "@/components/detail/PaymentTermsResDetail";
+import PaymentTermsResDetail from "@/components/detail/PaymentTermsResDetail";
+import AgreementResDetail from "@/components/detail/agreementResDetail";
 
 const WorkAgreementDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -37,31 +32,6 @@ const WorkAgreementDetail = () => {
   const [modal, setModal] = useState({
     email: false,
   })
-
-  // const {
-  //   subtotal,
-  //   vatGroups,
-  //   totalVat,
-  //   discount,
-  //   discountRaw,
-  //   grand,
-  // } = useMemo(() => (agreement ? computeFinancials(agreement) : {
-  //   subtotal: 0,
-  //   vatGroups: {} as Record<string, { base: number; vat: number }>,
-  //   totalVat: 0,
-  //   discount: 0,
-  //   discountRaw: 0,
-  //   grand: 0,
-  // }), [agreement]);
-
-  const [previewFile, setPreviewFile] = useState<PreviewFileType | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
-  const openPreview = (file: AttachmentRes) => {
-    const p = handlePreviewFile(file);
-    setPreviewFile(p);
-    setIsPreviewOpen(true);
-  };
 
   const handleEdit = () => {
     navigate(`/workagreements/edit/${id}`);
@@ -118,6 +88,7 @@ const WorkAgreementDetail = () => {
           <LeadResDetail leads={agreement.leads} address={agreement.address} />
           <WorkAgreementResDetail workAgreement={agreement} />
         </div>
+        <AgreementResDetail general_term_conditions={agreement.general_term_conditions} />
         <ItemResDetail
           items={agreement.items}
           summary={{
@@ -127,71 +98,18 @@ const WorkAgreementDetail = () => {
           }}
         />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Offerte bijlagen</CardTitle>
-              <CardDescription>
-                Upload hier bestanden die relevant zijn voor de offerte, zoals contracten of aanvullende documenten.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {/* {getMyAttachmentsZ.isSuccess && getMyAttachmentsZ.data.result.data.length > 0 && (
-                  <ul className="space-y-2">
-                    {getMyAttachmentsZ.data.result.data.map((file) => (
-                      <li key={file.id}>
-                        <ListUrlItem
-                          name={file.name}
-                          onPreview={() => openPreview(file)}
-                          isTemplate={false}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )} */}
-              {agreement.attachments?.length ? (
-                <ul className="space-y-2">
-                  {agreement.attachments.map((file, key) => (
-                    <li key={key}>
-                      <ListUrlItem
-                        name={file.name}
-                        onPreview={() => openPreview(file)}
-                        isTemplate={false}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">Geen bijlagen</p>
-              )}
-            </CardContent>
-          </Card>
-
-          {agreement?.exclusions && agreement.exclusions.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Uitsluitingen</CardTitle>
-                <CardDescription>
-                  Hier vindt u de uitsluitingen die van toepassing zijn op deze werkovereenkomst.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ul className="list-disc pl-5 space-y-1 text-[14px]">
-                  {agreement.exclusions.map((exclusion, index) => (
-                    <li key={index}>{exclusion.description}</li>
-                  ))}
-                </ul>
-              </CardContent>
-            </Card>
-          )}
+          <ExclusionResDetail exclusions={agreement.exclusions} />
+          <PaymentTermsResDetail payment={agreement.payment} />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <AttachmentResDetail
+            attachments={agreement.attachments}
+            type={"quotation"}
+          />
+          <VisitResDetail id="" />
         </div>
       </div>
 
-      <FileViewer
-        documents={previewFile ? [previewFile] : []}
-        open={isPreviewOpen}
-        onOpen={setIsPreviewOpen}
-      />
 
 
       <SendEmailDialog

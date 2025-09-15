@@ -28,19 +28,14 @@ const CustomerLayout: React.FC = () => {
     const descriptionKey = resolveHandleValue(currentHandle?.description || "login.text.description");
     // <LocalizationToggle />
 
-
     const getLeadZ = useGetLead(id || "");
     const setCompany = useCompanyStore(s => s.setCompany);
 
     useEffect(() => {
-        if (getLeadZ.isError) {
-            console.error("Error fetching lead data:", getLeadZ.error);
-        }
-
         if (getLeadZ.isSuccess) {
             setCompany(getLeadZ.data?.result?.company);
         }
-    }, [getLeadZ.isError, getLeadZ.error]);
+    }, [getLeadZ.isSuccess, getLeadZ.data, setCompany]);
 
     return (
         <div className="min-h-screen flex flex-col bg-gray-50">

@@ -25,6 +25,7 @@ import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { formatDateToPayload } from "@/utils/format";
 import { useGetQuotation, useGetQuotations } from "@/zustand/hooks/useQuotation";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
+import { useGetLead } from "@/zustand/hooks/useLead";
 
 const defaultWorkAgreement: WorkAgreementReq = {
   leads: "",
@@ -106,6 +107,7 @@ const WorkAgreementEdit = () => {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
+  const leadId = searchParams.get("lead");
 
   const methods = useForm<WorkAgreementReq>({
     defaultValues: defaultWorkAgreement,
@@ -215,9 +217,27 @@ const WorkAgreementEdit = () => {
       } else {
         methods.setValue("items", formattedItems);
       }
-
     }
   }, [getQuotationZ.isSuccess, getQuotationZ.data]);
+
+  const getLeadZ = useGetLead(leadId ?? "");
+  useEffect(() => {
+    if (leadId) {
+      const lead = getLeadZ.data?.result;
+      if (lead) {
+        methods.setValue("leads", { value: lead.id, label: lead.name });
+        methods.setValue("address", {
+          ...lead.address,
+          postal_code: typeof lead.address.postal_code === "string"
+            ? {
+              label: lead.address.postal_code,
+              value: lead.address.postal_code,
+            }
+            : lead.address.postal_code,
+        });
+      }
+    }
+  }, [leadId, methods]);
   return (
     <Layout>
       <FormProvider {...methods}>

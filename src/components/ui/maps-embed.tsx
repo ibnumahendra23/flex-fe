@@ -1,8 +1,7 @@
 import { formatAddressToString } from "@/utils/format";
 import { AddressRes } from "@/zustand/types/addressT";
 
-
-export default function MapsEmbed({ address }: { address: AddressRes }) {
+export default function MapsEmbed({ address, width, height }: { address: AddressRes, width?: string, height?: string }) {
     const query = encodeURIComponent(formatAddressToString(address));
     const src = `https://www.google.com/maps?q=${query}&output=embed`;
 
@@ -10,8 +9,8 @@ export default function MapsEmbed({ address }: { address: AddressRes }) {
         <iframe
             title="Google Maps"
             src={src}
-            width="100%"
-            height="400"
+            width={width || "100%"}
+            height={height || "400"}
             style={{ border: 0 }}
             allowFullScreen
             loading="lazy"

@@ -118,3 +118,18 @@ export const createAppointmentNoteService = async (id: string, formData: FormDat
     if (!data.success) throw data;
     return data;
 };
+
+export const updateAppointmentNoteService = async (id: string, noteId: string, formData: FormData): Promise<ApiSuccess<AppointmentNoteRes>> => {
+    const { data } = await mainApi.put(`/appointments/${id}/notes/${noteId}`, formData);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const deleteAppointmentNoteService = async (id: string, noteIds: string[]): Promise<ApiSuccess<AppointmentNoteRes[]>> => {
+    const { data } = await mainApi.delete(`/appointments/${id}/notes`, {
+        data: { ids: noteIds }
+    });
+
+    if (!data.success) throw data;
+    return data;
+};

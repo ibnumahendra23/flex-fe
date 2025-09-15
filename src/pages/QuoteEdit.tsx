@@ -23,6 +23,7 @@ import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useTranslation } from "react-i18next";
 import { formatDateToPayload } from "@/utils/format";
 import { defaultParams } from "@/zustand/types/apiT";
+import { useGetLead } from "@/zustand/hooks/useLead";
 
 const defaultQuotationData: QuotationReq = {
   leads: "",
@@ -91,6 +92,7 @@ const QuoteEdit = () => {
   const { id } = useParams<{ id: string; }>();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
+  const leadId = searchParams.get("lead");
 
   const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type: "quotation" });
 
@@ -157,6 +159,26 @@ const QuoteEdit = () => {
     }
   }, [getQuotationZ.isSuccess, getQuotationZ.data, methods]);
 
+
+  const getLeadZ = useGetLead(leadId ?? "");
+  useEffect(() => {
+    if (leadId) {
+      const lead = getLeadZ.data?.result;
+      if (lead) {
+        methods.setValue("leads", { value: lead.id, label: lead.name });
+        methods.setValue("address", {
+          ...lead.address,
+          postal_code: typeof lead.address.postal_code === "string"
+            ? {
+              label: lead.address.postal_code,
+              value: lead.address.postal_code,
+            }
+            : lead.address.postal_code,
+        });
+      }
+    }
+  }, [leadId, methods]);
+
   return (
     <Layout>
       <FormProvider {...methods}>
@@ -199,7 +221,7 @@ const QuoteEdit = () => {
                 </CardHeader>
                 <CardContent>
                   <DropZoneAlpha
-                    label={t("settings.attachment.label.upload")}
+                    label={"Upload bestanden"}
                     multiple={true}
                     accept={{
                       "image/*": [".jpg", ".jpeg", ".png", ".webp"],

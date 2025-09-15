@@ -1,10 +1,9 @@
 
 import React from "react";
-// import { Quote, Invoice } from "@/types";
 import { Activity } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Paginated } from "@/zustand/types/apiT";
-import { LeadDetailActivityRes } from "@/zustand/types/leadT";
+import { LeadActivityRes } from "@/zustand/types/leadT";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { useNavigate } from "react-router-dom";
 import QuoteStatusBadge from "../badges/QuoteStatusBadge";
@@ -15,7 +14,7 @@ import { InvoiceStatus } from "@/zustand/types/invoiceT";
 import { WorkAgreementStatus } from "@/zustand/types/workAgreementT";
 
 interface RecentActivitiesProps {
-  activities?: Paginated<LeadDetailActivityRes>;
+  activities?: Paginated<LeadActivityRes>;
 }
 
 export const RecentActivities: React.FC<RecentActivitiesProps> = ({ activities }) => {
@@ -90,7 +89,7 @@ export const RecentActivities: React.FC<RecentActivitiesProps> = ({ activities }
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-medium">{formatEuro(activity.activities.total_amount)}</p>
+                      <p className="font-semibold text-lg text-primary">{formatEuro(activity.activities.total_amount)}</p>
                       {handleBadge()}
                     </div>
                   </div>

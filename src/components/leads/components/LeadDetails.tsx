@@ -17,7 +17,7 @@ export const LeadDetailsCard: React.FC<LeadDetailsProps> = ({ lead }) => {
       </div>
       <div className="p-6 space-y-4">
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+          <div className="flex items-center justify-center min-w-10 w-10 h-10 rounded-full bg-primary/10">
             <FileText className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -26,7 +26,7 @@ export const LeadDetailsCard: React.FC<LeadDetailsProps> = ({ lead }) => {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+          <div className="flex items-center justify-center min-w-10 w-10 h-10 rounded-full bg-primary/10">
             <Calendar className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -35,7 +35,7 @@ export const LeadDetailsCard: React.FC<LeadDetailsProps> = ({ lead }) => {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+          <div className="flex items-center justify-center min-w-10 w-10 h-10 rounded-full bg-primary/10">
             <Calendar className="h-5 w-5 text-primary" />
           </div>
           <div>

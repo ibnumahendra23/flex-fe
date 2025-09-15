@@ -1,13 +1,6 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetInvoice } from "@/zustand/hooks/useInvoice";
@@ -15,12 +8,6 @@ import { formatIsoToDate } from "@/utils/format";
 import { emailSendTypeMap } from "@/zustand/types/emailT";
 import { SendEmailDialog } from "@/components/dashboard/SendEmailDialog";
 import { InvoiceRes, invoiceStatusMap } from "@/zustand/types/invoiceT";
-import { ListUrlItem } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import FileViewer from "@/components/ui/file-viewer/FileViewer";
-import { handlePreviewFile } from "@/components/ui/drop-zone-alpha/preview";
-import { AttachmentRes, PreviewFileType } from "@/zustand/types/attachmentT";
-import { defaultParams } from "@/zustand/types/apiT";
-import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import DetailSkeleton from "./DetailSkeleton";
 import DetailNotFound from "./DetailNotFound";
 import { DetailHeader } from "./DetailHeader";
@@ -28,6 +15,7 @@ import LeadResDetail from "@/components/detail/LeadResDetail";
 import InvoiceResDetail from "@/components/detail/InvoiceResDetail";
 import ItemResDetail from "@/components/detail/ItemResDetail";
 import { VisitResDetail } from "@/components/detail/VisitResDetail";
+import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
 
 const InvoiceDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -36,18 +24,7 @@ const InvoiceDetail = () => {
   const [modal, setModal] = useState({ email: false });
 
   const getInvoiceZ = useGetInvoice(id || "");
-  const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type: "invoice" });
-
   const invoice = getInvoiceZ.data?.result as InvoiceRes | undefined;
-
-  const [previewFile, setPreviewFile] = useState<PreviewFileType | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
-  const openPreview = (file: AttachmentRes) => {
-    const p = handlePreviewFile(file);
-    setPreviewFile(p);
-    setIsPreviewOpen(true);
-  };
 
   const handleEdit = () => {
     navigate(`/invoices/edit/${id}`);
@@ -120,57 +97,14 @@ const InvoiceDetail = () => {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Factuur bijlagen</CardTitle>
-              <CardDescription>
-                Upload hier bestanden die relevant zijn voor de factuur, zoals contracten of aanvullende documenten.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {getMyAttachmentsZ.isSuccess && getMyAttachmentsZ.data.result.data.length > 0 && (
-                <ul className="space-y-2">
-                  {getMyAttachmentsZ.data.result.data.map((file, key) => (
-                    <li key={key}>
-                      <ListUrlItem
-                        name={file.name}
-                        onPreview={() => openPreview(file)}
-                        isTemplate={false}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {invoice.attachments?.length ? (
-                <ul className="space-y-2">
-                  {invoice.attachments.map((file, key) => (
-                    <li key={key}>
-                      <ListUrlItem
-                        name={file.name}
-                        onPreview={() => openPreview(file)}
-                        isTemplate={false}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">Geen bijlagen</p>
-              )}
-            </CardContent>
-          </Card>
+          <AttachmentResDetail
+            attachments={invoice.attachments}
+            type={"invoice"}
+          />
           <VisitResDetail id="" />
         </div>
       </div>
 
-      {/* Attachment preview */}
-      <FileViewer
-        documents={previewFile ? [previewFile] : []}
-        open={isPreviewOpen}
-        onOpen={setIsPreviewOpen}
-      />
-
-      {/* Send email */}
       <SendEmailDialog
         open={modal.email}
         onOpenChange={(open) => setModal({ ...modal, email: open })}

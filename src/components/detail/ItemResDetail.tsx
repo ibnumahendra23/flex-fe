@@ -26,18 +26,19 @@ export default function ItemResDetail({ items, summary }: ItemResDetailProps) {
     const totalVat = Object.values(vatGroups).reduce((acc, g) => acc + g.vat, 0);
 
     const discountRaw = toNum(summary.discount_amount);
+
+    const subTotalWithVat = subtotal + totalVat;
     const discount =
         (summary.discount_type === "percentage" || summary.discount_type === "percent")
-            ? subtotal * (discountRaw / 100)
+            ? subTotalWithVat * (discountRaw / 100)
             : discountRaw;
-
     const grand = subtotal + totalVat - discount;
 
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Offerteregels</CardTitle>
-                <CardDescription>Voeg producten en diensten toe aan de offerte</CardDescription>
+                <CardTitle>Products</CardTitle>
+                <CardDescription>Overzicht producten en diensten</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="w-full overflow-x-auto rounded-md border">
@@ -61,7 +62,7 @@ export default function ItemResDetail({ items, summary }: ItemResDetailProps) {
 
                                 return (
                                     <tr key={item.id} className="border-t">
-                                        <td className="px-3 py-2 text-center">{qty}</td>
+                                        <td className="px-3 py-2 text-center">{String(qty).replace(".00", "")}</td>
                                         <td className="px-3 py-2">{item.unit}</td>
                                         <td className="px-3 py-2">
                                             <div className="flex flex-col">

@@ -278,7 +278,8 @@ export const DropZoneAlpha = <T extends FieldValues>({
         } else {
             clearErrors?.(rules?.name as Path<T>);
         }
-    }, [fileRejections, rules, maxFiles, maxSize]);
+    }, [clearErrors, fileRejections, trigger]);
+    // }, [fileRejections, rules, maxFiles, maxSize]);
 
     return (
         <div className={cn("space-y-2", className)}>

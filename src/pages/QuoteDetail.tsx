@@ -1,34 +1,21 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetQuotation } from "@/zustand/hooks/useQuotation";
 import { formatIsoToDate } from "@/utils/format";
 import { emailSendTypeMap } from "@/zustand/types/emailT";
 import { SendEmailDialog } from "@/components/dashboard/SendEmailDialog";
-import { QuotationRes, quotationStatusMap } from "@/zustand/types/quotationT";
-import { QuoteStats } from "@/components/quotes/QuoteStats";
-import FileViewer from "@/components/ui/file-viewer/FileViewer";
-import { handlePreviewFile } from "@/components/ui/drop-zone-alpha/preview";
-import { AttachmentRes, PreviewFileType } from "@/zustand/types/attachmentT";
-import { defaultParams } from "@/zustand/types/apiT";
-import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
+import { quotationStatusMap } from "@/zustand/types/quotationT";
 import LeadResDetail from "@/components/detail/LeadResDetail";
 import QuoteResDetail from "@/components/detail/QuoteResDetail";
 import ItemResDetail from "@/components/detail/ItemResDetail";
-import { ListUrlItem } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import DetailSkeleton from "./DetailSkeleton";
 import DetailNotFound from "./DetailNotFound";
 import { DetailHeader } from "./DetailHeader";
 import { VisitResDetail } from "@/components/detail/VisitResDetail";
+import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
 
 const QuoteDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -37,17 +24,7 @@ const QuoteDetail = () => {
   const [modal, setModal] = useState({ email: false });
 
   const getQuoteZ = useGetQuotation(id || "");
-  const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type: "quotation" });
-  const quote = getQuoteZ.data?.result as QuotationRes | undefined;
-
-  const [previewFile, setPreviewFile] = useState<PreviewFileType | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-
-  const openPreview = (file: AttachmentRes) => {
-    const p = handlePreviewFile(file);
-    setPreviewFile(p);
-    setIsPreviewOpen(true);
-  };
+  const quote = getQuoteZ.data?.result;
 
   const handleEdit = () => {
     navigate(`/quotes/edit/${id}`);
@@ -113,53 +90,13 @@ const QuoteDetail = () => {
           }}
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Offerte bijlagen</CardTitle>
-              <CardDescription>
-                Upload hier bestanden die relevant zijn voor de offerte, zoals contracten of aanvullende documenten.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {getMyAttachmentsZ.isSuccess && getMyAttachmentsZ.data.result.data.length > 0 && (
-                <ul className="space-y-2">
-                  {getMyAttachmentsZ.data.result.data.map((file, key) => (
-                    <li key={key}>
-                      <ListUrlItem
-                        name={file.name}
-                        onPreview={() => openPreview(file)}
-                        isTemplate={false}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {quote.attachments?.length ? (
-                <ul className="space-y-2">
-                  {quote.attachments.map((file) => (
-                    <li key={file.id}>
-                      <ListUrlItem
-                        name={file.name}
-                        onPreview={() => openPreview(file)}
-                        isTemplate={false}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">Geen bijlagen</p>
-              )}
-            </CardContent>
-          </Card>
+          <AttachmentResDetail
+            attachments={quote.attachments}
+            type={"quotation"}
+          />
           <VisitResDetail id="" />
         </div>
       </div>
-
-      <FileViewer
-        documents={previewFile ? [previewFile] : []}
-        open={isPreviewOpen}
-        onOpen={setIsPreviewOpen}
-      />
 
       <SendEmailDialog
         open={modal.email}

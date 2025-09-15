@@ -1,12 +1,10 @@
 
 import React from "react";
 import { Card, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
-import { Lead, QuoteStatus, InvoiceStatus } from "@/types";
-import { getLeadStats, formatCurrency } from "@/utils/leadStats";
-import { Badge } from "@/components/ui/badge";
 import { LeadSummaryRes, LeadRes } from "@/zustand/types/leadT";
 import { formatEuro } from "@/utils/format";
-import LeadStatusBadge from "../LeadStatusBadge";
+import QuoteStatusBadge from "../badges/QuoteStatusBadge";
+import InvoiceStatusBadge from "../badges/InvoiceStatusBadge";
 
 interface LeadStatsProps {
   lead?: LeadRes;
@@ -36,7 +34,9 @@ export const LeadStats: React.FC<LeadStatsProps> = ({ summary, lead }) => {
         <CardHeader className="p-4">
           <CardDescription>Laatste Offerte</CardDescription>
           <CardTitle className="text-lg">
-            <LeadStatusBadge status={'new_lead'} />
+            {summary?.last_quote &&
+              <QuoteStatusBadge status={summary?.last_quote} />
+            }
           </CardTitle>
         </CardHeader>
       </Card>
@@ -44,7 +44,9 @@ export const LeadStats: React.FC<LeadStatsProps> = ({ summary, lead }) => {
         <CardHeader className="p-4">
           <CardDescription>Laatste Factuur</CardDescription>
           <CardTitle className="text-lg">
-            <LeadStatusBadge status={'legal_case_ongoing'} />
+            {summary?.last_invoice &&
+              <InvoiceStatusBadge status={summary.last_invoice} />
+            }
           </CardTitle>
         </CardHeader>
       </Card>

@@ -41,7 +41,7 @@ export type WorkAgreementRes = {
     discount_type: WorkAgreementDiscountType;
     total_amount: number;
     payment: WorkAgreementPaymentRes;
-    exclusions: WorkContractExclusionsRes[];
+    exclusions: WorkAgreementsExclusionsRes[];
     attachments: WorkAgreementAttachmentsRes[];
     created_at: string;
     updated_at: string;
@@ -60,7 +60,7 @@ export type WorkAgreementTemplateRes = {
     warranty: number;
     terms_and_conditions: string;
     payment: WorkAgreementPaymentRes;
-    exclusions: WorkContractExclusionsRes[];
+    exclusions: WorkAgreementsExclusionsRes[];
     created_at: string;
     updated_at: string;
 }
@@ -70,7 +70,7 @@ export type WorkAgreementsExclusionsReq = {
     description: string;
 };
 
-export type WorkContractExclusionsRes = {
+export type WorkAgreementsExclusionsRes = {
     id: string;
     description: string;
     created_at: string;

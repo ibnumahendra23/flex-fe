@@ -1,8 +1,8 @@
 import { AddressReq, AddressRes } from "./addressT";
 import { CompanyRes } from "./companyT";
-import { InvoiceRes, InvoiceStatus } from "./invoiceT";
-import { QuotationRes, QuotationStatus, QuoteDetailRes } from "./quotationT";
-import { WorkAgreementRes, WorkAgreementStatus } from "./workAgreementT";
+import { InvoiceStatus } from "./invoiceT";
+import { QuotationStatus } from "./quotationT";
+import { WorkAgreementStatus } from "./workAgreementT";
 
 
 export type LeadReq = {
@@ -65,14 +65,13 @@ export type LeadWozRes = {
 }
 
 export type LeadNoteReq = {
-    lead_id: string;
-    content: string;
+    notes: string;
 }
 
 export type LeadNoteRes = {
     id: string;
     lead_id: string;
-    content: string;
+    notes: string;
     created_at: string;
     updated_at: string;
 }
@@ -115,8 +114,8 @@ export const LeadMediaCategoryMap: Record<
 export type LeadSummaryRes = {
     total_value: number;
     paid: number;
-    last_quote: string | null;
-    last_invoice: string | null;
+    last_quote: QuotationStatus | null;
+    last_invoice: InvoiceStatus | null;
 }
 
 export type LeadActivityRes = {
@@ -138,7 +137,7 @@ export type LeadActivityRes = {
 export type LeadActivityType = 'quote' | 'agreement' | 'invoice';
 
 
-export type LeadTabEnum = "overview" | "quotations" | "invoices" | "workAgreements" | "appointments" | "projects";
+export type LeadTabEnum = "overview" | "quotations" | "invoices" | "workAgreements" | "appointments" | "projects" | "notes";
 
 export const leadTabMap: Record<LeadTabEnum, {
     label: string;
@@ -149,5 +148,6 @@ export const leadTabMap: Record<LeadTabEnum, {
     invoices: { label: "Facturen", value: "invoices" },
     workAgreements: { label: "Werkovereenkomsten", value: "workAgreements" },
     appointments: { label: "Afspraken", value: "appointments" },
-    projects: { label: "Projecten", value: "projects" }
+    projects: { label: "Projecten", value: "projects" },
+    notes: { label: "Notities", value: "notes" }
 };

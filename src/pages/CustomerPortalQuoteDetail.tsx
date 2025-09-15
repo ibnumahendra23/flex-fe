@@ -20,9 +20,7 @@ const CustomerPortalQuoteDetail = () => {
   const { id, quoteId } = useParams<{ id: string; quoteId: string }>();
 
   const methodsAccept = useForm<QuotationAcceptReq>();
-
   const methodsReject = useForm<QuotationRejectReq>();
-
   const methodsRevision = useForm<QuotationRevisionReq>();
 
   const [modal, setModal] = useState({
@@ -38,7 +36,6 @@ const CustomerPortalQuoteDetail = () => {
   const revisionQuotationPortalZ = useRevisionQuotationPortal();
   const downloadQuotationPortalZ = useDownloadQuotationPortal();
   const quote = getQuotationPortalZ.data?.result;
-
 
   const handlePrint = useReactToPrint({ contentRef: printRef });
 

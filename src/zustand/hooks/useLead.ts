@@ -21,6 +21,8 @@ import {
     getLeadWozService,
     createLeadMediaService,
     createLeadNoteService,
+    updateLeadNoteService,
+    deleteLeadNoteService,
     getLeadSummaryService,
     getLeadRecentActivitiesService
 } from "../services/leadService";
@@ -100,10 +102,12 @@ export const useCreateLeadMedia = () => {
 
 export const useDeleteLeadMedia = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<LeadMediaRes[]>, ApiError, { leadId: string; ids: string[] }>({
-        mutationFn: ({ leadId, ids }) => deleteLeadMediaService(leadId, ids),
-        onSuccess: (res, { leadId }) => {
-            queryClient.invalidateQueries({ queryKey: ['LeadMedia', leadId] });
+    return useMutation<ApiSuccess<LeadMediaRes[]>, ApiError, { id: string; ids: string[] }>({
+        mutationFn: ({ id, ids }) => deleteLeadMediaService(id, ids),
+        onSuccess: (res, { id, ids }) => {
+            console.log(id, ids);
+
+            queryClient.invalidateQueries({ queryKey: ['leadMedia', id] });
         },
     });
 };
@@ -111,7 +115,7 @@ export const useDeleteLeadMedia = () => {
 // Lead Detail
 export const useGetLeadNotes = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<LeadNoteRes>, ApiError>({
-        queryKey: ['LeadNote', id, params],
+        queryKey: ['leadNote', id, params],
         queryFn: () => getLeadNotesService(id, params),
         enabled: !!id,
     });
@@ -122,14 +126,34 @@ export const useCreateLeadNote = () => {
     return useMutation<ApiSuccess<LeadNoteRes>, ApiError, { id: string; formData: FormData }>({
         mutationFn: ({ id, formData }) => createLeadNoteService(id, formData),
         onSuccess: (res, { id }) => {
-            queryClient.invalidateQueries({ queryKey: ['LeadNote', id] });
+            queryClient.invalidateQueries({ queryKey: ['leadNote', id] });
+        },
+    });
+};
+
+export const useUpdateLeadNote = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<LeadNoteRes>, ApiError, { id: string; noteId: string; formData: FormData }>({
+        mutationFn: ({ id, noteId, formData }) => updateLeadNoteService(id, noteId, formData),
+        onSuccess: (res, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ['leadNote', id] });
+        },
+    });
+};
+
+export const useDeleteLeadNote = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<LeadNoteRes>, ApiError, { id: string; noteId: string[] }>({
+        mutationFn: ({ id, noteId }) => deleteLeadNoteService(id, noteId),
+        onSuccess: (res, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ['leadNote', id] });
         },
     });
 };
 
 export const useGetLeadWoz = (id: string) => {
     return useQuery<ApiSuccess<LeadWozRes[]>, ApiError>({
-        queryKey: ['LeadWoz', id],
+        queryKey: ['leadWoz', id],
         queryFn: () => getLeadWozService(id),
         enabled: !!id,
     });
@@ -137,7 +161,7 @@ export const useGetLeadWoz = (id: string) => {
 
 export const useGetLeadSummary = (id: string) => {
     return useQuery<ApiSuccess<LeadSummaryRes>, ApiError>({
-        queryKey: ['LeadSummary', id],
+        queryKey: ['leadSummary', id],
         queryFn: () => getLeadSummaryService(id),
         enabled: !!id,
     });

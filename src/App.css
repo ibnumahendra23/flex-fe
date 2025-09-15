@@ -64,7 +64,7 @@
 
 .DialogContent {
   position: relative !important;
-  min-width: 490px !important;
+  min-width: 320px !important;
   background: white !important;
   padding: 30px !important;
   border-radius: 4px !important;

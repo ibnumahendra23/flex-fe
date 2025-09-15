@@ -199,6 +199,7 @@ const baseRouter = createBrowserRouter([
                     description: () => i18n.t("customerPortal.text.description"),
                 }
             },
+            // Quotation
             {
                 path: "quotes",
                 element: <CustomerPortalQuote />,
@@ -214,6 +215,7 @@ const baseRouter = createBrowserRouter([
                     description: () => i18n.t("customerPortalQuoteDetail.text.description"),
                 }
             },
+            // Work Agreement
             {
                 path: "work-agreements/:id", element: <CustomerPortalWorkAgreement />,
                 handle: {
@@ -221,6 +223,7 @@ const baseRouter = createBrowserRouter([
                     description: () => i18n.t("customerPortalWorkAgreement.text.description"),
                 }
             },
+            // Invoice
             {
                 path: "invoices/:id", element: <CustomerPortalInvoice />,
                 handle: {
@@ -234,12 +237,12 @@ const baseRouter = createBrowserRouter([
                     description: () => i18n.t("customerPortalWorkOrder.text.description"),
                 }
             },
-            {
-                path: "dashboard", element: <CustomerDashboard />,
-                handle: {
-                    title: () => i18n.t("customerDashboard.text.title")
-                }
-            },
+            // {
+            //     path: "dashboard", element: <CustomerDashboard />,
+            //     handle: {
+            //         title: () => i18n.t("customerDashboard.text.title")
+            //     }
+            // },
         ],
     },
     {

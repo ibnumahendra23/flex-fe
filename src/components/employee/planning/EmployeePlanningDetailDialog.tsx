@@ -1,13 +1,13 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { LeadInfoCard } from "../LeadInfoCard";
-import { AppointmentNoteReq, AppointmentStatus, appointmentStatusMap, AppointmentTeamRes } from "@/zustand/types/appointmentT";
-import { LeadRes } from "@/zustand/types/leadT";
+import { AppointmentNoteReq, AppointmentNoteRes, AppointmentStatus, appointmentStatusMap, AppointmentTeamRes } from "@/zustand/types/appointmentT";
+import { LeadNoteRes, LeadRes } from "@/zustand/types/leadT";
 import { formatIsoToDate } from "@/utils/format";
 import AppointmentStatusBadge from "@/components/appointments/components/AppointmentStatusBadge";
-import { useCreateAppointmentNote, useGetAppointmentNotes } from "@/zustand/hooks/useAppointment";
+import { useCreateAppointmentNote, useDeleteAppointmentNote, useGetAppointmentNotes, useUpdateAppointmentNote } from "@/zustand/hooks/useAppointment";
 import { FormProvider, useForm } from "react-hook-form";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { appendIfExists } from "@/utils/dataTransform";
 import { CheckCircleIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,36 +17,51 @@ interface EmployeePlanningDetailDialogProps {
     onOpenChange: (open: boolean) => void;
     appointment: AppointmentTeamRes | null;
     handleOpenModalStatus: (status: AppointmentStatus) => void;
+    handleEditNote: (note: AppointmentNoteRes) => void;
+    handleDeleteNote: (note: AppointmentNoteRes) => void;
 }
 
 export function EmployeePlanningDetailDialog({
     open,
     onOpenChange,
     appointment,
-    handleOpenModalStatus
+    handleOpenModalStatus,
+    handleEditNote,
+    handleDeleteNote
 }: EmployeePlanningDetailDialogProps) {
     const appointmentId = appointment?.id || "";
     const methods = useForm<AppointmentNoteReq>();
+    const refNote = useRef<HTMLDivElement>(null);
 
     const [paramsNote, setParamsNote] = useState<ParamGlobal>(defaultParams);
 
-    const getAppointmentNotes = useGetAppointmentNotes(appointmentId, paramsNote);
-    const createAppointmentNote = useCreateAppointmentNote();
+    const getAppointmentNotesZ = useGetAppointmentNotes(appointmentId, paramsNote);
+    const createAppointmentNoteZ = useCreateAppointmentNote();
 
     const onSubmit = async (data: AppointmentNoteReq) => {
         try {
             const formData = new FormData();
             appendIfExists(formData, "note", data.note);
-            await createAppointmentNote.mutateAsync({ id: appointmentId, formData });
+            await createAppointmentNoteZ.mutateAsync({ id: appointmentId, formData });
             methods.reset();
         } catch (error) {
             console.error("Error creating appointment note:", error);
         }
     };
 
+    const handleMoreNote = () => {
+        setParamsNote((prev) => ({
+            ...prev,
+            page: 1,
+            per_page: prev.per_page ? prev.per_page + 5 : 5
+        }));
+
+        refNote.current?.scrollIntoView({ behavior: "smooth" });
+    };
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-4xl overflow-y-auto max-h-[90vh]">
+            <DialogContent className="sm:max-w-3xl">
                 <DialogHeader>
                     <div className="flex justify-between gap-2">
                         <div className="flex flex-col">
@@ -98,12 +113,17 @@ export function EmployeePlanningDetailDialog({
                                             date: "20 April 2025"
                                         }
                                     ]}
-                                    notes={getAppointmentNotes.isSuccess ? getAppointmentNotes.data.result.data : []}
+                                    notes={getAppointmentNotesZ.isSuccess ? getAppointmentNotesZ.data.result.data : []}
                                     isRescheduled={appointment.status === "rescheduled"}
                                     rescheduleReason="Klant was niet beschikbaar op de oorspronkelijke datum"
                                     showMapButton={true}
                                     description={appointment.description}
                                     wozValue={780000}
+                                    handleEditNote={handleEditNote}
+                                    handleDeleteNote={handleDeleteNote}
+                                    handleMoreNote={handleMoreNote}
+                                    refNote={refNote}
+                                    hasMoreNote={getAppointmentNotesZ.isSuccess && getAppointmentNotesZ.data.result.meta.last_page > 1}
                                 />
                             </div>
                         ))}

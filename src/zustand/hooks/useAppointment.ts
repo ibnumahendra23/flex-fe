@@ -28,6 +28,8 @@ import {
     getAppointmentNotesService,
     createAppointmentNoteService,
     getAppointmentsService,
+    updateAppointmentNoteService,
+    deleteAppointmentNoteService
 } from "../services/appointmentService";
 import { useNavigate } from "react-router-dom";
 
@@ -203,7 +205,7 @@ export const useDeleteAppointmentTask = () => {
 // Appointment Notes Hooks
 export const useGetAppointmentNotes = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<AppointmentNoteRes>, ApiError>({
-        queryKey: ['appointmentNotes', id],
+        queryKey: ['appointmentNotes', id, params],
         queryFn: () => getAppointmentNotesService(id, params),
         enabled: !!id,
     });
@@ -213,8 +215,28 @@ export const useCreateAppointmentNote = () => {
     const queryClient = useQueryClient();
     return useMutation<ApiSuccess<AppointmentNoteRes>, ApiError, { id: string; formData: FormData }>({
         mutationFn: ({ id, formData }) => createAppointmentNoteService(id, formData),
-        onSuccess: (res) => {
-            queryClient.invalidateQueries({ queryKey: ['appointmentNotes', res.result.appointment_id] });
+        onSuccess: (res, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ['appointmentNotes', id] });
+        },
+    });
+};
+
+export const useUpdateAppointmentNote = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<AppointmentNoteRes>, ApiError, { id: string; noteId: string; formData: FormData }>({
+        mutationFn: ({ id, noteId, formData }) => updateAppointmentNoteService(id, noteId, formData),
+        onSuccess: (res, { id }) => {
+            queryClient.invalidateQueries({ queryKey: ['appointmentNotes', id] });
+        },
+    });
+};
+
+export const useDeleteAppointmentNote = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<AppointmentNoteRes[]>, ApiError, { id: string; noteIds: string[] }>({
+        mutationFn: ({ id, noteIds }) => deleteAppointmentNoteService(id, noteIds),
+        onSuccess: (res, { id, noteIds }) => {
+            queryClient.invalidateQueries({ queryKey: ['appointmentNotes', id] });
         },
     });
 };

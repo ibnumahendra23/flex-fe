@@ -17,7 +17,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
       </div>
       <div className="p-6 space-y-4">
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+          <div className="flex items-center justify-center min-w-10 w-10 h-10 rounded-full bg-primary/10">
             <User className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -26,7 +26,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+          <div className="flex items-center justify-center min-w-10 w-10 h-10 rounded-full bg-primary/10">
             <Mail className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -35,7 +35,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+          <div className="flex items-center justify-center min-w-10 w-10 h-10 rounded-full bg-primary/10">
             <Phone className="h-5 w-5 text-primary" />
           </div>
           <div>
@@ -44,7 +44,7 @@ export const ContactInfo: React.FC<ContactInfoProps> = ({ lead }) => {
           </div>
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
+          <div className="flex items-center justify-center min-w-10 w-10 h-10 rounded-full bg-primary/10">
             <MapPin className="h-5 w-5 text-primary" />
           </div>
           <div>

@@ -21,9 +21,10 @@ export function computeVatGroups(items: QuotationItemRes[]): Record<string, { ba
 }
 
 export function formatVatLabel(rateKey: string): string {
-
     const n = toNum(rateKey);
-    return `${n % 1 === 0 ? n.toFixed(0) : n}%`;
+    // Replace dot with comma for decimal separator
+    const formatted = n % 1 === 0 ? n.toFixed(0) : n.toString().replace('.', ',');
+    return `${formatted}%`;
 }
 
 

@@ -55,9 +55,9 @@ export function formatStringToDate(dateString: string): Date {
   return date;
 }
 
-export function formatIsoToDate(date?: string): string {
+export function formatIsoToDate(date?: string, formatString?: string): string {
   if (!date) return "";
-  return format(new Date(date), "dd MMMM yyyy", { locale: nl });
+  return format(new Date(date), formatString || "dd/mm/yyyy", { locale: nl });
 }
 
 export function formatDate(date: Date): string {

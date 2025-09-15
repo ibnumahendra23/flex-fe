@@ -1,6 +1,6 @@
 import React, { useMemo, useCallback } from "react";
 import TableTanstack, { CustomColumnDef } from "../ui/table-tanstack";
-import { formatEuro } from "@/utils/format";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { ApiError, ApiSuccessPaginated, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { UseQueryResult } from "@tanstack/react-query";
 import WorkAgreementStatusBadge from "./WorkAgreementStatusBadge";
@@ -44,6 +44,7 @@ export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params
     {
       accessorKey: "start_date",
       header: "Datum",
+      cell: info => formatIsoToDate(info.getValue() as string)
     },
     { accessorKey: "amount", header: "Bedrag", cell: info => formatEuro(info.getValue() as string) },
     {

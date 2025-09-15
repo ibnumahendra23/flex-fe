@@ -51,8 +51,8 @@ export const createLeadMediaService = async (id: string, formData: FormData): Pr
     return data;
 };
 
-export const deleteLeadMediaService = async (leadId: string, ids: string[]): Promise<ApiSuccess<LeadMediaRes[]>> => {
-    const { data } = await mainApi.delete(`/lead/${leadId}/documents`, {
+export const deleteLeadMediaService = async (id: string, ids: string[]): Promise<ApiSuccess<LeadMediaRes[]>> => {
+    const { data } = await mainApi.delete(`/lead/${id}/documents`, {
         data: { ids }
     });
     if (!data.success) throw data;
@@ -68,6 +68,21 @@ export const getLeadNotesService = async (id: string, params: ParamGlobal): Prom
 
 export const createLeadNoteService = async (id: string, formData: FormData): Promise<ApiSuccess<LeadNoteRes>> => {
     const { data } = await mainApi.post(`/lead/${id}/notes`, formData);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const updateLeadNoteService = async (id: string, noteId: string, formData: FormData): Promise<ApiSuccess<LeadNoteRes>> => {
+    const { data } = await mainApi.put(`/lead/${id}/notes/${noteId}`, formData);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const deleteLeadNoteService = async (id: string, noteId: string[]): Promise<ApiSuccess<LeadNoteRes>> => {
+    const { data } = await mainApi.delete(`/lead/${id}/notes`, {
+        data: { ids: noteId }
+    });
+
     if (!data.success) throw data;
     return data;
 };

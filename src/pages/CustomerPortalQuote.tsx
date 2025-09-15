@@ -1,16 +1,7 @@
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { mockQuotes } from "@/data/mockData";
-import { mockLeads } from "@/data/mockData";
 
-import { QuotePortalLoading } from "@/components/customer-portal/quote/QuotePortalLoading";
-import { QuotePortalNotFound } from "@/components/customer-portal/quote/QuotePortalNotFound";
-import { QuotePortalContent } from "@/components/customer-portal/quote/QuotePortalContent";
-import { FloatingActions } from "@/components/customer-portal/quote/FloatingActions";
-import { QuoteRevisionDialog } from "@/components/customer-portal/quote/QuoteRevisionDialog";
-import { AcceptQuoteDialog } from "@/components/customer-portal/quote/AcceptQuoteDialog";
-import { RejectQuoteDialog } from "@/components/customer-portal/quote/RejectQuoteDialog";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import QuoteStatusBadge from "@/components/leads/badges/QuoteStatusBadge";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
@@ -31,6 +22,7 @@ const CustomerPortalQuote = () => {
   });
 
   const getQuotationsPortalZ = useGetQuotationsPortal(id || "", params);
+
   const data = getQuotationsPortalZ.data?.result.data ?? [];
   const meta = getQuotationsPortalZ.data?.result.meta;
 

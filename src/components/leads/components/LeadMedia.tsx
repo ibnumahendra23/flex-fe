@@ -13,14 +13,16 @@ import { LeadMediaCategoryMap, LeadMediaReq, LeadMediaType, LeadRes } from "@/zu
 import { LeadMediaDialog } from "./LeadMediaDialog";
 import { FormProvider, useForm } from "react-hook-form";
 import { appendIfExists } from "@/utils/dataTransform";
-import { MediaList } from "@/components/ui/media-list-preview/media-list";
 import Paginate from "@/components/ui/paginate";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MediaList } from "@/components/ui/media-list-preview/media-list";
+
+type MediaCategory = 'all' | 'photo' | 'document' | 'inspection';
 
 interface LeadMediaProps {
   lead?: LeadRes;
 }
-
 
 interface ParamMedia extends ParamGlobal {
   category: LeadMediaType;
@@ -31,6 +33,17 @@ const defaultLeadMedia: LeadMediaReq = {
   title: "",
   documents: []
 }
+
+const mediaCategoryMap: Record<MediaCategory, { label: string; value: MediaCategory }> = {
+  all: { label: "Alle Media", value: "all" },
+  photo: { label: "Foto's", value: "photo" },
+  document: { label: "Documenten", value: "document" },
+  inspection: { label: "Inspecties", value: "inspection" },
+  // job: { label: "Klus", value: "job" },
+  // paperwork: { label: "Papierwerk", value: "paperwork" },
+  // other: { label: "Overig", value: "other" },
+};
+
 
 export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
   const leadId = lead?.id || "";
@@ -77,7 +90,7 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
 
   const handleDestroyMedia = async (id: string) => {
     try {
-      await deleteLeadMediaZ.mutateAsync({ leadId, ids: [id] });
+      await deleteLeadMediaZ.mutateAsync({ id: leadId, ids: [id] });
       setIsDeleteOpen(false);
       setSelectedMedia("");
     } catch (error) {
@@ -138,11 +151,31 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
         </div>
       </CardHeader>
       <CardContent>
-        <MediaList
+        {/* <MediaList
           items={media}
           onChangeTabs={handleChangeTabs}
           onDelete={(file) => handleDeleteMedia(file.id)}
-        />
+        /> */}
+
+        <Tabs defaultValue="all" onValueChange={handleChangeTabs} className="space-y-4">
+          <TabsList className="grid grid-cols-4 mb-4">
+            {mediaCategoryMap && Object.entries(mediaCategoryMap).map(([key, value]) => (
+              <TabsTrigger key={key} value={value.value}
+                defaultValue={value.value}
+                className="capitalize"
+              >
+                {value.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {mediaCategoryMap && Object.entries(mediaCategoryMap).map(([key, value]) => (
+            <TabsContent key={key} value={value.value} className="mt-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <MediaList items={media} onDelete={handleDeleteMedia} />
+              </div>
+            </TabsContent>
+          ))}
+        </Tabs>
         <Paginate
           current_page={current_page}
           last_page={last_page}

@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHeader, TableHead, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
@@ -37,37 +37,34 @@ export const VisitResDetail: React.FC<VisitResDetailProps> = ({ id }) => {
         <Card>
             <CardHeader>
                 <CardTitle>Offerte statistieken</CardTitle>
+                <CardDescription>
+                    Deze offerte is {views.length}x bekeken door de klant
+                </CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="space-y-4">
-                    <div>
-                        <p className="text-sm font-medium">Deze offerte is {views.length}x bekeken door de klant</p>
-                    </div>
-
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Datum</TableHead>
-                                <TableHead>Tijd</TableHead>
-                                <TableHead className="hidden md:table-cell">IP Adres</TableHead>
-                                <TableHead className="hidden md:table-cell">Apparaat</TableHead>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Datum</TableHead>
+                            <TableHead>Tijd</TableHead>
+                            <TableHead className="hidden md:table-cell">IP Adres</TableHead>
+                            <TableHead className="hidden md:table-cell">Apparaat</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {views.map((view) => (
+                            <TableRow key={view.id}>
+                                <TableCell>{format(new Date(view.date), "dd-MM-yyyy", { locale: nl })}</TableCell>
+                                <TableCell>{format(new Date(view.date), "HH:mm", { locale: nl })}</TableCell>
+                                <TableCell className="hidden md:table-cell">{view.ipAddress}</TableCell>
+                                <TableCell className="hidden md:table-cell">
+                                    {view.userAgent.includes("iPhone") ? "Mobile (iOS)" : "Desktop (Windows)"}
+                                </TableCell>
                             </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {views.map((view) => (
-                                <TableRow key={view.id}>
-                                    <TableCell>{format(new Date(view.date), "dd-MM-yyyy", { locale: nl })}</TableCell>
-                                    <TableCell>{format(new Date(view.date), "HH:mm", { locale: nl })}</TableCell>
-                                    <TableCell className="hidden md:table-cell">{view.ipAddress}</TableCell>
-                                    <TableCell className="hidden md:table-cell">
-                                        {view.userAgent.includes("iPhone") ? "Mobile (iOS)" : "Desktop (Windows)"}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
+                        ))}
+                    </TableBody>
+                </Table>
             </CardContent>
-        </Card>
+        </Card >
     );
 };

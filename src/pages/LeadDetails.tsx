@@ -3,17 +3,13 @@ import { LeadData } from "@/components/leads/LeadData";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { LeadDetailActions } from "@/components/leads/components/LeadActions";
-import { useGetLead, useGetLeadMedia, useCreateLeadMedia, useGetLeadNotes, useGetLeadWoz, useCreateLeadNote, useGetLeadSummary, useGetLeadRecentActivities, useGetLeadRecentQuotations } from "@/zustand/hooks/useLead";
+import { useGetLead, useGetLeadSummary, useGetLeadRecentActivities, useGetLeadRecentQuotations } from "@/zustand/hooks/useLead";
 import { Layout } from "@/components/layout/Layout";
-import { useGetQuotations } from "@/zustand/hooks/useQuotation";
-import { useState } from "react";
-import { LeadTabEnum } from "@/zustand/types/leadT";
 
 const Leads = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const getLeadZ = useGetLead(id ?? "");
-  const [selectedTab, setSelectedTab] = useState("overview");
   // const getLeadWozZ = useGetLeadWoz(id ?? "");
   const getLeadSummaryZ = useGetLeadSummary(id ?? "");
   const getLeadRecentQuotationsZ = useGetLeadRecentQuotations(id ?? "")
@@ -26,10 +22,6 @@ const Leads = () => {
   const handleRedirectBack = () => {
     navigate('/leads');
   };
-
-  const handleChangeTab = (selectedTab: LeadTabEnum) => {
-    setSelectedTab(selectedTab);
-  }
 
   if (getLeadZ.isError) {
     return (

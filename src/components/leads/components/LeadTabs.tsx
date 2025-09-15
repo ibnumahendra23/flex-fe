@@ -3,7 +3,6 @@ import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LeadOverview } from "./LeadOverview";
 import { AppointmentsTab } from "../tabs/AppointmentsTab";
-import { NotesTab } from "../tabs/NotesTab";
 import { QuotesTab } from "../tabs/QuotesTab";
 import { WorkAgreementTab } from "../tabs/WorkAgreementTab";
 import { InvoicesTab } from "../tabs/InvoicesTab";
@@ -12,6 +11,7 @@ import { ReviewsTab } from "../tabs/ReviewsTab";
 import { LeadActivityRes, LeadSummaryRes, LeadWozRes, LeadRes, leadTabMap } from "@/zustand/types/leadT";
 import { Paginated } from "@/zustand/types/apiT";
 import { QuotationRes } from "@/zustand/types/quotationT";
+import { NotesTab } from "../tabs/NotesTab";
 
 interface LeadTabsProps {
   lead?: LeadRes;
@@ -39,16 +39,16 @@ export const LeadTabs = (props: LeadTabsProps) => {
     quotations: <QuotesTab />,
     workAgreements: <WorkAgreementTab />,
     invoices: <InvoicesTab />,
+    // notes: <NotesTab />,
     // projects: <ProjectsTab leadId={props.lead?.id} />,
     // appointments: <AppointmentsTab appointments={props.lead?.appointments} leadId={props.lead?.id} />,
-    // notes: <NotesTab notes={props.lead?.notes} leadId={props.lead?.id} />,
     // reviews: <ReviewsTab lead={props.lead} />
   };
 
   return (
     <Tabs defaultValue="overview" className="mt-8">
       <TabsList className="w-full justify-start border-b rounded-none px-0">
-        {Object.keys(leadTabMap).map((key) => (
+        {Object.keys(mappingTab).map((key) => (
           <TabsTrigger key={key} value={key} className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
             {leadTabMap[key as keyof typeof leadTabMap].label}
           </TabsTrigger>
@@ -63,8 +63,11 @@ export const LeadTabs = (props: LeadTabsProps) => {
 
       {/* <TabsContent value="overview">
         <LeadOverview {...props} />
-      </TabsContent> */}
+        </TabsContent>
 
+      <TabsContent value="notes">
+        <Note notes={[]} leadId={lead.id} />
+      </TabsContent>
       {/* <TabsContent value="quotes">
         <QuotesTab quotes={lead.quotes} leadId={lead.id} />
       </TabsContent>
@@ -85,9 +88,7 @@ export const LeadTabs = (props: LeadTabsProps) => {
         <AppointmentsTab appointments={lead.appointments} leadId={lead.id} />
       </TabsContent>
 
-      <TabsContent value="notes">
-        <NotesTab notes={lead.notes} leadId={lead.id} />
-      </TabsContent>
+    
 
       <TabsContent value="reviews">
         <ReviewsTab lead={lead} />

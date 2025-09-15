@@ -12,6 +12,7 @@ import { LeadActivityRes, LeadSummaryRes, LeadWozRes, LeadRes } from "@/zustand/
 import { QuotationRes } from "@/zustand/types/quotationT";
 import { Paginated } from "@/zustand/types/apiT";
 import { LeadInfoCards } from "./LeadInfoCards";
+import { LeadNote } from "./LeadNote";
 
 interface LeadOverviewProps {
   lead?: LeadRes;
@@ -38,6 +39,7 @@ export const LeadOverview: React.FC<LeadOverviewProps> = (props: LeadOverviewPro
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* <WozValueCard woz={props.woz} /> */}
+        <LeadNote />
         <LeadLocationMap address={props.lead?.address} />
       </div>
 

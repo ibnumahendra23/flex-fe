@@ -10,6 +10,8 @@ import {
   AppointmentTaskReq,
   appointmentTaskStatusMap,
   appointmentTypeMap,
+  AppointmentNoteRes,
+  AppointmentNoteReq,
 } from "@/zustand/types/appointmentT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -23,6 +25,8 @@ import {
   useCreateAppointmentTask,
   useUpdateAppointmentTask,
   useDeleteAppointmentTask,
+  useDeleteAppointmentNote,
+  useUpdateAppointmentNote,
 } from "@/zustand/hooks/useAppointment";
 import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { Option } from "@/components/ui/react-select/select-search-async-creatable";
@@ -130,7 +134,11 @@ export default function EmployeePlanningPage() {
     canceled: false,
     taskCreate: false,
     taskEdit: false,
+    editNote: false,
+    deleteNote: false
   });
+
+  const [selectedNote, setSelectedNote] = useState<AppointmentNoteRes | null>(null);
 
   /** Queries (conditionally enabled by active tab & team) */
   const teamId = selectedTeam?.value ?? "";
@@ -158,6 +166,10 @@ export default function EmployeePlanningPage() {
   const createAppointmentTaskZ = useCreateAppointmentTask();
   const updateAppointmentTaskZ = useUpdateAppointmentTask();
   const deleteAppointmentTaskZ = useDeleteAppointmentTask();
+
+  const deleteAppointmentNoteZ = useDeleteAppointmentNote();
+  const updateAppointmentNoteZ = useUpdateAppointmentNote();
+
 
   /** Data mapping */
   const appointments = getAppointmentsTeamZ.data?.result.data ?? [];
@@ -464,6 +476,40 @@ export default function EmployeePlanningPage() {
     setModal((prev) => ({ ...prev, edit: true }));
   };
 
+
+  const handleEditNote = async (note: AppointmentNoteRes) => {
+    setModal((prev) => ({ ...prev, editNote: true }));
+    setSelectedNote(note);
+  };
+
+  const handleUpdateNote = async (note: AppointmentNoteRes, data: AppointmentNoteReq) => {
+    try {
+      const formData = new FormData();
+      appendIfExists(formData, "note", data.note);
+      await updateAppointmentNoteZ.mutateAsync({ id: selectedAppointment?.id ?? "", noteId: note.id, formData });
+    } catch (error) {
+      console.error("Error updating appointment note:", error);
+    }
+  };
+
+  const handleDeleteNote = async (note: AppointmentNoteRes | null) => {
+    setModal((prev) => ({ ...prev, deleteNote: true }));
+    setSelectedNote(note);
+  };
+
+  const handleDestroyNote = async (note: AppointmentNoteRes | null) => {
+    if (!note) return;
+    if (!selectedAppointment?.id) return;
+
+    try {
+      await deleteAppointmentNoteZ.mutateAsync({ id: selectedAppointment?.id, noteIds: [note.id] });
+      setModal({ ...modal, deleteNote: false });
+      setSelectedNote(null);
+    } catch (error) {
+      console.error("Error deleting appointment note:", error);
+    }
+  };
+
   /** When detail is loaded, coerce incoming `date` to a Date for the update form. */
   useEffect(() => {
     if (getDetailAppointmentZ.isSuccess && selectedAppointment?.id) {
@@ -591,6 +637,8 @@ export default function EmployeePlanningPage() {
           onOpenChange={(prev) => setModal((m) => ({ ...m, detail: prev }))}
           appointment={detailAppointment as AppointmentTeamRes}
           handleOpenModalStatus={handleUpdateAppointmentStatusTeamModal}
+          handleDeleteNote={handleDeleteNote}
+          handleEditNote={handleEditNote}
         />
 
         {/* Status Confirmations */}
@@ -598,7 +646,7 @@ export default function EmployeePlanningPage() {
           open={modal.completed}
           title="Confirm Completion"
           description="Are you sure you want to mark this appointment as completed?"
-          onCancel={() => setModal((m) => ({ ...m, completed: false }))}
+          onCancel={() => setModal((prev) => ({ ...prev, completed: false }))}
           onConfirm={() => handleUpdateAppointmentStatus("completed")}
           isConfirm
         />
@@ -607,9 +655,18 @@ export default function EmployeePlanningPage() {
           open={modal.canceled}
           title="Confirm Cancellation"
           description="Are you sure you want to cancel this appointment?"
-          onCancel={() => setModal((m) => ({ ...m, canceled: false }))}
+          onCancel={() => setModal((prev) => ({ ...prev, canceled: false }))}
           onConfirm={() => handleUpdateAppointmentStatus("canceled")}
           isConfirm
+        />
+
+        {/* Note delete and update Confirm */}
+        <ConfirmDialog
+          open={modal.deleteNote}
+          title="Confirm Deletion"
+          description="Are you sure you want to delete this note?"
+          onCancel={() => setModal((prev) => ({ ...prev, deleteNote: false }))}
+          onConfirm={() => handleDestroyNote(selectedNote)}
         />
 
         {/* Create / Update Modals */}
