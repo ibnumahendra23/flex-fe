@@ -38,6 +38,11 @@ export type InvoiceRes = {
     attachments: InvoiceAttachmentsRes[];
     created_at: string;
     updated_at: string;
+    payment_url?: string;
+};
+
+export type InvoiceRevisionReq = {
+    revision_note: string;
 };
 
 export type InvoiceStatus =

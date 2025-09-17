@@ -12,7 +12,7 @@ import { AcceptQuoteDialog } from "@/components/customer-portal/quote/AcceptQuot
 import { RejectQuoteDialog } from "@/components/customer-portal/quote/RejectQuoteDialog";
 import { useAcceptQuotationPortal, useDownloadQuotationPortal, useGetQuotationPortal, useRejectQuotationPortal, useRevisionQuotationPortal } from "@/zustand/hooks/useQuotation";
 import { FormProvider, useForm } from "react-hook-form";
-import { QuotationAcceptReq, QuotationRejectReq, QuotationRevisionReq } from "@/zustand/types/quotationT";
+import { QuotationAcceptReq, QuotationRejectReq, QuotationRevisionReq, quotationStatusMap } from "@/zustand/types/quotationT";
 import { appendIfExists } from "@/utils/dataTransform";
 import { useReactToPrint } from "react-to-print";
 
@@ -40,7 +40,7 @@ const CustomerPortalQuoteDetail = () => {
   const handlePrint = useReactToPrint({ contentRef: printRef });
 
   // if status is accepted,rejected and revised
-  const isProcessedQuote = ["accepted", "rejected", "revised"].includes(quote?.status || "");
+  const isProcessedQuote = [quotationStatusMap.accepted.value, quotationStatusMap.rejected.value, quotationStatusMap.revised.value].includes(quote?.status || quotationStatusMap.concept.value);
 
   const handleAcceptModal = () => {
     setModal((prev) => ({ ...prev, accept: true }));

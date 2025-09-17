@@ -10,7 +10,7 @@ import { AcceptWorkAgreementDialog } from "@/components/customer-portal/work-agr
 import { RejectWorkAgreementDialog } from "@/components/customer-portal/work-agreement/RejectWorkAgreementDialog";
 import { useAcceptWorkAgreementPortal, useDownloadWorkAgreementPortal, useGetWorkAgreementPortal, useRejectWorkAgreementPortal, useRevisionWorkAgreementPortal } from "@/zustand/hooks/useWorkAgreement";
 import { FormProvider, useForm } from "react-hook-form";
-import { WorkAgreementAcceptReq, WorkAgreementRejectReq, WorkAgreementRevisionReq } from "@/zustand/types/workAgreementT";
+import { WorkAgreementAcceptReq, WorkAgreementRejectReq, WorkAgreementRevisionReq, WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
 import { appendIfExists } from "@/utils/dataTransform";
 import { useReactToPrint } from "react-to-print";
 
@@ -38,7 +38,7 @@ const CustomerPortalWorkAgreementDetail = () => {
   const handlePrint = useReactToPrint({ contentRef: printRef });
 
   // if status is accepted,rejected and revised
-  const isProcessedAgreement = ["accepted", "rejected", "revised"].includes(agreement?.status || "");
+  const isProcessedAgreement = [WorkAgreementStatusMap.accepted.value, WorkAgreementStatusMap.rejected.value, WorkAgreementStatusMap.revised.value].includes(agreement?.status || WorkAgreementStatusMap.concept.value);
 
   const handleAcceptModal = () => {
     setModal((prev) => ({ ...prev, accept: true }));
