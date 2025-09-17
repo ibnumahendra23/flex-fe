@@ -9,7 +9,13 @@ import {
     updateInvoiceService,
     getInvoiceSummaryService,
     creditInvoiceService,
-    sendInvoiceService
+    sendInvoiceService,
+    getInvoicePortalService,
+    getInvoicesPortalService,
+    acceptInvoicePortalService,
+    rejectInvoicePortalService,
+    downloadInvoicePortalService,
+    revisionInvoicePortalService
 } from "../services/invoiceService";
 import { useNavigate } from "react-router-dom";
 
@@ -88,4 +94,60 @@ export const useSendInvoice = () => {
     });
 };
 
+// Portal
+export const useGetInvoicesPortal = (leadId: string, params: ParamGlobal) => {
+    return useQuery<ApiSuccessPaginated<InvoiceRes>, ApiError>({
+        queryKey: ['portal', 'lead', leadId, 'invoices', params],
+        queryFn: () => getInvoicesPortalService(leadId, params),
+        enabled: !!leadId,
+    });
+};
 
+export const useGetInvoicePortal = (leadId: string, invoiceId: string) => {
+    return useQuery<ApiSuccess<InvoiceRes>, ApiError>({
+        queryKey: ['portal', 'lead', leadId, 'invoice', invoiceId],
+        queryFn: () => getInvoicePortalService(leadId, invoiceId),
+        enabled: !!leadId && !!invoiceId,
+    });
+};
+
+export const useRevisionInvoicePortal = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<InvoiceRes>, ApiError, { leadId: string; invoiceId: string; formData: FormData }>({
+        mutationFn: ({ leadId, invoiceId, formData }) => revisionInvoicePortalService(leadId, invoiceId, formData),
+        onSuccess: (res, { leadId, invoiceId }) => {
+            queryClient.invalidateQueries({ queryKey: ['portal', 'lead', leadId, 'invoice', invoiceId] });
+        },
+    });
+};
+
+export const useAcceptInvoicePortal = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<InvoiceRes>, ApiError, { leadId: string; invoiceId: string; formData: FormData }>({
+        mutationFn: ({ leadId, invoiceId, formData }) => acceptInvoicePortalService(leadId, invoiceId, formData),
+        onSuccess: (res, { leadId, invoiceId }) => {
+            queryClient.invalidateQueries({ queryKey: ['portal', 'lead', leadId, 'invoice', invoiceId] });
+        },
+    });
+};
+
+export const useRejectInvoicePortal = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<InvoiceRes>, ApiError, { leadId: string; invoiceId: string; formData: FormData }>({
+        mutationFn: ({ leadId, invoiceId, formData }) => rejectInvoicePortalService(leadId, invoiceId, formData),
+        onSuccess: (res, { leadId, invoiceId }) => {
+            queryClient.invalidateQueries({ queryKey: ['portal', 'lead', leadId, 'invoice', invoiceId] });
+        },
+    });
+};
+
+export const useDownloadInvoicePortal = () => {
+    return useMutation<
+        { blob: Blob; filename?: string },
+        ApiError,
+        { leadId: string; invoiceId: string }
+    >({
+        mutationFn: ({ leadId, invoiceId }) =>
+            downloadInvoicePortalService(leadId, invoiceId),
+    });
+};

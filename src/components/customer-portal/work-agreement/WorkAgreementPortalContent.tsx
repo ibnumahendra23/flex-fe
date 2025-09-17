@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Printer, Download } from "lucide-react";
 import { WorkAgreementRes } from "@/zustand/types/workAgreementT";
 import { useCompanyStore } from "@/zustand/stores/companyStore";
-import { CompanyDetails } from "@/components/workagreements/customer-portal/components/CompanyDetails";
 import { AgreementInfo } from "@/components/workagreements/customer-portal/components/AgreementInfo";
 import { WorkDescription } from "@/components/workagreements/customer-portal/components/WorkDescription";
 import { ExclusionsCard } from "@/components/workagreements/customer-portal/components/ExclusionsCard";

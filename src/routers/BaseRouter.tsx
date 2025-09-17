@@ -242,7 +242,7 @@ const baseRouter = createBrowserRouter([
                 }
             },
             // {
-            //     path: "invoices/:invoiceId", element: <CustomerPortalInvoiceDetail />,
+            //     path: "invoices/:invoiceId", element: <CustomerPorCtalInvoiceDetail />,
             //     handle: {
             //         title: () => i18n.t("customerPortalInvoice.text.title"),
             //         description: () => i18n.t("customerPortalInvoice.text.description"),

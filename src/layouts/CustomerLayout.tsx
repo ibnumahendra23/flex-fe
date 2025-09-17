@@ -48,7 +48,7 @@ const CustomerLayout: React.FC = () => {
                             <nav className="hidden md:flex ml-8 space-x-6">
                                 <Link to={`/portal/${id}`} className="text-sm font-medium hover:text-primary transition-colors">Dashboard</Link>
                                 <Link to={`/portal/${id}/quotes`} className="text-sm font-medium hover:text-primary transition-colors">Offertes</Link>
-                                <Link to={`/portal/${id}/facturen`} className="text-sm font-medium hover:text-primary transition-colors">Facturen</Link>
+                                <Link to={`/portal/${id}/invoices`} className="text-sm font-medium hover:text-primary transition-colors">Facturen</Link>
                                 <Link to={`/portal/${id}/work-agreements`} className="text-sm font-medium hover:text-primary transition-colors">Werkzaamheden</Link>
                             </nav>
                         </div>
