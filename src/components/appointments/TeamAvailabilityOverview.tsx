@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "../ui/date-range-picker";
 import { GenericTeamSection } from "./components/GenericTeamSection";
 import { TeamRes } from "@/zustand/types/teamT";
-import { AppointmentParams, AppointmentRawSlot } from "@/zustand/types/appointmentT";
+import { AppointmentRawSlot } from "@/zustand/types/appointmentT";
 import { AgendaSettingRes } from "@/zustand/types/agendaT";
 
 interface TeamAvailabilityOverviewProps {
@@ -22,8 +22,8 @@ interface TeamAvailabilityOverviewProps {
   handleTeamNameEdit: (team: TeamRes) => void;
   isMobile: boolean;
   dates: string[];
-  appointmentsParams: AppointmentParams;
   handleSearch: (value: string) => void;
+  searchTerm: string;
   onDateClick: (date: string) => void;
 }
 
@@ -41,8 +41,8 @@ export const TeamAvailabilityOverview = ({
   handleTeamNameEdit,
   isMobile,
   dates,
-  appointmentsParams,
   handleSearch,
+  searchTerm,
   onDateClick = () => { },
 }: TeamAvailabilityOverviewProps) => {
 
@@ -72,7 +72,7 @@ export const TeamAvailabilityOverview = ({
     onTeamNameEdit: handleTeamNameEdit,
     isMobile,
     onDateClick,
-    searchLocation: appointmentsParams.search || "",
+    searchTerm,
   };
 
   return (
@@ -81,8 +81,8 @@ export const TeamAvailabilityOverview = ({
         <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Zoek op plaatsnaam..."
-            value={appointmentsParams.search}
+            placeholder="Zoek afspraken..."
+            value={searchTerm}
             onChange={(e) => handleSearch(e.target.value)}
             className="pl-9"
           />

@@ -11,7 +11,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { TeamRes } from "@/zustand/types/teamT";
-import { AppointmentRes, AppointmentRawSlot } from "@/zustand/types/appointmentT";
+import { AppointmentRawSlot } from "@/zustand/types/appointmentT";
 import { AgendaSettingRes } from "@/zustand/types/agendaT";
 import { mapAppointmentsFromBackend } from "@/utils/appointmentUtlis";
 
@@ -23,7 +23,7 @@ interface TeamSectionProps {
     appointmentsSales: AppointmentRawSlot[];
     appointmentsExecutive: AppointmentRawSlot[];
     scheduleSettings: AgendaSettingRes[];
-    searchLocation: string;
+    searchTerm: string;
     unavailableDates: Record<string, string[]>;
     onTeamNameEdit: (team: TeamRes) => void;
     onDateClick: (date: string) => void;
@@ -38,7 +38,7 @@ export const GenericTeamSection = ({
     appointmentsSales,
     appointmentsExecutive,
     scheduleSettings,
-    searchLocation,
+    searchTerm,
     unavailableDates = {},
     onTeamNameEdit,
     onDateClick,
@@ -207,7 +207,7 @@ export const GenericTeamSection = ({
                                                     team={team}
                                                     timeSlot={slot}
                                                     maxSlots={getMaxSlots(team.type, slot.label)}
-                                                    searchLocation={searchLocation}
+                                                    searchTerm={searchTerm}
                                                     isMobile={isMobile}
                                                     mappedAppointments={mappedAppointments}
                                                 />

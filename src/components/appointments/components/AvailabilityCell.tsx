@@ -20,7 +20,7 @@ interface AvailabilityCellProps {
   mappedAppointments: AppointmentBySlot[];
 
   maxSlots: number;
-  searchLocation?: string;
+  searchTerm?: string;
   isMobile?: boolean;
 }
 
@@ -30,7 +30,7 @@ export const AvailabilityCell = ({
   timeSlot,
   mappedAppointments,
   maxSlots,
-  searchLocation,
+  searchTerm,
   isMobile,
 }: AvailabilityCellProps) => {
   const dateAppointments = mappedAppointments.find(
@@ -41,17 +41,43 @@ export const AvailabilityCell = ({
       item.end_hour === timeSlot.end
   )?.appointments ?? [];
 
+  const slotDetails = mappedAppointments.find(
+    (item) =>
+      item.team_id === team.id &&
+      item.date === date &&
+      item.start_hour === timeSlot.start &&
+      item.end_hour === timeSlot.end
+  );
+
   const count = dateAppointments.length;
   const available = maxSlots - count;
   const isFullyBooked = available <= 0;
 
-  const locations = dateAppointments
-    .map((app) => app.address?.street ?? "Geen locatie")
-    .filter(Boolean);
+  const normalizedSearch = searchTerm?.trim().toLowerCase();
 
-  const cities = [...new Set(locations)].join(", ");
-  const hasSearchedLocation = searchLocation
-    ? cities.toLowerCase().includes(searchLocation.toLowerCase())
+  const hasMatch = normalizedSearch
+    ? (() => {
+      if (team.name?.toLowerCase().includes(normalizedSearch)) {
+        return true;
+      }
+
+      return dateAppointments.some((app) => {
+        const titleMatch = app.title
+          .toLowerCase()
+          .includes(normalizedSearch);
+
+        const descriptionMatch = app.description
+          ?.toLowerCase()
+          .includes(normalizedSearch);
+
+        const addressString = formatAddressToString(app.address || undefined) || "";
+        const addressMatch = addressString
+          .toLowerCase()
+          .includes(normalizedSearch);
+
+        return titleMatch || descriptionMatch || addressMatch;
+      });
+    })()
     : false;
 
   return (
@@ -63,7 +89,7 @@ export const AvailabilityCell = ({
             className={cn(
               "w-full justify-between gap-0.5 md:gap-1 cursor-pointer transition-colors text-[10px] md:text-sm px-1 py-0.5 md:px-3 md:py-1.5",
               isFullyBooked ? "border-green-700" : "border-blue-500",
-              hasSearchedLocation && "border-green-500 bg-green-50",
+              hasMatch && "border-green-500 bg-green-50",
               "hover:border-opacity-80"
             )}
           >
@@ -93,14 +119,7 @@ export const AvailabilityCell = ({
           {dateAppointments.length > 0 ? (
             <div className="space-y-2">
               {dateAppointments.map((app, idx) => {
-                // Cari slot_time dari mappedAppointments (pakai parent data yang sudah kamu mapping sebelumnya)
-                const slot = mappedAppointments
-                  .find(item =>
-                    item.team_id === team.id &&
-                    item.date === date &&
-                    item.start_hour === timeSlot.start &&
-                    item.end_hour === timeSlot.end
-                  );
+                const slot = slotDetails;
 
                 return (
                   <div

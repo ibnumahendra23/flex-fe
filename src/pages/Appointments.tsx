@@ -109,6 +109,7 @@ const Appointments = () => {
     defaultRange[0],
     defaultRange[1]
   ]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [teamsParams, setTeamsParams] = useState<ParamGlobal>(defaultParams);
   const [agendaParams, setAgendaParams] = useState<ParamGlobal>(defaultParams);
   const [appointmentsParams, setAppointmentsParams] = useState<AppointmentParams>({
@@ -230,12 +231,7 @@ const Appointments = () => {
   };
 
   const handleSearch = (value: string) => {
-    console.log(value);
-
-    setAppointmentsParams(prev => ({
-      ...prev,
-      search: value
-    }));
+    setSearchTerm(value);
   };
 
   const handleCreate = async (data: AppointmentReq) => {
@@ -308,8 +304,8 @@ const Appointments = () => {
             handleTeamNameEdit={handleTeamNameEdit}
             isMobile={isMobile ?? false}
             dates={dates}
-            appointmentsParams={appointmentsParams}
             handleSearch={handleSearch}
+            searchTerm={searchTerm}
             onDateClick={onDateClick}
           />
 

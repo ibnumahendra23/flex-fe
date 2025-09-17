@@ -7,7 +7,7 @@ import { Appointment, TeamDetails, WorkEnvironment } from "@/types";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { AppointmentParams, AppointmentRawSlot, AppointmentRes } from "@/zustand/types/appointmentT";
+import { AppointmentRawSlot, AppointmentRes } from "@/zustand/types/appointmentT";
 import { TeamRes } from "@/zustand/types/teamT";
 import { AgendaSettingRes } from "@/zustand/types/agendaT";
 
@@ -27,8 +27,8 @@ interface AppointmentsTabsProps {
   handleTeamNameEdit: (team: TeamRes) => void;
   isMobile: boolean;
   dates: string[];
-  appointmentsParams: AppointmentParams;
   handleSearch: (value: string) => void;
+  searchTerm: string;
   onDateClick: (date: string) => void;
 }
 
@@ -46,8 +46,8 @@ export const AppointmentsTabs: React.FC<AppointmentsTabsProps> = ({
   handleTeamNameEdit,
   isMobile,
   dates,
-  appointmentsParams,
   handleSearch,
+  searchTerm,
   onDateClick
 }) => {
 
@@ -102,8 +102,8 @@ export const AppointmentsTabs: React.FC<AppointmentsTabsProps> = ({
         handleTeamNameEdit={handleTeamNameEdit}
         isMobile={isMobile}
         dates={dates}
-        appointmentsParams={appointmentsParams}
         handleSearch={handleSearch}
+        searchTerm={searchTerm}
         onDateClick={onDateClick}
       />
     </div>
