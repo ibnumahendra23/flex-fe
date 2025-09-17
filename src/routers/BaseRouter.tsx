@@ -66,6 +66,7 @@ import CustomerLayout from '@/layouts/CustomerLayout';
 import CustomerPortalQuoteDetail from '@/pages/CustomerPortalQuoteDetail';
 import InvoiceDetail from '@/pages/InvoiceDetail';
 import CustomerPortalWorkAgreementDetail from '@/pages/CustomerPortalWorkAgreementDetail';
+import CustomerPortalInvoiceDetail from '@/pages/CustomerPortalInvoiceDetail';
 
 const baseRouter = createBrowserRouter([
     {
@@ -241,13 +242,13 @@ const baseRouter = createBrowserRouter([
                     description: () => i18n.t("customerPortalInvoice.text.description"),
                 }
             },
-            // {
-            //     path: "invoices/:invoiceId", element: <CustomerPorCtalInvoiceDetail />,
-            //     handle: {
-            //         title: () => i18n.t("customerPortalInvoice.text.title"),
-            //         description: () => i18n.t("customerPortalInvoice.text.description"),
-            //     }
-            // },
+            {
+                path: "invoices/:invoiceId", element: <CustomerPortalInvoiceDetail />,
+                handle: {
+                    title: () => i18n.t("customerPortalInvoice.text.title"),
+                    description: () => i18n.t("customerPortalInvoice.text.description"),
+                }
+            },
             // {
             //     path: "work-orders/:id", element: <CustomerPortalWorkOrder />,
             //     handle: {

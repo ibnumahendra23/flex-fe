@@ -1,5 +1,5 @@
 import { AddressReq, AddressRes } from "./addressT";
-import { AttachmentType } from "./attachmentT";
+import { AttachmentRes, AttachmentType } from "./attachmentT";
 import { LeadRes } from "./leadT";
 import { QuotationItemReq, QuotationItemRes } from "./quotationT";
 
@@ -156,14 +156,4 @@ export type InvoiceSummaryRes = {
     total_open: 0;
 }
 
-export type InvoiceAttachmentsRes = {
-    id: string;
-    name: string;
-    size: number;
-    url: string;
-    company_id: string;
-    type: AttachmentType;
-    path: string;
-    created_at: string;
-    updated_at: string;
-};
+export type InvoiceAttachmentsRes = AttachmentRes;

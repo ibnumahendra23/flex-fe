@@ -5,10 +5,9 @@ import FileViewer from "@/components/ui/file-viewer/FileViewer";
 import { handlePreviewFile } from "@/components/ui/drop-zone-alpha/preview";
 import { AttachmentRes, PreviewFileType } from "@/zustand/types/attachmentT";
 import { ListUrlItem } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import { QuotationAttachmentsRes } from "@/zustand/types/quotationT";
 
 interface AttachmentsProps {
-  attachments?: QuotationAttachmentsRes[];
+  attachments?: AttachmentRes[];
   defaultAttachments?: { name: string; url: string }[];
 }
 

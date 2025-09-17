@@ -1,5 +1,5 @@
 import { AddressReq, AddressRes } from "./addressT";
-import { AttachmentType } from "./attachmentT";
+import { AttachmentRes, AttachmentType } from "./attachmentT";
 import { LeadRes } from "./leadT";
 import { QuotationItemReq, QuotationItemRes, QuotationRes } from "./quotationT";
 
@@ -98,17 +98,7 @@ export type WorkAgreementPaymentReq = {
 };
 
 
-export type WorkAgreementAttachmentsRes = {
-    id: string;
-    name: string;
-    agreement_id: string;
-    url: string;
-    path: string;
-    company_id: string;
-    type: AttachmentType;
-    created_at: string;
-    updated_at: string;
-};
+export type WorkAgreementAttachmentsRes = AttachmentRes;
 
 export type WorkAgreementPaymentRes = {
     payment_method: WorkAgreementPaymentMethod;
