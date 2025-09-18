@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { MoreVertical } from "lucide-react";
+import { MoreVertical, PencilIcon } from "lucide-react";
 
 interface PipelineStageProps {
   stage: PipelineStageType;
@@ -50,7 +50,7 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
 
   return (
     <div
-      className="bg-white/95 rounded-xl shadow-[0_2px_6px_rgba(50,50,94,0.06)] border border-gray-200 min-w-[280px] max-w-xs w-full flex-shrink-0 h-fit max-h-full transition-shadow hover:shadow-lg flex flex-col"
+      className="bg-white/95 rounded-xl shadow-[0_2px_6px_rgba(50,50,94,0.06)] border border-gray-200 min-w-[280px] w-[280px] flex-none h-fit max-h-full transition-shadow hover:shadow-lg flex flex-col"
       style={{ borderColor: color }}
     >
       <div className="px-4 pt-3 pb-2 border-b flex items-center justify-between rounded-t-xl bg-white/90">
@@ -61,14 +61,12 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
-              <MoreVertical className="h-4 w-4 text-muted-foreground" />
-            </Button>
+            <MoreVertical role="button" className="h-4 w-4 text-muted-foreground" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onStageEdit(stage)}>Bewerken</DropdownMenuItem>
-            <DropdownMenuItem className="text-destructive" onClick={() => onStageDelete(stage.id)}>
-              Verwijderen
+            <DropdownMenuItem onClick={() => onStageEdit(stage)}>
+              <PencilIcon className="mr-2 h-4 w-4" />
+              Bewerken
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -77,7 +75,7 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
       <Droppable droppableId={stage.id} type="pipelineItem">
         {(provided, snapshot) => (
           <div
-            className={`p-2 min-h-[150px] max-h-[60vh] overflow-y-auto space-y-2 transition-colors flex-1 ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}
+            className={`p-2 min-h-[150px] max-h-[calc(100vh-20rem)] overflow-y-auto space-y-2 transition-colors flex-1 ${snapshot.isDraggingOver ? 'bg-accent/30' : ''}`}
             ref={provided.innerRef}
             {...provided.droppableProps}
             style={{ background: snapshot.isDraggingOver ? "#f1f0fb" : "transparent" }}

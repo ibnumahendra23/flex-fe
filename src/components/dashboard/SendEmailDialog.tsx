@@ -142,9 +142,9 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:w-[600px]">
         <DialogHeader>
-          <DialogTitle>{titleByType[type] ?? "E-mail verzenden"}</DialogTitle>
+          <DialogTitle>{titleByType[type] || "E-mail verzenden"}</DialogTitle>
           <DialogDescription>
             Vul de e-mailgegevens in en druk op Verzenden
           </DialogDescription>

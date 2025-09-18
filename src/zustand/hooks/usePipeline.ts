@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
 import {
   createPipelineCardService,
   createPipelineNoteService,
@@ -60,10 +60,13 @@ export const useDeletePipelineCard = () => {
   });
 };
 
-export const useGetPipelines = (pipeline_card_id: string, params?: ParamGlobal) =>
-  useQuery({
-    queryKey: [PIPELINES_KEY, params],
-    queryFn: () => getPipelinesService(pipeline_card_id, params),
+export const useGetPipelines = (pipelineCardIds: string[], params?: ParamGlobal) =>
+  useQueries({
+    queries: pipelineCardIds.map((pipeline_card_id) => ({
+      queryKey: [...PIPELINES_KEY, pipeline_card_id, params],
+      queryFn: () => getPipelinesService(pipeline_card_id, params),
+      enabled: !!pipeline_card_id,
+    })),
   });
 
 export const useCreatePipeline = () => {
@@ -175,31 +178,29 @@ const mapPipelineItems = (items: PipelineRes[], pipelineId: string): PipelineIte
 export const usePipelineBoard = () => {
   const [selectedPipelineId, setSelectedPipelineId] = useState<string>("default-pipeline");
 
-  const [paramsCard, setParamsCard] = useState<ParamGlobal>({
-    page: 1,
-    per_page: 100,
-  });
+  const pipelineCardsQuery = useGetPipelineCards({ per_page: 100 });
 
-  const pipelineCardsQuery = useGetPipelineCards(paramsCard);
-  const pipelineItemsQuery = useGetPipelines(selectedPipelineId);
+  const pipelineCardIds = useMemo(
+    () => pipelineCardsQuery?.data?.result?.data?.map((card) => card.id) ?? [],
+    [pipelineCardsQuery.data?.result]
+  );
+
+  const pipelineItemsParams = useMemo<ParamGlobal>(() => ({ per_page: 500 }), []);
+  const pipelineItemsQueries = useGetPipelines(pipelineCardIds, pipelineItemsParams);
 
   const queryClient = useQueryClient();
   const updatePipelineMutation = useUpdatePipeline();
   const createPipelineMutation = useCreatePipeline();
 
   const pipelines = useMemo(() => {
-    const cards = pipelineCardsQuery.data?.result ?? [];
-    // const stages = buildPipelineStages(cards);
+    const cards = pipelineCardsQuery.data?.result?.data ?? [];
+    const stages = buildPipelineStages(cards);
+
     const pipeline: Pipeline = {
       id: "default-pipeline",
       name: "Pipeline",
-      description: "",
-      stages: [{
-        id: "default-stage",
-        name: "Standaard",
-        color: "blue",
-        order: 0,
-      }],
+      description: "This is the default pipeline",
+      stages: stages,
       isDefault: true,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -211,14 +212,18 @@ export const usePipelineBoard = () => {
     return pipelines.find((p) => p.id === selectedPipelineId) ?? pipelines[0];
   }, [pipelines, selectedPipelineId]);
 
+  const aggregatedRawItems = useMemo(
+    () => pipelineItemsQueries.flatMap((query) => query.data?.result?.data ?? []),
+    [pipelineItemsQueries]
+  );
+
   const items = useMemo(() => {
     const pipelineId = selectedPipeline?.id ?? "default-pipeline";
-    const result = pipelineItemsQuery.data?.result?.data ?? [];
-    return mapPipelineItems(result, pipelineId);
-  }, [pipelineItemsQuery.data?.result?.data, selectedPipeline?.id]);
+    return mapPipelineItems(aggregatedRawItems, pipelineId);
+  }, [aggregatedRawItems, selectedPipeline?.id]);
 
   const handleItemMove = async (itemId: string, newStageId: string) => {
-    const item = pipelineItemsQuery.data?.result?.data.find((p) => p.id === itemId);
+    const item = aggregatedRawItems.find((p) => p.id === itemId);
     if (!item) return;
     await updatePipelineMutation.mutateAsync({
       id: itemId,
@@ -228,16 +233,16 @@ export const usePipelineBoard = () => {
         warranty: item.warranty ?? "",
       },
     });
-    queryClient.invalidateQueries({ queryKey: PIPELINES_KEY });
+    queryClient.invalidateQueries({ queryKey: PIPELINES_KEY, exact: false });
   };
 
   const handleItemReorder = async (stageId: string, fromIndex: number, toIndex: number) => {
-    const currentItems = pipelineItemsQuery.data?.result?.data ?? [];
-    const stageItems = currentItems
+    const stageItems = aggregatedRawItems
       .filter((i) => i.pipeline_card_id === stageId)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const movedItem = stageItems[fromIndex];
     if (!movedItem) return;
+
     const ordered = [...stageItems];
     ordered.splice(fromIndex, 1);
     ordered.splice(toIndex, 0, movedItem);
@@ -255,13 +260,17 @@ export const usePipelineBoard = () => {
         })
       )
     );
-    queryClient.invalidateQueries({ queryKey: PIPELINES_KEY });
+    queryClient.invalidateQueries({ queryKey: PIPELINES_KEY, exact: false });
   };
+
+  const pipelinesLoading = pipelineItemsQueries.length > 0
+    ? pipelineItemsQueries.some((query) => query.isLoading)
+    : pipelineCardIds.length > 0;
+  const pipelinesError = pipelineItemsQueries.some((query) => query.isError);
 
   return {
     pipelines,
-    cards: pipelineCardsQuery.data?.result ?? [],
-    pipelinesQuery: pipelineItemsQuery,
+    cards: pipelineCardsQuery.data?.result?.data ?? [],
     selectedPipeline,
     selectedPipelineId,
     setSelectedPipelineId,
@@ -276,7 +285,7 @@ export const usePipelineBoard = () => {
       });
       queryClient.invalidateQueries({ queryKey: PIPELINES_KEY, exact: false });
     },
-    isLoading: pipelineCardsQuery.isLoading || pipelineItemsQuery.isLoading,
-    isError: pipelineCardsQuery.isError || pipelineItemsQuery.isError,
+    isLoading: pipelineCardsQuery.isLoading || pipelinesLoading,
+    isError: pipelineCardsQuery.isError || pipelinesError,
   };
 };

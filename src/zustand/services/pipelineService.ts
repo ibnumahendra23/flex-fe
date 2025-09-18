@@ -2,7 +2,7 @@ import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
 import { PipelineCardReq, PipelineCardRes, PipelineNoteReq, PipelineNoteRes, PipelineReq, PipelineRes } from "../types/pipelineT";
 
-export const getPipelineCardsService = async (params?: ParamGlobal): Promise<ApiSuccess<PipelineCardRes[]>> => {
+export const getPipelineCardsService = async (params?: ParamGlobal): Promise<ApiSuccessPaginated<PipelineCardRes>> => {
   const { data } = await mainApi.get("/pipeline-cards", { params });
   if (!data.success) throw data;
   return data;

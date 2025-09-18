@@ -127,13 +127,13 @@ const Pipeline = () => {
         }}
         onDelete={activeCard
           ? async () => {
-              try {
-                await deletePipelineCard.mutateAsync([activeCard.id]);
-                setCardDialogState({ open: false, card: null });
-              } catch (error) {
-                console.error("Pipeline card verwijderen mislukt", error);
-              }
+            try {
+              await deletePipelineCard.mutateAsync([activeCard.id]);
+              setCardDialogState({ open: false, card: null });
+            } catch (error) {
+              console.error("Pipeline card verwijderen mislukt", error);
             }
+          }
           : undefined}
         isSubmitting={createPipelineCard.isPending || updatePipelineCard.isPending}
         isDeleting={deletePipelineCard.isPending}
