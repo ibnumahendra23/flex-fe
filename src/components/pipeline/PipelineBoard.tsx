@@ -8,19 +8,23 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface PipelineBoardProps {
-  pipeline: Pipeline;
+  pipeline?: Pipeline;
   items: PipelineItem[];
   onItemMove: (itemId: string, newStageId: string) => void;
-  onAddItem: (stageId: string) => void;
   onItemReorder: (stageId: string, fromIndex: number, toIndex: number) => void;
+  onStageUpdate: (stageId: string, updates: Partial<PipelineStage>) => void;
+  onStageEdit: (stage: PipelineStage) => void;
+  onStageDelete: (stageId: string) => void;
 }
 
 export const PipelineBoard: React.FC<PipelineBoardProps> = ({
   pipeline,
   items,
   onItemMove,
-  onAddItem,
   onItemReorder,
+  onStageUpdate,
+  onStageEdit,
+  onStageDelete,
 }) => {
   const isMobile = useIsMobile();
 
@@ -41,7 +45,15 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
     }
   };
 
-  const sortedStages = pipeline.stages.sort((a, b) => a.order - b.order);
+  if (!pipeline) {
+    return (
+      <div className="h-[calc(100vh-12rem)] w-full bg-card rounded-lg border shadow-sm flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">Geen pijplijngegevens beschikbaar.</p>
+      </div>
+    );
+  }
+
+  const sortedStages = [...pipeline.stages].sort((a, b) => a.order - b.order);
 
   return (
     <div className="h-[calc(100vh-12rem)] w-full bg-card rounded-lg border shadow-sm overflow-hidden">
@@ -53,9 +65,12 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
                 <PipelineStageComponent
                   key={stage.id}
                   stage={stage}
+                  stages={sortedStages}
                   items={items}
-                  onAddItem={onAddItem}
-                  isFirstStage={idx === 0}
+                  onStageUpdate={onStageUpdate}
+                  onItemStageChange={onItemMove}
+                  onStageEdit={onStageEdit}
+                  onStageDelete={onStageDelete}
                 />
               ))}
             </div>

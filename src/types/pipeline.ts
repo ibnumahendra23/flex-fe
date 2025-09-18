@@ -1,4 +1,6 @@
 
+import { LeadRes } from "@/zustand/types/leadT";
+
 /**
  * Types for the customizable pipeline module
  */
@@ -33,4 +35,6 @@ export type PipelineItem = {
   createdAt: string;
   updatedAt: string;
   order?: number; // NIEUW: bepaalt de volgorde binnen de fase
+  warranty?: string;
+  lead?: LeadRes;
 };

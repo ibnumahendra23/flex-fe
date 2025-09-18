@@ -1,44 +1,52 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { PipelineStage as PipelineStageType, PipelineItem } from "@/types/pipeline";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { PipelineItemCard } from "./PipelineItemCard";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { ColorPopover } from "./ColorPopover";
-import { StageMailSettingsModal } from "./StageMailSettingsModal";
-import { Settings } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { MoreVertical } from "lucide-react";
 
 interface PipelineStageProps {
   stage: PipelineStageType;
   items: PipelineItem[];
-  onAddItem: (stageId: string) => void;
-  isFirstStage?: boolean;
+  stages: PipelineStageType[];
+  onStageUpdate: (stageId: string, updates: Partial<PipelineStageType>) => void;
+  onItemStageChange: (itemId: string, newStageId: string) => void;
+  onStageEdit: (stage: PipelineStageType) => void;
+  onStageDelete: (stageId: string) => void;
 }
 
 export const PipelineStage: React.FC<PipelineStageProps> = ({
   stage,
   items,
-  onAddItem,
-  isFirstStage,
+  stages,
+  onStageUpdate,
+  onItemStageChange,
+  onStageEdit,
+  onStageDelete,
 }) => {
-  const isMobile = useIsMobile();
   const stageItems = items
     .filter((item) => item.stageId === stage.id)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   const [color, setColor] = useState(stage.color);
-  const [mailSettingsOpen, setMailSettingsOpen] = useState(false);
-  const [mailEnabled, setMailEnabled] = useState(true);
-  const [mailTemplate, setMailTemplate] = useState(
-    `Beste [Naam],
+  const sortedStages = useMemo(() => [...stages].sort((a, b) => a.order - b.order), [stages]);
 
-Het item is verplaatst naar de fase: [Fase] op [Datum].
+  const handleColorChange = (value: string) => {
+    setColor(value);
+    onStageUpdate(stage.id, { ...stage, color: value });
+  };
 
-Met vriendelijke groet,
-Jouw team`
-  );
-
-  const currentPipelineId = stageItems[0]?.pipelineId;
+  useEffect(() => {
+    setColor(stage.color);
+  }, [stage.color]);
 
   return (
     <div
@@ -47,30 +55,24 @@ Jouw team`
     >
       <div className="px-4 pt-3 pb-2 border-b flex items-center justify-between rounded-t-xl bg-white/90">
         <div className="flex items-center gap-2">
-          <ColorPopover value={color} onChange={setColor} />
+          <ColorPopover value={color} onChange={handleColorChange} />
           <span className="text-base font-medium">{stage.name}</span>
           <span className="text-xs text-muted-foreground">({stageItems.length})</span>
         </div>
-        <button
-          type="button"
-          className="rounded-full hover:bg-accent/30 p-1 transition border border-transparent hover:border-accent"
-          title="Instellingen e-mail na slepen"
-          onClick={() => setMailSettingsOpen(true)}
-        >
-          <Settings size={20} className="text-muted-foreground" />
-          <span className="sr-only">Instellingen e-mail</span>
-        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <MoreVertical className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => onStageEdit(stage)}>Bewerken</DropdownMenuItem>
+            <DropdownMenuItem className="text-destructive" onClick={() => onStageDelete(stage.id)}>
+              Verwijderen
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-
-      <StageMailSettingsModal
-        open={mailSettingsOpen}
-        onOpenChange={setMailSettingsOpen}
-        enabled={mailEnabled}
-        onEnabledChange={setMailEnabled}
-        template={mailTemplate}
-        onTemplateChange={setMailTemplate}
-        stageName={stage.name}
-      />
 
       <Droppable droppableId={stage.id} type="pipelineItem">
         {(provided, snapshot) => (
@@ -89,7 +91,12 @@ Jouw team`
                     {...provided.dragHandleProps}
                     className="draggable-item"
                   >
-                    <PipelineItemCard item={item} isDragging={snapshot.isDragging} />
+                    <PipelineItemCard
+                      item={item}
+                      isDragging={snapshot.isDragging}
+                      stages={sortedStages}
+                      onStageChange={(itemId, newStageId) => onItemStageChange(itemId, newStageId)}
+                    />
                   </div>
                 )}
               </Draggable>

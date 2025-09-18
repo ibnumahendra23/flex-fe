@@ -1,193 +1,207 @@
-import React, { useState } from "react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { PipelineItem, PipelineStage } from "@/types/pipeline";
+import { formatIsoToDate } from "@/utils/format";
+import { useCreatePipelineNote, useDeletePipelineNote, useGetPipelineNotes } from "@/zustand/hooks/usePipeline";
+import { Loader2, MapPin, Phone, Mail, Clock, Trash, NotebookPen } from "lucide-react";
 
-import { PipelineItemMainDialog } from "./item-modal/PipelineItemMainDialog";
-import { PipelineItemNoteDialog } from "./item-modal/PipelineItemNoteDialog";
-import { PipelineItemAppointmentDialog } from "./item-modal/PipelineItemAppointmentDialog";
-import { usePipeline } from "@/hooks/usePipeline";
-import { mockAppointments } from "@/data/mockAppointments";
-import { mockQuotes } from "@/data/mockQuotes";
-import { mockInvoices } from "@/data/mockInvoices";
-import { mockWorkAgreements } from "@/data/mockWorkAgreements";
-
-const demoLeads = [
-  {
-    objectId: "lead-1",
-    name: "Niels de Vries",
-    address: "Vijzelstraat 12, 1017 HK Amsterdam",
-    phone: "06-12345678",
-    email: "niels@voorbeeldbedrijf.nl",
-    requestReason: "Dakgoot vervanging en lekkage reparatie",
-    wozValue: 780000,
-    estimatedProjectValue: 7800
-  },
-  {
-    objectId: "lead-2",
-    name: "Marco Jansen",
-    address: "Bloemgracht 55, 1016 KE Amsterdam",
-    phone: "06-87654321",
-    email: "marco@voorbeeld.nl",
-    requestReason: "Zonnepanelen installatie en dakisolatie",
-    wozValue: 650000,
-    estimatedProjectValue: 16500
-  }
-];
-
-const demoGuarantees = [
-  {
-    id: "guarantee-1",
-    objectId: "lead-1",
-    title: "Dakgoot Installatie",
-    description: "10 jaar fabrieksgarantie op materialen, 5 jaar op arbeid",
-    startDate: "2024-01-15",
-    endDate: "2034-01-15",
-    status: "active"
-  },
-  {
-    id: "guarantee-2",
-    objectId: "lead-1",
-    title: "Lekkage Reparatie",
-    description: "2 jaar garantie op waterdichtheid",
-    startDate: "2024-02-10",
-    endDate: "2026-02-10",
-    status: "active"
-  }
-];
-
-interface Props {
+interface PipelineItemModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  item?: any;
-  onGoToDetail: () => void;
-  onAddNote: () => void;
-  onSchedule: () => void;
+  item: PipelineItem | null;
+  stages: PipelineStage[];
+  onStageChange: (stageId: string) => void;
 }
 
-export const PipelineItemModal: React.FC<Props> = ({
-  open,
-  onOpenChange,
-  item,
-  onGoToDetail,
-  onAddNote,
-  onSchedule,
-}) => {
-  const [activeDocTab, setActiveDocTab] = useState("quotes");
-  const [showNoteDialog, setShowNoteDialog] = useState(false);
-  const [showAppointmentDialog, setShowAppointmentDialog] = useState(false);
+export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageChange }: PipelineItemModalProps) => {
+  const navigate = useNavigate();
   const [noteValue, setNoteValue] = useState("");
 
-  if (!item) return null;
+  const createNoteMutation = useCreatePipelineNote();
+  const deleteNoteMutation = useDeletePipelineNote();
 
-  // Responsive modal size control
-  const modalClass =
-    "w-full max-w-[98vw] md:max-w-[1200px] sm:max-w-full max-h-[98vh] flex flex-col rounded-lg p-0 overflow-hidden";
+  const notesQuery = useGetPipelineNotes(item?.id, { per_page: 20 });
 
-  const leadNAW = demoLeads.find((l) => l.objectId === item.objectId) || demoLeads[0];
+  const currentStage = useMemo(
+    () => stages.find((stage) => stage.id === item?.stageId),
+    [stages, item?.stageId]
+  );
 
-  // We keep filtering logic local, could be optimized by moving or memoizing outside
-  const appointments = mockAppointments
-    .filter((a: any) => a.leadId === item.objectId)
-    .sort((a: any, b: any) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 3);
+  if (!item) {
+    return null;
+  }
 
-  const quotes = mockQuotes.filter((q: any) => q.leadId === item.objectId);
-  const invoices = mockInvoices.filter((i: any) => i.leadId === item.objectId);
-  const workAgreements = mockWorkAgreements.filter((w: any) => w.leadId === item.objectId);
-  const guarantees = demoGuarantees.filter((g) => g.objectId === item.objectId);
+  const lead = item.lead;
 
-  const getStatusColor = (status: string) => {
-    const colorMap: Record<string, string> = {
-      draft: "bg-gray-100 text-gray-800",
-      sent: "bg-blue-100 text-blue-800",
-      accepted: "bg-green-100 text-green-800",
-      rejected: "bg-red-100 text-red-800",
-      paid: "bg-green-100 text-green-800",
-      overdue: "bg-orange-100 text-orange-800",
-      completed: "bg-green-100 text-green-800",
-      active: "bg-green-100 text-green-800",
-      expired: "bg-gray-100 text-gray-800",
-    };
-    return colorMap[status.toLowerCase()] || "bg-gray-100 text-gray-800";
-  };
-
-  // Footer menu handlers (could be made into a single grouped object)
-  const handleCreateQuote = () => {
-    
-  };
-  const handleCreateInvoice = () => {
-    
-  };
-  const handleCreateWorkOrder = () => {
-    
-  };
-  const handleUploadPhotos = () => {
-    
-  };
-
-  // Notitie toevoegen modal
-  const handleSaveNote = () => {
-    if (!noteValue.trim()) {
-      
-      return;
+  const handleNavigateToLead = () => {
+    if (lead?.id) {
+      navigate(`/lead/${lead.id}`);
     }
-    
+  };
+
+  const handleStageChange = (stageId: string) => {
+    onStageChange(stageId);
+  };
+
+  const handleAddNote = async () => {
+    if (!noteValue.trim() || !item?.id) return;
+    await createNoteMutation.mutateAsync({
+      pipelineId: item.id,
+      payload: {
+        notes: noteValue.trim(),
+      },
+    });
     setNoteValue("");
-    setShowNoteDialog(false);
   };
 
-  // Afspraak toevoegen modal submit
-  const handleNewAppointmentSubmit = (data: any) => {
-    
-    setShowAppointmentDialog(false);
-  };
-
-  const { selectedPipeline, handleItemMove } = usePipeline();
-
-  const handleStageChange = (newStageId: string) => {
-    handleItemMove(item.id, newStageId);
-    
+  const handleDeleteNote = async (noteId: string) => {
+    if (!item?.id) return;
+    await deleteNoteMutation.mutateAsync({ pipelineId: item.id, ids: [noteId] });
   };
 
   return (
-    <>
-      <PipelineItemMainDialog
-        open={open}
-        onOpenChange={onOpenChange}
-        modalClass={modalClass}
-        item={item}
-        leadNAW={leadNAW}
-        guarantees={guarantees}
-        appointments={appointments}
-        quotes={quotes}
-        invoices={invoices}
-        workAgreements={workAgreements}
-        activeDocTab={activeDocTab}
-        setActiveDocTab={setActiveDocTab}
-        getStatusColor={getStatusColor}
-        pipeline={selectedPipeline}
-        currentStageId={item.stageId}
-        onStageChange={handleStageChange}
-        onGoToDetail={onGoToDetail}
-        onAddNote={() => setShowNoteDialog(true)}
-        onSchedule={() => setShowAppointmentDialog(true)}
-        onCreateQuote={handleCreateQuote}
-        onCreateInvoice={handleCreateInvoice}
-        onCreateWorkOrder={handleCreateWorkOrder}
-        onUploadPhotos={handleUploadPhotos}
-      />
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle className="flex flex-col gap-1">
+            <span className="text-lg font-semibold">{lead?.name ?? item.name}</span>
+            <span className="text-sm text-muted-foreground">
+              Laatst bijgewerkt op {formatIsoToDate(item.updatedAt)}
+            </span>
+          </DialogTitle>
+        </DialogHeader>
 
-      <PipelineItemNoteDialog
-        open={showNoteDialog}
-        onOpenChange={setShowNoteDialog}
-        noteValue={noteValue}
-        setNoteValue={setNoteValue}
-        onSave={handleSaveNote}
-      />
+        <div className="space-y-6">
+          <section className="rounded-lg border bg-muted/30 p-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Badge variant="secondary" className="flex items-center gap-1">
+                <NotebookPen className="h-3.5 w-3.5" />
+                {currentStage?.name ?? "Onbekende fase"}
+              </Badge>
+              <Select value={item.stageId} onValueChange={handleStageChange}>
+                <SelectTrigger className="w-56">
+                  <SelectValue placeholder="Selecteer fase" />
+                </SelectTrigger>
+                <SelectContent>
+                  {stages.map((stage) => (
+                    <SelectItem key={stage.id} value={stage.id}>
+                      {stage.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm" onClick={handleNavigateToLead}>
+                Bekijk lead
+              </Button>
+            </div>
+          </section>
 
-      <PipelineItemAppointmentDialog
-        open={showAppointmentDialog}
-        onOpenChange={setShowAppointmentDialog}
-        onSubmit={handleNewAppointmentSubmit}
-      />
-    </>
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-muted-foreground">Contactgegevens</h3>
+              <div className="space-y-2 text-sm">
+                {lead?.email && (
+                  <div className="flex items-center gap-2">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    <span>{lead.email}</span>
+                  </div>
+                )}
+                {lead?.phone && (
+                  <div className="flex items-center gap-2">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    <span>{lead.phone}</span>
+                  </div>
+                )}
+              {lead?.address && (
+                <div className="flex items-start gap-2">
+                  <MapPin className="h-4 w-4 text-muted-foreground mt-0.5" />
+                  <span>
+                    {[lead.address.street, lead.address.house_number, lead.address.house_number_addition]
+                      .filter(Boolean)
+                      .join(" ")}
+                    {", "}
+                    {[lead.address.postal_code, lead.address.city]
+                      .filter(Boolean)
+                      .join(" ")}
+                  </span>
+                </div>
+              )}
+              </div>
+            </div>
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-muted-foreground">Meta</h3>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <Clock className="h-4 w-4" />
+                  <span>Aangemaakt op {formatIsoToDate(item.createdAt)}</span>
+                </div>
+                {item.warranty && (
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">Garantie</Badge>
+                    <span>{item.warranty}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-muted-foreground">Notities</h3>
+              {(notesQuery.isFetching || createNoteMutation.isPending || deleteNoteMutation.isPending) && (
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              )}
+            </div>
+            <div className="rounded-lg border bg-muted/20">
+              <ScrollArea className="h-40">
+                <div className="p-3 space-y-2">
+                  {notesQuery.data?.result?.data?.length ? (
+                    notesQuery.data.result.data.map((note) => (
+                      <div key={note.id} className="rounded-md border bg-white p-3 text-sm space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-muted-foreground">
+                            {formatIsoToDate(note.created_at)}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6"
+                            onClick={() => handleDeleteNote(note.id)}
+                          >
+                            <Trash className="h-3.5 w-3.5 text-muted-foreground" />
+                          </Button>
+                        </div>
+                        <p>{note.notes}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Nog geen notities beschikbaar.</p>
+                  )}
+                </div>
+              </ScrollArea>
+              <div className="border-t p-3 space-y-2">
+                <Textarea
+                  value={noteValue}
+                  onChange={(event) => setNoteValue(event.target.value)}
+                  placeholder="Plaats een nieuwe notitie..."
+                  rows={3}
+                />
+                <div className="flex justify-end">
+                  <Button size="sm" onClick={handleAddNote} disabled={!noteValue.trim()}>
+                    Notitie opslaan
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
