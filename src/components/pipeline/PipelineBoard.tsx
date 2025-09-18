@@ -1,24 +1,23 @@
 
 import React from "react";
-import type { Pipeline, PipelineItem, PipelineStage } from "@/types/pipeline";
 import { PipelineStage as PipelineStageComponent } from "./PipelineStage";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-import { useIsMobile } from "@/hooks/use-mobile";
+import { PipelineCardRes, PipelineRes } from "@/zustand/types/pipelineT";
 
 interface PipelineBoardProps {
-  pipeline?: Pipeline;
-  items: PipelineItem[];
+  stages: PipelineCardRes[];
+  items: PipelineRes[];
   onItemMove: (itemId: string, newStageId: string) => void;
   onItemReorder: (stageId: string, fromIndex: number, toIndex: number) => void;
-  onStageUpdate: (stageId: string, updates: Partial<PipelineStage>) => void;
-  onStageEdit: (stage: PipelineStage) => void;
-  onStageDelete: (stageId: string) => void;
+  onStageUpdate: (stage: PipelineCardRes, updates: Partial<PipelineCardRes>) => void;
+  onStageEdit: (stage: PipelineCardRes) => void;
+  onStageDelete: (card: PipelineCardRes) => void;
 }
 
 export const PipelineBoard: React.FC<PipelineBoardProps> = ({
-  pipeline,
+  stages,
   items,
   onItemMove,
   onItemReorder,
@@ -26,8 +25,6 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
   onStageEdit,
   onStageDelete,
 }) => {
-  const isMobile = useIsMobile();
-
   const handleDragEnd = (result: DropResult) => {
     const { destination, source, draggableId } = result;
     if (!destination) return;
@@ -45,15 +42,14 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
     }
   };
 
-  if (!pipeline) {
+  if (!stages.length) {
     return (
       <div className="h-[calc(100vh-12rem)] w-full bg-card rounded-lg border shadow-sm flex items-center justify-center">
         <p className="text-sm text-muted-foreground">Geen pijplijngegevens beschikbaar.</p>
       </div>
     );
   }
-
-  const sortedStages = [...pipeline.stages].sort((a, b) => a.order - b.order);
+  const sortedStages = [...stages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   return (
     <div className="h-full w-full p-4 bg-card rounded-lg border shadow-sm overflow-hidden">

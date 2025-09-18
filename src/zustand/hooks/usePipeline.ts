@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createPipelineCardService,
   createPipelineNoteService,
@@ -14,19 +14,25 @@ import {
   updatePipelineNoteService,
   updatePipelineService,
 } from "@/zustand/services/pipelineService";
-import { PipelineCardReq, PipelineCardRes, PipelineNoteReq, PipelineNoteRes, PipelineReq, PipelineRes } from "@/zustand/types/pipelineT";
-import { Pipeline, PipelineItem, PipelineStage } from "@/types/pipeline";
-import { LeadRes } from "@/zustand/types/leadT";
-import { ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
+import {
+  PipelineCardReq,
+  PipelineCardRes,
+  PipelineNoteReq,
+  PipelineNoteRes,
+  PipelineReq,
+  PipelineRes,
+} from "@/zustand/types/pipelineT";
+import { ParamGlobal } from "@/zustand/types/apiT";
 
 const PIPELINE_CARDS_KEY = ["pipeline", "cards"] as const;
 const PIPELINES_KEY = ["pipeline", "items"] as const;
 
-export const useGetPipelineCards = (params?: ParamGlobal) =>
-  useQuery({
+export const useGetPipelineCards = (params?: ParamGlobal) => {
+  return useQuery({
     queryKey: PIPELINE_CARDS_KEY,
     queryFn: () => getPipelineCardsService(params),
   });
+}
 
 export const useCreatePipelineCard = () => {
   const queryClient = useQueryClient();
@@ -53,9 +59,11 @@ export const useDeletePipelineCard = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (ids: string[]) => deletePipelineCardService(ids),
-    onSuccess: () => {
+    onSuccess: (_res, ids) => {
       queryClient.invalidateQueries({ queryKey: PIPELINE_CARDS_KEY, exact: false });
-      queryClient.invalidateQueries({ queryKey: PIPELINES_KEY, exact: false });
+      ids.forEach((id) => {
+        queryClient.removeQueries({ queryKey: [...PIPELINES_KEY, id], exact: false });
+      });
     },
   });
 };
@@ -150,41 +158,14 @@ export const useDeletePipelineNote = () => {
   });
 };
 
-const buildPipelineStages = (cards: PipelineCardRes[]): PipelineStage[] =>
-  cards
-    .map<PipelineStage>((card, index) => ({
-      id: card.id,
-      name: card.title,
-      color: card.color,
-      order: card.order ?? index,
-    }))
-    .sort((a, b) => a.order - b.order);
-
-const mapPipelineItems = (items: PipelineRes[], pipelineId: string): PipelineItem[] =>
-  items.map((item, index) => ({
-    id: item.id,
-    name: item.lead?.name ?? "Onbekende lead",
-    stageId: item.pipeline_card_id,
-    pipelineId,
-    objectId: item.lead?.id ?? item.id,
-    objectType: "lead",
-    createdAt: item.created_at,
-    updatedAt: item.updated_at,
-    order: item.order ?? index,
-    warranty: item.warranty ?? undefined,
-    lead: item.lead as LeadRes,
-  }));
-
 export const usePipelineBoard = () => {
-  const [selectedPipelineId, setSelectedPipelineId] = useState<string>("default-pipeline");
-
   const pipelineCardsQuery = useGetPipelineCards({ per_page: 100 });
-
-  const pipelineCardIds = useMemo(
-    () => pipelineCardsQuery?.data?.result?.data?.map((card) => card.id) ?? [],
-    [pipelineCardsQuery.data?.result]
+  const cards = useMemo(
+    () => pipelineCardsQuery.data?.result?.data ?? [],
+    [pipelineCardsQuery.data?.result?.data]
   );
 
+  const pipelineCardIds = useMemo(() => cards.map((card) => card.id), [cards]);
   const pipelineItemsParams = useMemo<ParamGlobal>(() => ({ per_page: 500 }), []);
   const pipelineItemsQueries = useGetPipelines(pipelineCardIds, pipelineItemsParams);
 
@@ -192,39 +173,18 @@ export const usePipelineBoard = () => {
   const updatePipelineMutation = useUpdatePipeline();
   const createPipelineMutation = useCreatePipeline();
 
-  const pipelines = useMemo(() => {
-    const cards = pipelineCardsQuery.data?.result?.data ?? [];
-    const stages = buildPipelineStages(cards);
-
-    const pipeline: Pipeline = {
-      id: "default-pipeline",
-      name: "Pipeline",
-      description: "This is the default pipeline",
-      stages: stages,
-      isDefault: true,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    return [pipeline];
-  }, [pipelineCardsQuery.data?.result]);
-
-  const selectedPipeline = useMemo(() => {
-    return pipelines.find((p) => p.id === selectedPipelineId) ?? pipelines[0];
-  }, [pipelines, selectedPipelineId]);
-
-  const aggregatedRawItems = useMemo(
-    () => pipelineItemsQueries.flatMap((query) => query.data?.result?.data ?? []),
-    [pipelineItemsQueries]
+  const aggregatedItems = useMemo(
+    () =>
+      pipelineItemsQueries
+        .flatMap((query) => query.data?.result?.data ?? [])
+        .filter((item) => pipelineCardIds.includes(item.pipeline_card_id)),
+    [pipelineItemsQueries, pipelineCardIds]
   );
 
-  const items = useMemo(() => {
-    const pipelineId = selectedPipeline?.id ?? "default-pipeline";
-    return mapPipelineItems(aggregatedRawItems, pipelineId);
-  }, [aggregatedRawItems, selectedPipeline?.id]);
-
   const handleItemMove = async (itemId: string, newStageId: string) => {
-    const item = aggregatedRawItems.find((p) => p.id === itemId);
+    const item = aggregatedItems.find((entry) => entry.id === itemId);
     if (!item) return;
+
     await updatePipelineMutation.mutateAsync({
       id: itemId,
       payload: {
@@ -237,9 +197,10 @@ export const usePipelineBoard = () => {
   };
 
   const handleItemReorder = async (stageId: string, fromIndex: number, toIndex: number) => {
-    const stageItems = aggregatedRawItems
-      .filter((i) => i.pipeline_card_id === stageId)
+    const stageItems = aggregatedItems
+      .filter((entry) => entry.pipeline_card_id === stageId)
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
     const movedItem = stageItems[fromIndex];
     if (!movedItem) return;
 
@@ -248,13 +209,13 @@ export const usePipelineBoard = () => {
     ordered.splice(toIndex, 0, movedItem);
 
     await Promise.all(
-      ordered.map((item, order) =>
+      ordered.map((entry, order) =>
         updatePipelineMutation.mutateAsync({
-          id: item.id,
+          id: entry.id,
           payload: {
-            lead_id: item.lead?.id ?? "",
+            lead_id: entry.lead?.id ?? "",
             pipeline_card_id: stageId,
-            warranty: item.warranty ?? "",
+            warranty: entry.warranty ?? "",
             order,
           } as PipelineReq,
         })
@@ -269,12 +230,8 @@ export const usePipelineBoard = () => {
   const pipelinesError = pipelineItemsQueries.some((query) => query.isError);
 
   return {
-    pipelines,
-    cards: pipelineCardsQuery.data?.result?.data ?? [],
-    selectedPipeline,
-    selectedPipelineId,
-    setSelectedPipelineId,
-    items,
+    cards,
+    items: aggregatedItems,
     handleItemMove,
     handleItemReorder,
     async handleAddItem(stageId: string, leadId: string, warranty = "") {

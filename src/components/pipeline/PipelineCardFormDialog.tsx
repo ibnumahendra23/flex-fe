@@ -23,9 +23,7 @@ export interface PipelineCardFormDialogProps {
   onOpenChange: (open: boolean) => void;
   initial?: PipelineCardRes | null;
   onSubmit: (values: PipelineCardReq) => Promise<void> | void;
-  onDelete?: () => Promise<void> | void;
   isSubmitting?: boolean;
-  isDeleting?: boolean;
 }
 
 const defaultTemplate = `Beste [Naam],
@@ -40,9 +38,7 @@ export const PipelineCardFormDialog = ({
   onOpenChange,
   initial,
   onSubmit,
-  onDelete,
   isSubmitting,
-  isDeleting,
 }: PipelineCardFormDialogProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -160,13 +156,6 @@ export const PipelineCardFormDialog = ({
             )}
 
             <div className="flex justify-between">
-              {initial && onDelete ? (
-                <Button type="button" variant="destructive" onClick={() => onDelete()} disabled={isDeleting}>
-                  {isDeleting ? "Verwijderen..." : "Verwijderen"}
-                </Button>
-              ) : (
-                <span />
-              )}
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Opslaan..." : "Opslaan"}
               </Button>

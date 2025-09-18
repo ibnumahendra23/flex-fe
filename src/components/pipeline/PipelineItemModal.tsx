@@ -6,16 +6,16 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PipelineItem, PipelineStage } from "@/types/pipeline";
 import { formatIsoToDate } from "@/utils/format";
 import { useCreatePipelineNote, useDeletePipelineNote, useGetPipelineNotes } from "@/zustand/hooks/usePipeline";
 import { Loader2, MapPin, Phone, Mail, Clock, Trash, NotebookPen } from "lucide-react";
+import { PipelineCardRes, PipelineRes } from "@/zustand/types/pipelineT";
 
 interface PipelineItemModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  item: PipelineItem | null;
-  stages: PipelineStage[];
+  item: PipelineRes | null;
+  stages: PipelineCardRes[];
   onStageChange: (stageId: string) => void;
 }
 
@@ -29,8 +29,8 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
   const notesQuery = useGetPipelineNotes(item?.id, { per_page: 20 });
 
   const currentStage = useMemo(
-    () => stages.find((stage) => stage.id === item?.stageId),
-    [stages, item?.stageId]
+    () => stages.find((stage) => stage.id === item?.pipeline_card_id),
+    [stages, item?.pipeline_card_id]
   );
 
   if (!item) {
@@ -70,9 +70,9 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
       <DialogContent className="max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex flex-col gap-1">
-            <span className="text-lg font-semibold">{lead?.name ?? item.name}</span>
+            <span className="text-lg font-semibold">{lead?.name ?? "Onbekende lead"}</span>
             <span className="text-sm text-muted-foreground">
-              Laatst bijgewerkt op {formatIsoToDate(item.updatedAt)}
+              Laatst bijgewerkt op {formatIsoToDate(item.updated_at)}
             </span>
           </DialogTitle>
         </DialogHeader>
@@ -82,16 +82,16 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
             <div className="flex flex-wrap items-center gap-3">
               <Badge variant="secondary" className="flex items-center gap-1">
                 <NotebookPen className="h-3.5 w-3.5" />
-                {currentStage?.name ?? "Onbekende fase"}
+                {currentStage?.title ?? "Onbekende fase"}
               </Badge>
-              <Select value={item.stageId} onValueChange={handleStageChange}>
+              <Select value={item.pipeline_card_id} onValueChange={handleStageChange}>
                 <SelectTrigger className="w-56">
                   <SelectValue placeholder="Selecteer fase" />
                 </SelectTrigger>
                 <SelectContent>
                   {stages.map((stage) => (
                     <SelectItem key={stage.id} value={stage.id}>
-                      {stage.name}
+                      {stage.title}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -139,7 +139,7 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
               <div className="space-y-2 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4" />
-                  <span>Aangemaakt op {formatIsoToDate(item.createdAt)}</span>
+                  <span>Aangemaakt op {formatIsoToDate(item.created_at)}</span>
                 </div>
                 {item.warranty && (
                   <div className="flex items-center gap-2">

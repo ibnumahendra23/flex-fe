@@ -1,6 +1,5 @@
 
 import React, { useEffect, useMemo, useState } from "react";
-import { PipelineStage as PipelineStageType, PipelineItem } from "@/types/pipeline";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { PipelineItemCard } from "./PipelineItemCard";
 import { ColorPopover } from "./ColorPopover";
@@ -10,17 +9,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { MoreVertical, PencilIcon } from "lucide-react";
+import { MoreVertical, PencilIcon, Trash2Icon } from "lucide-react";
+import { PipelineCardRes, PipelineRes } from "@/zustand/types/pipelineT";
 
 interface PipelineStageProps {
-  stage: PipelineStageType;
-  items: PipelineItem[];
-  stages: PipelineStageType[];
-  onStageUpdate: (stageId: string, updates: Partial<PipelineStageType>) => void;
+  stage: PipelineCardRes;
+  items: PipelineRes[];
+  stages: PipelineCardRes[];
+  onStageUpdate: (stage: PipelineCardRes, updates: Partial<PipelineCardRes>) => void;
   onItemStageChange: (itemId: string, newStageId: string) => void;
-  onStageEdit: (stage: PipelineStageType) => void;
-  onStageDelete: (stageId: string) => void;
+  onStageEdit: (stage: PipelineCardRes) => void;
+  onStageDelete: (card: PipelineCardRes) => void;
 }
 
 export const PipelineStage: React.FC<PipelineStageProps> = ({
@@ -33,15 +32,18 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
   onStageDelete,
 }) => {
   const stageItems = items
-    .filter((item) => item.stageId === stage.id)
+    .filter((item) => item.pipeline_card_id === stage.id)
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   const [color, setColor] = useState(stage.color);
-  const sortedStages = useMemo(() => [...stages].sort((a, b) => a.order - b.order), [stages]);
+  const sortedStages = useMemo(
+    () => [...stages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [stages]
+  );
 
   const handleColorChange = (value: string) => {
     setColor(value);
-    onStageUpdate(stage.id, { ...stage, color: value });
+    onStageUpdate(stage, { color: value });
   };
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
       <div className="px-4 pt-3 pb-2 border-b flex items-center justify-between rounded-t-xl bg-white/90">
         <div className="flex items-center gap-2">
           <ColorPopover value={color} onChange={handleColorChange} />
-          <span className="text-base font-medium">{stage.name}</span>
+          <span className="text-base font-medium">{stage.title}</span>
           <span className="text-xs text-muted-foreground">({stageItems.length})</span>
         </div>
         <DropdownMenu>
@@ -67,6 +69,10 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
             <DropdownMenuItem onClick={() => onStageEdit(stage)}>
               <PencilIcon className="mr-2 h-4 w-4" />
               Bewerken
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onStageDelete(stage)}>
+              <Trash2Icon className="mr-2 h-4 w-4" />
+              Verwijderen
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
