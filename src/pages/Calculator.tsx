@@ -215,7 +215,7 @@ const CalculatorPage = () => {
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
                             <Button variant="ghost" size="icon" asChild>
-                              <Link to={`/calculator/${calc.id}`}>
+                              <Link to={`/calculator/edit/${calc.id}`}>
                                 <Edit className="h-4 w-4" />
                                 <span className="sr-only">Bewerken</span>
                               </Link>

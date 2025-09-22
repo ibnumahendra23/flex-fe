@@ -8,7 +8,7 @@ import {
   getCalculatorTabService,
 } from "@/zustand/services/calculatorService";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { CalculatorReq, CalculatorRes, CalculatorTab, CalculatorTabRes } from "@/zustand/types/calculatorT";
+import { CalculatorRes, CalculatorTab, CalculatorTabRes } from "@/zustand/types/calculatorT";
 
 const CALCULATORS_KEY = ["calculators"] as const;
 

@@ -17,7 +17,7 @@ import { calculateSummary, estimateLaborHours, estimateMaterialNeeds, createNewC
 import { formatDateToPayload, formatNormalizeCurrency } from "@/utils/format";
 import { appendIfExists } from "@/utils/dataTransform";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
-import { useCreateCalculator, useGetCalculator, useUpdateCalculator } from "@/zustand/hooks/useCalculator";
+import { useCreateCalculator, useGetCalculator, useGetCalculatorTab, useUpdateCalculator } from "@/zustand/hooks/useCalculator";
 import { CalculatorReq, CalculatorRes, CalculatorUnit, calculatorUnits } from "@/zustand/types/calculatorT";
 
 // ---- Local form types (aligned to calculatorT numerics) ---------------------
@@ -1120,6 +1120,9 @@ const CalculatorEdit = () => {
   const createCalculatorZ = useCreateCalculator();
   const updateCalculatorZ = useUpdateCalculator();
   const getCalculatorZ = useGetCalculator(id || "");
+  const getCalculatorTab = useGetCalculatorTab(id || "");
+
+  console.log(id)
 
   const handleStore = async (values: CalculatorFormValues) => {
     const payload = mapFormToRequest(values);
