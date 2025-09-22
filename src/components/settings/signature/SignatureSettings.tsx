@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useForm, FormProvider, Controller } from "react-hook-form";
-import { Upload, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -86,15 +86,10 @@ export const SignatureSettings = () => {
         {/* Upload Signature */}
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Upload className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Document Handtekening</CardTitle>
-                <CardDescription>
-                  Upload je handtekening voor gebruik op offertes, facturen en werkovereenkomsten
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Document Handtekening</CardTitle>
+            <CardDescription>
+              Upload je handtekening voor gebruik op offertes, facturen en werkovereenkomsten
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-4">

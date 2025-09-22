@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Star, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { ReputationReq } from "@/zustand/types/reputationT";
 import { useGetReputation, useUpdateReputation } from "@/zustand/hooks/useReputation";
@@ -68,13 +68,8 @@ export const ReputationSettingsPanel = () => {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <Star className="h-5 w-5 text-muted-foreground" />
-          <div>
-            <CardTitle>Reputatiebeheer</CardTitle>
-            <CardDescription>Beheer hoe reviews worden verzameld en getoond</CardDescription>
-          </div>
-        </div>
+        <CardTitle>Reputatiebeheer</CardTitle>
+        <CardDescription>Beheer hoe reviews worden verzameld en getoond</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <FormProvider {...methods}>
@@ -114,6 +109,7 @@ export const ReputationSettingsPanel = () => {
                     options: {
                       valueAsNumber: true,
                       min: { value: 1, message: "Minimaal 1 dag" },
+                      required: "Vertraging is verplicht",
                     },
                     errors,
                   }}
@@ -140,6 +136,7 @@ export const ReputationSettingsPanel = () => {
                       valueAsNumber: true,
                       min: { value: 1, message: "Minimaal 1" },
                       max: { value: 5, message: "Maximaal 5" },
+                      required: "Minimale rating is verplicht",
                     },
                     errors,
                   }}
@@ -198,6 +195,6 @@ export const ReputationSettingsPanel = () => {
           </form>
         </FormProvider>
       </CardContent>
-    </Card>
+    </Card >
   );
 };

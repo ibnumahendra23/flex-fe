@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Mail, PenLine } from "lucide-react";
+import { PenLine } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -75,17 +75,11 @@ export const EmailTemplatesSettings = () => {
       <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Mail className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Email templates</CardTitle>
-                <CardDescription>
-                  Beheer standaard emails voor verschillende situaties
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Email templates</CardTitle>
+            <CardDescription>
+              Beheer standaard emails voor verschillende situaties
+            </CardDescription>
           </CardHeader>
-
           <CardContent>
             <Tabs
               defaultValue={defaultType}
@@ -145,6 +139,6 @@ export const EmailTemplatesSettings = () => {
           </CardContent>
         </Card>
       </form>
-    </FormProvider>
+    </FormProvider >
   );
 };

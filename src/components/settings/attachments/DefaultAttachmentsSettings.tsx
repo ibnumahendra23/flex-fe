@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useForm, FormProvider, Control, FieldValues, FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { File } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,15 +68,10 @@ export const DefaultAttachmentsSettings = () => {
       <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <File className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Standaard bijlages</CardTitle>
-                <CardDescription>
-                  Beheer de standaard bijlages die automatisch worden toegevoegd
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Standaard bijlages</CardTitle>
+            <CardDescription>
+              Beheer de standaard bijlages die automatisch worden toegevoegd
+            </CardDescription>
           </CardHeader>
 
           <CardContent>

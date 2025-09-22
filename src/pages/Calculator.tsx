@@ -20,6 +20,7 @@ import { CalculatorFilterBar, CalculatorFilterValues } from "@/components/calcul
 import { CalculatorRes } from "@/zustand/types/calculatorT";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { useDeleteCalculator, useGetCalculators } from "@/zustand/hooks/useCalculator";
+import { CalculatorHeader } from "@/components/calculator/CalculatorHeader";
 
 const CalculatorPage = () => {
   const navigate = useNavigate();
@@ -138,7 +139,7 @@ const CalculatorPage = () => {
   return (
     <Layout>
       <div className="px-[24px] py-6 space-y-6">
-
+        <CalculatorHeader onCreate={handleCreateNew} />
 
         {/* <CalculatorFilterBar
           filters={filters}
@@ -262,13 +263,6 @@ const CalculatorPage = () => {
               Reset
             </Button>
           </div>
-        </div>
-
-        <div className="mt-6">
-          <Button onClick={handleCreateNew}>
-            <Plus className="mr-2 h-4 w-4" />
-            Nieuwe berekening
-          </Button>
         </div>
       </div>
     </Layout>

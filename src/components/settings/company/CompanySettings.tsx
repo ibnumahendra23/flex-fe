@@ -109,15 +109,10 @@ export const CompanySettings: React.FC = () => {
       <form onSubmit={handleSubmit(handleUpdate)} className="space-y-3">
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Bedrijfsgegevens</CardTitle>
-                <CardDescription>
-                  Beheer je bedrijfsinformatie die wordt weergegeven op offertes en facturen
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Bedrijfsgegevens</CardTitle>
+            <CardDescription>
+              Beheer je bedrijfsinformatie die wordt weergegeven op offertes en facturen
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -287,6 +282,6 @@ export const CompanySettings: React.FC = () => {
           <StripeWrapper />
         </CardContent>
       </Card>
-    </div>
+    </div >
   );
 };

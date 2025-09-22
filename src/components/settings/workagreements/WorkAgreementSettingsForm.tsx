@@ -6,7 +6,6 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { WorkAgreementExclusionsForm } from "@/components/workagreements/forms/WorkAgreementExclusionsForm";
 import { PaymentTermsForm } from "@/components/workagreements/forms/payment-terms/PaymentTermsForm";
-import { Settings } from "lucide-react";
 
 import { WorkAgreementPaymentMethod, WorkAgreementsExclusionsReq, WorkAgreementTemplateReq } from "@/zustand/types/workAgreementT";
 import { FormProvider, useForm } from "react-hook-form";
@@ -64,15 +63,10 @@ export const WorkAgreementSettingsForm = () => {
       <form onSubmit={methods.handleSubmit(onSubmit)}>
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Settings className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Werkovereenkomst instellingen</CardTitle>
-                <CardDescription>
-                  Beheer de standaard instellingen voor nieuwe werkovereenkomsten
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Werkovereenkomst instellingen</CardTitle>
+            <CardDescription>
+              Beheer de standaard instellingen voor nieuwe werkovereenkomsten
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Input

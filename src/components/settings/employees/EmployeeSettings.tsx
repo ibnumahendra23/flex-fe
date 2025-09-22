@@ -2,7 +2,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { User, MoreHorizontal } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { EmployeeInvitationStatusMap } from "@/zustand/types/employeeT";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { CompanyEmployeeRes } from "@/zustand/types/companyT";
-import { formatCurrency, formatEuro, formatIsoToDate } from "@/utils/format";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
 export const EmployeeSettings: React.FC = () => {
   const [modal, setModal] = useState({
     activate: false,
@@ -143,8 +143,7 @@ export const EmployeeSettings: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
+        <CardTitle>
           Medewerkers
         </CardTitle>
         <CardDescription>
@@ -152,24 +151,21 @@ export const EmployeeSettings: React.FC = () => {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="space-y-4">
-          <TableTanstack
-            columns={columns}
-            data={data}
-            meta={meta}
-            isLoading={getMyEmployeesZ.isLoading}
-            params={params}
-            onParamsChange={handleParamsChange}
-            filterOptions={{
-              status: {
-                label: "Status",
-                type: FilterType.SELECT,
-                options: statusFilterOptions,
-              },
-            }}
-          />
-        </div>
-
+        <TableTanstack
+          columns={columns}
+          data={data}
+          meta={meta}
+          isLoading={getMyEmployeesZ.isLoading}
+          params={params}
+          onParamsChange={handleParamsChange}
+          filterOptions={{
+            status: {
+              label: "Status",
+              type: FilterType.SELECT,
+              options: statusFilterOptions,
+            },
+          }}
+        />
         <ConfirmDialog
           open={modal.activate}
           onCancel={() => setModal((prev) => ({ ...prev, activate: false }))}

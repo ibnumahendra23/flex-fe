@@ -172,19 +172,22 @@ export const TeamSettings: React.FC = () => {
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Teams beheren</CardTitle>
-        <CardDescription>
-          Voeg nieuwe teams toe of bewerk bestaande teams.
-        </CardDescription>
-
-        <Button onClick={handleCreateTeam}>
-          <span className="flex flex-row items-center gap-2">
-            <PlusIcon className="h-4 w-4" />
-            Voeg team toe
-          </span>
-        </Button>
-      </CardHeader>
+      <div className="flex flex-row items-center justify-between">
+        <CardHeader>
+          <CardTitle>Teams beheren</CardTitle>
+          <CardDescription>
+            Voeg nieuwe teams toe of bewerk bestaande teams.
+          </CardDescription>
+        </CardHeader>
+        <div className="p-6">
+          <Button onClick={handleCreateTeam}>
+            <span className="flex flex-row items-center gap-2">
+              <PlusIcon className="h-4 w-4" />
+              Voeg team toe
+            </span>
+          </Button>
+        </div>
+      </div>
 
       <CardContent>
         {getMyTeamsZ.isLoading ? (

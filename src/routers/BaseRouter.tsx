@@ -67,6 +67,7 @@ import CustomerPortalQuoteDetail from '@/pages/CustomerPortalQuoteDetail';
 import InvoiceDetail from '@/pages/InvoiceDetail';
 import CustomerPortalWorkAgreementDetail from '@/pages/CustomerPortalWorkAgreementDetail';
 import CustomerPortalInvoiceDetail from '@/pages/CustomerPortalInvoiceDetail';
+import CalculatorEdit from '@/pages/CalculatorEdit';
 
 const baseRouter = createBrowserRouter([
     {
@@ -153,6 +154,8 @@ const baseRouter = createBrowserRouter([
             { path: "projects", element: <Projects />, handle: { title: "Projects" } },
             { path: "projects/:id", element: <ProjectDetail />, handle: { title: "Project Detail" } },
             { path: "calculator", element: <Calculator />, handle: { title: "Calculator" } },
+            { path: "calculator/create", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
+            { path: "calculator/edit/:id", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
             { path: "calculator/:id", element: <CalculatorDetail />, handle: { title: "Calculator Detail" } },
             { path: "quotes", element: <Quotes />, handle: { title: "Quotes" } },
             { path: "quotes/create", element: <QuoteEdit />, handle: { title: "Create Quote" } },
