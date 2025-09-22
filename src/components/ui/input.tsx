@@ -7,8 +7,9 @@ import {
   Path,
   RegisterOptions,
   UseFormRegister
-} from "react-hook-form";
-import React from "react";
+} from "react-hook-form"
+import React, { useState } from "react"
+import { Eye, EyeOff } from "lucide-react"
 
 interface InputC<T extends FieldValues> extends React.ComponentProps<"input"> {
   label?: string
@@ -26,7 +27,11 @@ const Input = React.forwardRef(<T extends FieldValues,>(
   { className, type = "text", label, icon, rules, error, ...props }: InputC<T>,
   ref: React.Ref<HTMLInputElement>
 ) => {
-  const hasError = rules?.errors[rules.name];
+  const hasError = rules?.errors[rules.name]
+  const [showPassword, setShowPassword] = useState(false)
+  const isPasswordType = type === "password"
+
+  const inputType = isPasswordType ? (showPassword ? "text" : "password") : type
 
   return (
     <div className="relative space-y-1">
@@ -41,18 +46,31 @@ const Input = React.forwardRef(<T extends FieldValues,>(
             {icon}
           </span>
         )}
+
         <input
-          type={type}
+          type={inputType}
           ref={ref}
           className={cn(
-            "w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+            "min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
             icon && type !== "color" ? "pl-10" : "pl-4",
+            isPasswordType ? "pr-10" : "",
             type === "color" && "h-10 w-14 p-1",
             className
           )}
           {...(rules?.register && rules.register(rules.name as Path<T>, rules.options))}
           {...props}
         />
+
+        {isPasswordType && (
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 text-muted-foreground"
+            tabIndex={-1}
+          >
+            {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+          </button>
+        )}
       </div>
 
       {hasError && (
@@ -67,7 +85,7 @@ const Input = React.forwardRef(<T extends FieldValues,>(
         </div>
       )}
     </div>
-  );
-}) as <T extends FieldValues>(props: InputC<T> & { ref?: React.Ref<HTMLInputElement> }) => JSX.Element;
+  )
+}) as <T extends FieldValues>(props: InputC<T> & { ref?: React.Ref<HTMLInputElement> }) => JSX.Element
 
-export { Input };
+export { Input }

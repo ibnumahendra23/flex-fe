@@ -21,6 +21,7 @@ const defaultValues: EmployeeReq = {
   work_days: [],
   start_time: "09:00",
   end_time: "17:00",
+  day_rate: 0
 };
 
 const RESEND_KEY = "employee_resend_timers";
@@ -225,24 +226,25 @@ export const EmployeeInvitationSettings: React.FC = () => {
   }, [data]);
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <User className="h-5 w-5" />
-          Medewerkers uitnodigingen
-        </CardTitle>
-        <CardDescription>
-          Hier kun je medewerkers uitnodigen om zich aan te sluiten bij je team. Je kunt hun status beheren en uitnodigingen opnieuw verzenden of annuleren.
-        </CardDescription>
-      </CardHeader>
+      <div className="flex flex-row items-center justify-between">
+        <CardHeader>
+          <CardTitle>
+            Medewerkers uitnodigingen
+          </CardTitle>
+          <CardDescription>
+            Hier kun je medewerkers uitnodigen om zich aan te sluiten bij je team.
+          </CardDescription>
+        </CardHeader>
+        <div className="p-6">
+          <Button
+            onClick={handleOpenModalCreate}>
+            <UserPlus className="h-4 w-4 mr-2" />
+            Nieuwe medewerker
+          </Button>
+        </div>
+      </div>
       <CardContent>
         <div className="space-y-4">
-          <Button
-            onClick={handleOpenModalCreate}
-            className="mb-4">
-            <UserPlus className="h-4 w-4 mr-2" />
-            Nieuwe medewerker toevoegen
-          </Button>
-
           <TableTanstack
             columns={columns}
             data={data || []}

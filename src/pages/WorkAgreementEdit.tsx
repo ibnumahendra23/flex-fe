@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import {
   Card,
@@ -19,16 +19,20 @@ import { WorkAgreementAttachments } from "@/components/workagreements/forms/atta
 import { FormProvider, useForm } from "react-hook-form";
 import { WorkAgreementPaymentMethod, WorkAgreementReq, WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
 import { useCreateWorkAgreement, useGetWorkAgreement, useUpdateWorkAgreement } from "@/zustand/hooks/useWorkAgreement";
-import { useEffect } from "react";
-import { appendAddress, appendAttachments, appendExclusions, appendIfExists, appendItems, appendLeads, appendPayment, appendQuotes } from "@/utils/dataTransform";
+import { useEffect, useState } from "react";
+import { appendAddress, appendAttachments, appendExclusions, appendIfExists, appendItems, appendPayment, appendQuotes } from "@/utils/dataTransform";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
+import { formatDateToPayload } from "@/utils/format";
+import { useGetQuotation, useGetQuotations } from "@/zustand/hooks/useQuotation";
+import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
+import { useGetLead } from "@/zustand/hooks/useLead";
 
 const defaultWorkAgreement: WorkAgreementReq = {
-  leads: [],
+  leads: "",
   description: "",
   status: Object.keys(WorkAgreementStatusMap)[0] as keyof typeof WorkAgreementStatusMap,
   subtotal: 0,
-  discount_amount: 0,
+  discount_amount: "0",
   discount_type: "percentage",
   total_amount: 0,
   payment: {
@@ -50,26 +54,45 @@ const defaultWorkAgreement: WorkAgreementReq = {
   warranty: 0,
   start_date: "",
   general_term_conditions: "",
-  items: [],
+  items: [
+    {
+      id: "",
+      quantity: 1,
+      unit: "",
+      title: "",
+      description: "",
+      unit_price: "0",
+      vat_amount: "0",
+      total: 0,
+      product_id: "",
+      product_title: "",
+      quote_id: "",
+    },
+  ],
   exclusions: [],
   attachments: []
 };
 
-const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean): FormData => {
+const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean, appointmentId: string | null): FormData => {
   const formData = new FormData();
 
   if (isUpdate) {
-    formData.append('_method', "patch");
+    appendIfExists(formData, '_method', "patch");
+  }
+
+  if (appointmentId) {
+    appendIfExists(formData, "appointment_id", appointmentId);
   }
 
   appendIfExists(formData, "description", data.description);
   appendIfExists(formData, "description_work", data.description_work);
   appendIfExists(formData, "warranty", data.warranty);
-  appendIfExists(formData, "start_date", data.start_date);
+  appendIfExists(formData, "start_date", formatDateToPayload(data.start_date));
   appendIfExists(formData, "status", data.status || "concept");
   appendIfExists(formData, "general_term_conditions", data.general_term_conditions);
+  appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 
-  appendLeads(formData, data.leads);
+  // appendLeads(formData, data.leads);
   appendQuotes(formData, data.quotes);
   appendAddress(formData, data.address);
   appendAttachments(formData, data.attachments);
@@ -82,9 +105,14 @@ const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean): FormData
 
 const WorkAgreementEdit = () => {
   const { id } = useParams<{ id: string }>();
+  const [searchParams] = useSearchParams();
+  const appointmentId = searchParams.get("appointment");
+  const leadId = searchParams.get("lead");
+
   const methods = useForm<WorkAgreementReq>({
     defaultValues: defaultWorkAgreement,
   });
+  const [paramsQuotation, setParamsQuotation] = useState<ParamGlobal>(defaultParams);
 
   const getMyAttachmentsZ = useGetMyAttachments({
     page: 1,
@@ -97,28 +125,33 @@ const WorkAgreementEdit = () => {
   const updateWorkAgreementZ = useUpdateWorkAgreement();
   const getWorkAgreementZ = useGetWorkAgreement(id || "");
 
+  const getQuotationsZ = useGetQuotations(paramsQuotation);
+
+  const [selectedQuoteId, setSelectedQuoteId] = useState<string | null>(null);
+  const getQuotationZ = useGetQuotation(selectedQuoteId || "");
+
+
   const handleStore = async (data: WorkAgreementReq) => {
-    const formData = appendWorkContract(data, false);
+    const formData = appendWorkContract(data, false, appointmentId);
     await createWorkAgreementZ.mutateAsync(formData);
   };
 
   const handleUpdate = async (data: WorkAgreementReq) => {
-    const formData = appendWorkContract(data, true);
-    formData.append("_method", "PATCH");
+    const formData = appendWorkContract(data, true, null);
+    appendIfExists(formData, "_method", "PATCH");
     await updateWorkAgreementZ.mutateAsync({ id: id || "", formData });
   };
 
   useEffect(() => {
     if (getWorkAgreementZ.isSuccess && getWorkAgreementZ.data?.result) {
       const data = getWorkAgreementZ.data.result;
-
       methods.reset({
         ...data,
-        leads: data.leads.map((lead) => ({ value: lead.id, label: lead.name })),
+        leads: data.leads[0] ? { value: data.leads[0].id, label: data.leads[0].name } : "",
         quotes: data.quotes.map((q) => q.id),
         warranty: Number(data.warranty ?? 0),
         subtotal: Number(data.subtotal),
-        discount_amount: Number(data.discount_amount ?? 0),
+        discount_amount: String(data.discount_amount).replace(".00", ""),
         discount_type: data.discount_type,
         // vat_amount: Number(data.vat_amount ?? 0),
         total_amount: Number(data.total_amount),
@@ -133,9 +166,10 @@ const WorkAgreementEdit = () => {
         },
         items: data.items.map((item) => ({
           ...item,
+          unit: item.unit || "",
           quantity: Number(item.quantity),
-          unit_price: Number(item.unit_price),
-          vat_amount: Number(item.vat_amount ?? 0),
+          unit_price: item.unit_price !== undefined ? String(item.unit_price) : "",
+          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount).replace(".00", "") : "",
           total: Number(item.total),
         })),
         payment: {
@@ -149,16 +183,61 @@ const WorkAgreementEdit = () => {
         },
         exclusions: data.exclusions.map((e) => ({ description: e.description })),
         attachments: data?.attachments.map((file) =>
-          file instanceof File
-            ? new File([], file.name || "attachment.pdf", { type: "application/pdf" })
-            : file
+          file
         ),
       });
     }
   }, [getWorkAgreementZ.isSuccess, getWorkAgreementZ.data]);
 
+  useEffect(() => {
+    if (getQuotationZ.isSuccess && getQuotationZ.data?.result) {
+      const quotation = getQuotationZ.data.result;
 
+      const formattedItems = quotation.items.map((item) => ({
+        ...item,
+        unit: item.unit || "",
+        quantity: Number(item.quantity),
+        unit_price: item.unit_price !== undefined ? String(item.unit_price) : "",
+        vat_amount: item.vat_amount !== undefined ? String(item.vat_amount) : "",
+        total: Number(item.total),
+      }));
 
+      const quoteIds = new Set(quotation.items.map((item) => item.quote_id));
+
+      const currentItems = methods.getValues("items") || [];
+
+      const filteredItems = currentItems.filter(
+        (item) => !item.quote_id || !quoteIds.has(item.quote_id)
+      );
+
+      const mergedItems = [...filteredItems, ...formattedItems];
+
+      if (id) {
+        methods.setValue("items", mergedItems);
+      } else {
+        methods.setValue("items", formattedItems);
+      }
+    }
+  }, [getQuotationZ.isSuccess, getQuotationZ.data]);
+
+  const getLeadZ = useGetLead(leadId ?? "");
+  useEffect(() => {
+    if (leadId) {
+      const lead = getLeadZ.data?.result;
+      if (lead) {
+        methods.setValue("leads", { value: lead.id, label: lead.name });
+        methods.setValue("address", {
+          ...lead.address,
+          postal_code: typeof lead.address.postal_code === "string"
+            ? {
+              label: lead.address.postal_code,
+              value: lead.address.postal_code,
+            }
+            : lead.address.postal_code,
+        });
+      }
+    }
+  }, [leadId, methods]);
   return (
     <Layout>
       <FormProvider {...methods}>
@@ -179,7 +258,12 @@ const WorkAgreementEdit = () => {
                     <CardDescription>Verbind aan een geaccepteerde offerte</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <WorkAgreementDetailsForm />
+                    <WorkAgreementDetailsForm
+                      setParams={setParamsQuotation}
+                      getQuotationZ={getQuotationZ}
+                      getQuotationsZ={getQuotationsZ}
+                      setSelectedQuoteId={setSelectedQuoteId}
+                    />
                   </CardContent>
                 </Card>
               </div>

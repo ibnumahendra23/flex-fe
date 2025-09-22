@@ -2,10 +2,11 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 // import { ProjectStatusBadge } from "../ProjectStatusBadge";
-import { Edit, PlusCircle } from "lucide-react";
-import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { Edit } from "lucide-react";
+import { formatEuro } from "@/utils/format";
 import { ProjectOverviewRes, ProjectSummaryRes } from "@/zustand/types/projectT";
 import ProjectStatusBadge from "../ProjectStatusBadge";
+import { AddressJSX } from "@/components/ui/address";
 
 interface ProjectHeaderProps {
   onAddTask?: () => void;
@@ -13,7 +14,7 @@ interface ProjectHeaderProps {
   projectSummary: ProjectSummaryRes;
 }
 
-export const ProjectHeader: React.FC<ProjectHeaderProps> = ({ onAddTask, projectOverview, projectSummary }) => {
+export const ProjectHeader: React.FC<ProjectHeaderProps> = ({ projectOverview, projectSummary }) => {
   return (
     <div className="space-y-4">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -22,19 +23,12 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({ onAddTask, project
             {projectOverview.name}
             <ProjectStatusBadge status={projectOverview.status} />
           </h1>
-          <p className="text-muted-foreground mt-1">
-            {projectOverview.address.city} • Start: {projectOverview.start_date && formatIsoToDate(projectOverview.start_date)}
-            {projectOverview.end_date && ` • Eind: ${formatIsoToDate(projectOverview.end_date)}`}
-          </p>
+          <AddressJSX address={projectOverview.address} />
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm">
             <Edit className="h-4 w-4 mr-2" />
             Bewerken
-          </Button>
-          <Button size="sm" onClick={onAddTask}>
-            <PlusCircle className="h-4 w-4 mr-2" />
-            Taak toevoegen
           </Button>
         </div>
       </div>

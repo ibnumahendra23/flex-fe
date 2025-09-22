@@ -1,20 +1,32 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { LeadDetail } from "@/components/leads/LeadDetail";
+import { LeadData } from "@/components/leads/LeadData";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ExternalLink } from "lucide-react";
-import { getLeadDetail } from "@/data/mockData";
 import { LeadDetailActions } from "@/components/leads/components/LeadActions";
-import { useGetLead } from "@/zustand/hooks/useLead";
+import { useGetLead, useGetLeadSummary, useGetLeadRecentActivities, useGetLeadRecentQuotations } from "@/zustand/hooks/useLead";
+import { Layout } from "@/components/layout/Layout";
 
-const LeadDetails = () => {
+const Leads = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const getLeadZ = useGetLead(id ?? "");
+  // const getLeadWozZ = useGetLeadWoz(id ?? "");
+  const getLeadSummaryZ = useGetLeadSummary(id ?? "");
+  const getLeadRecentQuotationsZ = useGetLeadRecentQuotations(id ?? "")
+  const getLeadRecentActivitiesZ = useGetLeadRecentActivities(id ?? "");
+
+  const handleRedirectPortal = () => {
+    navigate(`/portal/${id}`)
+  }
+
+  const handleRedirectBack = () => {
+    navigate('/leads');
+  };
 
   if (getLeadZ.isError) {
     return (
       <div className="px-[24px] py-6 space-y-6">
-        <Button variant="ghost" onClick={() => navigate("/leads")}>
+        <Button variant="ghost" onClick={handleRedirectBack}>
           <ChevronLeft className="mr-2 h-4 w-4" />
           Terug naar leads
         </Button>
@@ -25,37 +37,45 @@ const LeadDetails = () => {
     );
   }
 
-
   if (getLeadZ.isSuccess) {
-    const leadDetailZ = getLeadZ?.data?.result;
+    const lead = getLeadZ?.data?.result;
+    const summary = getLeadSummaryZ?.data?.result;
+    const quotations = getLeadRecentQuotationsZ?.data?.result;
+    const activities = getLeadRecentActivitiesZ?.data?.result;
+    // const woz = getLeadWozZ?.data?.result;
+
+    const props = {
+      lead,
+      summary,
+      quotations,
+      activities,
+      // woz
+    };
 
     return (
-      <div className="px-[24px] py-6 space-y-6">
-        <div className="flex items-center space-x-4">
-          <Button variant="ghost" onClick={() => navigate("/leads")}>
-            <ChevronLeft className="mr-2 h-4 w-4" />
-            Terug naar leads
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => navigate(`/portal/dashboard`)}
-          >
-            <ExternalLink className="mr-2 h-4 w-4" />
-            Bekijk klant portaal
-          </Button>
+      <Layout>
+        <div className="px-[24px] py-6 space-y-6">
+          <div className="flex items-center space-x-4">
+            <Button variant="ghost" onClick={() => navigate("/leads")}>
+              <ChevronLeft className="mr-2 h-4 w-4" />
+              Terug naar leads
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleRedirectPortal}
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Bekijk klant portaal
+            </Button>
+          </div>
+
+          <LeadDetailActions />
+          <LeadData {...props} />
         </div>
-
-        {/* <LeadDetailActions /> */}
-
-        <div className="space-y-6">
-          <h1 className="text-3xl font-bold tracking-tight">{leadDetailZ.email}</h1>
-          <LeadDetail lead={leadDetailZ} />
-        </div>
-      </div>
-
+      </Layout>
     );
   };
 }
 
 
-export default LeadDetails;
+export default Leads;

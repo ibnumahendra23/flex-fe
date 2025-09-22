@@ -1,103 +1,281 @@
+// Appointments.tsx
 
-import React, { useState } from "react";
 import { Layout } from "@/components/layout/Layout";
-import { mockAppointments } from "@/data/mockData";
-import { format } from "date-fns";
-import { WorkEnvironment, TeamDetails, TeamType, Appointment } from "@/types";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppointmentsHeader } from "@/components/appointments/components/AppointmentsHeader";
 import { AppointmentsTabs } from "@/components/appointments/components/AppointmentsTabs";
+import { useEffect, useState } from "react";
+import { AppointmentParams, AppointmentRawSlot, AppointmentReq, AppointmentScheduleSettingsRes, appointmentStatusMap, AppointmentTeamDetailsRes, AppointmentWorkEnvironmentRes } from "@/zustand/types/appointmentT";
+import { useGetMyAgendaSettings, useGetMyTeams } from "@/zustand/hooks/useSetting";
+import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
+import { TeamRes } from "@/zustand/types/teamT";
+// import { useGetAppointments } from "@/zustand/hooks/useAppointment";
+import { AgendaSettingRes } from "@/zustand/types/agendaT";
+import { useCreateAppointment, useGetAppointmentsExecutive, useGetAppointmentsSales } from "@/zustand/hooks/useAppointment";
+import {
+  format,
+  addDays,
+  startOfWeek,
+} from "date-fns";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useNavigate } from "react-router-dom";
+import { appendAddress, appendIfExists } from "@/utils/dataTransform";
+import { FormProvider, useForm } from "react-hook-form";
+import { formatDateToPayload } from "@/utils/format";
+import { AppointmentActions } from "@/components/appointments/components/AppointmentActions";
 
-const mockEnvironments: WorkEnvironment[] = [
-  { id: "1", name: "Rotterdam", region: "Zuid-Holland", color: "#0EA5E9" },
-  { id: "2", name: "Amsterdam", region: "Noord-Holland", color: "#9b87f5" },
-  { id: "3", name: "Utrecht", region: "Utrecht", color: "#7E69AB" },
+const mockTeams: AppointmentTeamDetailsRes[] = [{
+  id: "team1",
+  name: "A Team",
+  type: "sales",
+  environmentId: "1",
+  color: "blue",
+  members: ["user1", "user2"]
+},
+{
+  id: "team2",
+  name: "B Team",
+  type: "installation",
+  environmentId: "2",
+  color: "green",
+  members: ["user3", "user4"]
+}];
+
+const mockSchedule: AppointmentScheduleSettingsRes = {
+  salesMorningSlots: 9,
+  salesAfternoonSlots: 2,
+  salesEveningSlots: 3,
+  installationMorningSlots: 4,
+  installationAfternoonSlots: 5,
+  installationEveningSlots: 6,
+  defaultJobDuration: "00:30"
+}
+
+const mockEnvironments: AppointmentWorkEnvironmentRes[] = [
+  { id: "1", name: "Office", region: "Europe", color: "blue" },
+  { id: "2", name: "Remote", region: "Global", color: "green" },
+  { id: "3", name: "Warehouse", region: "North America", color: "red" }
 ];
 
+const defaultAppointmentData: AppointmentReq = {
+  leads: "",
+  dates: [
+    {
+      date: "",
+      // time: "",
+      company_agenda_id: null,
+      company_team_id: null,
+    }
+  ],
+  title: "",
+  description: "",
+  status: Object.keys(appointmentStatusMap)[0] as keyof typeof appointmentStatusMap,
+  appointment_type: "quotation",
+  address: {
+    street: "",
+    postal_code: "",
+    house_number: "",
+    house_number_addition: undefined,
+    city: "",
+    province: ""
+  }
+}
+
 const Appointments = () => {
-  const today = format(new Date(), "yyyy-MM-dd");
-  const [selectedDate, setSelectedDate] = useState(today);
-  const [appointments, setAppointments] = useState<Appointment[]>(mockAppointments);
+  // const [searchLocation, setSearchLocation] = useState("");
+  // const [editingTeam, setEditingTeam] = useState<TeamRes | null>(null);
+  const methods = useForm<AppointmentReq>({
+    defaultValues: defaultAppointmentData,
+  });
 
-  const [teams, setTeams] = useState<TeamDetails[]>([
-    { id: "1", name: "Verkoop Team A", type: "sales" as TeamType, environmentId: "1", color: "#0EA5E9" },
-    { id: "2", name: "Verkoop Team B", type: "sales" as TeamType, environmentId: "2", color: "#9b87f5" },
-    { id: "3", name: "Uitvoerende Ploeg 1", type: "installation" as TeamType, environmentId: "1", color: "#0EA5E9" },
-    { id: "4", name: "Uitvoerende Ploeg 2", type: "installation" as TeamType, environmentId: "3", color: "#7E69AB" },
+  const defaultRange = [
+    startOfWeek(new Date(), { weekStartsOn: 1 }),
+    addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), 6)
+  ]
+
+  // const daysToShow = 7;
+  const isMobile = useIsMobile();
+  const [dateOffset, setDateOffset] = useState(0);
+  const [appointmentsSales, setAppointmentsSales] = useState<AppointmentRawSlot[]>([]);
+  const [appointmentsExecutive, setAppointmentsExecutive] = useState<AppointmentRawSlot[]>([]);
+  const [teams, setTeams] = useState<TeamRes[]>([]);
+  const [scheduleSettings, setScheduleSettings] = useState<AgendaSettingRes[]>([]);
+  const [unavailableDates, setUnavailableDates] = useState<Record<string, string[]
+  >>({
+    // team1: ["2025-07-29", "2025-07-28"],
+  });
+
+  const [selectedDate, setSelectedDate] = useState<[Date | null, Date | null]>([
+    defaultRange[0],
+    defaultRange[1]
   ]);
-
-  const [unavailableDates, setUnavailableDates] = useState<Record<string, string[]>>({
-    "1": ["2025-04-20", "2025-04-21"],
-    "2": ["2025-04-22", "2025-04-23"],
-    "3": [],
-    "4": ["2025-04-25"],
+  const [searchTerm, setSearchTerm] = useState("");
+  const [teamsParams, setTeamsParams] = useState<ParamGlobal>(defaultParams);
+  const [agendaParams, setAgendaParams] = useState<ParamGlobal>(defaultParams);
+  const [appointmentsParams, setAppointmentsParams] = useState<AppointmentParams>({
+    search: "",
+    filters: {
+      date: [
+        selectedDate[0] ? format(selectedDate[0], 'yyyy-MM-dd') : "",
+        selectedDate[1] ? format(selectedDate[1], 'yyyy-MM-dd') : ""
+      ],
+    },
+    type: "",
+    page: 1,
+    per_page: 99,
   });
 
-  const [scheduleSettings, setScheduleSettings] = useState({
-    salesMorningSlots: 3,
-    salesAfternoonSlots: 3,
-    salesEveningSlots: 2,
-    installationMorningSlots: 2,
-    installationAfternoonSlots: 2,
-    installationEveningSlots: 1,
-    defaultJobDuration: "medium"
-  });
+  const [isDialogCreateOpen, setIsDialogCreateOpen] = useState(false);
 
-  const handleDateSelect = (date: string) => {
-    setSelectedDate(date);
+  const getTeamsZ = useGetMyTeams(teamsParams);
+  const getAppointmentsSalesZ = useGetAppointmentsSales({ ...appointmentsParams, type: "sales" });
+  const getAppointmentExecutiveZ = useGetAppointmentsExecutive({ ...appointmentsParams, type: "executive" });
+  const getAgendaZ = useGetMyAgendaSettings(agendaParams);
+  const createAppointmentZ = useCreateAppointment();
+
+  // Fetch appointments and teams when component mounts
+  useEffect(() => {
+    if (getTeamsZ.isSuccess) {
+      setTeams(getTeamsZ.data.result.data);
+    }
+  }, [getTeamsZ.isSuccess, getTeamsZ.data]);
+
+  // Fetch appointments when teams are loaded
+  useEffect(() => {
+    if (getAppointmentsSalesZ.isSuccess && getAppointmentsSalesZ.data?.result?.length > 0) {
+      setAppointmentsSales(getAppointmentsSalesZ.data.result);
+    }
+  }, [getAppointmentsSalesZ.isSuccess, getAppointmentsSalesZ.data]);
+
+  useEffect(() => {
+    if (getAppointmentExecutiveZ.isSuccess && getAppointmentExecutiveZ.data?.result?.length > 0) {
+      setAppointmentsExecutive(getAppointmentExecutiveZ.data.result);
+    }
+  }, [getAppointmentExecutiveZ.isSuccess, getAppointmentExecutiveZ.data]);
+
+  // Fetch agenda settings when component mounts
+  useEffect(() => {
+    if (getAgendaZ.isSuccess) {
+      setScheduleSettings(getAgendaZ.data.result.data);
+    }
+  }, [getAgendaZ.isSuccess, getAgendaZ.data]);
+
+  const handleTeamNameEdit = (team: TeamRes) => {
+
   };
 
-  const handleNewAppointment = () => {
+  // Ambil range tanggal dari selectedDate (start dan end)
+  const dates = (() => {
+    const [start, end] = selectedDate;
+    if (!start || !end) return [];
+    const days = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    return Array.from({ length: days }, (_, i) => format(addDays(start, i), 'yyyy-MM-dd'));
+  })();
 
-  };
 
-  const handleTeamUpdate = (updatedTeam: TeamDetails) => {
-    setTeams(teams.map(team =>
-      team.id === updatedTeam.id ? updatedTeam : team
-    ));
-  };
+  const handlePreviousDays = () => {
+    setSelectedDate(prev => {
+      const newStart = addDays(prev[0]!, -7);
+      const newEnd = addDays(prev[1]!, -7);
+      return [newStart, newEnd];
+    });
 
-  const handleUnavailableDateAdd = (teamId: string, date: string) => {
-    setUnavailableDates(prev => ({
+    setAppointmentsParams(prev => ({
       ...prev,
-      [teamId]: [...(prev[teamId] || []), date]
+      filters: {
+        ...prev.filters,
+        date: [
+          format(new Date(new Date().setDate(new Date().getDate() - 7)), 'yyyy-MM-dd'),
+          format(new Date(new Date().setDate(new Date().getDate() + 6)), 'yyyy-MM-dd')
+        ]
+      }
     }));
   };
 
-  const handleUnavailableDateRemove = (teamId: string, date: string) => {
-    setUnavailableDates(prev => ({
+  const handleNextDays = () => {
+    setSelectedDate(prev => {
+      const newStart = addDays(prev[0]!, 7);
+      const newEnd = addDays(prev[1]!, 7);
+      return [newStart, newEnd];
+    });
+
+    setAppointmentsParams(prev => ({
       ...prev,
-      [teamId]: prev[teamId].filter(d => d !== date)
+      filters: {
+        ...prev.filters,
+        date: [
+          format(new Date(new Date().setDate(new Date().getDate() + 7)), 'yyyy-MM-dd'),
+          format(new Date(new Date().setDate(new Date().getDate() + 13)), 'yyyy-MM-dd')
+        ]
+      }
     }));
-  };
-
-  const handleTeamDelete = (teamId: string) => {
-    setTeams(teams.filter(team => team.id !== teamId));
-
-    const updatedUnavailableDates = { ...unavailableDates };
-    delete updatedUnavailableDates[teamId];
-    setUnavailableDates(updatedUnavailableDates);
-
 
   };
 
-  const handleTeamNameEdit = (team: TeamDetails) => {
-    const newName = prompt("Voer een nieuwe naam in voor het team:", team.name);
-    if (newName && newName.trim() && newName !== team.name) {
-      const updatedTeam = { ...team, name: newName.trim() };
-      handleTeamUpdate(updatedTeam);
+  // const handleTeamNameEdit = (team: TeamRes) => {
+  //   setEditingTeam(team);
+  // };
 
+  const handleDateSelect = (range: [Date | null, Date | null]) => {
+    setSelectedDate(range);
+
+    if (range[1]) {
+      setAppointmentsParams(prev => ({
+        ...prev,
+        filters: {
+          ...prev.filters,
+          date: range.map(date => date ? format(date, 'yyyy-MM-dd') : null) as [string, string]
+        }
+      }));
     }
   };
 
-  const handleAppointmentAssign = (appointmentId: string, teamId: string) => {
-    setAppointments(appointments.map(app =>
-      app.id === appointmentId ? { ...app, teamId } : app
-    ));
+  const handleSearch = (value: string) => {
+    setSearchTerm(value);
   };
 
-  const handleSettingsOpen = () => {
+  const handleCreate = async (data: AppointmentReq) => {
+    const formData = new FormData();
 
+    appendIfExists(formData, "title", data.title);
+    appendIfExists(formData, "description", data.description);
+    appendIfExists(formData, "status", data.status);
+    appendIfExists(formData, "appointment_type", data.appointment_type);
+    appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
+    // appendLeads(formData, data.leads);
+
+    appendAddress(formData, data.address);
+
+    data?.dates?.forEach((date, index) => {
+      appendIfExists(formData, `dates[${index}][date]`, formatDateToPayload(date.date));
+      appendIfExists(formData, `dates[${index}][company_agenda_id]`, date.company_agenda_id || "");
+    });
+
+    try {
+      await createAppointmentZ.mutateAsync(formData);
+      setIsDialogCreateOpen(false);
+      methods.reset(defaultAppointmentData);
+    } catch (error) {
+      console.error("Failed to create appointment:", error);
+    }
+  };
+
+  const navigate = useNavigate();
+  const onDateClick = (date: string) => {
+    navigate(`/appointments/${date}`, {
+      state: {
+        date,
+        appointmentsParams,
+        teams,
+        scheduleSettings,
+        unavailableDates,
+      },
+    });
+  }
+
+
+  const handleSettingsClick = () => {
+    navigate("/settings#appointments");
   };
 
   return (
@@ -105,26 +283,40 @@ const Appointments = () => {
       <TooltipProvider>
         <div className="px-[24px] py-6 space-y-6">
           <AppointmentsHeader
-            onNewAppointment={handleNewAppointment}
-            onSettingsOpen={handleSettingsOpen}
-            teams={teams}  // Added teams prop here
+            teams={[]}
+            handleSettingsClick={handleSettingsClick}
+            handleOpenCreateDialog={setIsDialogCreateOpen}
           />
 
           <AppointmentsTabs
             activeTab="planning"
             setActiveTab={() => { }}
             selectedDate={selectedDate}
-            appointments={appointments}
+            appointmentsSales={appointmentsSales}
+            appointmentsExecutive={appointmentsExecutive}
             teams={teams}
-            environments={mockEnvironments}
             scheduleSettings={scheduleSettings}
             unavailableDates={unavailableDates}
-            onDateSelect={handleDateSelect}
-            onTeamUpdate={handleTeamUpdate}
-            onUnavailableDateAdd={handleUnavailableDateAdd}
-            onUnavailableDateRemove={handleUnavailableDateRemove}
-            onAppointmentAssign={handleAppointmentAssign}
+            handlePreviousDays={handlePreviousDays}
+            handleNextDays={handleNextDays}
+            handleDateSelect={handleDateSelect}
+            dateOffset={dateOffset}
+            handleTeamNameEdit={handleTeamNameEdit}
+            isMobile={isMobile ?? false}
+            dates={dates}
+            handleSearch={handleSearch}
+            searchTerm={searchTerm}
+            onDateClick={onDateClick}
           />
+
+          <FormProvider {...methods}>
+            <AppointmentActions
+              isOpen={isDialogCreateOpen}
+              onOpenChange={setIsDialogCreateOpen}
+              onSubmit={handleCreate}
+              isLoading={createAppointmentZ.isPending}
+            />
+          </FormProvider>
         </div>
       </TooltipProvider>
     </Layout>

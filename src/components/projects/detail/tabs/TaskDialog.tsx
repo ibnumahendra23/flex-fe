@@ -68,7 +68,7 @@ export const TaskDialog: React.FC<TaskDialogProps> = ({
         <form onSubmit={handleStore}>
           <div className="space-y-4 py-4">
             <SelectSearchAsync
-              isMulti
+              // isMulti
               isClearable
               defaultOptions={defaultOptions}
               loadOptions={loadOptions}

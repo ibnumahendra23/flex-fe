@@ -15,11 +15,12 @@ export type MailRes = {
     updated_at: string;
 }
 
-export type MailType = "agreement" | "invoice" | "quotation" | "appointment";
+export type MailType = "agreement" | "invoice" | "quotation" | "appointment" | "review";
 
 export const MailTypeMap: Record<MailType, string> = {
+    quotation: "Quotation",
     agreement: "Agreement",
     invoice: "Invoice",
-    quotation: "Quotation",
     appointment: "Appointment",
+    review: "Review",
 };

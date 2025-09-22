@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useForm, FormProvider, Controller } from "react-hook-form";
-import { Upload, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,8 +10,11 @@ import Signature from "@/components/customer/Signature";
 import { SignatureReq } from "@/zustand/types/signatureT";
 import { useGetMySignature, useUpdateMySignature } from "@/zustand/hooks/useSetting";
 import { ParamGlobal } from "@/zustand/types/apiT";
+import { appendIfExists } from "@/utils/dataTransform";
+import { Input } from "@/components/ui/input";
 
 const defaultValues: SignatureReq = {
+  signature_name: "",
   mail_signature: "",
   attachments: null,
   blob: "",
@@ -32,13 +35,14 @@ const base64ToFile = (base64: string, filename: string): File => {
 export const SignatureSettings = () => {
   const methods = useForm<SignatureReq>({ defaultValues });
   const { watch, setValue, handleSubmit, control, register } = methods;
+  const [isDraw, setIsDraw] = useState(false);
 
   const [params] = useState<ParamGlobal>({ page: 1, per_page: 10, search: "" });
   const getMySignatureZ = useGetMySignature(params);
   const updateSignatureTemplateZ = useUpdateMySignature();
 
   const attachments = watch("attachments");
-  const blob = watch("blob");
+  // const blob = watch("blob");
   const mailSignatureHTML = watch("mail_signature");
 
   useEffect(() => {
@@ -50,19 +54,30 @@ export const SignatureSettings = () => {
       if (fetched.mail_signature) {
         setValue("mail_signature", fetched.mail_signature);
       }
+      if (fetched.signature_name) {
+        setValue("signature_name", fetched.signature_name);
+      }
     }
   }, [getMySignatureZ.data, setValue]);
 
   const onSubmit = async (data: SignatureReq) => {
+
     const formData = new FormData();
-    formData.append("_method", "patch");
-    formData.append("mail_signature", data.mail_signature || "");
+    appendIfExists(formData, "_method", "patch");
+    appendIfExists(formData, "signature_name", data.signature_name || "");
+    appendIfExists(formData, "mail_signature", data.mail_signature || "");
 
     if (data.blob && typeof data.blob === "string") {
       const file = base64ToFile(data.blob, "signature.png");
-      formData.append("attachments", file);
+      appendIfExists(formData, "attachments", file);
     }
-    await updateSignatureTemplateZ.mutateAsync(formData);
+
+    await updateSignatureTemplateZ.mutateAsync(formData).then(() => {
+      // // reset
+      // methods.reset();
+      // setResetCount(prev => prev + 1);
+      setIsDraw(false);
+    });
   };
 
   return (
@@ -71,47 +86,49 @@ export const SignatureSettings = () => {
         {/* Upload Signature */}
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Upload className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Document Handtekening</CardTitle>
-                <CardDescription>
-                  Upload je handtekening voor gebruik op offertes, facturen en werkovereenkomsten
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Document Handtekening</CardTitle>
+            <CardDescription>
+              Upload je handtekening voor gebruik op offertes, facturen en werkovereenkomsten
+            </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
             <div className="space-y-4">
-              <Controller
-                name="blob"
-                control={control}
-                render={({ field }) => (
-                  <Signature onSignatureChange={field.onChange} />
-                )}
-              />
-              <div className="flex items-center gap-2">
-                {attachments && (
-                  <div className="mt-4">
-                    <p className="text-sm text-muted-foreground mb-2">Huidige handtekening:</p>
-                    <img
-                      src={attachments instanceof File ? URL.createObjectURL(attachments) : attachments}
-                      alt="Huidige handtekening"
-                      className="border rounded-md p-2 max-w-[200px]"
-                    />
+              <Input label="Naam van de handtekening" rules={{
+                name: "signature_name",
+                register,
+                options: {
+                  required: "Naam is verplicht",
+                },
+                errors: methods.formState.errors,
+              }} />
+              {attachments && !isDraw ? (
+                <div className="border rounded-md relative hover:border-primary hover:border-dashed cursor-pointer group"
+                  onClick={() => setIsDraw(true)}
+                >
+                  <div className="absolute top-2 right-2 p-1 rounded-full shadow-sm hidden group-hover:block">
+                    Draw
                   </div>
-                )}
-                {blob && (
-                  <div className="mt-4">
-                    <p className="text-sm text-muted-foreground mb-2">New handtekening:</p>
-                    <img
-                      src={blob}
-                      alt="Handtekening voorbeeld"
-                      className="border rounded-md p-2 max-w-[200px]"
+                  <img
+                    src={attachments instanceof File ? URL.createObjectURL(attachments) : attachments}
+                    alt="Huidige handtekening"
+                    className="rounded-md p-2 w-full h-[160px]"
+                  />
+                </div>
+              ) : (
+                <Controller
+                  name="blob"
+                  control={control}
+                  render={({ field }) => (
+                    <Signature onSignatureChange={field.onChange}
+                      customButton={
+                        <Button type="submit" disabled={updateSignatureTemplateZ.isPending}>
+                          {updateSignatureTemplateZ.isPending ? "Bezig met opslaan..." : "Handtekening opslaan"}
+                        </Button>
+                      }
                     />
-                  </div>
-                )}
-              </div>
+                  )}
+                />
+              )}
             </div>
           </CardContent>
         </Card>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Mail, PenLine } from "lucide-react";
+import { PenLine } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,8 +13,9 @@ import { Button } from "@/components/ui/button";
 import { useGetMailTemplates, useUpdateMailTemplates } from "@/zustand/hooks/useSetting";
 import { MailReq, MailType, MailTypeMap } from "@/zustand/types/mailT";
 import { ParamGlobal } from "@/zustand/types/apiT";
+import { appendIfExists } from "@/utils/dataTransform";
 
-const defaultType: MailType = "agreement";
+const defaultType: MailType = "quotation";
 const defaultMailTemplate: MailReq = {
   subject: "",
   content: "",
@@ -58,10 +59,10 @@ export const EmailTemplatesSettings = () => {
     try {
       const formData = new FormData();
 
-      formData.append("_method", "patch");
-      formData.append("type", data.type);
-      formData.append("subject", data.subject);
-      formData.append("content", data.content);
+      appendIfExists(formData, "_method", "patch");
+      appendIfExists(formData, "type", data.type);
+      appendIfExists(formData, "subject", data.subject);
+      appendIfExists(formData, "content", data.content);
 
       await updateMailTemplateZ.mutateAsync(formData);
     } catch (error) {
@@ -74,17 +75,11 @@ export const EmailTemplatesSettings = () => {
       <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <Mail className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Email templates</CardTitle>
-                <CardDescription>
-                  Beheer standaard emails voor verschillende situaties
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Email templates</CardTitle>
+            <CardDescription>
+              Beheer standaard emails voor verschillende situaties
+            </CardDescription>
           </CardHeader>
-
           <CardContent>
             <Tabs
               defaultValue={defaultType}
@@ -144,6 +139,6 @@ export const EmailTemplatesSettings = () => {
           </CardContent>
         </Card>
       </form>
-    </FormProvider>
+    </FormProvider >
   );
 };

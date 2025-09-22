@@ -1,19 +1,27 @@
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Pencil, Share } from "lucide-react";
+import { ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetQuotation } from "@/zustand/hooks/useQuotation";
-import QuoteStatusBadge from "@/components/leads/badges/QuoteStatusBadge";
+import { formatIsoToDate } from "@/utils/format";
+import { emailSendTypeMap } from "@/zustand/types/emailT";
+import { SendEmailDialog } from "@/components/dashboard/SendEmailDialog";
+import { quotationStatusMap } from "@/zustand/types/quotationT";
+import LeadResDetail from "@/components/detail/LeadResDetail";
+import QuoteResDetail from "@/components/detail/QuoteResDetail";
+import ItemResDetail from "@/components/detail/ItemResDetail";
+import DetailSkeleton from "./DetailSkeleton";
+import DetailNotFound from "./DetailNotFound";
+import { DetailHeader } from "./DetailHeader";
+import { VisitResDetail } from "@/components/detail/VisitResDetail";
+import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
 
 const QuoteDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
+  const [modal, setModal] = useState({ email: false });
 
   const getQuoteZ = useGetQuotation(id || "");
   const quote = getQuoteZ.data?.result;
@@ -22,114 +30,86 @@ const QuoteDetail = () => {
     navigate(`/quotes/edit/${id}`);
   };
 
-  if (getQuoteZ.isPending) {
-    return (
-      <Layout>
-        <div className="container py-6">
-          <p>Laden...</p>
-        </div>
-      </Layout>
+  const handleSendEmailModal = () => {
+    setModal((prev) => ({ ...prev, email: true }));
+  };
+
+  const handleRedirectPortal = () => {
+    window.open(
+      `/portal/${getQuoteZ?.data?.result.leads[0].id}/quotes/${id}`,
+      "_blank"
     );
-  }
+  };
+
+  if (getQuoteZ.isLoading) return <DetailSkeleton />;
+  if (!quote) return <DetailNotFound title="Offerte niet gevonden." />;
 
   return (
     <Layout>
       <div className="px-[24px] py-6 space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => navigate(-1)}
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight">
-                Offerte {quote?.id}
-              </h1>
-              <p className="text-muted-foreground">
-                Gemaakt op {quote?.created_at}
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={handleEdit}>
-              <Pencil className="mr-2 h-4 w-4" />
-              Bewerken
-            </Button>
-            <Button>
-              <Share className="mr-2 h-4 w-4" />
-              Delen
-            </Button>
-          </div>
+        <DetailHeader
+          title={`Offerte ${quote.quote_number}`}
+          description={`Bewerkt op ${formatIsoToDate(quote.created_at)}`}
+          redirectBack={'/quotes'}
+          extraButtons={
+            <>
+              {quote.status !== quotationStatusMap.concept.value && (
+                <Button
+                  variant="outline"
+                  onClick={handleRedirectPortal}
+                >
+                  <ExternalLink className="mr-2 h-4 w-4" />
+                  Naar klantportaal
+                </Button>
+              )}
+              {(quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.revised.value) && (
+                <Button variant="outline" onClick={handleEdit}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Bewerken
+                </Button>
+              )}
+              {(quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.sent.value || quote.status === quotationStatusMap.revised.value) && (
+                <Button onClick={handleSendEmailModal}>
+                  <Share className="mr-2 h-4 w-4" />
+                  {quote.status === quotationStatusMap.concept.value ? "Verzenden" : "Opnieuw verzenden"}
+                </Button>
+              )}
+            </>
+          }
+        />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <LeadResDetail leads={quote.leads} address={quote.address} />
+          <QuoteResDetail quote={quote} />
         </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Details</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Status</p>
-                    <p>
-                      {quote?.status && (
-                        <QuoteStatusBadge
-                          status={quote.status}
-                        />
-                      )}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Bedrag</p>
-                    <p className="font-medium">{quote?.total_amount}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Datum</p>
-                    <p className="font-medium">
-                      {quote?.planned_start_date}
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-sm text-muted-foreground">Omschrijving</p>
-                  <p className="mt-1">{quote?.description}</p>
-                </div>
-              </CardContent>
-            </Card>
-
-
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Klantgegevens</CardTitle>
-                </CardHeader>
-                {quote?.leads.map((lead) => (
-                  <CardContent key={lead.id} className="space-y-4 border-b">
-                    <div className="mt-4">
-                      <p className="text-sm text-muted-foreground">Naam</p>
-                      <p className="font-medium">{lead.name}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Email</p>
-                      <p className="font-medium">{lead.email}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Telefoon</p>
-                      <p className="font-medium">{lead.phone}</p>
-                    </div>
-                  </CardContent>
-                ))}
-              </Card>
-
-            </div>
-          </div>
+        <ItemResDetail
+          items={quote.items}
+          summary={{
+            subtotal: quote.subtotal,
+            discount_type: quote.discount_type,
+            discount_amount: quote.discount_amount
+          }}
+        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <AttachmentResDetail
+            attachments={quote.attachments}
+            type={"quotation"}
+          />
+          <VisitResDetail id="" />
         </div>
       </div>
+
+      <SendEmailDialog
+        open={modal.email}
+        onOpenChange={(open) => setModal({ ...modal, email: open })}
+        type={emailSendTypeMap.quotes.value}
+        queryKey={emailSendTypeMap.quotes.key}
+        defaultData={{
+          email: quote.leads?.[0]?.email || "",
+          name: quote.leads?.[0]?.name || "",
+          reference: quote.quote_number || "",
+          date: quote.planned_start_date || "",
+        }}
+      />
     </Layout>
   );
 };

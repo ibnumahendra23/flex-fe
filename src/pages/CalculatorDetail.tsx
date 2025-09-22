@@ -252,6 +252,7 @@ const CalculatorDetail = () => {
       });
 
     } else {
+      console.error("Invalid roof area or parameters");
     }
   };
 
@@ -340,24 +341,16 @@ const CalculatorDetail = () => {
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow p-4 mb-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <div>
-                  <Label htmlFor="name">Naam</Label>
-                  <Input
-                    id="name"
-                    value={calculator.name}
-                    onChange={handleNameChange}
-                    placeholder="Naam van de berekening"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="description">Beschrijving</Label>
-                  <Input
-                    id="description"
-                    value={calculator.description}
-                    onChange={handleDescriptionChange}
-                    placeholder="Korte beschrijving"
-                  />
-                </div>
+                <Input
+                  label="Naam"
+                  id="name"
+                  placeholder="Naam van de berekening"
+                />
+                <Input
+                  label="Beschrijving"
+                  id="description"
+                  placeholder="Korte beschrijving"
+                />
               </div>
             </div>
 

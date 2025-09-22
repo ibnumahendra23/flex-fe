@@ -1,3 +1,5 @@
+import { EmailSendReq } from "./emailT";
+
 export type ApiSuccess<T> = {
     success: true;
     code: number;
@@ -38,12 +40,12 @@ export type Links = {
 export type Meta = {
     current_page: number;
     per_page: number;
-    first_page_url: string | null;
+    first_page_url?: string | null;
     from: number | null;
     last_page: number;
-    last_page_url: string | null;
-    next_page_url: string | null;
-    prev_page_url: string | null;
+    last_page_url?: string | null;
+    next_page_url?: string | null;
+    prev_page_url?: string | null;
     to: number | null;
     total: number;
 };
@@ -55,6 +57,7 @@ export type ParamGlobal = {
     filters?: FiltersGlobal;
     sorts?: SortsGlobal;
     type?: string;
+    lead?: string;
 };
 
 // string | number | [string, string] | [Date | null, Date | null]
@@ -93,3 +96,12 @@ export enum FilterType {
 }
 
 export type Filters = Record<string, string | number | [string, string]>;
+
+
+export const defaultParams: ParamGlobal = {
+    page: 1,
+    per_page: 10,
+    search: "",
+    sorts: {},
+    filters: {}
+};

@@ -31,7 +31,7 @@ export const useGetProduct = (id: string) => {
 
 export const useCreateProduct = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<ProductRes>, ApiError, ProductReq>({
+    return useMutation<ApiSuccess<ProductRes>, ApiError, FormData>({
         mutationFn: createProductService,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['products'] });
@@ -41,7 +41,7 @@ export const useCreateProduct = () => {
 
 export const useUpdateProduct = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<ProductRes>, ApiError, { id: string; formData: Partial<ProductReq> }>({
+    return useMutation<ApiSuccess<ProductRes>, ApiError, { id: string; formData: Partial<FormData> }>({
         mutationFn: updateProductService,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['products'] });

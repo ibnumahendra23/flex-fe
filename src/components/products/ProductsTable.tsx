@@ -2,9 +2,9 @@ import React, { useMemo, useCallback } from "react";
 // import { leadStatusMap } from "@/types";
 import TableTanstack, { CustomColumnDef } from "../ui/table-tanstack";
 import { formatEuro, formatIsoToDate, formatPercentage } from "@/utils/format";
-import { ApiError, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
+import { ApiError, ApiSuccessPaginated, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { UseQueryResult } from "@tanstack/react-query";
-import { ProductRes } from "@/zustand/types/productT";
+import { ProductCategoryRes, ProductRes } from "@/zustand/types/productT";
 
 interface ProductsTableProps {
   params: ParamGlobal;
@@ -14,9 +14,10 @@ interface ProductsTableProps {
   onDelete?: (rows: ProductRes[]) => void;
   onArchive?: (rows: ProductRes[]) => void;
   getProductsZ: UseQueryResult<ApiSuccessPaginated<ProductRes>, ApiError>
+  getCategoriesZ?: UseQueryResult<ApiSuccessPaginated<ProductCategoryRes>, ApiError>;
 }
 
-export const ProductsTable: React.FC<ProductsTableProps> = ({ params, setParams, onShow, onEdit, onDelete, onArchive, getProductsZ }) => {
+export const ProductsTable: React.FC<ProductsTableProps> = ({ params, setParams, onShow, onEdit, onDelete, onArchive, getProductsZ, getCategoriesZ }) => {
   const data = getProductsZ.data?.result.data ?? [];
   const meta = getProductsZ.data?.result.meta;
 
@@ -54,9 +55,12 @@ export const ProductsTable: React.FC<ProductsTableProps> = ({ params, setParams,
    * 
    * @returns An array of objects containing value and label for each lead status.
    */
-  // const statusFilterOptions = Object.entries(leadStatusMap).map(
-  //   ([value, { label }]) => ({ value, label })
-  // );
+  const categoryFilterOptions = useMemo(() => {
+    return getCategoriesZ?.data?.result.data.map(category => ({
+      value: category.name,
+      label: category.name,
+    })) ?? [];
+  }, [getCategoriesZ]);
 
   return (
     <div className="space-y-4">
@@ -72,12 +76,13 @@ export const ProductsTable: React.FC<ProductsTableProps> = ({ params, setParams,
         // onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
-      // filterOptions={{
-      //   status: {
-      //     label: "Status",
-      //     options: statusFilterOptions,
-      //   }
-      // }}
+        filterOptions={{
+          category: {
+            label: "Categorie",
+            type: FilterType.SELECT,
+            options: categoryFilterOptions,
+          }
+        }}
       />
     </div>
   );

@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import {
   Card,
@@ -13,7 +13,6 @@ import { LineItemsList } from "@/components/quotes/LineItemsList";
 import { QuoteSummary } from "@/components/quotes/QuoteSummary";
 import { QuoteHeader } from "@/components/quotes/header/QuoteHeader";
 import { CustomerCard } from "@/components/quotes/customer/CustomerCard";
-import { QuoteStats } from "@/components/quotes/QuoteStats";
 import { Control, FieldValues, FormProvider, useForm } from "react-hook-form";
 import { QuotationReq, quotationStatusMap } from "@/zustand/types/quotationT";
 import { useCreateQuotation, useGetQuotation, useUpdateQuotation } from "@/zustand/hooks/useQuotation";
@@ -22,9 +21,12 @@ import { appendAddress, appendAttachments, appendIfExists, appendItems, appendLe
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useTranslation } from "react-i18next";
+import { formatDateToPayload } from "@/utils/format";
+import { defaultParams } from "@/zustand/types/apiT";
+import { useGetLead } from "@/zustand/hooks/useLead";
 
 const defaultQuotationData: QuotationReq = {
-  leads: [],
+  leads: "",
   title: "",
   description: "",
   notes: "",
@@ -37,46 +39,62 @@ const defaultQuotationData: QuotationReq = {
     house_number: "",
     province: "",
   },
-  items: [],
+  items: [
+    {
+      id: "",
+      quantity: 1,
+      unit: "",
+      title: "",
+      description: "",
+      unit_price: "0",
+      vat_amount: "0",
+      total: 0,
+      product_id: "",
+      product_title: "",
+      quote_id: "",
+    },
+  ],
   subtotal: 0,
-  discount_amount: 0,
+  discount_amount: "0",
   discount_type: "percentage",
   total_amount: 0,
   attachments: []
 };
 
-const appendQuotation = (data: QuotationReq, isUpdate: boolean) => {
+const appendQuotation = (data: QuotationReq, isUpdate: boolean, appointmentId: string | null) => {
   const formData = new FormData();
 
   if (isUpdate) {
-    formData.append('_method', "patch");
+    appendIfExists(formData, '_method', "patch");
+  }
+
+  if (appointmentId) {
+    appendIfExists(formData, "appointment_id", appointmentId);
   }
 
   appendIfExists(formData, "title", data.title);
   appendIfExists(formData, "description", data.description);
   appendIfExists(formData, "notes", data.notes);
-  appendIfExists(formData, "planned_start_date", data.planned_start_date);
+  appendIfExists(formData, "planned_start_date", formatDateToPayload(data.planned_start_date));
   appendIfExists(formData, "status", data.status);
+  appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 
-  appendLeads(formData, data.leads);
+  // appendLeads(formData, data.leads);
   appendAddress(formData, data.address);
   appendAttachments(formData, data.attachments);
   appendItems(formData, data);
-
 
   return formData;
 }
 
 const QuoteEdit = () => {
   const { t } = useTranslation();
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams<{ id: string; }>();
+  const [searchParams] = useSearchParams();
+  const appointmentId = searchParams.get("appointment");
+  const leadId = searchParams.get("lead");
 
-  const getMyAttachmentsZ = useGetMyAttachments({
-    page: 1,
-    per_page: 10,
-    search: "",
-    type: "quotation",
-  });
+  const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type: "quotation" });
 
   const createQuotationZ = useCreateQuotation();
   const updateQuotationZ = useUpdateQuotation();
@@ -87,12 +105,12 @@ const QuoteEdit = () => {
   });
 
   const handleStore = async (data: QuotationReq) => {
-    const formData = appendQuotation(data, false);
+    const formData = appendQuotation(data, false, appointmentId);
     await createQuotationZ.mutateAsync(formData);
   };
 
   const handleUpdate = async (data: QuotationReq) => {
-    await updateQuotationZ.mutateAsync({ id: id || "", formData: appendQuotation(data, true) });
+    await updateQuotationZ.mutateAsync({ id: id || "", formData: appendQuotation(data, true, null) });
   }
 
   useEffect(() => {
@@ -113,9 +131,7 @@ const QuoteEdit = () => {
       methods.reset({
         ...data,
         status: data.status,
-        leads: data.leads.map((lead) =>
-          typeof lead === "string" ? lead : { value: lead.id, label: lead.name }
-        ),
+        leads: data.leads[0] ? { value: data.leads[0].id, label: data.leads[0].name } : "",
         address: {
           ...data.address,
           postal_code: typeof data.address.postal_code === "string"
@@ -130,20 +146,38 @@ const QuoteEdit = () => {
           unit: item.unit || "",
           quantity: Number(item.quantity),
           unit_price: item.unit_price !== undefined ? String(item.unit_price) : "",
-          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount) : "",
+          vat_amount: item.vat_amount !== undefined ? String(item.vat_amount).replace(".00", "") : "",
           total: Number(item.total),
         })),
         subtotal: Number(data.subtotal),
-        discount_amount: Number(data.discount_amount),
+        discount_amount: String(data.discount_amount).replace(".00", ""),
         total_amount: Number(data.total_amount),
         attachments: data?.attachments?.map((file) =>
-          file instanceof File
-            ? new File([], file.name || "attachment.pdf", { type: "application/pdf" })
-            : file
+          file
         ),
       });
     }
   }, [getQuotationZ.isSuccess, getQuotationZ.data, methods]);
+
+
+  const getLeadZ = useGetLead(leadId ?? "");
+  useEffect(() => {
+    if (leadId) {
+      const lead = getLeadZ.data?.result;
+      if (lead) {
+        methods.setValue("leads", { value: lead.id, label: lead.name });
+        methods.setValue("address", {
+          ...lead.address,
+          postal_code: typeof lead.address.postal_code === "string"
+            ? {
+              label: lead.address.postal_code,
+              value: lead.address.postal_code,
+            }
+            : lead.address.postal_code,
+        });
+      }
+    }
+  }, [leadId, methods]);
 
   return (
     <Layout>
@@ -156,10 +190,10 @@ const QuoteEdit = () => {
               quotationNumber={getQuotationZ.isSuccess ? getQuotationZ.data.result.quote_number : ""}
             />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <CustomerCard />
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <CustomerCard className="lg:col-span-5" />
 
-              <Card className="lg:col-span-2">
+              <Card className="lg:col-span-7">
                 <CardHeader>
                   <CardTitle>Offerte details</CardTitle>
                   <CardDescription>Vul de details van de offerte in</CardDescription>
@@ -169,7 +203,7 @@ const QuoteEdit = () => {
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-span-3">
+              <Card className="lg:col-span-12">
                 <CardHeader>
                   <CardTitle>Offerteregels</CardTitle>
                   <CardDescription>Voeg producten en diensten toe aan de offerte</CardDescription>
@@ -180,14 +214,14 @@ const QuoteEdit = () => {
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-span-3">
+              <Card className="lg:col-span-12">
                 <CardHeader>
-                  <CardTitle>Offerte statistieken</CardTitle>
-                  <CardDescription>Inzicht in hoe vaak de offerte is bekeken (niet zichtbaar voor klanten)</CardDescription>
+                  <CardTitle>Offerte bijlagen</CardTitle>
+                  <CardDescription>Upload hier bestanden die relevant zijn voor de offerte, zoals contracten of aanvullende documenten.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <DropZoneAlpha
-                    label={t("settings.attachment.label.upload")}
+                    label={"Upload bestanden"}
                     multiple={true}
                     accept={{
                       "image/*": [".jpg", ".jpeg", ".png", ".webp"],
@@ -210,18 +244,6 @@ const QuoteEdit = () => {
                   />
                 </CardContent>
               </Card>
-
-              {id && (
-                <Card className="lg:col-span-3">
-                  <CardHeader>
-                    <CardTitle>Offerte statistieken</CardTitle>
-                    <CardDescription>Inzicht in hoe vaak de offerte is bekeken (niet zichtbaar voor klanten)</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <QuoteStats quoteId={id || ""} />
-                  </CardContent>
-                </Card>
-              )}
             </div>
           </div>
         </form>

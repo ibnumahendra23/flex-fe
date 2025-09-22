@@ -1,25 +1,16 @@
-
-import React from "react";
 import { CustomerInfoCard } from "./customer/CustomerInfoCard";
-import { QuoteDatesInfo } from "./details/QuoteDatesInfo";
+// import { QuoteDatesInfo } from "./details/QuoteInfo";
+import { QuotationRes } from "@/zustand/types/quotationT";
 
 interface QuoteDetailsProps {
-  customer: {
-    name: string;
-    address: string;
-  };
-  quote: {
-    createdAt: string;
-    plannedStartDate?: string;
-  };
-  formatCurrency: (amount: number) => string;
+  quote: QuotationRes;
 }
 
-export const QuoteDetails = ({ customer, quote, formatCurrency }: QuoteDetailsProps) => {
+export const QuoteDetails = ({ quote }: QuoteDetailsProps) => {
   return (
     <div className="space-y-6">
-      <QuoteDatesInfo quote={quote} />
-      <CustomerInfoCard customer={customer} />
+      {/* <QuoteDatesInfo quote={quote} /> */}
+      <CustomerInfoCard quote={quote} />
     </div>
   );
 };

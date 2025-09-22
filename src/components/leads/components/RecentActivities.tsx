@@ -1,28 +1,36 @@
 
-import React, { useState } from "react";
-import { Quote, Invoice } from "@/types";
+import React from "react";
 import { Activity } from "lucide-react";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
-import { formatCurrency } from "@/utils/leadStats";
-import { Badge } from "@/components/ui/badge";
-import { useQuoteStatusBadge, useInvoiceStatusBadge } from "@/hooks/useStatusBadge";
-import { QuoteDetailsDialog } from "../dialogs/QuoteDetailsDialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Paginated } from "@/zustand/types/apiT";
+import { LeadActivityRes } from "@/zustand/types/leadT";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { useNavigate } from "react-router-dom";
+import QuoteStatusBadge from "../badges/QuoteStatusBadge";
+import InvoiceStatusBadge from "../badges/InvoiceStatusBadge";
+import WorkAgreementStatusBadge from "@/components/workagreements/WorkAgreementStatusBadge";
+import { QuotationStatus } from "@/zustand/types/quotationT";
+import { InvoiceStatus } from "@/zustand/types/invoiceT";
+import { WorkAgreementStatus } from "@/zustand/types/workAgreementT";
 
 interface RecentActivitiesProps {
-  activities: (Quote | Invoice)[];
+  activities?: Paginated<LeadActivityRes>;
 }
 
 export const RecentActivities: React.FC<RecentActivitiesProps> = ({ activities }) => {
-  const [selectedActivity, setSelectedActivity] = useState<Quote | Invoice | null>(null);
-  
-  const recentActivities = activities
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    .slice(0, 3);
-
-  const handleClick = (activity: Quote | Invoice) => {
-    setSelectedActivity(activity);
+  const navigate = useNavigate();
+  const handleRedirect = (type: 'quote' | 'invoice' | 'agreement', id: string) => {
+    switch (type) {
+      case "quote":
+        navigate(`/quotes/${id}`);
+        break;
+      case "invoice":
+        navigate(`/invoices/${id}`);
+        break;
+      case "agreement":
+        navigate(`/workagreements/${id}`);
+        break;
+    }
   };
 
   return (
@@ -34,36 +42,55 @@ export const RecentActivities: React.FC<RecentActivitiesProps> = ({ activities }
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {recentActivities.length === 0 ? (
+        {activities?.data?.length === 0 ? (
           <div className="text-muted-foreground text-center py-8">
             Geen recente activiteiten
           </div>
         ) : (
           <div className="space-y-3">
-            {recentActivities.map((activity) => {
-              const isQuote = 'description' in activity;
-              const statusConfig = isQuote 
-                ? useQuoteStatusBadge((activity as Quote).status)
-                : useInvoiceStatusBadge((activity as Invoice).status);
-              
+            {activities?.data.map((activity) => {
+              const handleNumber = () => {
+                switch (activity.type) {
+                  case 'quote':
+                    return `Offerte ${activity.activities.quote_number}`;
+                  case 'invoice':
+                    return `Factuur ${activity.activities.invoice_number}`;
+                  case 'agreement':
+                    return `Overeenkomst ${activity.activities.agreement_number}`;
+                }
+              };
+
+              const handleBadge = () => {
+                switch (activity.type) {
+                  case 'quote':
+                    return <QuoteStatusBadge status={activity.activities.status as QuotationStatus} />;
+                  case 'invoice':
+                    return <InvoiceStatusBadge status={activity.activities.status as InvoiceStatus} />;
+                  case 'agreement':
+                    return <WorkAgreementStatusBadge status={activity.activities.status as WorkAgreementStatus} />;
+                  default:
+                    return null;
+                }
+              };
+
               return (
                 <div
                   key={activity.id}
                   className="bg-white p-4 rounded-md border border-gray-100 cursor-pointer hover:border-primary/50 transition-colors"
-                  onClick={() => handleClick(activity)}
+                  onClick={() => handleRedirect(activity.type, activity.activities.id)}
                 >
                   <div className="flex justify-between items-center">
                     <div>
                       <p className="font-medium">
-                        {isQuote ? 'Offerte:' : 'Factuur:'} {activity.description || 'Geen beschrijving'}
+                        {handleNumber()}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {format(new Date(activity.createdAt), "d MMMM yyyy", { locale: nl })}
+                        {formatIsoToDate(activity.created_at)}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-medium">{formatCurrency(activity.amount)}</p>
-                      {statusConfig && <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>}
+                      <p className="font-semibold text-lg text-primary">{formatEuro(activity.activities.total_amount)}</p>
+                      {handleBadge()}
                     </div>
                   </div>
                 </div>
@@ -72,14 +99,6 @@ export const RecentActivities: React.FC<RecentActivitiesProps> = ({ activities }
           </div>
         )}
       </CardContent>
-
-      {selectedActivity && 'description' in selectedActivity && (
-        <QuoteDetailsDialog
-          quote={selectedActivity as Quote}
-          open={Boolean(selectedActivity)}
-          onOpenChange={(open) => !open && setSelectedActivity(null)}
-        />
-      )}
     </Card>
   );
 };

@@ -1,8 +1,6 @@
-import React, { useState } from "react";
+import { useMemo, useState } from "react";
 import { Layout } from "@/components/layout/Layout";
-import { mockCalculators } from "@/data/mockCalculators";
-import { Calculator } from "@/types/calculator";
-import { formatCurrency, calculateSummary, createNewCalculator } from "@/utils/calculatorUtils";
+import { formatCurrency } from "@/utils/calculatorUtils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Calculator as CalculatorIcon, Plus, Search, Edit, Trash, FileText } from "lucide-react";
@@ -19,9 +17,14 @@ import { format } from "date-fns";
 
 import { CalculatorCardView } from "@/components/calculator/CalculatorCardView";
 import { CalculatorFilterBar, CalculatorFilterValues } from "@/components/calculator/CalculatorFilterBar";
+import { CalculatorRes } from "@/zustand/types/calculatorT";
+import { ParamGlobal } from "@/zustand/types/apiT";
+import { useDeleteCalculator, useGetCalculators } from "@/zustand/hooks/useCalculator";
+import { CalculatorHeader } from "@/components/calculator/CalculatorHeader";
 
 const CalculatorPage = () => {
-  const [calculators, setCalculators] = useState<Calculator[]>(mockCalculators);
+  const navigate = useNavigate();
+
   const [filters, setFilters] = useState<CalculatorFilterValues>({
     search: "",
     roofType: "all",
@@ -29,49 +32,100 @@ const CalculatorPage = () => {
     maxArea: "",
   });
   const [view, setView] = useState<"table" | "card">("table");
-  const navigate = useNavigate();
 
-  const filteredCalculators = calculators.filter(calc => {
-    const matchesSearch =
-      filters.search === "" ||
-      calc.name.toLowerCase().includes(filters.search.toLowerCase()) ||
-      calc.description.toLowerCase().includes(filters.search.toLowerCase());
-
-    const matchesType =
-      filters.roofType === "all" ||
-      calc.roofParams.roofType === filters.roofType;
-
-    const minArea = filters.minArea === "" ? 0 : parseFloat(filters.minArea);
-    const maxArea = filters.maxArea === "" ? Infinity : parseFloat(filters.maxArea);
-    const area = calc.roofParams.roofArea;
-    const matchesArea =
-      (filters.minArea === "" || area >= minArea) &&
-      (filters.maxArea === "" || area <= maxArea);
-
-    return matchesSearch && matchesType && matchesArea;
+  const [params, setParams] = useState<ParamGlobal>({
+    page: 1,
+    per_page: 10,
+    search: "",
+    filters: {},
+    sorts: {},
   });
 
+  const getCalculatorsZ = useGetCalculators(params);
+  const deleteCalculatorZ = useDeleteCalculator();
+
+  const filteredCalculators = useMemo(() => {
+    const calculators = getCalculatorsZ.data?.result?.data ?? [];
+    return calculators.filter((calc) => {
+      const matchesSearch =
+        filters.search === "" ||
+        calc.title.toLowerCase().includes(filters.search.toLowerCase()) ||
+        (calc.description || "").toLowerCase().includes(filters.search.toLowerCase());
+
+      const matchesType =
+        filters.roofType === "all" ||
+        (calc.type || "").toLowerCase() === filters.roofType.toLowerCase();
+
+      const minArea = filters.minArea === "" ? 0 : parseFloat(filters.minArea);
+      const maxArea = filters.maxArea === "" ? Infinity : parseFloat(filters.maxArea);
+      const area = calc.area ?? 0;
+      const matchesArea =
+        (filters.minArea === "" || area >= minArea) &&
+        (filters.maxArea === "" || area <= maxArea);
+
+      return matchesSearch && matchesType && matchesArea;
+    });
+  }, [getCalculatorsZ.data, filters]);
+
   const handleCreateNew = () => {
-    const newCalculator = createNewCalculator();
-    setCalculators([...calculators, newCalculator]);
-    navigate(`/calculator/${newCalculator.id}`);
+    navigate("/calculator/create");
   };
 
-  const handleDelete = (id: string) => {
-    setCalculators(calculators.filter(calc => calc.id !== id));
+  const handleDelete = async (items: CalculatorRes[]) => {
+    if (!items.length) return;
+    const ids = items.map((item) => item.id);
+    try {
+      await deleteCalculatorZ.mutateAsync({ ids, force: false });
+    } catch (error) {
+      console.error("Failed to delete calculator", error);
+    }
   };
 
   const handleFilterChange = (key: keyof CalculatorFilterValues, value: string) => {
-    setFilters(prev => ({ ...prev, [key]: value }));
+    setFilters((prev) => ({ ...prev, [key]: value }));
+
+    setParams((prev) => {
+      const nextFilters = { ...(prev.filters ?? {}) } as Record<string, string | number>;
+
+      if (key === "search") {
+        return { ...prev, search: value, page: 1 };
+      }
+
+      if (key === "roofType") {
+        if (value === "all" || value === "") {
+          delete nextFilters.type;
+        } else {
+          nextFilters.type = value;
+        }
+      }
+
+      if (key === "minArea") {
+        if (!value) {
+          delete nextFilters.min_area;
+        } else {
+          nextFilters.min_area = value;
+        }
+      }
+
+      if (key === "maxArea") {
+        if (!value) {
+          delete nextFilters.max_area;
+        } else {
+          nextFilters.max_area = value;
+        }
+      }
+
+      return { ...prev, filters: nextFilters, page: 1 };
+    });
   };
 
   const handleFilterReset = () => {
     setFilters({ search: "", roofType: "all", minArea: "", maxArea: "" });
+    setParams((prev) => ({ ...prev, search: "", filters: {}, page: 1 }));
   };
 
   const handleSearch = () => {
-    // Niet nodig want filter logica zit direct al in de filter-array
-    // Kan evt gebruikt worden voor side-effects
+    setParams((prev) => ({ ...prev, search: filters.search, page: 1 }));
   };
 
   const formatDate = (dateString: string) => {
@@ -84,22 +138,15 @@ const CalculatorPage = () => {
 
   return (
     <Layout>
-      <div className="container max-w-full py-4 px-2 sm:px-4 md:px-6">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="bg-blue-100 p-2 rounded-full">
-            <CalculatorIcon className="h-6 w-6 text-blue-600" />
-          </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
-            Dak Calculator
-          </h1>
-        </div>
+      <div className="px-[24px] py-6 space-y-6">
+        <CalculatorHeader onCreate={handleCreateNew} />
 
-        <CalculatorFilterBar
+        {/* <CalculatorFilterBar
           filters={filters}
           onChange={handleFilterChange}
           onReset={handleFilterReset}
           onSearch={handleSearch}
-        />
+        /> */}
 
         <div className="flex gap-2 mb-3">
           <Button
@@ -107,7 +154,9 @@ const CalculatorPage = () => {
             variant={view === "table" ? "default" : "outline"}
             size="sm"
           >
-            <span className="mr-1"><FileText className="h-4 w-4" /></span>
+            <span className="mr-1">
+              <FileText className="h-4 w-4" />
+            </span>
             Table view
           </Button>
           <Button
@@ -115,7 +164,9 @@ const CalculatorPage = () => {
             variant={view === "card" ? "default" : "outline"}
             size="sm"
           >
-            <span className="mr-1"><Edit className="h-4 w-4" /></span>
+            <span className="mr-1">
+              <Edit className="h-4 w-4" />
+            </span>
             Card view
           </Button>
         </div>
@@ -129,7 +180,7 @@ const CalculatorPage = () => {
                     <TableHead>Naam</TableHead>
                     <TableHead className="hidden md:table-cell">Beschrijving</TableHead>
                     <TableHead className="hidden sm:table-cell">Datum</TableHead>
-                    <TableHead className="hidden lg:table-cell">Dakoppervlak</TableHead>
+                    <TableHead className="hidden lg:table-cell">Oppervlakte</TableHead>
                     <TableHead className="text-right">Totaalbedrag</TableHead>
                     <TableHead className="text-right">Acties</TableHead>
                   </TableRow>
@@ -142,64 +193,75 @@ const CalculatorPage = () => {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    filteredCalculators.map((calc) => {
-                      const summary = calculateSummary(calc);
-                      return (
-                        <TableRow key={calc.id}>
-                          <TableCell className="font-medium">
-                            <Link 
-                              to={`/calculator/${calc.id}`}
-                              className="text-blue-600 hover:underline"
+                    filteredCalculators.map((calc) => (
+                      <TableRow key={calc.id}>
+                        <TableCell className="font-medium">
+                          <Link to={`/calculator/${calc.id}`} className="text-blue-600 hover:underline">
+                            {calc.title}
+                          </Link>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell max-w-xs truncate">
+                          {calc.description}
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell">
+                          {formatDate(calc.updated_at)}
+                        </TableCell>
+                        <TableCell className="hidden lg:table-cell">
+                          {calc.area} m²
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {formatCurrency(calc.total_amount ?? 0)}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Button variant="ghost" size="icon" asChild>
+                              <Link to={`/calculator/${calc.id}`}>
+                                <Edit className="h-4 w-4" />
+                                <span className="sr-only">Bewerken</span>
+                              </Link>
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDelete([calc])}
                             >
-                              {calc.name}
-                            </Link>
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell max-w-xs truncate">
-                            {calc.description}
-                          </TableCell>
-                          <TableCell className="hidden sm:table-cell">
-                            {formatDate(calc.updatedAt)}
-                          </TableCell>
-                          <TableCell className="hidden lg:table-cell">
-                            {calc.roofParams.roofArea} m²
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {formatCurrency(summary.total)}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex justify-end gap-2">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                asChild
-                              >
-                                <Link to={`/calculator/${calc.id}`}>
-                                  <Edit className="h-4 w-4" />
-                                  <span className="sr-only">Bewerken</span>
-                                </Link>
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleDelete(calc.id)}
-                              >
-                                <Trash className="h-4 w-4" />
-                                <span className="sr-only">Verwijderen</span>
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
+                              <Trash className="h-4 w-4" />
+                              <span className="sr-only">Verwijderen</span>
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
                   )}
                 </TableBody>
               </Table>
             ) : (
               <CalculatorCardView
                 calculators={filteredCalculators}
-                onDelete={handleDelete}
+                onDelete={(id) => handleDelete(filteredCalculators.filter((item) => item.id === id))}
               />
             )}
+          </div>
+        </div>
+
+        <div className="flex justify-between items-center mt-4">
+          <div className="text-sm text-muted-foreground">
+            Totaal: {formatCurrency(filteredCalculators.reduce((total, calc) => total + (calc.total_amount ?? 0), 0))}
+          </div>
+          <div className="flex gap-2">
+            <Input
+              placeholder="Zoek op naam..."
+              value={filters.search}
+              onChange={(e) => handleFilterChange("search", e.target.value)}
+              className="max-w-xs"
+            />
+            <Button onClick={handleSearch}>
+              <Search className="mr-2 h-4 w-4" />
+              Zoeken
+            </Button>
+            <Button variant="outline" onClick={handleFilterReset}>
+              Reset
+            </Button>
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { AddressReq } from "./addressT";
+import { AddressReq, AddressRes } from "./addressT";
 import { LeadRes } from "./leadT";
 
 export interface ProjectReq {
@@ -109,7 +109,10 @@ export type ProjectPhotoReq = {
 
 export type ProjectPhotoRes = {
     id: string;
+    project_id: string;
+    name: string;
     url: string;
+    path: string;
     created_at: string;
     updated_at: string;
 };
@@ -130,7 +133,7 @@ export type ProjectOverviewRes = {
     total_document_invoice: number;
     created_at: string;
     updated_at: string;
-    address: AddressReq;
+    address: AddressRes;
     project_leads: LeadRes[];
 }
 
@@ -142,7 +145,7 @@ export type ProjectSummaryRes = {
 }
 
 export type ProjectTaskReq = {
-    assign_to: string[] | { value: string; label: string }[];
+    assign_to: string | { value: string; label: string };
     description: string;
     start_date: string;
     end_date: string;
@@ -151,7 +154,31 @@ export type ProjectTaskReq = {
 
 export type ProjectTaskRes = {
     id: string;
-    assign_to: string;
+    assign_to: {
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    };
+    created_by: {
+        avatar_public_id: string | null;
+        avatar_url: string | null;
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        email_verification_code: string | null;
+        email_verification_code_expires_at: string | null;
+        email_verified_at: string;
+        global_role_id: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    }
+    lead: LeadRes;
     description: string;
     start_date: string;
     end_date: string;
@@ -169,15 +196,38 @@ export const projectTaskStatusMap: Record<ProjectTaskStatus, { label: string; va
 
 export type ProjectNoteReq = {
     notes: string;
-    assign_to: string[] | { value: string; label: string }[];
+    assign_to: string | { value: string; label: string };
 };
 
 export type ProjectNoteRes = {
     id: string;
     notes: string;
-    assign_to: string[] | { value: string; label: string }[];
+    assign_to: {
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    }
+    lead: LeadRes;
     created_at: string;
-    created_by: string;
+    created_by: {
+        avatar_public_id: string | null;
+        avatar_url: string | null;
+        created_at: string;
+        deleted_at: string | null;
+        email: string;
+        email_verification_code: string | null;
+        email_verification_code_expires_at: string | null;
+        email_verified_at: string;
+        global_role_id: string;
+        id: string;
+        name: string;
+        phone: string | null;
+        updated_at: string;
+    }
     updated_at: string;
 };
 
@@ -194,3 +244,84 @@ export type ProjectEmployeeRes = {
     created_at: string;
     updated_at: string;
 }
+
+export type ProjectDocumentReq = {
+    type: ProjectAttachmentType;
+    documents: File[] | string[];
+};
+
+export type ProjectDocumentRes = {
+    id: string;
+    project_id: string;
+    type: ProjectAttachmentType;
+    type_id: string | null;
+    name: string;
+    url: string;
+    path: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type ProjectAttachmentType = "quote" | "invoice" | "agreement";
+
+
+export type ProjectProfitRes = {
+    revenue: number;
+    costs: number;
+    profit: number;
+    financial_overview: {
+        id: string;
+        type: ProjectAttachmentType;
+        type_id: string | null;
+        name: string;
+        url: string;
+    }[]
+    cost_specification: {
+        id: string;
+        type: ProjectAttachmentType;
+        type_id: string | null;
+        name: string;
+        url: string;
+    }[];
+}
+
+export type ProjectAppointmentReq = {
+    appointments: string[] | { value: string; label: string }[];
+}
+
+export type ProjectAppointmentRes = {
+    id: string;
+    name: string;
+    start_date: string;
+    end_date: string;
+    location: string;
+    description: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type ProjectCostReq = {
+    costs: string[] | { value: string; label: string }[];
+}
+
+export type ProjectCostRes = {
+    id: string;
+    name: string;
+    amount: number;
+    description: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type ProjectLeadReq = {
+    leads: string[] | { value: string; label: string }[];
+}
+
+export type ProjectLeadRes = {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    created_at: string;
+    updated_at: string;
+};

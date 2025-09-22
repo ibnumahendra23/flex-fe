@@ -2,10 +2,16 @@
 import React from "react";
 import { ContactInfo } from "./ContactInfo";
 import { LeadDetailsCard } from "./LeadDetails";
-import { LeadRes } from "@/zustand/types/leadT";
+import { LeadActivityRes, LeadSummaryRes, LeadWozRes, LeadRes } from "@/zustand/types/leadT";
+import { Paginated } from "@/zustand/types/apiT";
+import { QuotationRes } from "@/zustand/types/quotationT";
 
 interface LeadInfoCardsProps {
-  lead: LeadRes;
+  lead?: LeadRes;
+  summary?: LeadSummaryRes;
+  quotations?: Paginated<QuotationRes>;
+  woz?: LeadWozRes;
+  activities?: Paginated<LeadActivityRes>;
 }
 
 export const LeadInfoCards: React.FC<LeadInfoCardsProps> = ({ lead }) => {

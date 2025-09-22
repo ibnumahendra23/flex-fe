@@ -55,8 +55,9 @@ export function formatStringToDate(dateString: string): Date {
   return date;
 }
 
-export function formatIsoToDate(date: string): string {
-  return format(new Date(date), "dd MMMM yyyy", { locale: nl });
+export function formatIsoToDate(date?: string, formatString?: string): string {
+  if (!date) return "";
+  return format(new Date(date), formatString || "dd/MM/yyyy", { locale: nl });
 }
 
 export function formatDate(date: Date): string {
@@ -117,7 +118,7 @@ export const formatCurrencyToString = (value: number): string => {
   }).format(value).replace(".", ",");
 }
 
-export const formatAddressToString = (address: AddressRes): string => {
+export const formatAddressToString = (address?: AddressRes): string => {
   if (!address) return "";
 
   const postalCode =
@@ -134,4 +135,19 @@ export const formatAddressToString = (address: AddressRes): string => {
   ];
 
   return parts.filter(Boolean).join(", ").trim();
+};
+
+export const formatDateToPayload = (date: string | Date): string => {
+  const d = typeof date === "string" ? new Date(date) : date;
+
+  const pad = (n: number) => n.toString().padStart(2, '0');
+
+  const year = d.getFullYear();
+  const month = pad(d.getMonth() + 1);
+  const day = pad(d.getDate());
+  const hours = pad(d.getHours());
+  const minutes = pad(d.getMinutes());
+  const seconds = pad(d.getSeconds());
+
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 };

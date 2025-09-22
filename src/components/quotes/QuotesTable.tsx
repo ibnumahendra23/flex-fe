@@ -3,7 +3,7 @@ import TableTanstack, { CustomColumnDef } from "../ui/table-tanstack";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { ApiError, ApiSuccessPaginated, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { UseQueryResult } from "@tanstack/react-query";
-import { QuotationRes, QuotationStatus, quotationStatusMap } from "@/zustand/types/quotationT";
+import { QuotationRes, quotationStatusMap } from "@/zustand/types/quotationT";
 import QuoteStatusBadge from "../leads/badges/QuoteStatusBadge";
 
 interface QuotesTableProps {
@@ -92,6 +92,10 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
         onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
+        permission={{
+          edit: (data) => quotationStatusMap.concept.value === data.status || quotationStatusMap.revised.value === data.status,
+          delete: (data) => quotationStatusMap.concept.value === data.status,
+        }}
         filterOptions={{
           status: {
             label: "Status",
@@ -99,7 +103,7 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
             options: statusFilterOptions,
           },
           planned_start_date: {
-            placeholder: "Planed Start Date",
+            placeholder: "Datum Start Planning",
             type: FilterType.DATE
           }
         }}

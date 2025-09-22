@@ -2,16 +2,17 @@
 import React, { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Home, Info, Building, Square, CalendarRange, Wallet } from "lucide-react";
-import { 
+import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { formatCurrency } from "@/utils/format";
+import { LeadDetailWozRes } from "@/zustand/types/leadT";
 
 interface WozValueCardProps {
-  address: string;
+  woz?: LeadDetailWozRes;
 }
 
 interface PropertyInfo {
@@ -22,54 +23,54 @@ interface PropertyInfo {
   lastAssessmentDate: string;
 }
 
-const calculateRequiredSalary = (wozValue: string): number => {
-  // Remove currency formatting and convert to number
-  const value = Number(wozValue.replace(/[^0-9.-]+/g, ""));
-  
-  // Dutch mortgage rules typically allow 4-4.5x annual gross salary
-  // Using 4.2x as a conservative middle ground
-  const requiredSalary = value / 4.2;
-  
-  return requiredSalary;
-};
+// const calculateRequiredSalary = (wozValue: string): number => {
+//   // Remove currency formatting and convert to number
+//   const value = Number(wozValue.replace(/[^0-9.-]+/g, ""));
 
-export const WozValueCard: React.FC<WozValueCardProps> = ({ address }) => {
-  const [propertyInfo, setPropertyInfo] = useState<PropertyInfo | null>(null);
+//   // Dutch mortgage rules typically allow 4-4.5x annual gross salary
+//   // Using 4.2x as a conservative middle ground
+//   const requiredSalary = value / 4.2;
+
+//   return requiredSalary;
+// };
+
+export const WozValueCard: React.FC<WozValueCardProps> = ({ woz }) => {
+  // const [propertyInfo, setPropertyInfo] = useState<PropertyInfo | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    // Simulate API call for property information
-    const fetchPropertyInfo = async () => {
-      setLoading(true);
-      try {
-        // Fake API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        // Generate mock property data
-        const mockPropertyInfo: PropertyInfo = {
-          wozValue: new Intl.NumberFormat('nl-NL', { 
-            style: 'currency', 
-            currency: 'EUR' 
-          }).format(Math.floor(Math.random() * 600000) + 200000),
-          propertyType: "Vrijstaande woning",
-          buildYear: Math.floor(Math.random() * (2023 - 1960) + 1960),
-          livingArea: Math.floor(Math.random() * (250 - 80) + 80),
-          lastAssessmentDate: "2024-01-01",
-        };
-        
-        setPropertyInfo(mockPropertyInfo);
-      } catch (error) {
-        console.error("Error fetching property info:", error);
-        setPropertyInfo(null);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // useEffect(() => {
+  //   // Simulate API call for property information
+  //   const fetchPropertyInfo = async () => {
+  //     setLoading(true);
+  //     try {
+  //       // Fake API call
+  //       await new Promise(resolve => setTimeout(resolve, 1000));
 
-    if (address) {
-      fetchPropertyInfo();
-    }
-  }, [address]);
+  //       // Generate mock property data
+  //       const mockPropertyInfo: PropertyInfo = {
+  //         wozValue: new Intl.NumberFormat('nl-NL', { 
+  //           style: 'currency', 
+  //           currency: 'EUR' 
+  //         }).format(Math.floor(Math.random() * 600000) + 200000),
+  //         propertyType: "Vrijstaande woning",
+  //         buildYear: Math.floor(Math.random() * (2023 - 1960) + 1960),
+  //         livingArea: Math.floor(Math.random() * (250 - 80) + 80),
+  //         lastAssessmentDate: "2024-01-01",
+  //       };
+
+  //       setPropertyInfo(mockPropertyInfo);
+  //     } catch (error) {
+  //       console.error("Error fetching property info:", error);
+  //       setPropertyInfo(null);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
+
+  //   if (address) {
+  //     fetchPropertyInfo();
+  //   }
+  // }, [address]);
 
   if (loading) {
     return (
@@ -82,9 +83,9 @@ export const WozValueCard: React.FC<WozValueCardProps> = ({ address }) => {
     );
   }
 
-  const requiredSalary = propertyInfo?.wozValue 
-    ? calculateRequiredSalary(propertyInfo.wozValue)
-    : null;
+  // const requiredSalary = propertyInfo?.wozValue 
+  //   ? calculateRequiredSalary(propertyInfo.wozValue)
+  //   : null;
 
   return (
     <Card className="p-4">
@@ -105,7 +106,7 @@ export const WozValueCard: React.FC<WozValueCardProps> = ({ address }) => {
         </h3>
       </div>
 
-      {propertyInfo ? (
+      {/* {propertyInfo ? (
         <div className="space-y-4">
           <div className="bg-primary/5 p-4 rounded-lg">
             <div className="text-2xl font-bold text-primary">{propertyInfo.wozValue}</div>
@@ -169,7 +170,7 @@ export const WozValueCard: React.FC<WozValueCardProps> = ({ address }) => {
         <div className="text-muted-foreground">
           WOZ waarde en objectgegevens niet beschikbaar
         </div>
-      )}
+      )} */}
     </Card>
   );
 };

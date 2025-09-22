@@ -65,30 +65,30 @@ Met vriendelijke groet,
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!name.trim()) {
       newErrors.name = "Voer een naam in voor de template";
     }
-    
+
     if (!subject.trim()) {
       newErrors.subject = "Voer een onderwerp in";
     }
-    
+
     if (!emailBody.trim()) {
       newErrors.emailBody = "Voer de email tekst in";
     }
-    
+
     if (dayDelay < 0) {
       newErrors.dayDelay = "Aantal dagen moet minimaal 0 zijn";
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
   const handleSubmit = () => {
     if (!validateForm()) return;
-    
+
     const templateData: ReviewTemplate = {
       id: template?.id || "",
       name: name.trim(),
@@ -99,18 +99,18 @@ Met vriendelijke groet,
       createdAt: template?.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
-    
+
     onSave(templateData);
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px]">
+      <DialogContent className="sm:w-[600px]">
         <DialogHeader>
           <DialogTitle>{template ? "Template bewerken" : "Nieuwe template"}</DialogTitle>
           <DialogDescription>
-            {template 
+            {template
               ? "Bewerk de instellingen en inhoud van de email template."
               : "Maak een nieuwe email template voor review verzoeken."}
           </DialogDescription>

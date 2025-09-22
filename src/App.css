@@ -64,7 +64,7 @@
 
 .DialogContent {
   position: relative !important;
-  min-width: 490px !important;
+  min-width: 320px !important;
   background: white !important;
   padding: 30px !important;
   border-radius: 4px !important;
@@ -112,9 +112,18 @@
 
 
 /* React Date Picker */
+
+.react-datepicker {
+  border: none !important;
+  box-shadow: 0 0 0.5rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.react-datepicker__close-icon{
+  right: 10px !important;
+}
+
 .react-datepicker-popper {
   z-index: 9999 !important;
- 
 }
 
 .react-datepicker__tab-loop {
@@ -122,6 +131,58 @@
   top: 0 !important;
 }
 
+.react-datepicker__close-icon::after {
+  background: hsl(var(--primary)) !important;
+}
+
+.react-datepicker__header  {
+  border-radius: 0px !important;
+  background-color: #fff !important;
+  padding-top: 20px !important;
+  border-bottom: 1px solid #eaeaea !important;
+}
+
+.react-datepicker__navigation {
+  top: 16px !important;
+}
+
+.react-datepicker__day--today {
+  border: 1px solid hsl(var(--primary)) !important;
+  border-radius: 0.3rem;
+}
+
+.react-datepicker__day--keyboard-selected {
+  background-color: hsl(var(--primary)) !important;
+  color: #fff !important;
+}
+
+.react-datepicker__day--in-range {
+  background-color: hsl(211deg 90.68% 65.07%) !important;
+  color: #fff !important;
+}
+
+.react-datepicker__day--range-start {
+  background-color: hsl(var(--primary)) !important;
+  color: #fff !important;
+}
+
+.react-datepicker__day--range-end {
+  background-color: hsl(var(--primary)) !important;
+  color: #fff !important;
+}
+
+.react-datepicker__day--selected {
+  background-color: hsl(var(--primary)) !important;
+  color: #fff !important;
+}
+
+.react-datepicker__day {
+  border-radius: 0.3rem !important;
+  padding: 0.5rem !important;
+  width: 2.5rem !important;
+  height: 2.5rem !important;
+  line-height: 1.8 !important;
+}
 
 /* React Tag Input */
 .tagInputFieldClass {
@@ -176,4 +237,27 @@
 
 .selectedClass {
   @apply flex items-center gap-2 flex-wrap;
+}
+
+
+/* React Print */
+
+.printContent {
+  display: none;
+
+  @media print {
+    display: block;
+  }
+}
+
+.hidePrintContent {
+  display: block;
+
+  @media print {
+    display: none;
+  }
+}
+
+.link-primary {
+  @apply text-primary hover:text-primary-800;
 }

@@ -1,4 +1,5 @@
 export type SignatureReq = {
+    signature_name: string;
     mail_signature: string | null;
     attachments: string | File | null;
     blob: string;

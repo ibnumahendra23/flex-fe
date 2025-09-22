@@ -21,7 +21,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
 
   const { data, isLoading } = getMyAgendaSettingsZ;
 
-  const { control, handleSubmit, getValues } = useForm<{ blocks: AgendaSettingReq[] }>({
+  const { control, handleSubmit, getValues, formState: { errors } } = useForm<{ blocks: AgendaSettingReq[] }>({
     defaultValues: { blocks: [] }
   });
 

@@ -1,19 +1,20 @@
 import { AddressReq, AddressRes } from "./addressT";
+import { AttachmentRes, AttachmentType } from "./attachmentT";
 import { LeadRes } from "./leadT";
-import { ProductRes } from "./productT";
+import { QuotationItemReq, QuotationItemRes } from "./quotationT";
 
 export type InvoiceReq = {
     id?: string;
-    leads: string[] | { value: string; label: string }[];
+    leads: string | { value: string; label: string };
     description: string;
     notes: string;
     expiration_date: string;
     payment_date: string;
     status: InvoiceStatus;
     address: AddressReq;
-    items: InvoiceItemReq[];
+    items: QuotationItemReq[];
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: string;
     total_amount: number;
     attachments: InvoiceAttachmentsRes[] | File[];
@@ -26,59 +27,81 @@ export type InvoiceRes = {
     description: string;
     notes: string;
     expiration_date: string;
+    payment_date: string;
     status: InvoiceStatus;
     address: AddressRes;
-    items: InvoiceItemRes[];
+    items: QuotationItemRes[];
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: string;
     total_amount: number;
-    attachments: InvoiceAttachmentsRes[] | File[];
+    attachments: InvoiceAttachmentsRes[];
     created_at: string;
     updated_at: string;
+    payment_url?: string;
 };
 
-export type InvoiceItemReq = {
-    id?: string;
-    quantity: number;
-    unit: string;
-    title: string;
-    description: string;
-    unit_price: number;
-    vat_amount: number;
-    total: number;
-    product_id?: string;
-    product_title: string;
+export type InvoiceRevisionReq = {
+    revision_note: string;
 };
 
+export type InvoiceStatus =
+    | "concept"
+    | "sent"
+    | "paid"
+    | "expired"
+    | "cancelled"
+    | "with_bailiff"
+    | "lawsuit";
 
-export type InvoiceItemRes = {
-    id: string;
-    title: string;
-    quantity: number;
-    unit: string;
-    description: string;
-    unit_price: number;
-    vat_amount: number;
-    total: number;
-    product_id?: string;
-    product?: ProductRes;
-    created_at: string;
-    updated_at: string;
-};
-export type InvoiceStatus = "concept" | "sent" | "paid" | "expired" | "cancelled" | "with_bailiff" | "lawsuit";
-
-export const InvoiceStatusMap: Record<
+export const invoiceStatusMap: Record<
     InvoiceStatus,
-    { label: string; variant: "primary" | "default" | "success" | "destructive" | "secondary" | "warning" }
+    {
+        label: string;
+        value: InvoiceStatus;
+        variant: "primary" |
+        "default" |
+        "success" |
+        "destructive" |
+        "secondary" |
+        "warning"
+    }
 > = {
-    concept: { label: "Concept", variant: "primary" },
-    sent: { label: "Verzonden", variant: "default" },
-    paid: { label: "Betaald", variant: "success" },
-    expired: { label: "Verlopen", variant: "destructive" },
-    cancelled: { label: "Geannuleerd", variant: "secondary" },
-    with_bailiff: { label: "Bij deurwaarder", variant: "warning" },
-    lawsuit: { label: "Rechtszaak", variant: "destructive" },
+    concept: {
+        label: "Concept",
+        variant: "secondary",
+        value: "concept"
+    },
+    sent: {
+        label: "Verzonden",
+        variant: "primary",
+        value: "sent"
+    },
+    paid: {
+        label: "Betaald",
+        variant: "success",
+        value: "paid"
+    },
+    expired: {
+        label: "Verlopen",
+        variant: "destructive",
+        value: "expired"
+    },
+    cancelled: {
+        label: "Geannuleerd",
+        variant: "primary",
+        value: "cancelled"
+    },
+    with_bailiff: {
+        label: "Bij deurwaarder",
+        variant: "warning",
+        value: "with_bailiff"
+    },
+    lawsuit: {
+        label: "Rechtszaak",
+        variant: "destructive",
+        value: "lawsuit"
+    },
 };
 
 
@@ -100,7 +123,7 @@ export type InvoiceSendRes = {
     expiration_date: string;
     status: InvoiceStatus;
     address: AddressRes;
-    items: InvoiceItemRes[];
+    items: QuotationItemRes[];
     subtotal: number;
     discount_amount: number;
     discount_type: string;
@@ -122,7 +145,7 @@ export type InvoiceCreditRes = {
     expiration_date: string;
     status: InvoiceStatus;
     address: AddressRes;
-    items: InvoiceItemRes[];
+    items: QuotationItemRes[];
     subtotal: number;
     discount_amount: number;
     discount_type: string;
@@ -138,12 +161,4 @@ export type InvoiceSummaryRes = {
     total_open: 0;
 }
 
-export type InvoiceAttachmentsRes = {
-    id: string;
-    name: string;
-    size: number;
-    type: string;
-    url: string;
-    created_at: string;
-    updated_at: string;
-};
+export type InvoiceAttachmentsRes = AttachmentRes;

@@ -1,8 +1,5 @@
 
 import React from "react";
-import { Button } from "@/components/ui/button";
-import { PlusCircle, Settings } from "lucide-react";
-import { useNavigate } from "react-router-dom";
 import {
   Dialog,
   DialogContent,
@@ -11,61 +8,34 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { NewAppointmentForm } from "./form/NewAppointmentForm";
+import { AppointmentReq, AppointmentUpdateReq } from "@/zustand/types/appointmentT";
+
 
 interface AppointmentActionsProps {
-  onNewAppointment: () => void;
-  onSettingsOpen: () => void;
-  teams: Array<{ id: string; name: string; type: string }>;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  onSubmit: (data: AppointmentReq) => Promise<void>;
+  isLoading?: boolean;
 }
 
+
 export const AppointmentActions: React.FC<AppointmentActionsProps> = ({
-  onNewAppointment,
-  onSettingsOpen,
-  teams,
+  isOpen,
+  onOpenChange,
+  onSubmit,
+  isLoading = false,
 }) => {
-  const navigate = useNavigate();
-  const [open, setOpen] = React.useState(false);
-
-  const handleSubmit = (data) => {
-    onNewAppointment();
-    setOpen(false);
-   
-  };
-
-  const handleSettingsClick = () => {
-    navigate('/settings');
-  };
-
   return (
-    <>
-      <div className="flex gap-2">
-        <Button 
-          className="bg-primary hover:bg-primary/90" 
-          onClick={() => setOpen(true)}
-        >
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Nieuwe Afspraak
-        </Button>
-        <Button 
-          variant="outline" 
-          size="icon" 
-          onClick={handleSettingsClick}
-        >
-          <Settings className="h-4 w-4" />
-        </Button>
-      </div>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Nieuwe Afspraak Inplannen</DialogTitle>
-            <DialogDescription>
-              Vul het formulier in om een nieuwe afspraak in te plannen.
-            </DialogDescription>
-          </DialogHeader>
-          <NewAppointmentForm onSubmit={handleSubmit} />
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:w-[600px]">
+        <DialogHeader>
+          <DialogTitle>Nieuwe Afspraak Inplannen</DialogTitle>
+          <DialogDescription>
+            Vul het formulier in om een nieuwe afspraak in te plannen.
+          </DialogDescription>
+        </DialogHeader>
+        <NewAppointmentForm onSubmit={onSubmit} isLoading={isLoading} />
+      </DialogContent>
+    </Dialog>
   );
 };

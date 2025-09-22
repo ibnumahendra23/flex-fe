@@ -31,13 +31,13 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
   return (
     <div className="bg-white rounded-lg shadow p-4">
       <h2 className="text-lg font-semibold mb-4">Dakgegevens</h2>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div>
           <Label htmlFor="roofType">Type dak</Label>
           <Select
             value={roofParams.roofType}
-            onValueChange={(value: 'plat' | 'schuin' | 'anders') => 
+            onValueChange={(value: 'plat' | 'schuin' | 'anders') =>
               onRoofParamsChange({ roofType: value })
             }
           >
@@ -51,42 +51,38 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
             </SelectContent>
           </Select>
         </div>
-        
-        <div>
-          <Label htmlFor="roofArea">Dakoppervlak (m²)</Label>
+
+        <Input
+          label="Dakoppervlak (m²)"
+          id="roofArea"
+          type="number"
+          min="0"
+          step="0.1"
+          value={roofParams.roofArea || ""}
+          onChange={(e) =>
+            onRoofParamsChange({ roofArea: parseFloat(e.target.value) || 0 })
+          }
+        />
+
+        {roofParams.roofType === 'schuin' && (
           <Input
-            id="roofArea"
+            label="Dakhelling (graden)"
+            id="roofPitch"
             type="number"
             min="0"
-            step="0.1"
-            value={roofParams.roofArea || ""}
-            onChange={(e) => 
-              onRoofParamsChange({ roofArea: parseFloat(e.target.value) || 0 })
+            max="90"
+            value={roofParams.roofPitch || ""}
+            onChange={(e) =>
+              onRoofParamsChange({ roofPitch: parseFloat(e.target.value) || 0 })
             }
           />
-        </div>
-        
-        {roofParams.roofType === 'schuin' && (
-          <div>
-            <Label htmlFor="roofPitch">Dakhelling (graden)</Label>
-            <Input
-              id="roofPitch"
-              type="number"
-              min="0"
-              max="90"
-              value={roofParams.roofPitch || ""}
-              onChange={(e) => 
-                onRoofParamsChange({ roofPitch: parseFloat(e.target.value) || 0 })
-              }
-            />
-          </div>
         )}
-        
+
         <div>
           <Label htmlFor="complexity">Complexiteit</Label>
           <Select
             value={roofParams.complexity}
-            onValueChange={(value: 'eenvoudig' | 'gemiddeld' | 'complex') => 
+            onValueChange={(value: 'eenvoudig' | 'gemiddeld' | 'complex') =>
               onRoofParamsChange({ complexity: value })
             }
           >
@@ -101,22 +97,20 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
           </Select>
         </div>
       </div>
-      
+
       <h2 className="text-lg font-semibold mb-4">Prijsberekening</h2>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="marginPercentage">Winstmarge (%)</Label>
-          <Input
-            id="marginPercentage"
-            type="number"
-            min="0"
-            max="100"
-            value={marginPercentage || ""}
-            onChange={onMarginChange}
-          />
-        </div>
-        
+        <Input
+          label="Winstmarge (%)"
+          id="marginPercentage"
+          type="number"
+          min="0"
+          max="100"
+          value={marginPercentage || ""}
+          onChange={onMarginChange}
+        />
+
         <div>
           <Label htmlFor="taxRate">BTW-tarief (%)</Label>
           <Input
@@ -129,7 +123,7 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
           />
         </div>
       </div>
-      
+
       <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
         <h3 className="text-sm font-medium text-blue-800 mb-2">Dakgegevens tips</h3>
         <ul className="text-sm text-blue-700 space-y-1 list-disc pl-4">

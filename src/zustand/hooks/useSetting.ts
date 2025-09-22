@@ -50,7 +50,8 @@ import {
     getMailTemplatesService,
     updateMailTemplatesService,
     getMySignatureService,
-    updateMySignatureService
+    updateMySignatureService,
+    removeMemberMyTeamService
 } from "../services/settingService";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { UseFormReturn } from "react-hook-form";
@@ -118,8 +119,22 @@ export const useDeleteMyTeam = () => {
 };
 
 export const useAddMemberMyTeam = () => {
-    return useMutation<ApiSuccess<EmployeeRes>, ApiError, { id: string, formData: TeamMemberReq }>({
-        mutationFn: ({ id, formData }) => addMemberMyTeamService(id, formData),
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<EmployeeRes>, ApiError, { formData: TeamMemberReq }>({
+        mutationFn: ({ formData }) => addMemberMyTeamService(formData),
+        onSuccess: (res) => {
+            queryClient.invalidateQueries({ queryKey: ['my-team'] });
+        }
+    });
+};
+
+export const useRemoveMemberMyTeam = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<EmployeeRes>, ApiError, string>({
+        mutationFn: (id) => removeMemberMyTeamService(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['my-teams'] });
+        },
     });
 };
 
@@ -297,7 +312,6 @@ export const useGetMyAttachments = (params: ParamGlobal) => {
 
 export const useCreateMyAttachments = () => {
     const queryClient = useQueryClient();
-
     return useMutation<ApiSuccess<AttachmentRes>, ApiError, FormData>({
         mutationFn: createMyAttachmentsService,
         onSuccess: () => {
@@ -323,6 +337,7 @@ export const useGetMailTemplates = (params: ParamGlobal) => {
         queryFn: () => getMailTemplatesService(params),
         retry: false,
         retryOnMount: false,
+        enabled: params.type !== undefined && params.type !== "",
     });
 }
 

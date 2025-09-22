@@ -19,18 +19,17 @@ import {
   useCreateMyTeam,
   useDeleteMyTeam,
   useUpdateMyTeam,
-  useAddMemberMyTeam
+  useAddMemberMyTeam,
+  useRemoveMemberMyTeam
 } from "@/zustand/hooks/useSetting";
 
-import { TeamMemberReq, TeamReq, TeamRes, TeamTypeEnum } from "@/zustand/types/teamT";
+import { TeamCompanyUserRes, TeamReq, TeamRes, TeamTypeEnum } from "@/zustand/types/teamT";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Employee } from "@/types/employee";
-import { EmployeeReq } from "@/zustand/types/employeeT";
-import { addMemberMyTeamService } from "@/zustand/services/settingService";
 
 export const TeamSettings: React.FC = () => {
   const [teamId, setTeamId] = useState<string | null>(null);
+  const [memberId, setMemberId] = useState<string | null>(null);
   const [collapseId, setCollapseId] = useState<string>("");
 
   const [modal, setModal] = useState({
@@ -54,10 +53,27 @@ export const TeamSettings: React.FC = () => {
   const updateMyTeamZ = useUpdateMyTeam();
   const deleteMyTeamZ = useDeleteMyTeam();
   const addMemberMyTeamZ = useAddMemberMyTeam()
+  const removeMemberMyTeamZ = useRemoveMemberMyTeam();
 
   const teams = getMyTeamsZ.data?.result.data ?? [];
   const salesTeams = teams.filter(team => team.type === TeamTypeEnum.SALES);
   const executiveTeams = teams.filter(team => team.type === TeamTypeEnum.EXECUTIVE);
+  const teamTypes = [
+    {
+      id: "sales",
+      name: "Sales Teams",
+      description: "Beheer je sales teams en hun leden.",
+      type: TeamTypeEnum.SALES,
+      teams: salesTeams,
+    },
+    {
+      id: "executive",
+      name: "Executive Teams",
+      description: "Beheer je executive teams en hun leden.",
+      type: TeamTypeEnum.EXECUTIVE,
+      teams: executiveTeams,
+    }
+  ];
 
   const handleCreateTeam = () => {
     setTeamId(null);
@@ -119,9 +135,16 @@ export const TeamSettings: React.FC = () => {
     setModal((prev) => ({ ...prev, member: true }));
   };
 
-  const handleStoreMember = (data: TeamMemberReq) => {
+  const handleStoreMember = (data: {
+    company_user_id: string | { value: string; label: string };
+  }) => {
+    const newData = {
+      company_team_id: teamId ?? "",
+      company_user_id: typeof data.company_user_id === "string" ? data.company_user_id : data.company_user_id.value
+    };
+
     try {
-      addMemberMyTeamZ.mutateAsync({ id: teamId ?? "", formData: data });
+      addMemberMyTeamZ.mutateAsync({ formData: newData });
       setModal((prev) => ({ ...prev, member: false }));
       getMyTeamZ.refetch();
     } catch (err) {
@@ -129,21 +152,42 @@ export const TeamSettings: React.FC = () => {
     }
   }
 
+  const handleDeleteMember = (member: TeamCompanyUserRes) => {
+    setMemberId(member.id);
+    setModal((prev) => ({ ...prev, deleteMember: true }));
+  };
+
+
+  const handleDestroyMember = async (id: string) => {
+    try {
+      await removeMemberMyTeamZ.mutateAsync(id);
+      await getMyTeamZ.refetch();
+      setMemberId(null);
+      setModal((prev) => ({ ...prev, deleteMember: false }));
+    } catch (err) {
+      console.error("Failed to remove member from team:", err);
+    }
+  };
+
+
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Teams beheren</CardTitle>
-        <CardDescription>
-          Voeg nieuwe teams toe of bewerk bestaande teams.
-        </CardDescription>
-
-        <Button onClick={handleCreateTeam}>
-          <span className="flex flex-row items-center gap-2">
-            <PlusIcon className="h-4 w-4" />
-            Voeg team toe
-          </span>
-        </Button>
-      </CardHeader>
+      <div className="flex flex-row items-center justify-between">
+        <CardHeader>
+          <CardTitle>Teams beheren</CardTitle>
+          <CardDescription>
+            Voeg nieuwe teams toe of bewerk bestaande teams.
+          </CardDescription>
+        </CardHeader>
+        <div className="p-6">
+          <Button onClick={handleCreateTeam}>
+            <span className="flex flex-row items-center gap-2">
+              <PlusIcon className="h-4 w-4" />
+              Voeg team toe
+            </span>
+          </Button>
+        </div>
+      </div>
 
       <CardContent>
         {getMyTeamsZ.isLoading ? (
@@ -152,27 +196,21 @@ export const TeamSettings: React.FC = () => {
           </div>
         ) : (
           <div className="space-y-6">
-            <TeamTypeSection
-              title="Sales Teams"
-              description="Beheer je sales teams en hun leden."
-              collapseId={collapseId}
-              handleCreateMember={handleCreateMember}
-              handleShowTeam={handleShowTeam}
-              handleDeleteTeam={handleDeleteTeam}
-              handleEditTeam={handleEditTeam}
-              teams={salesTeams}
-            />
-
-            <TeamTypeSection
-              title="Executive Teams"
-              description="Beheer je executive teams en hun leden."
-              collapseId={collapseId}
-              handleCreateMember={handleCreateMember}
-              handleShowTeam={handleShowTeam}
-              handleDeleteTeam={handleDeleteTeam}
-              handleEditTeam={handleEditTeam}
-              teams={executiveTeams}
-            />
+            {teamTypes.map((teamType) => (
+              <TeamTypeSection
+                key={teamType.id}
+                title={teamType.name}
+                description={teamType.description}
+                collapseId={collapseId}
+                handleCreateMember={handleCreateMember}
+                handleShowTeam={handleShowTeam}
+                handleDeleteTeam={handleDeleteTeam}
+                handleEditTeam={handleEditTeam}
+                handleDeleteMember={handleDeleteMember}
+                teams={teamType.teams}
+                employees={getMyTeamZ?.data?.result.company_users ?? []}
+              />
+            ))}
           </div>
         )}
 
@@ -198,6 +236,16 @@ export const TeamSettings: React.FC = () => {
           }}
           title="Confirm Deletion"
           description="Weet je zeker dat je dit team wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+        />
+
+        <ConfirmDialog
+          open={!!modal.deleteMember}
+          onCancel={() => setModal((prev) => ({ ...prev, deleteMember: false }))}
+          onConfirm={() => {
+            if (memberId) handleDestroyMember(memberId);
+          }}
+          title="Bevestig Verwijdering"
+          description="Weet je zeker dat je deze teamlid wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
         />
 
         <AddTeamMemberDialog

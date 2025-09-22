@@ -1,26 +1,14 @@
 import React from "react";
-import { Controller, useFormContext } from "react-hook-form";
+import { useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useTranslation } from "react-i18next";
-import { InvoiceReq, InvoiceStatusMap } from "@/zustand/types/invoiceT";
-import PostalCode from "@/components/ui/postal-code";
+import { InvoiceReq } from "@/zustand/types/invoiceT";
 
 export const InvoiceDetailsForm: React.FC = () => {
   const { t } = useTranslation();
   const {
     register,
-    control,
-    watch,
-    setValue,
     formState: { errors },
   } = useFormContext<InvoiceReq>();
 
@@ -67,52 +55,7 @@ export const InvoiceDetailsForm: React.FC = () => {
             errors,
           }}
         />
-
-        <div>
-          <Label htmlFor="status">Status</Label>
-          <Controller
-            control={control}
-            name="status"
-            rules={{
-              required: t("invoice.error.required.status"),
-            }}
-            render={({ field }) => (
-              <Select
-                value={field.value}
-                onValueChange={field.onChange}
-                defaultValue={field.value || ""}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecteer een status" />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(InvoiceStatusMap).map(([key, item]) => (
-                    <SelectItem key={key} value={key}>
-                      {item.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-
-          {errors.status && (
-            <p className="text-sm text-red-500 mt-1">
-              {errors.status.message}
-            </p>
-          )}
-        </div>
       </div>
-
-      <PostalCode
-        register={register}
-        fieldPrefix="address"
-        errors={errors}
-        control={control}
-        watch={watch}
-        setValue={setValue}
-      />
-
 
       <Textarea
         id="notes"

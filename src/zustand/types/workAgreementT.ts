@@ -1,9 +1,10 @@
 import { AddressReq, AddressRes } from "./addressT";
+import { AttachmentRes, AttachmentType } from "./attachmentT";
 import { LeadRes } from "./leadT";
-import { QuotationItemRes, QuotationRes } from "./quotationT";
+import { QuotationItemReq, QuotationItemRes, QuotationRes } from "./quotationT";
 
 export type WorkAgreementReq = {
-    leads: string[] | { value: string; label: string }[];
+    leads: string | { value: string; label: string };
     quotes: string[];
     description: string;
     description_work: string;
@@ -11,10 +12,10 @@ export type WorkAgreementReq = {
     start_date: string;
     status: WorkAgreementStatus;
     general_term_conditions: string;
-    items: WorkAgreementItemReq[];
+    items: QuotationItemReq[];
     address: AddressReq;
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: WorkAgreementDiscountType;
     total_amount: number;
     payment: WorkAgreementPaymentReq;
@@ -25,6 +26,7 @@ export type WorkAgreementReq = {
 export type WorkAgreementRes = {
     id: string;
     leads: LeadRes[];
+    agreement_number: string;
     quotes: QuotationRes[];
     description: string;
     description_work: string;
@@ -35,12 +37,12 @@ export type WorkAgreementRes = {
     items: QuotationItemRes[];
     address: AddressRes;
     subtotal: number;
-    discount_amount: number;
+    discount_amount: string;
     discount_type: WorkAgreementDiscountType;
     total_amount: number;
     payment: WorkAgreementPaymentRes;
-    exclusions: WorkContractExclusionsRes[];
-    attachments: WorkAgreementAttachmentsRes[] | File[];
+    exclusions: WorkAgreementsExclusionsRes[];
+    attachments: WorkAgreementAttachmentsRes[];
     created_at: string;
     updated_at: string;
 };
@@ -58,7 +60,7 @@ export type WorkAgreementTemplateRes = {
     warranty: number;
     terms_and_conditions: string;
     payment: WorkAgreementPaymentRes;
-    exclusions: WorkContractExclusionsRes[];
+    exclusions: WorkAgreementsExclusionsRes[];
     created_at: string;
     updated_at: string;
 }
@@ -68,25 +70,25 @@ export type WorkAgreementsExclusionsReq = {
     description: string;
 };
 
-export type WorkContractExclusionsRes = {
+export type WorkAgreementsExclusionsRes = {
     id: string;
     description: string;
     created_at: string;
     updated_at: string;
 };
 
-
-export type WorkAgreementItemReq = {
-    id?: string;
-    quantity: number;
-    product_id?: string;
-    unit?: string;
-    title: string;
-    description?: string;
-    unit_price: number;
-    vat_amount?: number;
-    total: number;
-};
+// export type WorkAgreementItemReq = {
+//     id?: string;
+//     quantity: number;
+//     product_id?: string;
+//     quote_id?: string;
+//     unit?: string;
+//     title: string;
+//     description?: string;
+//     unit_price: number;
+//     vat_amount?: number;
+//     total: number;
+// };
 
 export type WorkAgreementPaymentReq = {
     payment_method: WorkAgreementPaymentMethod;
@@ -96,18 +98,10 @@ export type WorkAgreementPaymentReq = {
 };
 
 
-export type WorkAgreementAttachmentsRes = {
-    id: string;
-    name: string;
-    agreement_id: string;
-    url: string;
-    path: string;
-    created_at: string;
-    updated_at: string;
-};
+export type WorkAgreementAttachmentsRes = AttachmentRes;
 
 export type WorkAgreementPaymentRes = {
-    payment_method: string;
+    payment_method: WorkAgreementPaymentMethod;
     total_cash: number;
     terms: WorkAgreementPaymentTermRes[];
 };
@@ -125,7 +119,6 @@ export type WorkAgreementPaymentTermRes = WorkAgreementPaymentTermReq & {
     updated_at: string;
 };
 
-
 export type WorkAgreementStatus =
     | "concept"
     | "sent"
@@ -134,23 +127,32 @@ export type WorkAgreementStatus =
     | "refused"
     | "expired"
     | "completed"
-    | "cancelled";
+    | "cancelled"
+    | "created"
+    | "accepted"
+    | "rejected"
+    | "revised";
 
 export const WorkAgreementStatusMap: Record<
     WorkAgreementStatus,
     {
         label: string;
+        value: WorkAgreementStatus;
         variant: "primary" | "secondary" | "warning" | "danger" | "success";
     }
 > = {
-    concept: { label: "Concept", variant: "secondary" },
-    sent: { label: "Verzonden", variant: "primary" },
-    revision: { label: "Herzien", variant: "warning" },
-    signed: { label: "Getekend", variant: "success" },
-    refused: { label: "Geweigerd", variant: "danger" },
-    expired: { label: "Verlopen", variant: "danger" },
-    completed: { label: "Voltooid", variant: "success" },
-    cancelled: { label: "Geannuleerd", variant: "danger" },
+    concept: { label: "Concept", value: "concept", variant: "secondary" },
+    sent: { label: "Verzonden", value: "sent", variant: "primary" },
+    revision: { label: "In revisie", value: "revision", variant: "warning" },
+    signed: { label: "Ondertekend", value: "signed", variant: "success" },
+    refused: { label: "Weigering", value: "refused", variant: "danger" },
+    expired: { label: "Verlopen", value: "expired", variant: "danger" },
+    completed: { label: "Voltooid", value: "completed", variant: "success" },
+    cancelled: { label: "Geannuleerd", value: "cancelled", variant: "danger" },
+    created: { label: "Aangemaakt door klant", value: "created", variant: "primary" },
+    accepted: { label: "Geaccepteerd door klant", value: "accepted", variant: "success" },
+    rejected: { label: "Afgewezen door klant", value: "rejected", variant: "danger" },
+    revised: { label: "Herzien", value: "revised", variant: "warning" },
 };
 
 
@@ -187,3 +189,16 @@ export const WorkAgreementDueTypeMap: Record<
 };
 
 export type WorkAgreementDiscountType = "percentage" | "fixed";
+
+// Customer portal requests
+export type WorkAgreementRevisionReq = {
+    revision_note: string;
+};
+
+export type WorkAgreementAcceptReq = {
+    customer_signature: File | null;
+};
+
+export type WorkAgreementRejectReq = {
+    reject_reason: string;
+};

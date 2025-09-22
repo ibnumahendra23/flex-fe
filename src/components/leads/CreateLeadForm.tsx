@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Mail, UserIcon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useCreateLead, useUpdateLead } from "@/zustand/hooks/useLead";
-import { LeadReq } from "@/zustand/types/leadT";
+import { LeadReq, LeadRes } from "@/zustand/types/leadT";
 
 interface CreateLeadFormProps {
   onCancel: () => void;
@@ -67,17 +67,34 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
         }}
       />
 
-      <PhoneNumber
-        label={t('companyCreate.label.phone')}
-        rules={{
-          control,
-          name: "phone",
-          options: {
-            required: t('companyCreate.error.required.phone')
-          },
-          errors,
-        }}
-      />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <PhoneNumber
+          label={t('companyCreate.label.phone')}
+          rules={{
+            control,
+            name: "phone",
+            options: {
+              required: t('companyCreate.error.required.phone')
+            },
+            errors,
+          }}
+        />
+        <Input
+          label={t('login.label.source')}
+          placeholder={t('login.placeholder.source')}
+          id={'source'}
+          type="text"
+          icon={<Mail className="h-5 w-5 " />}
+          rules={{
+            register,
+            name: "source",
+            options: {
+              required: t('login.error.required.source'),
+            },
+            errors,
+          }}
+        />
+      </div>
 
       <PostalCode
         register={register}

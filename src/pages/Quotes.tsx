@@ -50,7 +50,6 @@ const Quotations = () => {
         <QuotesHeader
           onNewQuotation={handleCreate}
         />
-
         <QuotesTable
           params={params}
           setParams={setParams}

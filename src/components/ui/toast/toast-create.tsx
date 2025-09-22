@@ -2,8 +2,6 @@ import { toast, ToastOptions, Id } from "react-toastify";
 import { ToastActionContent } from "./toast-action";
 import { ReactNode } from "react";
 
-
-
 export const toastCreate = (loading: boolean) => {
   let toastId: Id | null = null;
 

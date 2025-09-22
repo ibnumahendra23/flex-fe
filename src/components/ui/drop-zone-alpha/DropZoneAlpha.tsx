@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Accept, useDropzone } from "react-dropzone";
+import { Accept, FileWithPath, useDropzone } from "react-dropzone";
 import { useController, Control, FieldValues, Path, useFormContext, RegisterOptions, FieldErrors } from "react-hook-form"; import {
     FileText,
     Image,
@@ -16,18 +16,20 @@ import { ApiError, ApiSuccessPaginated } from "@/zustand/types/apiT";
 import { AttachmentRes, AttachmentType } from "@/zustand/types/attachmentT";
 import { ConfirmDialog } from "../confirm-dialog";
 import { useDeleteMyAttachment } from "@/zustand/hooks/useSetting";
+import { handlePreviewFile } from "./preview";
+import { errorHandlerDropzone } from "@/utils/errorHandler";
 
 interface ListFileItemProps {
     file: File;
-    onRemove: () => void;
-    onPreview: () => void;
+    onRemove?: () => void;
+    onPreview?: () => void;
 }
 
 interface ListUrlItemProps {
     name: string;
-    onRemove: () => void;
-    onPreview: () => void;
-    disabled: boolean;
+    onRemove?: () => void;
+    onPreview?: () => void;
+    isTemplate: boolean;
 }
 
 interface PreviewFileType {
@@ -63,7 +65,7 @@ export const ListFileItem: React.FC<ListFileItemProps> = ({ file, onRemove, onPr
                         if (file instanceof Blob && "name" in file) {
                             return;
                         }
-                        onPreview();
+                        if (onPreview) onPreview();
                     }}
                     role={file instanceof Blob && "name" in file ? undefined : "button"}
                     tabIndex={0}
@@ -75,14 +77,16 @@ export const ListFileItem: React.FC<ListFileItemProps> = ({ file, onRemove, onPr
                 }
             </div>
 
-            <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
-                <X className="w-4 h-4" />
-            </button>
+            {onRemove &&
+                <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
+                    <X className="w-4 h-4" />
+                </button>
+            }
         </div>
     );
 };
 
-export const ListUrlItem: React.FC<ListUrlItemProps> = ({ name, onRemove, onPreview, disabled = false }) => {
+export const ListUrlItem: React.FC<ListUrlItemProps> = ({ name, onRemove, onPreview, isTemplate }) => {
     return (
         <div className="flex items-center justify-between bg-muted rounded-md p-2 text-sm shadow-sm">
             <div className="flex items-center gap-2 overflow-hidden">
@@ -96,7 +100,7 @@ export const ListUrlItem: React.FC<ListUrlItemProps> = ({ name, onRemove, onPrev
                 </span>
             </div>
 
-            {disabled &&
+            {isTemplate &&
                 <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
                     <X className="w-4 h-4" />
                 </button>
@@ -125,15 +129,21 @@ interface DropZoneAlphaProps<T extends FieldValues = FieldValues> {
     listUploaded?: UseQueryResult<ApiSuccessPaginated<AttachmentRes>, ApiError>;
     deleteUploaded?: ReturnType<typeof useDeleteMyAttachment>;
     type: AttachmentType;
-    // onRemoveUploaded: (id: string) => void;
     isTemplate?: boolean;
 };
 
+const defaultAccept: Accept = {
+    "image/*": [".jpg", ".jpeg", ".png", ".webp"],
+    "application/pdf": [".pdf"],
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+    "application/vnd.ms-excel": [".xls", ".xlsx"],
+    "text/plain": [".txt"],
+};
 
 export const DropZoneAlpha = <T extends FieldValues>({
     rules,
     label,
-    accept,
+    accept = defaultAccept,
     maxFiles = 5,
     maxSize = 2 * 1024 * 1024,
     multiple = true,
@@ -143,16 +153,16 @@ export const DropZoneAlpha = <T extends FieldValues>({
     listUploaded,
     deleteUploaded,
     type,
-    // onRemoveUploaded,
     isTemplate = false,
 }: DropZoneAlphaProps<T>) => {
-    const { trigger } = useFormContext();
+    const { trigger, clearErrors } = useFormContext();
     const [previewFiles, setPreviewFiles] = useState<PreviewFileType | null>(null);
     const [isPreview, setIsPreview] = useState(false);
     const [modal, setModal] = useState({
         delete: false,
     });
     const [selectedFile, setSelectedFile] = useState<string | null>(null);
+    const error = rules?.errors?.[rules?.name as keyof FieldErrors<T>];
 
     const {
         field: { value = [], onChange, ...rest },
@@ -164,9 +174,11 @@ export const DropZoneAlpha = <T extends FieldValues>({
 
     const onDrop = useCallback(
         (acceptedFiles: File[]) => {
-            const newFiles = multiple ? [...value, ...acceptedFiles] : acceptedFiles;
-            const limitedFiles = newFiles.slice(0, maxFiles);
-            onChange(limitedFiles);
+            const existing = new Map(value.map((f: File) => [`${f.name}-${f.size}-${f.lastModified}`, true]));
+            const deduped = acceptedFiles.filter(f => !existing.has(`${f.name}-${f.size}-${f.lastModified}`));
+            const newFiles = multiple ? [...value, ...deduped] : deduped.slice(0, 1);
+            const limited = newFiles.slice(0, maxFiles);
+            onChange(limited);
             trigger(rules?.name as Path<T>);
         },
         [onChange, value, maxFiles, multiple, trigger, rules]
@@ -179,7 +191,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
         trigger(rules?.name as Path<T>);
     };
 
-    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
         onDrop,
         multiple,
         accept,
@@ -208,35 +220,15 @@ export const DropZoneAlpha = <T extends FieldValues>({
     };
 
     const getMaxSizeText = () => {
-        const maxSize = 10 * 1024 * 1024; // 10
-        return `Max: ${formatBytes(maxSize)}`;
+        return `Max size: ${formatBytes(maxSize)} per file`;
     };
+
 
     const handlePreview = (file: File | AttachmentRes) => {
-        let previewFile: { uri: string; fileType: string | undefined };
-        const isFileInstance = typeof window !== "undefined" && file instanceof Blob && "name" in file;
-
-        if (isFileInstance) {
-            previewFile = {
-                uri: URL.createObjectURL(file as File),
-                fileType: (file as File).name.split(".").pop(),
-            };
-
-            return;
-        } else if ("url" in file && "name" in file) {
-            previewFile = {
-                uri: file.url,
-                fileType: file.name.split(".").pop(),
-            };
-        } else {
-            console.error("Invalid file type for preview");
-            return;
-        }
-
+        const previewFile = handlePreviewFile(file);
         setPreviewFiles(previewFile);
         setIsPreview(true);
-    };
-
+    }
 
     const handleModalRemove = (id: string) => {
         setModal((prev) => ({ ...prev, delete: true }));
@@ -245,12 +237,15 @@ export const DropZoneAlpha = <T extends FieldValues>({
 
 
     const handleRemove = async () => {
-        await deleteUploaded?.mutateAsync({
-            ids: [selectedFile ?? ""],
-            force: false,
-            type,
-        });
-    }
+        try {
+            await deleteUploaded?.mutateAsync({ ids: [selectedFile ?? ""], force: false, type });
+        } catch (e) {
+            // optionally surface toast/error
+        } finally {
+            setModal((p) => ({ ...p, delete: false }));
+            setSelectedFile(null);
+        }
+    };
 
     useEffect(() => {
         if (deleteUploaded?.isSuccess) {
@@ -258,6 +253,33 @@ export const DropZoneAlpha = <T extends FieldValues>({
             setSelectedFile(null);
         }
     }, [deleteUploaded?.isSuccess]);
+
+    useEffect(() => {
+        if (fileRejections.length > 0) {
+            const allowed = getAllowedFormattedFileTypes();
+            const msgs = fileRejections.flatMap((r) =>
+                r.errors.map((e) =>
+                    errorHandlerDropzone(e.code, {
+                        file: r.file,
+                        maxFiles,
+                        maxSize,
+                        allowed,
+                    })
+                )
+            );
+
+            const uniqueMsgs = Array.from(new Set(msgs));
+
+            rules?.control?.setError?.(rules.name, {
+                type: "manual",
+                message: uniqueMsgs.join(" · "),
+                types: Object.fromEntries(uniqueMsgs.map((m, i) => [String(i + 1), m])),
+            });
+        } else {
+            clearErrors?.(rules?.name as Path<T>);
+        }
+    }, [clearErrors, fileRejections, trigger]);
+    // }, [fileRejections, rules, maxFiles, maxSize]);
 
     return (
         <div className={cn("space-y-2", className)}>
@@ -297,7 +319,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
                         handleModalRemove(item.id);
                     }}
                     onPreview={() => handlePreview(item)}
-                    disabled={isTemplate}
+                    isTemplate={isTemplate}
                 />
             ))}
 
@@ -314,7 +336,26 @@ export const DropZoneAlpha = <T extends FieldValues>({
             )}
 
 
-            {/* {error && <p className="text-sm text-red-500">{error.message}</p>} */}
+            {/* {error && (
+                <p className="text-sm text-red-500">
+                    {error.message?.toString()}
+                </p>
+            )} */}
+
+            {error && (
+                Array.isArray(error.message) || error.types ? (
+                    <ul className="text-sm text-red-500 list-disc pl-5 space-y-1">
+                        {(error.types
+                            ? Object.values(error.types as Record<string, string>)
+                            : (error.message as unknown as string[])
+                        ).map((m, idx) => (
+                            <li key={idx}>{m}</li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="text-sm text-red-500">{String(error.message)}</p>
+                )
+            )}
             {/* {helperText && !error && <p className="text-sm text-muted-foreground">{helperText}</p>} */}
 
             <FileViewer
@@ -327,8 +368,8 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 open={modal.delete}
                 onCancel={() => setModal((prev) => ({ ...prev, delete: false }))}
                 onConfirm={() => handleRemove()}
-                title="Annuleren uitnodiging"
-                description="Ben je zeker dat je deze uitnodiging wilt annuleren? Deze actie kan niet ongedaan worden gemaakt."
+                title="Delete Attachment"
+                description="Are you sure you want to delete this attachment?"
                 loading={deleteUploaded?.isPending}
             />
         </div>

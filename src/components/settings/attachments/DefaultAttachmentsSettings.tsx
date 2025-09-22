@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useForm, FormProvider, Control, FieldValues, FieldErrors } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { File } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +10,7 @@ import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useCreateMyAttachments, useDeleteMyAttachment, useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { AttachmentReq, AttachmentType, AttachmentTypesMap } from "@/zustand/types/attachmentT";
 import { ParamGlobal } from "@/zustand/types/apiT";
+import { appendIfExists } from "@/utils/dataTransform";
 
 const defaultType: AttachmentType = "agreement";
 const defaultAttachment: AttachmentReq = {
@@ -51,9 +51,9 @@ export const DefaultAttachmentsSettings = () => {
   const onSubmit = async (data: AttachmentReq) => {
     const formData = new FormData();
     data.attachments.forEach(file => {
-      formData.append("attachments[]", file);
+      appendIfExists(formData, "attachments[]", file);
     });
-    formData.append("type", params.type as AttachmentType);
+    appendIfExists(formData, "type", params.type as AttachmentType);
 
     try {
       await createMyAttachmentsZ.mutateAsync(formData);
@@ -68,15 +68,10 @@ export const DefaultAttachmentsSettings = () => {
       <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <File className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Standaard bijlages</CardTitle>
-                <CardDescription>
-                  Beheer de standaard bijlages die automatisch worden toegevoegd
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Standaard bijlages</CardTitle>
+            <CardDescription>
+              Beheer de standaard bijlages die automatisch worden toegevoegd
+            </CardDescription>
           </CardHeader>
 
           <CardContent>

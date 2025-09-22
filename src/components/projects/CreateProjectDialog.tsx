@@ -188,11 +188,11 @@ export const CreateProjectDialog: React.FC<CreateProjectDialogProps> = ({
                 <FormItem>
                   <FormLabel>Budget</FormLabel>
                   <FormControl>
-                    <Input 
-                      type="number" 
-                      {...field} 
+                    <Input
+                      type="number"
+                      {...field}
                       onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                      placeholder="0.00" 
+                      placeholder="0.00"
                     />
                   </FormControl>
                   <FormMessage />

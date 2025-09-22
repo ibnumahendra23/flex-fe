@@ -1,24 +1,24 @@
 
-import React, { useState } from "react";
-import { Quote } from "@/types";
-import { formatCurrency } from "@/utils/leadStats";
+import React from "react";
 import { Clock } from "lucide-react";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
-import { QuoteStatusBadge } from "../badges/QuoteStatusBadge";
-import { QuoteDetailsDialog } from "../dialogs/QuoteDetailsDialog";
+// import { QuoteStatusBadge } from "../badges/QuoteStatusBadge";
+// import { QuoteDetailsDialog } from "../dialogs/QuoteDetailsDialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { QuotationRes } from "@/zustand/types/quotationT";
+import QuoteStatusBadge from "../badges/QuoteStatusBadge";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { Paginated } from "@/zustand/types/apiT";
+import { useNavigate } from "react-router-dom";
 
 interface ActiveQuotesProps {
-  quotes: Quote[];
+  quotations?: Paginated<QuotationRes>;
 }
 
-export const ActiveQuotes: React.FC<ActiveQuotesProps> = ({ quotes }) => {
-  const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
-  
-  const activeQuotes = quotes.filter(
-    quote => quote.status === 'sent' || quote.status === 'revised'
-  );
+export const ActiveQuotes: React.FC<ActiveQuotesProps> = ({ quotations }) => {
+  const navigate = useNavigate();
+  const handleDetail = (quoteId: string) => {
+    navigate(`/quotes/${quoteId}`);
+  }
 
   return (
     <Card className="h-full">
@@ -29,28 +29,24 @@ export const ActiveQuotes: React.FC<ActiveQuotesProps> = ({ quotes }) => {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        {activeQuotes.length === 0 ? (
-          <div className="text-muted-foreground text-center py-8">
-            Geen lopende offertes
-          </div>
-        ) : (
+        {quotations && quotations?.data?.length > 0 ? (
           <div className="space-y-3">
-            {activeQuotes.map(quote => (
+            {quotations?.data.map(quote => (
               <div
                 key={quote.id}
                 className="bg-white p-4 rounded-md border border-gray-100 cursor-pointer hover:border-primary/50 transition-colors"
-                onClick={() => setSelectedQuote(quote)}
+                onClick={() => handleDetail(quote.id)}
               >
                 <div className="flex justify-between items-start">
                   <div>
                     <p className="font-medium">{quote.description}</p>
                     <p className="text-sm text-muted-foreground">
-                      {format(new Date(quote.createdAt), "d MMMM yyyy", { locale: nl })}
+                      {formatIsoToDate(quote.created_at)}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold text-lg text-primary">
-                      {formatCurrency(quote.amount)}
+                      {formatEuro(quote.total_amount)}
                     </p>
                     <QuoteStatusBadge status={quote.status} />
                   </div>
@@ -58,16 +54,20 @@ export const ActiveQuotes: React.FC<ActiveQuotesProps> = ({ quotes }) => {
               </div>
             ))}
           </div>
+        ) : (
+          <div className="text-muted-foreground text-center py-8">
+            Geen lopende offertes
+          </div>
         )}
       </CardContent>
 
-      {selectedQuote && (
+      {/* {selectedQuote && (
         <QuoteDetailsDialog
           quote={selectedQuote}
           open={Boolean(selectedQuote)}
           onOpenChange={(open) => !open && setSelectedQuote(null)}
         />
-      )}
+      )} */}
     </Card>
   );
 };

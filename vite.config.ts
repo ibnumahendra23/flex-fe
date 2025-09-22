@@ -15,10 +15,14 @@ export default defineConfig(({ mode }) => ({
   //   Boolean
   // ),
   plugins: [react()],
+  optimizeDeps: {
+    exclude: ["pdfjs-dist"],
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
       "~": path.resolve(__dirname, "./"),
+      "pdfjs-dist/build/pdf.worker.min.mjs": "pdfjs-dist/build/pdf.worker.mjs",
     },
   },
 }));

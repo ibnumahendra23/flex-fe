@@ -6,7 +6,7 @@ import { CompanyDetails } from "./components/CompanyDetails";
 import { CustomerInfoCard } from "./components/CustomerInfoCard";
 import { PaymentDetails } from "./components/PaymentDetails";
 import { GeneralTerms } from "./components/GeneralTerms";
-import { AgreementDetails } from "./components/AgreementDetails";
+import { AgreementDetails } from "./components/AgreementInfo";
 import { WorkDescription } from "./components/WorkDescription";
 import { ProvisionsCard } from "./components/ProvisionsCard";
 import { ExclusionsCard } from "./components/ExclusionsCard";
@@ -46,9 +46,9 @@ interface WorkAgreementDetailsProps {
   };
 }
 
-export const WorkAgreementDetails: React.FC<WorkAgreementDetailsProps> = ({ 
-  customer, 
-  workAgreement, 
+export const WorkAgreementDetails: React.FC<WorkAgreementDetailsProps> = ({
+  customer,
+  workAgreement,
   formatCurrency,
   companyDetails = {
     name: "Mijn Dakbedrijf B.V.",
@@ -83,28 +83,28 @@ export const WorkAgreementDetails: React.FC<WorkAgreementDetailsProps> = ({
       </div>
 
       <AgreementDetails workAgreement={workAgreement} formatCurrency={formatCurrency} />
-      
+
       <WorkDescription description={workAgreement.workDescription} />
-      
+
       <ProvisionsCard provisions={provisions} />
-      
+
       <ExclusionsCard exclusions={exclusions} />
 
-      <Attachments 
+      <Attachments
         attachments={workAgreement.attachments}
         defaultAttachments={workAgreement.defaultAttachments}
       />
 
       <GeneralTerms />
 
-      <PaymentDetails 
+      <PaymentDetails
         workAgreement={workAgreement}
         formatCurrency={formatCurrency}
       />
 
       <div className="text-sm text-gray-500 italic">
         <p>
-          Aldus overeengekomen op {format(new Date(workAgreement.createdAt), "d MMMM yyyy", { locale: nl })} 
+          Aldus overeengekomen op {format(new Date(workAgreement.createdAt), "d MMMM yyyy", { locale: nl })}
           te Amsterdam
         </p>
       </div>

@@ -1,12 +1,12 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, PencilIcon, TrashIcon } from "lucide-react";
+import { ChevronDown, PencilIcon, TrashIcon, XIcon } from "lucide-react";
 // import { CompanyTeam } from "@/types/company";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@radix-ui/react-accordion";
 // import { useSelector } from "react-redux";
 // import { RootState } from "@/store";
-import { TeamRes } from "@/zustand/types/teamT";
+import { TeamCompanyUserRes, TeamRes } from "@/zustand/types/teamT";
 
 interface TeamTypeSectionProps {
   title: string;
@@ -16,7 +16,9 @@ interface TeamTypeSectionProps {
   handleShowTeam: (id: string) => void;
   handleEditTeam: (data: TeamRes) => void;
   handleDeleteTeam: (data: TeamRes) => void;
+  handleDeleteMember: (data: TeamCompanyUserRes) => void;
   teams?: TeamRes[];
+  employees?: TeamCompanyUserRes[];
 }
 
 export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
@@ -27,7 +29,9 @@ export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
   handleShowTeam,
   handleEditTeam,
   handleDeleteTeam,
+  handleDeleteMember,
   teams = [],
+  employees = [],
 }) => {
 
   // const settingTeamShowRedux = useSelector((state: RootState) => state.setting.team.show);
@@ -100,18 +104,17 @@ export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
               <AccordionContent className="overflow-hidden px-6 py-4 bg-gray-50 text-sm text-gray-700 transition-all data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
                 <div className="flex flex-col gap-2">
                   <span className="font-medium">Teamleden:</span>
-                  {/* {settingTeamShowRedux.success && settingTeamShowRedux.result.company_users?.map((member) => (
-                    <div className="space-y-2" key={member.id}>
-                      <div className="flex items-center gap-2 text-sm">
-                        <span className="relative flex shrink-0 overflow-hidden rounded-full h-6 w-6">
-                          <span className="flex h-full w-full items-center justify-center rounded-full bg-muted">{member.user_id}</span>
-                        </span>
-                        <div className="">
-                          <span>{member.user_id}</span>
-                        </div>
-                      </div>
-                    </div>
-                  ))} */}
+                  {employees.length > 0 ? (
+                    <ul className="list-disc pl-5">
+                      {employees.map((member: TeamCompanyUserRes) => (
+                        <li key={member.id} className="text-gray-600">
+                          {member.name} ({member.email}) <XIcon className="inline h-4 w-4 cursor-pointer text-red-500" onClick={() => handleDeleteMember(member)} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-gray-500">Geen teamleden gevonden.</p>
+                  )}
                 </div>
               </AccordionContent>
             </AccordionItem>

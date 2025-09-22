@@ -13,7 +13,7 @@ export type AddressRes = {
     house_number: string;
     house_number_addition?: string;
     city: string;
-    province?: string;
+    province: string;
     created_at: string;
     updated_at: string;
 }

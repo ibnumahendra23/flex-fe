@@ -1,65 +1,84 @@
-
-import React from "react";
-import { format, parseISO } from "date-fns";
-import { nl } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/utils/format";
-import { Clock, Calendar, MapPin, FileText } from "lucide-react";
+import { cn, formatAddressToString, formatIsoToDate } from "@/utils/format";
+import { Clock, Calendar, MapPin, GroupIcon } from "lucide-react";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
 } from "@/components/ui/hover-card";
-import { AvailabilityCellProps } from "../types";
+import { AppointmentBySlot, appointmentStatusMap } from "@/zustand/types/appointmentT";
+import { TeamRes } from "@/zustand/types/teamT";
 
-const appointmentTypeLabels = {
-  quote_request: "Offerte aanvraag",
-  warranty: "Garantie",
-  new_assignment: "Nieuwe opdracht",
-  extra_assignment: "Extra opdracht",
-  scheduled: "Ingepland",
-  completed: "Afgerond",
-  canceled: "Geannuleerd",
-  rescheduled: "Verzet",
-};
+interface AvailabilityCellProps {
+  date: string;
+  team: TeamRes;
+  timeSlot: {
+    label: string;
+    start: number;
+    end: number;
+  };
+  mappedAppointments: AppointmentBySlot[];
+
+  maxSlots: number;
+  searchTerm?: string;
+  isMobile?: boolean;
+}
 
 export const AvailabilityCell = ({
   date,
   team,
   timeSlot,
-  appointments,
+  mappedAppointments,
   maxSlots,
-  searchLocation,
-  isMobile
+  searchTerm,
+  isMobile,
 }: AvailabilityCellProps) => {
-  const count = appointments.filter(app => {
-    const hour = parseInt(app.startTime.split(":")[0]);
-    return app.date === date &&
-      app.teamId === team.id &&
-      hour >= timeSlot.start &&
-      hour < timeSlot.end;
-  }).length;
+  const dateAppointments = mappedAppointments.find(
+    (item) =>
+      item.team_id === team.id &&
+      item.date === date &&
+      item.start_hour === timeSlot.start &&
+      item.end_hour === timeSlot.end
+  )?.appointments ?? [];
 
-  const available = maxSlots - count;
-  const isFullyBooked = available === 0;
-  const isLimitedAvailability = available <= 1;
-
-  const dateAppointments = appointments.filter(app =>
-    app.date === date &&
-    app.teamId === team.id &&
-    parseInt(app.startTime.split(":")[0]) >= timeSlot.start &&
-    parseInt(app.startTime.split(":")[0]) < timeSlot.end
+  const slotDetails = mappedAppointments.find(
+    (item) =>
+      item.team_id === team.id &&
+      item.date === date &&
+      item.start_hour === timeSlot.start &&
+      item.end_hour === timeSlot.end
   );
 
-  const locations = dateAppointments
-    .map(app => app.location || 'Geen locatie')
-    .filter(Boolean);
+  const count = dateAppointments.length;
+  const available = maxSlots - count;
+  const isFullyBooked = available <= 0;
 
-  const cities = [...new Set(locations)].join(', ');
+  const normalizedSearch = searchTerm?.trim().toLowerCase();
 
-  const hasSearchedLocation = searchLocation ?
-    cities.toLowerCase().includes(searchLocation.toLowerCase()) :
-    false;
+  const hasMatch = normalizedSearch
+    ? (() => {
+      if (team.name?.toLowerCase().includes(normalizedSearch)) {
+        return true;
+      }
+
+      return dateAppointments.some((app) => {
+        const titleMatch = app.title
+          .toLowerCase()
+          .includes(normalizedSearch);
+
+        const descriptionMatch = app.description
+          ?.toLowerCase()
+          .includes(normalizedSearch);
+
+        const addressString = formatAddressToString(app.address || undefined) || "";
+        const addressMatch = addressString
+          .toLowerCase()
+          .includes(normalizedSearch);
+
+        return titleMatch || descriptionMatch || addressMatch;
+      });
+    })()
+    : false;
 
   return (
     <HoverCard>
@@ -69,20 +88,14 @@ export const AvailabilityCell = ({
             variant="outline"
             className={cn(
               "w-full justify-between gap-0.5 md:gap-1 cursor-pointer transition-colors text-[10px] md:text-sm px-1 py-0.5 md:px-3 md:py-1.5",
-              isFullyBooked
-                ? "border-green-700" // Dark green border when fully booked
-                : "border-blue-500",  // Blue border when not fully booked
-              hasSearchedLocation && "border-green-500 bg-green-50", // Light green background only for location matches
+              isFullyBooked ? "border-green-700" : "border-blue-500",
+              hasMatch && "border-green-500 bg-green-50",
               "hover:border-opacity-80"
             )}
           >
             <span className="flex items-center gap-0.5 md:gap-1.5">
               <Clock className="h-2.5 w-2.5 md:h-3.5 md:w-3.5" />
-              {isMobile ? (
-                <span>{timeSlot.start}u</span>
-              ) : (
-                <span>{timeSlot.start}:00</span>
-              )}
+              <span>{isMobile ? `${timeSlot.start}u` : `${timeSlot.start}:00`}</span>
             </span>
             <span className="font-medium">{count}/{maxSlots}</span>
           </Badge>
@@ -92,12 +105,12 @@ export const AvailabilityCell = ({
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b pb-2">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-medium">
-                {format(parseISO(date), "EEEE d MMMM", { locale: nl })}
+              <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+              <p className="text-[12px] font-medium">
+                {formatIsoToDate(date)}
               </p>
             </div>
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <div className="flex items-center gap-1 text-[12px] text-muted-foreground">
               <Clock className="h-3.5 w-3.5" />
               <span>{timeSlot.start}:00 - {timeSlot.end}:00</span>
             </div>
@@ -105,33 +118,52 @@ export const AvailabilityCell = ({
 
           {dateAppointments.length > 0 ? (
             <div className="space-y-2">
-              {dateAppointments.map((app, idx) => (
-                <div key={idx} className="flex items-start gap-2 text-sm border-l-2 border-primary pl-2">
-                  <div className="flex-1 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <p className="font-medium">{app.title}</p>
-                      <Badge variant="secondary" className="text-xs">
-                        {appointmentTypeLabels[app.status]}
-                      </Badge>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" />
-                      <span>{app.startTime} - {app.endTime}</span>
-                    </div>
-                    {app.location && (
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <MapPin className="h-3 w-3" />
-                        <span>{app.location}</span>
+              {dateAppointments.map((app, idx) => {
+                const slot = slotDetails;
+
+                return (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2 text-sm border-l-2 border-primary pl-2"
+                  >
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium">{app.title}</p>
+                        <Badge variant="secondary" className="text-xs">
+                          {appointmentStatusMap[app.status]?.label ?? app.status}
+                        </Badge>
                       </div>
-                    )}
-                    {app.description && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                        {app.description}
-                      </p>
-                    )}
+
+                      {app.description && (
+                        <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                          {app.description}
+                        </p>
+                      )}
+
+                      {slot && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          <span className="w-fit">
+                            {slot.start_time} - {slot.end_time} {isMobile ? "u" : ""}
+                          </span>
+                        </div>
+                      )}
+
+                      {app.address && (
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <MapPin className="h-3 w-3" />
+                          <span className="w-fit">{formatAddressToString(app.address)}</span>
+                        </div>
+                      )}
+
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <GroupIcon className="h-3 w-3" />
+                        <span className="font-medium w-fit">{team.name}</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
@@ -139,13 +171,15 @@ export const AvailabilityCell = ({
             </p>
           )}
 
-          <p className={cn(
-            "text-sm font-medium border-t pt-2",
-            isFullyBooked ? "text-destructive" : "text-primary"
-          )}>
+          <p
+            className={cn(
+              "text-sm font-medium border-t pt-2",
+              isFullyBooked ? "text-destructive" : "text-primary"
+            )}
+          >
             {isFullyBooked
               ? "Volledig volgeboekt"
-              : `${available} ${available === 1 ? 'plek' : 'plekken'} beschikbaar`}
+              : `${available} ${available === 1 ? "plek" : "plekken"} beschikbaar`}
           </p>
         </div>
       </HoverCardContent>

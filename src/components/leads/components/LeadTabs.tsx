@@ -3,58 +3,77 @@ import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LeadOverview } from "./LeadOverview";
 import { AppointmentsTab } from "../tabs/AppointmentsTab";
-import { NotesTab } from "../tabs/NotesTab";
 import { QuotesTab } from "../tabs/QuotesTab";
-import { WorkOrdersTab } from "../tabs/WorkOrdersTab";
+import { WorkAgreementTab } from "../tabs/WorkAgreementTab";
 import { InvoicesTab } from "../tabs/InvoicesTab";
 import { ProjectsTab } from "../tabs/ProjectsTab";
 import { ReviewsTab } from "../tabs/ReviewsTab";
-import { LeadRes } from "@/zustand/types/leadT";
+import { LeadActivityRes, LeadSummaryRes, LeadWozRes, LeadRes, leadTabMap } from "@/zustand/types/leadT";
+import { Paginated } from "@/zustand/types/apiT";
+import { QuotationRes } from "@/zustand/types/quotationT";
+import { NotesTab } from "../tabs/NotesTab";
 
 interface LeadTabsProps {
-  lead: LeadRes;
+  lead?: LeadRes;
+  summary?: LeadSummaryRes;
+  quotations?: Paginated<QuotationRes>;
+  woz?: LeadWozRes;
+  activities?: Paginated<LeadActivityRes>;
 }
 
-export const LeadTabs = ({ lead }: LeadTabsProps) => {
+interface LeadTabContent {
+  overview: JSX.Element;
+  quotations: JSX.Element;
+  workAgreements: JSX.Element;
+  invoices: JSX.Element;
+  projects: JSX.Element;
+  appointments: JSX.Element;
+  notes: JSX.Element;
+  reviews: JSX.Element;
+}
+
+
+export const LeadTabs = (props: LeadTabsProps) => {
+  const mappingTab: LeadTabContent = {
+    overview: <LeadOverview {...props} />,
+    quotations: <QuotesTab />,
+    workAgreements: <WorkAgreementTab />,
+    invoices: <InvoicesTab />,
+    // notes: <NotesTab />,
+    // projects: <ProjectsTab leadId={props.lead?.id} />,
+    // appointments: <AppointmentsTab appointments={props.lead?.appointments} leadId={props.lead?.id} />,
+    // reviews: <ReviewsTab lead={props.lead} />
+  };
+
   return (
     <Tabs defaultValue="overview" className="mt-8">
       <TabsList className="w-full justify-start border-b rounded-none px-0">
-        <TabsTrigger value="overview" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Overzicht
-        </TabsTrigger>
-        <TabsTrigger value="quotes" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Offertes {lead.quotes.length > 0 && `(${lead.quotes.length})`}
-        </TabsTrigger>
-        <TabsTrigger value="workorders" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Werkovereenkomsten {lead.workAgreements && lead.workAgreements.length > 0 && `(${lead.workAgreements.length})`}
-        </TabsTrigger>
-        <TabsTrigger value="invoices" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Facturen {lead.invoices.length > 0 && `(${lead.invoices.length})`}
-        </TabsTrigger>
-        <TabsTrigger value="projects" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Projecten
-        </TabsTrigger>
-        <TabsTrigger value="appointments" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Afspraken {lead.appointments.length > 0 && `(${lead.appointments.length})`}
-        </TabsTrigger>
-        <TabsTrigger value="notes" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Notities {lead.notes.length > 0 && `(${lead.notes.length})`}
-        </TabsTrigger>
-        <TabsTrigger value="reviews" className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
-          Reviews
-        </TabsTrigger>
+        {Object.keys(mappingTab).map((key) => (
+          <TabsTrigger key={key} value={key} className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">
+            {leadTabMap[key as keyof typeof leadTabMap].label}
+          </TabsTrigger>
+        ))}
       </TabsList>
 
-      <TabsContent value="overview">
-        <LeadOverview lead={lead} />
-      </TabsContent>
+      {Object.entries(mappingTab).map(([key, content]) => (
+        <TabsContent key={key} value={key}>
+          {content}
+        </TabsContent>
+      ))}
 
-      <TabsContent value="quotes">
+      {/* <TabsContent value="overview">
+        <LeadOverview {...props} />
+        </TabsContent>
+
+      <TabsContent value="notes">
+        <Note notes={[]} leadId={lead.id} />
+      </TabsContent>
+      {/* <TabsContent value="quotes">
         <QuotesTab quotes={lead.quotes} leadId={lead.id} />
       </TabsContent>
 
       <TabsContent value="workorders">
-        <WorkOrdersTab leadId={lead.id} />
+        <WorkAgreementTab leadId={lead.id} />
       </TabsContent>
 
       <TabsContent value="invoices">
@@ -69,13 +88,11 @@ export const LeadTabs = ({ lead }: LeadTabsProps) => {
         <AppointmentsTab appointments={lead.appointments} leadId={lead.id} />
       </TabsContent>
 
-      <TabsContent value="notes">
-        <NotesTab notes={lead.notes} leadId={lead.id} />
-      </TabsContent>
+    
 
       <TabsContent value="reviews">
         <ReviewsTab lead={lead} />
-      </TabsContent>
+      </TabsContent> */}
     </Tabs>
   );
 };

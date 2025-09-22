@@ -3,7 +3,7 @@ import TableTanstack, { CustomColumnDef } from "../ui/table-tanstack";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { ApiError, ApiSuccessPaginated, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { UseQueryResult } from "@tanstack/react-query";
-import { InvoiceRes, InvoiceStatusMap } from "@/zustand/types/invoiceT";
+import { InvoiceRes, invoiceStatusMap } from "@/zustand/types/invoiceT";
 import InvoiceStatusBadge from "../leads/badges/InvoiceStatusBadge";
 
 interface InvoiceTableProps {
@@ -16,7 +16,7 @@ interface InvoiceTableProps {
     getInvoicesZ: UseQueryResult<ApiSuccessPaginated<InvoiceRes>, ApiError>
 }
 
-export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, getInvoicesZ }) => {
+export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getInvoicesZ }) => {
     const data = getInvoicesZ.data?.result.data ?? [];
     const meta = getInvoicesZ.data?.result.meta;
 
@@ -82,7 +82,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, o
       * 
       * @returns An array of objects containing value and label for each invoice status.
       */
-    const statusFilterOptions = Object.entries(InvoiceStatusMap).map(
+    const statusFilterOptions = Object.entries(invoiceStatusMap).map(
         ([value, { label }]) => ({ value, label })
     );
 
@@ -98,6 +98,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, o
                 onParamsChange={handleParamsChange}
                 onEdit={onEdit}
                 onDelete={onDelete}
+                onShow={onShow}
                 onArchive={onArchive}
                 filterOptions={{
                     status: {

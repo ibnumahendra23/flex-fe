@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
-import { formatEuro } from "@/utils/format";
+import { formatEuro, formatCurrencyToNumber } from "@/utils/format";
 import { useTranslation } from "react-i18next";
 import { useGetWorkAgreementTemplate } from "@/zustand/hooks/useWorkAgreement";
 
@@ -64,16 +64,24 @@ export const PaymentTermsForm: React.FC<PaymentTermsFormProps> = ({
     });
   };
 
-  const totalPercentage = terms.reduce(
-    (sum, term) => sum + Number(term.percentage || 0),
-    0
-  );
+  const totalPercentage = terms.reduce((sum, term) => {
+    const perc = typeof term.percentage === 'string'
+      ? formatCurrencyToNumber(term.percentage)
+      : Number(term.percentage || 0);
+    return sum + perc;
+  }, 0);
 
   // Sync total_price dan total_percentage
   useEffect(() => {
     fields.forEach((field, index) => {
-      const percentage = watch(`payment.terms.${index}.percentage`) || 0;
-      const calculatedTotal = (Number(totalAmount) * Number(percentage)) / 100;
+      const rawPerc = watch(`payment.terms.${index}.percentage`) as unknown;
+      const percentage = typeof rawPerc === 'string'
+        ? formatCurrencyToNumber(rawPerc)
+        : Number(rawPerc || 0);
+      const amountNum = typeof totalAmount === 'string'
+        ? formatCurrencyToNumber(totalAmount)
+        : Number(totalAmount || 0);
+      const calculatedTotal = (amountNum * percentage) / 100;
 
       setValue(`payment.terms.${index}.total_price`, calculatedTotal, {
         shouldDirty: true,
@@ -229,7 +237,9 @@ export const PaymentTermsForm: React.FC<PaymentTermsFormProps> = ({
                         required: t("product.error.required.vat"),
                         validate: {
                           range: value => {
-                            const numValue = parseFloat(value as string);
+                            const numValue = typeof value === 'string'
+                              ? formatCurrencyToNumber(value)
+                              : Number(value as number);
                             return (numValue >= 0 && numValue <= 100) || t('product.error.range.vat');
                           }
                         },
@@ -245,11 +255,16 @@ export const PaymentTermsForm: React.FC<PaymentTermsFormProps> = ({
                 </div>
                 <div className="col-span-2 flex items-center gap-2">
                   <span className="text-sm font-medium">
-                    {formatEuro(
-                      (totalAmount *
-                        (Number(watch(`payment.terms.${index}.percentage`)) || 0)) /
-                      100
-                    )}
+                    {(() => {
+                      const rawPerc = watch(`payment.terms.${index}.percentage`) as unknown;
+                      const percentage = typeof rawPerc === 'string'
+                        ? formatCurrencyToNumber(rawPerc)
+                        : Number(rawPerc || 0);
+                      const amountNum = typeof totalAmount === 'string'
+                        ? formatCurrencyToNumber(totalAmount)
+                        : Number(totalAmount || 0);
+                      return formatEuro((amountNum * percentage) / 100);
+                    })()}
                   </span>
                   {!disabled && (
                     <Button

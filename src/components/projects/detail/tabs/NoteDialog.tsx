@@ -65,7 +65,7 @@ export const NoteDialog: React.FC<NoteDialogProps> = ({
         <form onSubmit={handleStore}>
           <div className="space-y-4 py-4">
             <SelectSearchAsync
-              isMulti
+              // isMulti
               isClearable
               defaultOptions={defaultOptions}
               loadOptions={loadOptions}
@@ -86,6 +86,7 @@ export const NoteDialog: React.FC<NoteDialogProps> = ({
                 register,
                 name: "notes",
                 options: {
+                  required: "Taak beschrijving is verplicht",
                 },
                 errors,
               }}

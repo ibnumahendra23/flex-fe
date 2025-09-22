@@ -52,28 +52,26 @@ const CustomerPortal = () => {
       return;
     }
     setSubmitted(true);
-    console.log("Offerte geaccepteerd met handtekening:", signature);
   };
 
   const handleRevisionRequest = () => {
     if (!revisionComment) {
       return;
     }
-    console.log("Revision request submitted with comment:", revisionComment);
     setRejected(true);
   };
 
   if (loading) {
     return (
-      <CustomerPortalLayout>
+      <div>
         <QuotePortalLoading />
-      </CustomerPortalLayout>
+      </div>
     );
   }
 
   if (!quote || !customer) {
     return (
-      <CustomerPortalLayout>
+      <div>
         <div className="flex items-center justify-center py-12">
           <Card className="max-w-md w-full">
             <CardContent className="py-12 text-center">
@@ -81,18 +79,18 @@ const CustomerPortal = () => {
             </CardContent>
           </Card>
         </div>
-      </CustomerPortalLayout>
+      </div>
     );
   }
 
   if (submitted) {
     return (
-      <CustomerPortalLayout>
+      <div>
         <PortalSuccessMessage
           title="Offerte Geaccepteerd"
           description="Hartelijk dank voor het accepteren van onze offerte."
         />
-      </CustomerPortalLayout>
+      </div>
     );
   }
 
@@ -115,10 +113,7 @@ const CustomerPortal = () => {
   ];
 
   return (
-    <CustomerPortalLayout
-      title="Offerte Details"
-      subtitle="Bekijk en beheer uw offerte"
-    >
+    <div>
       <div className="max-w-4xl mx-auto">
         <Card className="border shadow-md overflow-hidden bg-white">
           <CardHeader className="border-b pb-6 bg-gradient-to-r from-primary/10 to-primary/5">
@@ -181,7 +176,7 @@ const CustomerPortal = () => {
         onRevisionCommentChange={setRevisionComment}
         onSubmit={handleRevisionRequest}
       />
-    </CustomerPortalLayout>
+    </div>
   );
 };
 
