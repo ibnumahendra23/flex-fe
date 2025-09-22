@@ -7,7 +7,7 @@ import { ArrowLeft, Calculator as CalculatorIcon, Plus, Save, Trash, Trash2 } fr
 
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,48 +18,120 @@ import { formatDateToPayload, formatNormalizeCurrency } from "@/utils/format";
 import { appendIfExists } from "@/utils/dataTransform";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { useCreateCalculator, useGetCalculator, useUpdateCalculator } from "@/zustand/hooks/useCalculator";
-import { CalculatorFormValues, CalculatorReq, CalculatorRes, CalculatorUnit, calculatorUnits, EquipmentForm, LaborForm, MaterialForm, MiscForm, RoofParamsForm, CalculationEquipment, CalculationLabor, CalculationMaterial, CalculationMisc, Calculator } from "@/zustand/types/calculatorT";
+import { CalculatorReq, CalculatorRes, CalculatorUnit, calculatorUnits } from "@/zustand/types/calculatorT";
+
+// ---- Local form types (aligned to calculatorT numerics) ---------------------
+
+type RoofParamsForm = {
+  roof_type: 'plat' | 'schuin' | 'anders';
+  roof_area: number;
+  roof_pitch?: string;
+  complexity: 'eenvoudig' | 'gemiddeld' | 'complex';
+};
+
+type MaterialForm = {
+  id: string;
+  name: string;
+  unit: CalculatorUnit;
+  quantity: number;
+  unit_price: number;
+};
+
+type LaborForm = {
+  id: string;
+  description: string;
+  hourly_rate: number;
+  hours: number;
+};
+
+type EquipmentForm = {
+  id: string;
+  name: string;
+  rental_rate: number;
+  days: number;
+};
+
+type MiscForm = {
+  id: string;
+  description: string;
+  cost: number;
+};
+
+type CalculatorFormValues = {
+  title: string;
+  description: string;
+  date: string;
+  roof_params: RoofParamsForm;
+  margin_percentage: number;
+  tax_rate: number;
+  materials: MaterialForm[];
+  labor: LaborForm[];
+  equipment: EquipmentForm[];
+  miscellaneous: MiscForm[];
+};
+
+// Internal calculator shapes used by summary and request mapping
+type CalcMaterial = { id: string; name: string; unit: CalculatorUnit; unitPrice: number; quantity: number };
+type CalcLabor = { id: string; description: string; hourlyRate: number; hours: number };
+type CalcEquipment = { id: string; name: string; rentalRate: number; days: number };
+type CalcMisc = { id: string; description: string; cost: number };
+
+// Minimal calculator shape compatible with calculateSummary
+type CalculatorLike = {
+  id: string;
+  name: string;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
+  roofParams: { roofType: 'plat' | 'schuin' | 'anders'; roofArea: number; complexity: 'eenvoudig' | 'gemiddeld' | 'complex' };
+  materials: CalcMaterial[];
+  labor: CalcLabor[];
+  equipment: CalcEquipment[];
+  miscellaneous: CalcMisc[];
+  marginPercentage: number;
+  taxRate: number;
+};
 
 const createEmptyMaterial = (): MaterialForm => ({
   id: uuidv4(),
   name: "",
   unit: calculatorUnits[0].value,
-  unitPrice: "0",
-  quantity: "0",
+  unit_price: 0,
+  quantity: 0,
 });
 
 const createEmptyLabor = (): LaborForm => ({
   id: uuidv4(),
   description: "",
-  hourlyRate: "0",
-  hours: "0",
+  hourly_rate: 0,
+  hours: 0,
 });
 
 const createEmptyEquipment = (): EquipmentForm => ({
   id: uuidv4(),
   name: "",
-  rentalRate: "0",
-  days: "0",
+  rental_rate: 0,
+  days: 0,
 });
 
 const createEmptyMisc = (): MiscForm => ({
   id: uuidv4(),
   description: "",
-  cost: "0",
+  cost: 0,
 });
 
 const defaultCalculatorFormValues: CalculatorFormValues = {
   title: "",
   description: "",
   date: new Date().toISOString().slice(0, 10),
-  roofParams: {
-    roofType: "plat",
-    roofArea: "0",
-    roofPitch: "",
+  roof_params: {
+    roof_type: "plat",
+    roof_area: 0,
+    roof_pitch: undefined,
     complexity: "gemiddeld",
   },
-  marginPercentage: "0",
-  taxRate: "0",
+  margin_percentage: 0,
+  tax_rate: 0,
   materials: [],
   labor: [],
   equipment: [],
@@ -96,12 +168,12 @@ const mapComplexityFromApi = (value: CalculatorReq["complexity"]): RoofParamsFor
   }
 };
 
-const mapRoofTypeToApi = (value: RoofParamsForm["roofType"]): CalculatorReq["type"] => {
+const mapRoofTypeToApi = (value: RoofParamsForm["roof_type"]): CalculatorReq["type"] => {
   if (value === "plat") return "plat";
   return "roof";
 };
 
-const mapRoofTypeFromApi = (value: CalculatorReq["type"]): RoofParamsForm["roofType"] => {
+const mapRoofTypeFromApi = (value: CalculatorReq["type"]): RoofParamsForm["roof_type"] => {
   if (value === "plat") return "plat";
   return "schuin";
 };
@@ -111,40 +183,40 @@ const ensureAtLeastOne = <T,>(items: T[], factory: () => T): T[] => {
   return items;
 };
 
-const mapFormToCalculator = (form: CalculatorFormValues): Calculator => {
+const mapFormToCalculator = (form: CalculatorFormValues) => {
   const base = createNewCalculator();
   return {
     ...base,
     name: form.title,
     description: form.description,
     roofParams: {
-      roofType: form.roofParams.roofType,
-      roofArea: parseNumberValue(form.roofParams.roofArea),
-      roofPitch: form.roofParams.roofPitch ? parseNumberValue(form.roofParams.roofPitch) : undefined,
-      complexity: form.roofParams.complexity,
+      roofType: form.roof_params.roof_type,
+      roofArea: parseNumberValue(form.roof_params.roof_area),
+      roofPitch: form.roof_params.roof_pitch ? parseNumberValue(form.roof_params.roof_pitch) : undefined,
+      complexity: form.roof_params.complexity,
     },
-    marginPercentage: parseNumberValue(form.marginPercentage),
-    taxRate: parseNumberValue(form.taxRate),
-    materials: form.materials.map<CalculationMaterial>((item) => ({
+    marginPercentage: parseNumberValue(form.margin_percentage),
+    taxRate: parseNumberValue(form.tax_rate),
+    materials: form.materials.map((item) => ({
       id: item.id,
       name: item.name,
-      unit: item.unit as CalculatorUnit,
-      unitPrice: parseNumberValue(item.unitPrice),
+      unit: item.unit,
+      unitPrice: parseNumberValue(item.unit_price),
       quantity: parseNumberValue(item.quantity),
     })),
-    labor: form.labor.map<CalculationLabor>((item) => ({
+    labor: form.labor.map((item) => ({
       id: item.id,
       description: item.description,
-      hourlyRate: parseNumberValue(item.hourlyRate),
+      hourlyRate: parseNumberValue(item.hourly_rate),
       hours: parseNumberValue(item.hours),
     })),
-    equipment: form.equipment.map<CalculationEquipment>((item) => ({
+    equipment: form.equipment.map((item) => ({
       id: item.id,
       name: item.name,
-      rentalRate: parseNumberValue(item.rentalRate),
+      rentalRate: parseNumberValue(item.rental_rate),
       days: parseNumberValue(item.days),
     })),
-    miscellaneous: form.miscellaneous.map<CalculationMisc>((item) => ({
+    miscellaneous: form.miscellaneous.map((item) => ({
       id: item.id,
       description: item.description,
       cost: parseNumberValue(item.cost),
@@ -153,36 +225,59 @@ const mapFormToCalculator = (form: CalculatorFormValues): Calculator => {
 };
 
 const mapFormToRequest = (form: CalculatorFormValues): CalculatorReq => {
-  const calculator = mapFormToCalculator(form);
-  const summary = calculateSummary(calculator);
+  const calculator = mapFormToCalculator(form) as {
+    materials: CalcMaterial[];
+    labor: CalcLabor[];
+    equipment: CalcEquipment[];
+    miscellaneous: CalcMisc[];
+    marginPercentage: number;
+    taxRate: number;
+    roofParams: { roofArea: number };
+  };
+  const summary = calculateSummary({
+    // Minimal shape needed by calculateSummary
+    materials: calculator.materials,
+    labor: calculator.labor,
+    equipment: calculator.equipment,
+    miscellaneous: calculator.miscellaneous,
+    marginPercentage: form.margin_percentage,
+    taxRate: form.tax_rate,
+    roofParams: { roofArea: form.roof_params.roof_area, roofType: form.roof_params.roof_type, complexity: form.roof_params.complexity },
+    // unused fields for summary
+    id: "",
+    name: "",
+    description: "",
+    createdAt: "",
+    updatedAt: "",
+  } as CalculatorLike);
 
   return {
     title: form.title,
     description: form.description,
     date: form.date,
-    type: mapRoofTypeToApi(form.roofParams.roofType),
-    complexity: mapComplexityToApi(form.roofParams.complexity),
-    area: parseNumberValue(form.roofParams.roofArea),
-    vat_amount: parseNumberValue(form.taxRate),
-    profit_margin: parseNumberValue(form.marginPercentage),
+    type: mapRoofTypeToApi(form.roof_params.roof_type),
+    complexity: mapComplexityToApi(form.roof_params.complexity),
+    area: parseNumberValue(form.roof_params.roof_area),
+    vat_amount: parseNumberValue(form.tax_rate),
+    profit_margin: parseNumberValue(form.margin_percentage),
     total_amount: summary.total,
-    materials: calculator.materials.map((item) => ({
+    materials: calculator.materials.map((item: CalcMaterial) => ({
       id: item.id,
       material: item.name,
-      unit: item.unit as CalculatorReq["materials"][number]["unit"],
+      unit: item.unit,
       quantity: item.quantity,
       price_per_unit: item.unitPrice,
       total_price: item.unitPrice * item.quantity,
     })),
     material_rates: [
-      ...calculator.labor.map((item) => ({
+      ...calculator.labor.map((item: CalcLabor) => ({
         id: item.id,
         material: `Arbeid - ${item.description}`,
         price_per_day: item.hourlyRate,
         days: item.hours,
         total_price: item.hourlyRate * item.hours,
       })),
-      ...calculator.equipment.map((item) => ({
+      ...calculator.equipment.map((item: CalcEquipment) => ({
         id: item.id,
         material: `Materieel - ${item.name}`,
         price_per_day: item.rentalRate,
@@ -190,7 +285,7 @@ const mapFormToRequest = (form: CalculatorFormValues): CalculatorReq => {
         total_price: item.rentalRate * item.days,
       })),
     ],
-    others: calculator.miscellaneous.map((item) => ({
+    others: calculator.miscellaneous.map((item: CalcMisc) => ({
       id: item.id,
       description: item.description,
       costs: item.cost,
@@ -247,8 +342,8 @@ const mapResponseToForm = (data: CalculatorRes): CalculatorFormValues => {
       id: item.id || uuidv4(),
       name: item.material || "",
       unit: (item.unit as MaterialForm["unit"]) || "stuk",
-      unitPrice: String(item.price_per_unit ?? 0),
-      quantity: String(item.quantity ?? 0),
+      unit_price: item.price_per_unit ?? 0,
+      quantity: item.quantity ?? 0,
     })) ?? [],
     createEmptyMaterial,
   );
@@ -262,15 +357,15 @@ const mapResponseToForm = (data: CalculatorRes): CalculatorFormValues => {
       labor.push({
         id: item.id || uuidv4(),
         description: label.replace("Arbeid - ", ""),
-        hourlyRate: String(item.price_per_day ?? 0),
-        hours: String(item.days ?? 0),
+        hourly_rate: item.price_per_day ?? 0,
+        hours: item.days ?? 0,
       });
     } else {
       equipment.push({
         id: item.id || uuidv4(),
         name: label.replace("Materieel - ", ""),
-        rentalRate: String(item.price_per_day ?? 0),
-        days: String(item.days ?? 0),
+        rental_rate: item.price_per_day ?? 0,
+        days: item.days ?? 0,
       });
     }
   });
@@ -279,7 +374,7 @@ const mapResponseToForm = (data: CalculatorRes): CalculatorFormValues => {
     data.others?.map<MiscForm>((item) => ({
       id: item.id || uuidv4(),
       description: item.description || "",
-      cost: String(item.costs ?? 0),
+      cost: item.costs ?? 0,
     })) ?? [],
     createEmptyMisc,
   );
@@ -288,14 +383,14 @@ const mapResponseToForm = (data: CalculatorRes): CalculatorFormValues => {
     title: data.title || "",
     description: data.description || "",
     date: data.date ? new Date(data.date).toISOString().slice(0, 10) : "",
-    roofParams: {
-      roofType: mapRoofTypeFromApi(data.type),
-      roofArea: String(data.area ?? 0),
-      roofPitch: "",
+    roof_params: {
+      roof_type: mapRoofTypeFromApi(data.type),
+      roof_area: data.area ?? 0,
+      roof_pitch: "",
       complexity: mapComplexityFromApi(data.complexity),
     },
-    marginPercentage: String(data.profit_margin ?? 0),
-    taxRate: String(data.vat_amount ?? 0),
+    margin_percentage: data.profit_margin ?? 0,
+    tax_rate: data.vat_amount ?? 0,
     materials,
     labor: ensureAtLeastOne(labor, createEmptyLabor),
     equipment: ensureAtLeastOne(equipment, createEmptyEquipment),
@@ -307,7 +402,10 @@ const mapResponseToForm = (data: CalculatorRes): CalculatorFormValues => {
 
 const DetailsTab = () => {
   const { register, control, formState: { errors } } = useFormContext<CalculatorFormValues>();
-  const roofType = useWatch({ control, name: "roofParams.roofType" });
+  const roofType = useWatch<CalculatorFormValues, "roof_params.roof_type">({
+    control,
+    name: "roof_params.roof_type",
+  });
 
   return (
     <div className="bg-white rounded-lg shadow p-4">
@@ -319,7 +417,7 @@ const DetailsTab = () => {
           </label>
           <Controller
             control={control}
-            name="roofParams.roofType"
+            name="roof_params.roof_type"
             rules={{ required: "Type dak is verplicht" }}
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
@@ -334,8 +432,8 @@ const DetailsTab = () => {
               </Select>
             )}
           />
-          {errors.roofParams?.roofType && (
-            <span className="text-red-500 text-sm mt-1">{errors.roofParams.roofType.message}</span>
+          {errors.roof_params?.roof_type && (
+            <span className="text-red-500 text-sm mt-1">{errors.roof_params.roof_type?.message}</span>
           )}
         </div>
 
@@ -347,10 +445,11 @@ const DetailsTab = () => {
           step="0.1"
           rules={{
             register,
-            name: "roofParams.roofArea",
+            name: "roof_params.roof_area",
             options: {
               required: "Dakoppervlak is verplicht",
               min: { value: 0, message: "Dakoppervlak moet minimaal 0 zijn" },
+              valueAsNumber: true,
             },
             errors,
           }}
@@ -365,10 +464,11 @@ const DetailsTab = () => {
             max="90"
             rules={{
               register,
-              name: "roofParams.roofPitch",
+              name: "roof_params.roof_pitch",
               options: {
                 min: { value: 0, message: "Dakhelling moet minimaal 0 zijn" },
                 max: { value: 90, message: "Dakhelling mag maximaal 90 zijn" },
+                valueAsNumber: true,
               },
               errors,
             }}
@@ -381,7 +481,7 @@ const DetailsTab = () => {
           </label>
           <Controller
             control={control}
-            name="roofParams.complexity"
+            name="roof_params.complexity"
             rules={{ required: "Complexiteit is verplicht" }}
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
@@ -396,8 +496,8 @@ const DetailsTab = () => {
               </Select>
             )}
           />
-          {errors.roofParams?.complexity && (
-            <span className="text-red-500 text-sm mt-1">{errors.roofParams.complexity.message}</span>
+          {errors.roof_params?.complexity && (
+            <span className="text-red-500 text-sm mt-1">{errors.roof_params.complexity?.message}</span>
           )}
         </div>
       </div>
@@ -407,7 +507,7 @@ const DetailsTab = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Controller
           control={control}
-          name="marginPercentage"
+          name="margin_percentage"
           rules={{
             required: "Winstmarge is verplicht",
             validate: (value) => {
@@ -417,21 +517,21 @@ const DetailsTab = () => {
           }}
           render={({ field }) => (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="marginPercentage">
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="margin_percentage">
                 Winstmarge (%)
               </label>
               <CurrencyInputCore
-                id="marginPercentage"
-                value={field.value}
+                id="margin_percentage"
+                value={field.value?.toString()}
                 suffix=" %"
                 decimalsLimit={2}
                 decimalSeparator=","
                 groupSeparator="."
-                onValueChange={(value) => field.onChange(value ?? "0")}
+                onValueChange={(value) => field.onChange(value ? formatNormalizeCurrency(value) : 0)}
                 className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:border-primary"
               />
-              {errors.marginPercentage && (
-                <span className="text-red-500 text-sm mt-1">{errors.marginPercentage.message}</span>
+              {errors.margin_percentage && (
+                <span className="text-red-500 text-sm mt-1">{errors.margin_percentage.message}</span>
               )}
             </div>
           )}
@@ -439,7 +539,7 @@ const DetailsTab = () => {
 
         <Controller
           control={control}
-          name="taxRate"
+          name="tax_rate"
           rules={{
             required: "BTW is verplicht",
             validate: (value) => {
@@ -449,21 +549,21 @@ const DetailsTab = () => {
           }}
           render={({ field }) => (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="taxRate">
+              <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="tax_rate">
                 BTW (%)
               </label>
               <CurrencyInputCore
-                id="taxRate"
-                value={field.value}
+                id="tax_rate"
+                value={field.value?.toString()}
                 suffix=" %"
                 decimalsLimit={2}
                 decimalSeparator=","
                 groupSeparator="."
-                onValueChange={(value) => field.onChange(value ?? "0")}
+                onValueChange={(value) => field.onChange(value ? formatNormalizeCurrency(value) : 0)}
                 className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:border-primary"
               />
-              {errors.taxRate && (
-                <span className="text-red-500 text-sm mt-1">{errors.taxRate.message}</span>
+              {errors.tax_rate && (
+                <span className="text-red-500 text-sm mt-1">{errors.tax_rate.message}</span>
               )}
             </div>
           )}
@@ -484,7 +584,7 @@ const DetailsTab = () => {
 };
 
 interface MaterialsTabProps {
-  fields: FieldArrayWithId<CalculatorFormValues, "materials", "fieldId">[];
+  fields: FieldArrayWithId<CalculatorFormValues, "materials">[];
   values: MaterialForm[];
   onAdd: () => void;
   onRemove: (index: number) => void;
@@ -522,13 +622,13 @@ const MaterialsTab: React.FC<MaterialsTabProps> = ({ fields, values, onAdd, onRe
         ) : (
           fields.map((field, index) => {
             const current = values[index];
-            const total = (parseNumberValue(current?.quantity) * parseNumberValue(current?.unitPrice)) || 0;
+            const total = ((current?.quantity ?? 0) * (current?.unit_price ?? 0)) || 0;
 
             return (
-              <div key={field.fieldId} className="p-4">
+              <div key={field.id} className="p-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <Input
-                    id={`material-${field.fieldId}-name`}
+                    id={`material-${field.id}-name`}
                     label="Materiaal"
                     placeholder="Naam materiaal"
                     rules={{
@@ -566,7 +666,7 @@ const MaterialsTab: React.FC<MaterialsTabProps> = ({ fields, values, onAdd, onRe
                   />
 
                   <Input
-                    id={`material-${field.fieldId}-quantity`}
+                    id={`material-${field.id}-quantity`}
                     label="Hoeveelheid"
                     type="number"
                     min="0"
@@ -576,6 +676,7 @@ const MaterialsTab: React.FC<MaterialsTabProps> = ({ fields, values, onAdd, onRe
                       name: `materials.${index}.quantity`,
                       options: {
                         required: "Hoeveelheid is verplicht",
+                        valueAsNumber: true,
                       },
                       errors,
                     }}
@@ -583,28 +684,25 @@ const MaterialsTab: React.FC<MaterialsTabProps> = ({ fields, values, onAdd, onRe
 
                   <Controller
                     control={control}
-                    name={`materials.${index}.unitPrice`}
+                    name={`materials.${index}.unit_price`}
                     rules={{
                       required: "Prijs per eenheid is verplicht",
-                      validate: (value) => {
-                        const parsed = parseNumberValue(value);
-                        return parsed >= 0 || "Prijs moet groter of gelijk aan 0 zijn";
-                      },
+                      validate: (value) => (value ?? 0) >= 0 || "Prijs moet groter of gelijk aan 0 zijn",
                     }}
                     render={({ field: priceField }) => (
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">Prijs per eenheid</label>
                         <CurrencyInputCore
-                          value={priceField.value}
+                          value={priceField.value?.toString()}
                           prefix="€ "
                           decimalsLimit={2}
                           decimalSeparator=","
                           groupSeparator="."
-                          onValueChange={(value) => priceField.onChange(value ?? "0")}
+                          onValueChange={(value) => priceField.onChange(value ? formatNormalizeCurrency(value) : 0)}
                           className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:border-primary"
                         />
-                        {errors.materials?.[index]?.unitPrice && (
-                          <span className="text-red-500 text-sm mt-1">{errors.materials[index]?.unitPrice?.message as string}</span>
+                        {errors.materials?.[index]?.unit_price && (
+                          <span className="text-red-500 text-sm mt-1">{errors.materials[index]?.unit_price?.message as string}</span>
                         )}
                       </div>
                     )}
@@ -636,7 +734,7 @@ const MaterialsTab: React.FC<MaterialsTabProps> = ({ fields, values, onAdd, onRe
 };
 
 interface LaborTabProps {
-  fields: FieldArrayWithId<CalculatorFormValues, "labor", "fieldId">[];
+  fields: FieldArrayWithId<CalculatorFormValues, "labor">[];
   values: LaborForm[];
   onAdd: () => void;
   onRemove: (index: number) => void;
@@ -672,13 +770,13 @@ const LaborTab: React.FC<LaborTabProps> = ({ fields, values, onAdd, onRemove, on
         ) : (
           fields.map((field, index) => {
             const current = values[index];
-            const total = parseNumberValue(current?.hourlyRate) * parseNumberValue(current?.hours);
+            const total = parseNumberValue(current?.hourly_rate) * parseNumberValue(current?.hours);
 
             return (
-              <div key={field.fieldId} className="p-4">
+              <div key={field.id} className="p-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <Input
-                    id={`labor-${field.fieldId}-description`}
+                    id={`labor-${field.id}-description`}
                     label="Omschrijving"
                     placeholder="Bijv. Dakdekker"
                     rules={{
@@ -693,7 +791,7 @@ const LaborTab: React.FC<LaborTabProps> = ({ fields, values, onAdd, onRemove, on
 
                   <Controller
                     control={control}
-                    name={`labor.${index}.hourlyRate`}
+                    name={`labor.${index}.hourly_rate`}
                     rules={{
                       required: "Uurtarief is verplicht",
                       validate: (value) => {
@@ -713,15 +811,15 @@ const LaborTab: React.FC<LaborTabProps> = ({ fields, values, onAdd, onRemove, on
                           onValueChange={(value) => rateField.onChange(value ?? "0")}
                           className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:border-primary"
                         />
-                        {errors.labor?.[index]?.hourlyRate && (
-                          <span className="text-red-500 text-sm mt-1">{errors.labor[index]?.hourlyRate?.message as string}</span>
+                        {errors.labor?.[index]?.hourly_rate && (
+                          <span className="text-red-500 text-sm mt-1">{errors.labor[index]?.hourly_rate?.message as string}</span>
                         )}
                       </div>
                     )}
                   />
 
                   <Input
-                    id={`labor-${field.fieldId}-hours`}
+                    id={`labor-${field.id}-hours`}
                     label="Aantal uren"
                     type="number"
                     min="0"
@@ -760,7 +858,7 @@ const LaborTab: React.FC<LaborTabProps> = ({ fields, values, onAdd, onRemove, on
 };
 
 interface EquipmentTabProps {
-  fields: FieldArrayWithId<CalculatorFormValues, "equipment", "fieldId">[];
+  fields: FieldArrayWithId<CalculatorFormValues, "equipment">[];
   values: EquipmentForm[];
   onAdd: () => void;
   onRemove: (index: number) => void;
@@ -786,13 +884,13 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({ fields, values, onAdd, onRe
         ) : (
           fields.map((field, index) => {
             const current = values[index];
-            const total = parseNumberValue(current?.rentalRate) * parseNumberValue(current?.days);
+            const total = parseNumberValue(current?.rental_rate) * parseNumberValue(current?.days);
 
             return (
-              <div key={field.fieldId} className="p-4">
+              <div key={field.id} className="p-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <Input
-                    id={`equipment-${field.fieldId}-name`}
+                    id={`equipment-${field.id}-name`}
                     label="Materieel"
                     placeholder="Bijv. Hoogwerker"
                     rules={{
@@ -807,7 +905,7 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({ fields, values, onAdd, onRe
 
                   <Controller
                     control={control}
-                    name={`equipment.${index}.rentalRate`}
+                    name={`equipment.${index}.rental_rate`}
                     rules={{
                       required: "Tarief is verplicht",
                       validate: (value) => {
@@ -827,15 +925,15 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({ fields, values, onAdd, onRe
                           onValueChange={(value) => rateField.onChange(value ?? "0")}
                           className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:border-primary"
                         />
-                        {errors.equipment?.[index]?.rentalRate && (
-                          <span className="text-red-500 text-sm mt-1">{errors.equipment[index]?.rentalRate?.message as string}</span>
+                        {errors.equipment?.[index]?.rental_rate && (
+                          <span className="text-red-500 text-sm mt-1">{errors.equipment[index]?.rental_rate?.message as string}</span>
                         )}
                       </div>
                     )}
                   />
 
                   <Input
-                    id={`equipment-${field.fieldId}-days`}
+                    id={`equipment-${field.id}-days`}
                     label="Aantal dagen"
                     type="number"
                     min="0"
@@ -874,14 +972,13 @@ const EquipmentTab: React.FC<EquipmentTabProps> = ({ fields, values, onAdd, onRe
 };
 
 interface MiscTabProps {
-  fields: FieldArrayWithId<CalculatorFormValues, "miscellaneous", "fieldId">[];
-  values: MiscForm[];
+  fields: FieldArrayWithId<CalculatorFormValues, "miscellaneous">[];
   onAdd: () => void;
   onRemove: (index: number) => void;
   addLabel: string;
 }
 
-const MiscTab: React.FC<MiscTabProps> = ({ fields, values, onAdd, onRemove, addLabel }) => {
+const MiscTab: React.FC<MiscTabProps> = ({ fields, onAdd, onRemove, addLabel }) => {
   const { register, control, formState: { errors } } = useFormContext<CalculatorFormValues>();
 
   return (
@@ -899,10 +996,10 @@ const MiscTab: React.FC<MiscTabProps> = ({ fields, values, onAdd, onRemove, addL
           <div className="p-8 text-center text-gray-500">Geen overige kosten toegevoegd.</div>
         ) : (
           fields.map((field, index) => (
-            <div key={field.fieldId} className="p-4">
+            <div key={field.id} className="p-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Input
-                  id={`misc-${field.fieldId}-description`}
+                  id={`misc-${field.id}-description`}
                   label="Omschrijving"
                   placeholder="Bijv. Afvoer materiaal"
                   rules={{
@@ -982,44 +1079,43 @@ const CalculatorEdit = () => {
   const mergedForm: CalculatorFormValues = {
     ...defaultCalculatorFormValues,
     ...watchedValues,
-    roofParams: {
-      ...defaultCalculatorFormValues.roofParams,
-      ...(watchedValues?.roofParams ?? {}),
+    roof_params: {
+      ...defaultCalculatorFormValues.roof_params,
+      ...(watchedValues?.roof_params ?? {}),
     },
-    materials: (watchedValues?.materials ?? defaultCalculatorFormValues.materials).map((item) => ({
+    materials: (watchedValues?.materials ?? defaultCalculatorFormValues.materials).map((item): MaterialForm => ({
       id: item?.id ?? uuidv4(),
       name: item?.name ?? "",
-      unit: item?.unit ?? "stuk",
-      unitPrice: item?.unitPrice ?? "0",
-      quantity: item?.quantity ?? "0",
+      unit: item?.unit ?? calculatorUnits[0].value,
+      unit_price: typeof item?.unit_price === 'number' ? item.unit_price : formatNormalizeCurrency(String(item?.unit_price ?? 0)),
+      quantity: typeof item?.quantity === 'number' ? item.quantity : formatNormalizeCurrency(String(item?.quantity ?? 0)),
     })),
-    labor: (watchedValues?.labor ?? defaultCalculatorFormValues.labor).map((item) => ({
+    labor: (watchedValues?.labor ?? defaultCalculatorFormValues.labor).map((item): LaborForm => ({
       id: item?.id ?? uuidv4(),
       description: item?.description ?? "",
-      hourlyRate: item?.hourlyRate ?? "0",
-      hours: item?.hours ?? "0",
+      hourly_rate: typeof item?.hourly_rate === 'number' ? item.hourly_rate : formatNormalizeCurrency(String(item?.hourly_rate ?? 0)),
+      hours: typeof item?.hours === 'number' ? item.hours : formatNormalizeCurrency(String(item?.hours ?? 0)),
     })),
-    equipment: (watchedValues?.equipment ?? defaultCalculatorFormValues.equipment).map((item) => ({
+    equipment: (watchedValues?.equipment ?? defaultCalculatorFormValues.equipment).map((item): EquipmentForm => ({
       id: item?.id ?? uuidv4(),
       name: item?.name ?? "",
-      rentalRate: item?.rentalRate ?? "0",
-      days: item?.days ?? "0",
+      rental_rate: typeof item?.rental_rate === 'number' ? item.rental_rate : formatNormalizeCurrency(String(item?.rental_rate ?? 0)),
+      days: typeof item?.days === 'number' ? item.days : formatNormalizeCurrency(String(item?.days ?? 0)),
     })),
-    miscellaneous: (watchedValues?.miscellaneous ?? defaultCalculatorFormValues.miscellaneous).map((item) => ({
+    miscellaneous: (watchedValues?.miscellaneous ?? defaultCalculatorFormValues.miscellaneous).map((item): MiscForm => ({
       id: item?.id ?? uuidv4(),
       description: item?.description ?? "",
-      cost: item?.cost ?? "0",
+      cost: typeof item?.cost === 'number' ? item.cost : formatNormalizeCurrency(String(item?.cost ?? 0)),
     })),
   };
 
   const materialsValues = mergedForm.materials;
   const laborValues = mergedForm.labor;
   const equipmentValues = mergedForm.equipment;
-  const miscValues = mergedForm.miscellaneous;
 
   const calculatorForSummary = mapFormToCalculator(mergedForm);
   const summary = calculateSummary(calculatorForSummary);
-  const roofAreaNumber = parseNumberValue(mergedForm.roofParams.roofArea);
+  const roofAreaNumber = parseNumberValue(mergedForm.roof_params.roof_area);
 
   const createCalculatorZ = useCreateCalculator();
   const updateCalculatorZ = useUpdateCalculator();
@@ -1058,62 +1154,62 @@ const CalculatorEdit = () => {
   }, [getCalculatorZ.isSuccess, getCalculatorZ.data, isEditing, methods]);
 
   const { control } = methods;
-  const materialsFieldArray = useFieldArray({ control, name: "materials", keyName: "fieldId" });
-  const laborFieldArray = useFieldArray({ control, name: "labor", keyName: "fieldId" });
-  const equipmentFieldArray = useFieldArray({ control, name: "equipment", keyName: "fieldId" });
-  const miscFieldArray = useFieldArray({ control, name: "miscellaneous", keyName: "fieldId" });
+  const materialsFieldArray = useFieldArray<CalculatorFormValues, "materials">({ control, name: "materials" });
+  const laborFieldArray = useFieldArray<CalculatorFormValues, "labor">({ control, name: "labor" });
+  const equipmentFieldArray = useFieldArray<CalculatorFormValues, "equipment">({ control, name: "equipment" });
+  const miscFieldArray = useFieldArray<CalculatorFormValues, "miscellaneous">({ control, name: "miscellaneous" });
 
   const handleEstimateMaterials = () => {
     const values = methods.getValues();
-    const area = parseNumberValue(values.roofParams.roofArea);
+    const area = parseNumberValue(values.roof_params.roof_area);
     if (!area || area <= 0) return;
 
     const estimates = estimateMaterialNeeds(
       area,
-      values.roofParams.roofType,
-      values.roofParams.complexity
+      values.roof_params.roof_type,
+      values.roof_params.complexity
     );
 
     materialsFieldArray.append({
       id: uuidv4(),
       name: estimates.mainMaterial.name,
       unit: estimates.mainMaterial.unit,
-      unitPrice: String(estimates.mainMaterial.unitPrice),
-      quantity: String(estimates.mainMaterial.quantity),
+      unit_price: estimates.mainMaterial.unitPrice,
+      quantity: estimates.mainMaterial.quantity,
     });
 
-    estimates.additionalMaterials.forEach((item) => {
+    estimates.additionalMaterials.forEach((item: typeof estimates.additionalMaterials[number]) => {
       materialsFieldArray.append({
         id: uuidv4(),
         name: item.name,
         unit: item.unit,
-        unitPrice: String(item.unitPrice),
-        quantity: String(item.quantity),
+        unit_price: item.unitPrice,
+        quantity: item.quantity,
       });
     });
   };
 
   const handleEstimateLabor = () => {
     const values = methods.getValues();
-    const area = parseNumberValue(values.roofParams.roofArea);
+    const area = parseNumberValue(values.roof_params.roof_area);
     if (!area || area <= 0) return;
 
-    const totalHours = estimateLaborHours(area, values.roofParams.roofType, values.roofParams.complexity);
+    const totalHours = estimateLaborHours(area, values.roof_params.roof_type, values.roof_params.complexity);
     const dakdekkerHours = Math.ceil(totalHours * 0.6);
     const assistentHours = Math.ceil(totalHours * 0.4);
 
     laborFieldArray.append({
       id: uuidv4(),
       description: "Dakdekker",
-      hourlyRate: "45",
-      hours: String(dakdekkerHours),
+      hourly_rate: 45,
+      hours: dakdekkerHours,
     });
 
     laborFieldArray.append({
       id: uuidv4(),
       description: "Assistent dakdekker",
-      hourlyRate: "35",
-      hours: String(assistentHours),
+      hourly_rate: 35,
+      hours: assistentHours,
     });
   };
 
@@ -1252,7 +1348,6 @@ const CalculatorEdit = () => {
                   <TabsContent value="misc" className="mt-0">
                     <MiscTab
                       fields={miscFieldArray.fields}
-                      values={miscValues}
                       onAdd={() => miscFieldArray.append(createEmptyMisc())}
                       onRemove={(index) => miscFieldArray.remove(index)}
                       addLabel="Kostenpost toevoegen"
