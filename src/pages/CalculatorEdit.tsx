@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
-import { Controller, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form";
+import { Controller, FieldArrayWithId, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form";
 import CurrencyInputCore from "react-currency-input-field";
 import { ArrowLeft, Calculator as CalculatorIcon, Plus, Save, Trash, Trash2 } from "lucide-react";
 
@@ -18,63 +18,12 @@ import { formatDateToPayload, formatNormalizeCurrency } from "@/utils/format";
 import { appendIfExists } from "@/utils/dataTransform";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { useCreateCalculator, useGetCalculator, useUpdateCalculator } from "@/zustand/hooks/useCalculator";
-import { CalculatorReq, CalculatorRes } from "@/zustand/types/calculatorT";
-import { CalculationEquipment, CalculationLabor, CalculationMaterial, CalculationMisc, Calculator } from "@/types/calculator";
-
-// ---- Form value definitions -------------------------------------------------
-
-interface RoofParamsForm {
-  roofType: 'plat' | 'schuin' | 'anders';
-  roofArea: string;
-  roofPitch?: string;
-  complexity: 'eenvoudig' | 'gemiddeld' | 'complex';
-}
-
-interface MaterialForm {
-  id: string;
-  name: string;
-  unit: 'm²' | 'm' | 'stuk' | 'liter' | 'kg' | 'uur';
-  unitPrice: string;
-  quantity: string;
-}
-
-interface LaborForm {
-  id: string;
-  description: string;
-  hourlyRate: string;
-  hours: string;
-}
-
-interface EquipmentForm {
-  id: string;
-  name: string;
-  rentalRate: string;
-  days: string;
-}
-
-interface MiscForm {
-  id: string;
-  description: string;
-  cost: string;
-}
-
-export interface CalculatorFormValues {
-  title: string;
-  description: string;
-  date: string;
-  roofParams: RoofParamsForm;
-  marginPercentage: string;
-  taxRate: string;
-  materials: MaterialForm[];
-  labor: LaborForm[];
-  equipment: EquipmentForm[];
-  miscellaneous: MiscForm[];
-}
+import { CalculatorFormValues, CalculatorReq, CalculatorRes, CalculatorUnit, calculatorUnits, EquipmentForm, LaborForm, MaterialForm, MiscForm, RoofParamsForm, CalculationEquipment, CalculationLabor, CalculationMaterial, CalculationMisc, Calculator } from "@/zustand/types/calculatorT";
 
 const createEmptyMaterial = (): MaterialForm => ({
   id: uuidv4(),
   name: "",
-  unit: "stuk",
+  unit: calculatorUnits[0].value,
   unitPrice: "0",
   quantity: "0",
 });
@@ -179,7 +128,7 @@ const mapFormToCalculator = (form: CalculatorFormValues): Calculator => {
     materials: form.materials.map<CalculationMaterial>((item) => ({
       id: item.id,
       name: item.name,
-      unit: item.unit,
+      unit: item.unit as CalculatorUnit,
       unitPrice: parseNumberValue(item.unitPrice),
       quantity: parseNumberValue(item.quantity),
     })),
@@ -220,7 +169,7 @@ const mapFormToRequest = (form: CalculatorFormValues): CalculatorReq => {
     materials: calculator.materials.map((item) => ({
       id: item.id,
       material: item.name,
-      unit: item.unit,
+      unit: item.unit as CalculatorReq["materials"][number]["unit"],
       quantity: item.quantity,
       price_per_unit: item.unitPrice,
       total_price: item.unitPrice * item.quantity,
@@ -534,17 +483,18 @@ const DetailsTab = () => {
   );
 };
 
-interface ItemsTabProps {
+interface MaterialsTabProps {
+  fields: FieldArrayWithId<CalculatorFormValues, "materials", "fieldId">[];
+  values: MaterialForm[];
   onAdd: () => void;
+  onRemove: (index: number) => void;
   onEstimate?: () => void;
   addLabel: string;
   estimateLabel?: string;
 }
 
-const MaterialsTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, estimateLabel }) => {
-  const { control, register, formState: { errors } } = useFormContext<CalculatorFormValues>();
-  const { fields, remove } = useFieldArray({ control, name: "materials", keyName: "fieldId" });
-  const materials = useWatch({ control, name: "materials" }) || [];
+const MaterialsTab: React.FC<MaterialsTabProps> = ({ fields, values, onAdd, onRemove, onEstimate, addLabel, estimateLabel }) => {
+  const { register, control, formState: { errors } } = useFormContext<CalculatorFormValues>();
 
   return (
     <div className="bg-white rounded-lg shadow">
@@ -571,7 +521,7 @@ const MaterialsTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, es
           </div>
         ) : (
           fields.map((field, index) => {
-            const current = materials[index];
+            const current = values[index];
             const total = (parseNumberValue(current?.quantity) * parseNumberValue(current?.unitPrice)) || 0;
 
             return (
@@ -603,12 +553,9 @@ const MaterialsTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, es
                             <SelectValue placeholder="Eenheid" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="m²">m²</SelectItem>
-                            <SelectItem value="m">m</SelectItem>
-                            <SelectItem value="stuk">stuk</SelectItem>
-                            <SelectItem value="liter">liter</SelectItem>
-                            <SelectItem value="kg">kg</SelectItem>
-                            <SelectItem value="uur">uur</SelectItem>
+                            {calculatorUnits.map((unit) => (
+                              <SelectItem key={unit.value} value={unit.value}>{unit.label}</SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         {errors.materials?.[index]?.unit && (
@@ -672,7 +619,7 @@ const MaterialsTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, es
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => remove(index)}
+                    onClick={() => onRemove(index)}
                     disabled={fields.length === 1}
                     title="Verwijderen"
                   >
@@ -688,10 +635,18 @@ const MaterialsTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, es
   );
 };
 
-const LaborTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, estimateLabel }) => {
-  const { control, register, formState: { errors } } = useFormContext<CalculatorFormValues>();
-  const { fields, remove } = useFieldArray({ control, name: "labor", keyName: "fieldId" });
-  const labor = useWatch({ control, name: "labor" }) || [];
+interface LaborTabProps {
+  fields: FieldArrayWithId<CalculatorFormValues, "labor", "fieldId">[];
+  values: LaborForm[];
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  onEstimate?: () => void;
+  addLabel: string;
+  estimateLabel?: string;
+}
+
+const LaborTab: React.FC<LaborTabProps> = ({ fields, values, onAdd, onRemove, onEstimate, addLabel, estimateLabel }) => {
+  const { register, control, formState: { errors } } = useFormContext<CalculatorFormValues>();
 
   return (
     <div className="bg-white rounded-lg shadow">
@@ -716,7 +671,7 @@ const LaborTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, estima
           <div className="p-8 text-center text-gray-500">Geen arbeidsregels toegevoegd.</div>
         ) : (
           fields.map((field, index) => {
-            const current = labor[index];
+            const current = values[index];
             const total = parseNumberValue(current?.hourlyRate) * parseNumberValue(current?.hours);
 
             return (
@@ -787,7 +742,7 @@ const LaborTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, estima
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => remove(index)}
+                      onClick={() => onRemove(index)}
                       disabled={fields.length === 1}
                       title="Verwijderen"
                     >
@@ -804,10 +759,16 @@ const LaborTab: React.FC<ItemsTabProps> = ({ onAdd, onEstimate, addLabel, estima
   );
 };
 
-const EquipmentTab: React.FC<ItemsTabProps> = ({ onAdd, addLabel }) => {
-  const { control, register, formState: { errors } } = useFormContext<CalculatorFormValues>();
-  const { fields, remove } = useFieldArray({ control, name: "equipment", keyName: "fieldId" });
-  const equipment = useWatch({ control, name: "equipment" }) || [];
+interface EquipmentTabProps {
+  fields: FieldArrayWithId<CalculatorFormValues, "equipment", "fieldId">[];
+  values: EquipmentForm[];
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  addLabel: string;
+}
+
+const EquipmentTab: React.FC<EquipmentTabProps> = ({ fields, values, onAdd, onRemove, addLabel }) => {
+  const { register, control, formState: { errors } } = useFormContext<CalculatorFormValues>();
 
   return (
     <div className="bg-white rounded-lg shadow">
@@ -824,7 +785,7 @@ const EquipmentTab: React.FC<ItemsTabProps> = ({ onAdd, addLabel }) => {
           <div className="p-8 text-center text-gray-500">Geen materieel toegevoegd.</div>
         ) : (
           fields.map((field, index) => {
-            const current = equipment[index];
+            const current = values[index];
             const total = parseNumberValue(current?.rentalRate) * parseNumberValue(current?.days);
 
             return (
@@ -895,7 +856,7 @@ const EquipmentTab: React.FC<ItemsTabProps> = ({ onAdd, addLabel }) => {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => remove(index)}
+                      onClick={() => onRemove(index)}
                       disabled={fields.length === 1}
                       title="Verwijderen"
                     >
@@ -912,10 +873,16 @@ const EquipmentTab: React.FC<ItemsTabProps> = ({ onAdd, addLabel }) => {
   );
 };
 
-const MiscTab: React.FC<ItemsTabProps> = ({ onAdd, addLabel }) => {
-  const { control, register, formState: { errors } } = useFormContext<CalculatorFormValues>();
-  const { fields, remove } = useFieldArray({ control, name: "miscellaneous", keyName: "fieldId" });
-  const misc = useWatch({ control, name: "miscellaneous" }) || [];
+interface MiscTabProps {
+  fields: FieldArrayWithId<CalculatorFormValues, "miscellaneous", "fieldId">[];
+  values: MiscForm[];
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  addLabel: string;
+}
+
+const MiscTab: React.FC<MiscTabProps> = ({ fields, values, onAdd, onRemove, addLabel }) => {
+  const { register, control, formState: { errors } } = useFormContext<CalculatorFormValues>();
 
   return (
     <div className="bg-white rounded-lg shadow">
@@ -982,7 +949,7 @@ const MiscTab: React.FC<ItemsTabProps> = ({ onAdd, addLabel }) => {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => remove(index)}
+                    onClick={() => onRemove(index)}
                     disabled={fields.length === 1}
                     title="Verwijderen"
                   >
@@ -1011,42 +978,48 @@ const CalculatorEdit = () => {
   });
 
   const watchedValues = useWatch({ control: methods.control });
-  const calculatorForSummary = watchedValues
-    ? mapFormToCalculator({
-      ...defaultCalculatorFormValues,
-      ...watchedValues,
-      roofParams: {
-        ...defaultCalculatorFormValues.roofParams,
-        ...(watchedValues.roofParams ?? {}),
-      },
-      materials: (watchedValues.materials ?? []).map((m) => ({
-        id: m.id ?? uuidv4(),
-        name: m.name ?? "",
-        unit: m.unit ?? "stuk",
-        unitPrice: m.unitPrice ?? "0",
-        quantity: m.quantity ?? "0",
-      })),
-      labor: (watchedValues.labor ?? []).map((l) => ({
-        id: l.id ?? uuidv4(),
-        description: l.description ?? "",
-        hourlyRate: l.hourlyRate ?? "0",
-        hours: l.hours ?? "0",
-      })),
-      equipment: (watchedValues.equipment ?? []).map((e) => ({
-        id: e.id ?? uuidv4(),
-        name: e.name ?? "",
-        rentalRate: e.rentalRate ?? "0",
-        days: e.days ?? "0",
-      })),
-      miscellaneous: (watchedValues.miscellaneous ?? []).map((m) => ({
-        id: m.id ?? uuidv4(),
-        description: m.description ?? "",
-        cost: m.cost ?? "0",
-      })),
-    })
-    : createNewCalculator();
+
+  const mergedForm: CalculatorFormValues = {
+    ...defaultCalculatorFormValues,
+    ...watchedValues,
+    roofParams: {
+      ...defaultCalculatorFormValues.roofParams,
+      ...(watchedValues?.roofParams ?? {}),
+    },
+    materials: (watchedValues?.materials ?? defaultCalculatorFormValues.materials).map((item) => ({
+      id: item?.id ?? uuidv4(),
+      name: item?.name ?? "",
+      unit: item?.unit ?? "stuk",
+      unitPrice: item?.unitPrice ?? "0",
+      quantity: item?.quantity ?? "0",
+    })),
+    labor: (watchedValues?.labor ?? defaultCalculatorFormValues.labor).map((item) => ({
+      id: item?.id ?? uuidv4(),
+      description: item?.description ?? "",
+      hourlyRate: item?.hourlyRate ?? "0",
+      hours: item?.hours ?? "0",
+    })),
+    equipment: (watchedValues?.equipment ?? defaultCalculatorFormValues.equipment).map((item) => ({
+      id: item?.id ?? uuidv4(),
+      name: item?.name ?? "",
+      rentalRate: item?.rentalRate ?? "0",
+      days: item?.days ?? "0",
+    })),
+    miscellaneous: (watchedValues?.miscellaneous ?? defaultCalculatorFormValues.miscellaneous).map((item) => ({
+      id: item?.id ?? uuidv4(),
+      description: item?.description ?? "",
+      cost: item?.cost ?? "0",
+    })),
+  };
+
+  const materialsValues = mergedForm.materials;
+  const laborValues = mergedForm.labor;
+  const equipmentValues = mergedForm.equipment;
+  const miscValues = mergedForm.miscellaneous;
+
+  const calculatorForSummary = mapFormToCalculator(mergedForm);
   const summary = calculateSummary(calculatorForSummary);
-  const roofAreaNumber = parseNumberValue(watchedValues?.roofParams?.roofArea);
+  const roofAreaNumber = parseNumberValue(mergedForm.roofParams.roofArea);
 
   const createCalculatorZ = useCreateCalculator();
   const updateCalculatorZ = useUpdateCalculator();
@@ -1244,7 +1217,10 @@ const CalculatorEdit = () => {
 
                   <TabsContent value="materials" className="mt-0">
                     <MaterialsTab
+                      fields={materialsFieldArray.fields}
+                      values={materialsValues}
                       onAdd={() => materialsFieldArray.append(createEmptyMaterial())}
+                      onRemove={(index) => materialsFieldArray.remove(index)}
                       onEstimate={handleEstimateMaterials}
                       addLabel="Materiaal toevoegen"
                       estimateLabel="Materialen schatten"
@@ -1253,7 +1229,10 @@ const CalculatorEdit = () => {
 
                   <TabsContent value="labor" className="mt-0">
                     <LaborTab
+                      fields={laborFieldArray.fields}
+                      values={laborValues}
                       onAdd={() => laborFieldArray.append(createEmptyLabor())}
+                      onRemove={(index) => laborFieldArray.remove(index)}
                       onEstimate={handleEstimateLabor}
                       addLabel="Arbeidsregel toevoegen"
                       estimateLabel="Arbeid schatten"
@@ -1262,14 +1241,20 @@ const CalculatorEdit = () => {
 
                   <TabsContent value="equipment" className="mt-0">
                     <EquipmentTab
+                      fields={equipmentFieldArray.fields}
+                      values={equipmentValues}
                       onAdd={() => equipmentFieldArray.append(createEmptyEquipment())}
+                      onRemove={(index) => equipmentFieldArray.remove(index)}
                       addLabel="Materieel toevoegen"
                     />
                   </TabsContent>
 
                   <TabsContent value="misc" className="mt-0">
                     <MiscTab
+                      fields={miscFieldArray.fields}
+                      values={miscValues}
                       onAdd={() => miscFieldArray.append(createEmptyMisc())}
+                      onRemove={(index) => miscFieldArray.remove(index)}
                       addLabel="Kostenpost toevoegen"
                     />
                   </TabsContent>
