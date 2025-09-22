@@ -56,7 +56,7 @@ export type CalculatorOther = {
     costs: number;
 }
 
-export type CalculatorTab = "materials" | "material_rates" | "others";
+export type CalculatorTab = "details" | "materials" | "material_rates" | "others";
 
 export type CalculatorTabRes = {
     id: string;

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { Controller, FieldArrayWithId, FormProvider, useFieldArray, useForm, useFormContext, useWatch } from "react-hook-form";
@@ -18,7 +18,8 @@ import { formatDateToPayload, formatNormalizeCurrency } from "@/utils/format";
 import { appendIfExists } from "@/utils/dataTransform";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { useCreateCalculator, useGetCalculator, useGetCalculatorTab, useUpdateCalculator } from "@/zustand/hooks/useCalculator";
-import { CalculatorReq, CalculatorRes, CalculatorUnit, calculatorUnits } from "@/zustand/types/calculatorT";
+import { CalculatorReq, CalculatorRes, CalculatorTab, CalculatorUnit, calculatorUnits } from "@/zustand/types/calculatorT";
+import { ParamGlobal } from "@/zustand/types/apiT";
 
 // ---- Local form types (aligned to calculatorT numerics) ---------------------
 
@@ -68,6 +69,16 @@ type CalculatorFormValues = {
   labor: LaborForm[];
   equipment: EquipmentForm[];
   miscellaneous: MiscForm[];
+};
+
+type TabKey = 'details' | 'materials' | 'material_rates' | 'others';
+
+const tabToCalculatorTab: Record<TabKey, CalculatorTab> = {
+  details: 'details',
+  materials: 'materials',
+  material_rates: 'material_rates',
+  others: 'others',
+  // equipment: 'material_rates',
 };
 
 // Internal calculator shapes used by summary and request mapping
@@ -1070,6 +1081,15 @@ const CalculatorEdit = () => {
 
   const isEditing = Boolean(id);
 
+  const [activeTab, setActiveTab] = useState<TabKey>("details");
+  const calculatorTabParams = useMemo<ParamGlobal>(() => ({
+    page: 1,
+    per_page: 10,
+    search: "",
+    filters: {},
+    sorts: {},
+  }), []);
+
   const methods = useForm<CalculatorFormValues>({
     defaultValues: defaultCalculatorFormValues,
   });
@@ -1120,9 +1140,8 @@ const CalculatorEdit = () => {
   const createCalculatorZ = useCreateCalculator();
   const updateCalculatorZ = useUpdateCalculator();
   const getCalculatorZ = useGetCalculator(id || "");
-  const getCalculatorTab = useGetCalculatorTab(id || "");
-
-  console.log(id)
+  const currentCalculatorTab = tabToCalculatorTab[activeTab];
+  const calculatorTabQuery = useGetCalculatorTab(id || "", currentCalculatorTab, calculatorTabParams);
 
   const handleStore = async (values: CalculatorFormValues) => {
     const payload = mapFormToRequest(values);
@@ -1301,13 +1320,13 @@ const CalculatorEdit = () => {
                   </CardContent>
                 </Card>
 
-                <Tabs defaultValue="details">
+                <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)}>
                   <TabsList className="w-full mb-4">
                     <TabsTrigger value="details" className="flex-1">Dak details</TabsTrigger>
                     <TabsTrigger value="materials" className="flex-1">Materialen</TabsTrigger>
-                    <TabsTrigger value="labor" className="flex-1">Arbeid</TabsTrigger>
+                    <TabsTrigger value="material_rates" className="flex-1">Arbeid</TabsTrigger>
                     <TabsTrigger value="equipment" className="flex-1">Materieel</TabsTrigger>
-                    <TabsTrigger value="misc" className="flex-1">Overig</TabsTrigger>
+                    <TabsTrigger value="others" className="flex-1">Overig</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="details" className="mt-0">
@@ -1326,7 +1345,7 @@ const CalculatorEdit = () => {
                     />
                   </TabsContent>
 
-                  <TabsContent value="labor" className="mt-0">
+                  <TabsContent value="material_rates" className="mt-0">
                     <LaborTab
                       fields={laborFieldArray.fields}
                       values={laborValues}
@@ -1348,7 +1367,7 @@ const CalculatorEdit = () => {
                     />
                   </TabsContent>
 
-                  <TabsContent value="misc" className="mt-0">
+                  <TabsContent value="others" className="mt-0">
                     <MiscTab
                       fields={miscFieldArray.fields}
                       onAdd={() => miscFieldArray.append(createEmptyMisc())}
