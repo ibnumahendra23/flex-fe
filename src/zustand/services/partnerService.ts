@@ -1,0 +1,42 @@
+import { mainApi } from "@/utils/axios";
+import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
+import { PartnerReq, PartnerRes } from "@/zustand/types/partnerT";
+
+export const getPartnersService = async (
+  params: ParamGlobal
+): Promise<ApiSuccessPaginated<PartnerRes>> => {
+  const { data } = await mainApi.get("/admin/partners", { params });
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getPartnerService = async (id: string): Promise<ApiSuccess<PartnerRes>> => {
+  const { data } = await mainApi.get(`/admin/partners/${id}`);
+  if (!data.success) throw data;
+  return data;
+};
+
+export const createPartnerService = async (
+  payload: FormData
+): Promise<ApiSuccess<PartnerRes>> => {
+  const { data } = await mainApi.post("/admin/partners", payload);
+  if (!data.success) throw data;
+  return data;
+};
+
+export const updatePartnerService = async (
+  id: string,
+  payload: FormData
+): Promise<ApiSuccess<PartnerRes>> => {
+  const { data } = await mainApi.put(`/admin/partners/${id}`, payload);
+  if (!data.success) throw data;
+  return data;
+};
+
+export const deletePartnerService = async (
+  id: string
+): Promise<ApiSuccess<PartnerRes>> => {
+  const { data } = await mainApi.delete(`/admin/partners/${id}`);
+  if (!data.success) throw data;
+  return data;
+};
