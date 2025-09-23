@@ -3,10 +3,12 @@ import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustan
 import { ExpenseAttachmentRes, ExpenseReq, ExpenseRes } from "../types/expenseT";
 import {
     createExpenseService,
+    createExpenseByAiService,
     deleteExpenseService,
     getExpensesService,
     getExpenseService,
     updateExpenseService,
+    removeExpenseProjectService,
     uploadExpenseAttachmentService,
     uploadExpenseReceiptService,
     getExpenseAttachmentsService,
@@ -42,6 +44,16 @@ export const useCreateExpense = () => {
     });
 };
 
+export const useCreateExpenseByAi = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<ExpenseRes>, ApiError, FormData>({
+        mutationFn: createExpenseByAiService,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['expenses'] });
+        },
+    });
+};
+
 export const useUpdateExpense = () => {
     const queryClient = useQueryClient();
     return useMutation<ApiSuccess<ExpenseRes>, ApiError, { id: string; formData: Partial<FormData> }>({
@@ -57,6 +69,17 @@ export const useDeleteExpense = () => {
     return useMutation<ApiSuccess<ExpenseRes[]>, ApiError, { ids: string[]; force: boolean }>({
         mutationFn: ({ ids, force }) => deleteExpenseService(ids, force),
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['expenses'] });
+        },
+    });
+};
+
+export const useRemoveExpenseProject = () => {
+    const queryClient = useQueryClient();
+    return useMutation<ApiSuccess<ExpenseRes>, ApiError, string>({
+        mutationFn: removeExpenseProjectService,
+        onSuccess: (_res, id) => {
+            queryClient.invalidateQueries({ queryKey: ['expense', id] });
             queryClient.invalidateQueries({ queryKey: ['expenses'] });
         },
     });

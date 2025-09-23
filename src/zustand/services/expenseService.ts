@@ -20,6 +20,12 @@ export const createExpenseService = async (formData: FormData): Promise<ApiSucce
     return data;
 };
 
+export const createExpenseByAiService = async (formData: FormData): Promise<ApiSuccess<ExpenseRes>> => {
+    const { data } = await mainApi.post("/costs/create-by-ai", formData);
+    if (!data.success) throw data;
+    return data;
+};
+
 export const updateExpenseService = async ({ id, formData }: { id: string, formData: Partial<FormData> }): Promise<ApiSuccess<ExpenseRes>> => {
     const { data } = await mainApi.post(`/costs/${id}`, formData);
     if (!data.success) throw data;
@@ -31,6 +37,12 @@ export const deleteExpenseService = async (ids: string[], force: boolean): Promi
         params: { force },
         data: { ids }
     });
+    if (!data.success) throw data;
+    return data;
+};
+
+export const removeExpenseProjectService = async (id: string): Promise<ApiSuccess<ExpenseRes>> => {
+    const { data } = await mainApi.put(`/costs/remove-project/${id}`);
     if (!data.success) throw data;
     return data;
 };
