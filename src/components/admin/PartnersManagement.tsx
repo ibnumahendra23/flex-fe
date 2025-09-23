@@ -21,7 +21,7 @@ export function PartnersManagement() {
     sorts: {},
   }), []);
 
-  const partnersQuery = useGetPartners(params);
+  const partnersQuery = useGetPartners(true, params);
   const partners = partnersQuery.data?.result?.data ?? [];
 
   const renderStatusBadge = (status: PartnerRes['status']) => {

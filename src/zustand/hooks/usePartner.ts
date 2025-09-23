@@ -11,10 +11,10 @@ import {
 
 const PARTNERS_KEY = ["partners"] as const;
 
-export const useGetPartners = (params: ParamGlobal) =>
+export const useGetPartners = (isAdmin: boolean, params: ParamGlobal) =>
   useQuery<ApiSuccessPaginated<PartnerRes>, ApiError>({
     queryKey: [...PARTNERS_KEY, params],
-    queryFn: () => getPartnersService(params),
+    queryFn: () => getPartnersService(isAdmin, params),
   });
 
 export const useGetPartner = (id: string) =>

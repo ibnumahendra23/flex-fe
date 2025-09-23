@@ -15,13 +15,13 @@ const Partners = () => {
     per_page: 12,
   }), []);
 
-  const partnersQuery = useGetPartners(params);
+  const partnersQuery = useGetPartners(false, params);
   const partners = partnersQuery.data?.result?.data ?? [];
 
   const gradients = [
     {
       card: "group hover:shadow-xl transition-all duration-500 border-2 hover:border-purple-200 hover:-translate-y-1 flex flex-col",
-      header: "relative overflow-hidden pb-6 pt-20 px-8",
+      header: "relative overflow-hidden pb-6 pt-20 px-6",
       overlay: "absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 transform group-hover:scale-105 transition-transform duration-500",
       avatarWrapper: "absolute top-[0.65rem] left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-500 to-blue-500 p-1 rounded-full shadow-md flex items-center justify-center overflow-hidden",
       bullet: "bg-gradient-to-r from-purple-500 to-blue-500",
@@ -29,7 +29,7 @@ const Partners = () => {
     },
     {
       card: "group hover:shadow-xl transition-all duration-500 border-2 hover:border-blue-200 hover:-translate-y-1 flex flex-col",
-      header: "relative overflow-hidden pb-6 pt-16 px-6",
+      header: "relative overflow-hidden pb-6 pt-20 px-6",
       overlay: "absolute inset-0 bg-gradient-to-br from-blue-500/10 to-cyan-500/10 transform group-hover:scale-105 transition-transform duration-500",
       avatarWrapper: "absolute top-[0.65rem] left-1/2 -translate-x-1/2 bg-gradient-to-r from-blue-500 to-cyan-500 p-1 rounded-full shadow-md flex items-center justify-center overflow-hidden",
       bullet: "bg-gradient-to-r from-blue-500 to-cyan-500",
@@ -37,7 +37,7 @@ const Partners = () => {
     },
     {
       card: "group hover:shadow-xl transition-all duration-500 border-2 hover:border-green-200 hover:-translate-y-1 flex flex-col",
-      header: "relative overflow-hidden pb-6 pt-16 px-6",
+      header: "relative overflow-hidden pb-6 pt-20 px-6",
       overlay: "absolute inset-0 bg-gradient-to-br from-green-500/10 to-teal-500/10 transform group-hover:scale-105 transition-transform duration-500",
       avatarWrapper: "absolute top-[0.65rem] left-1/2 -translate-x-1/2 bg-gradient-to-r from-green-500 to-teal-500 p-1 rounded-full shadow-md flex items-center justify-center overflow-hidden",
       bullet: "bg-gradient-to-r from-green-500 to-teal-500",
@@ -72,7 +72,7 @@ const Partners = () => {
             )}
 
           </div>
-          <CardTitle className="text-xl sm:text-2xl text-center mt-2">{partner.name}</CardTitle>
+          <CardTitle className="text-xl sm:text-2xl text-center">{partner.name}</CardTitle>
           <CardDescription className="text-center text-base mt-3">
             {partner.description ?? "-"}
           </CardDescription>

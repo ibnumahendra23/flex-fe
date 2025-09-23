@@ -1,0 +1,89 @@
+import { mainApi } from "@/utils/axios";
+import { ApiSuccess } from "@/zustand/types/apiT";
+import {
+  AgreementOverviewRes,
+  BestSellingServicesOverviewRes,
+  ConversionRateOverviewRes,
+  CustomerReviewOverviewRes,
+  ReviewsOverviewRes,
+  TotalProfitOverviewRes,
+  TotalQuoteOverviewRes,
+  UpcomingAppointmentOverviewRes,
+} from "@/zustand/types/overviewT";
+
+export const getAgreementOverviewService = async (): Promise<
+  ApiSuccess<AgreementOverviewRes>
+> => {
+  const { data } = await mainApi.get("/overview/agreement");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getTotalProfitOverviewService = async (): Promise<
+  ApiSuccess<TotalProfitOverviewRes>
+> => {
+  const { data } = await mainApi.get("/overview/total-profit");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getTotalQuoteOverviewService = async (): Promise<
+  ApiSuccess<TotalQuoteOverviewRes>
+> => {
+  const { data } = await mainApi.get("/overview/total-quote");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getCustomerReviewOverviewService = async (): Promise<
+  ApiSuccess<CustomerReviewOverviewRes>
+> => {
+  const { data } = await mainApi.get("/overview/customer-review");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getBestSellingServicesOverviewService = async (): Promise<
+  ApiSuccess<BestSellingServicesOverviewRes[]>
+> => {
+  const { data } = await mainApi.get("/overview/best-selling-services");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getConversionRateOverviewService = async (): Promise<
+  ApiSuccess<ConversionRateOverviewRes>
+> => {
+  const { data } = await mainApi.get("/overview/conversion-rate");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getReviewsOverviewService = async (): Promise<
+  ApiSuccess<ReviewsOverviewRes[]>
+> => {
+  const { data } = await mainApi.get("/overview/reviews");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getUpcomingAppointmentOverviewService = async (): Promise<
+  ApiSuccess<UpcomingAppointmentOverviewRes>
+> => {
+  const { data } = await mainApi.get("/overview/upcoming-appointment");
+  if (!data.success) throw data;
+  return data;
+};
+
+export const OverviewService = {
+  getAgreementOverview: getAgreementOverviewService,
+  getTotalProfitOverview: getTotalProfitOverviewService,
+  getTotalQuoteOverview: getTotalQuoteOverviewService,
+  getCustomerReviewOverview: getCustomerReviewOverviewService,
+  getBestSellingServicesOverview: getBestSellingServicesOverviewService,
+  getConversionRateOverview: getConversionRateOverviewService,
+  getReviewsOverview: getReviewsOverviewService,
+  getUpcomingAppointmentOverview: getUpcomingAppointmentOverviewService,
+};
+
+export type OverviewServiceType = typeof OverviewService;
