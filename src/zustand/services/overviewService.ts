@@ -1,5 +1,5 @@
 import { mainApi } from "@/utils/axios";
-import { ApiSuccess } from "@/zustand/types/apiT";
+import { ApiSuccess, ApiSuccessPaginated } from "@/zustand/types/apiT";
 import {
   AgreementOverviewRes,
   BestSellingServicesOverviewRes,
@@ -68,7 +68,7 @@ export const getReviewsOverviewService = async (): Promise<
 };
 
 export const getUpcomingAppointmentOverviewService = async (): Promise<
-  ApiSuccess<UpcomingAppointmentOverviewRes>
+  ApiSuccessPaginated<UpcomingAppointmentOverviewRes>
 > => {
   const { data } = await mainApi.get("/overview/upcoming-appointment");
   if (!data.success) throw data;

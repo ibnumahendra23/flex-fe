@@ -1,6 +1,5 @@
 
-import React from "react";
-import { Appointment } from "@/types";
+import React, { useMemo } from "react";
 import {
   Card,
   CardContent,
@@ -10,19 +9,133 @@ import {
 } from "@/components/ui/card";
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
-import { mockLeads } from "@/data/mockData";
 import { CalendarCheck } from "lucide-react";
+import { UpcomingAppointmentOverviewRes } from "@/zustand/types/overviewT";
 
 interface UpcomingAppointmentsProps {
-  appointments: Appointment[];
+  appointments?: UpcomingAppointmentOverviewRes;
+  isLoading?: boolean;
+  isError?: boolean;
 }
+
+type FlattenedAppointment = {
+  id: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  title: string;
+  description: string;
+  teamName: string;
+};
+
+const formatTime = (time?: string | null) => {
+  if (!time) return "";
+  const segments = time.split(":");
+  return segments.length >= 2 ? `${segments[0]}:${segments[1]}` : time;
+};
+
+const toDate = (date: string, time?: string) => {
+  if (!date) return undefined;
+  const isoInput = time ? `${date}T${time}` : date;
+  const parsed = parseISO(isoInput);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+};
 
 export const UpcomingAppointments: React.FC<UpcomingAppointmentsProps> = ({
   appointments,
+  isLoading,
+  isError,
 }) => {
-  const getLeadName = (leadId: string) => {
-    const lead = mockLeads.find((l) => l.id === leadId);
-    return lead ? lead.name : "Onbekend";
+  const flattenedAppointments = useMemo<FlattenedAppointment[]>(() => {
+    if (!appointments) return [];
+    if (appointments.length === 0) return [];
+
+    return appointments.flatMap((entry) =>
+      entry.slot_date.flatMap((slot) =>
+        slot.slot_times.flatMap((slotTime) =>
+          slotTime.appointments.map((appointment) => ({
+            id: appointment.id,
+            date: slot.date,
+            startTime: slotTime.time?.start_time ?? "",
+            endTime: slotTime.time?.end_time ?? "",
+            title: appointment.title,
+            description: appointment.description,
+            teamName: entry.team?.name ?? entry.team_name ?? "Onbekend team",
+          }))
+        )
+      )
+    ).sort((a, b) => {
+      const dateA = toDate(a.date, a.startTime);
+      const dateB = toDate(b.date, b.startTime);
+      if (!dateA && !dateB) return 0;
+      if (!dateA) return 1;
+      if (!dateB) return -1;
+      return dateA.getTime() - dateB.getTime();
+    });
+  }, [appointments]);
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <p className="text-muted-foreground py-4 text-center">
+          Gegevens laden...
+        </p>
+      );
+    }
+
+    if (isError) {
+      return (
+        <p className="text-muted-foreground py-4 text-center">
+          Er is iets misgegaan bij het ophalen van afspraken.
+        </p>
+      );
+    }
+
+    if (flattenedAppointments.length === 0) {
+      return (
+        <p className="text-muted-foreground py-4 text-center">
+          Geen aankomende afspraken gevonden.
+        </p>
+      );
+    }
+
+    return (
+      <div className="space-y-3">
+        {flattenedAppointments.map((appointment) => {
+          const parsedDate = toDate(appointment.date);
+          const formattedMonth = parsedDate
+            ? format(parsedDate, "MMM", { locale: nl })
+            : "";
+          const formattedDay = parsedDate
+            ? format(parsedDate, "dd")
+            : "";
+
+          return (
+            <div
+              key={`${appointment.id}-${appointment.date}-${appointment.startTime}`}
+              className="flex items-start border-b border-border pb-3 last:border-0 last:pb-0"
+            >
+              <div className="mr-4 mt-1 flex flex-col items-center">
+                <span className="text-xs font-medium text-muted-foreground">
+                  {formattedMonth}
+                </span>
+                <span className="text-xl font-bold">{formattedDay}</span>
+              </div>
+              <div className="flex-1">
+                <h4 className="font-medium">{appointment.title}</h4>
+                <p className="mb-1 text-sm text-muted-foreground">
+                  {formatTime(appointment.startTime)} - {formatTime(appointment.endTime)}
+                  {appointment.teamName ? ` | ${appointment.teamName}` : ""}
+                </p>
+                {appointment.description && (
+                  <p className="text-sm">{appointment.description}</p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
   };
 
   return (
@@ -34,38 +147,7 @@ export const UpcomingAppointments: React.FC<UpcomingAppointmentsProps> = ({
         </div>
         <CalendarCheck className="h-5 w-5 text-roof-500" />
       </CardHeader>
-      <CardContent>
-        {appointments.length === 0 ? (
-          <p className="text-muted-foreground py-4 text-center">
-            Geen aankomende afspraken gevonden.
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {appointments.map((appointment) => (
-              <div
-                key={appointment.id}
-                className="flex items-start border-b border-border pb-3 last:border-0 last:pb-0"
-              >
-                <div className="flex flex-col items-center mr-4 mt-1">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    {format(parseISO(appointment.date), "MMM", { locale: nl })}
-                  </span>
-                  <span className="text-xl font-bold">
-                    {format(parseISO(appointment.date), "dd")}
-                  </span>
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-medium">{appointment.title}</h4>
-                  <p className="text-sm text-muted-foreground mb-1">
-                    {appointment.startTime} - {appointment.endTime} | {getLeadName(appointment.leadId)}
-                  </p>
-                  <p className="text-sm">{appointment.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </CardContent>
+      <CardContent>{renderContent()}</CardContent>
     </Card>
   );
 };
