@@ -44,7 +44,7 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
     //   </div>
     // </div>
 
-    <div>
+    <div className="px-[24px] py-6 space-y-6">
       {children}
     </div>
   );

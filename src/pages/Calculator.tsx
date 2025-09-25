@@ -138,131 +138,129 @@ const CalculatorPage = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <CalculatorHeader onCreate={handleCreateNew} />
+      <CalculatorHeader onCreate={handleCreateNew} />
 
-        {/* <CalculatorFilterBar
+      {/* <CalculatorFilterBar
           filters={filters}
           onChange={handleFilterChange}
           onReset={handleFilterReset}
           onSearch={handleSearch}
         /> */}
 
-        <div className="flex gap-2 mb-3">
-          <Button
-            onClick={() => setView("table")}
-            variant={view === "table" ? "default" : "outline"}
-            size="sm"
-          >
-            <span className="mr-1">
-              <FileText className="h-4 w-4" />
-            </span>
-            Table view
-          </Button>
-          <Button
-            onClick={() => setView("card")}
-            variant={view === "card" ? "default" : "outline"}
-            size="sm"
-          >
-            <span className="mr-1">
-              <Edit className="h-4 w-4" />
-            </span>
-            Card view
-          </Button>
-        </div>
+      <div className="flex gap-2 mb-3">
+        <Button
+          onClick={() => setView("table")}
+          variant={view === "table" ? "default" : "outline"}
+          size="sm"
+        >
+          <span className="mr-1">
+            <FileText className="h-4 w-4" />
+          </span>
+          Table view
+        </Button>
+        <Button
+          onClick={() => setView("card")}
+          variant={view === "card" ? "default" : "outline"}
+          size="sm"
+        >
+          <span className="mr-1">
+            <Edit className="h-4 w-4" />
+          </span>
+          Card view
+        </Button>
+      </div>
 
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="overflow-x-auto">
-            {view === "table" ? (
-              <Table>
-                <TableHeader>
+      <div className="bg-white rounded-lg shadow overflow-hidden">
+        <div className="overflow-x-auto">
+          {view === "table" ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Naam</TableHead>
+                  <TableHead className="hidden md:table-cell">Beschrijving</TableHead>
+                  <TableHead className="hidden sm:table-cell">Datum</TableHead>
+                  <TableHead className="hidden lg:table-cell">Oppervlakte</TableHead>
+                  <TableHead className="text-right">Totaalbedrag</TableHead>
+                  <TableHead className="text-right">Acties</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredCalculators.length === 0 ? (
                   <TableRow>
-                    <TableHead>Naam</TableHead>
-                    <TableHead className="hidden md:table-cell">Beschrijving</TableHead>
-                    <TableHead className="hidden sm:table-cell">Datum</TableHead>
-                    <TableHead className="hidden lg:table-cell">Oppervlakte</TableHead>
-                    <TableHead className="text-right">Totaalbedrag</TableHead>
-                    <TableHead className="text-right">Acties</TableHead>
+                    <TableCell colSpan={6} className="h-24 text-center">
+                      Geen berekeningen gevonden.
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredCalculators.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="h-24 text-center">
-                        Geen berekeningen gevonden.
+                ) : (
+                  filteredCalculators.map((calc) => (
+                    <TableRow key={calc.id}>
+                      <TableCell className="font-medium">
+                        <Link to={`/calculator/${calc.id}`} className="text-blue-600 hover:underline">
+                          {calc.title}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell max-w-xs truncate">
+                        {calc.description}
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {formatDate(calc.updated_at)}
+                      </TableCell>
+                      <TableCell className="hidden lg:table-cell">
+                        {calc.area} m²
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {formatCurrency(calc.total_amount ?? 0)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          <Button variant="ghost" size="icon" asChild>
+                            <Link to={`/calculator/edit/${calc.id}`}>
+                              <Edit className="h-4 w-4" />
+                              <span className="sr-only">Bewerken</span>
+                            </Link>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDelete([calc])}
+                          >
+                            <Trash className="h-4 w-4" />
+                            <span className="sr-only">Verwijderen</span>
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
-                  ) : (
-                    filteredCalculators.map((calc) => (
-                      <TableRow key={calc.id}>
-                        <TableCell className="font-medium">
-                          <Link to={`/calculator/${calc.id}`} className="text-blue-600 hover:underline">
-                            {calc.title}
-                          </Link>
-                        </TableCell>
-                        <TableCell className="hidden md:table-cell max-w-xs truncate">
-                          {calc.description}
-                        </TableCell>
-                        <TableCell className="hidden sm:table-cell">
-                          {formatDate(calc.updated_at)}
-                        </TableCell>
-                        <TableCell className="hidden lg:table-cell">
-                          {calc.area} m²
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {formatCurrency(calc.total_amount ?? 0)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button variant="ghost" size="icon" asChild>
-                              <Link to={`/calculator/edit/${calc.id}`}>
-                                <Edit className="h-4 w-4" />
-                                <span className="sr-only">Bewerken</span>
-                              </Link>
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => handleDelete([calc])}
-                            >
-                              <Trash className="h-4 w-4" />
-                              <span className="sr-only">Verwijderen</span>
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            ) : (
-              <CalculatorCardView
-                calculators={filteredCalculators}
-                onDelete={(id) => handleDelete(filteredCalculators.filter((item) => item.id === id))}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="flex justify-between items-center mt-4">
-          <div className="text-sm text-muted-foreground">
-            Totaal: {formatCurrency(filteredCalculators.reduce((total, calc) => total + (calc.total_amount ?? 0), 0))}
-          </div>
-          <div className="flex gap-2">
-            <Input
-              placeholder="Zoek op naam..."
-              value={filters.search}
-              onChange={(e) => handleFilterChange("search", e.target.value)}
-              className="max-w-xs"
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          ) : (
+            <CalculatorCardView
+              calculators={filteredCalculators}
+              onDelete={(id) => handleDelete(filteredCalculators.filter((item) => item.id === id))}
             />
-            <Button onClick={handleSearch}>
-              <Search className="mr-2 h-4 w-4" />
-              Zoeken
-            </Button>
-            <Button variant="outline" onClick={handleFilterReset}>
-              Reset
-            </Button>
-          </div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex justify-between items-center mt-4">
+        <div className="text-sm text-muted-foreground">
+          Totaal: {formatCurrency(filteredCalculators.reduce((total, calc) => total + (calc.total_amount ?? 0), 0))}
+        </div>
+        <div className="flex gap-2">
+          <Input
+            placeholder="Zoek op naam..."
+            value={filters.search}
+            onChange={(e) => handleFilterChange("search", e.target.value)}
+            className="max-w-xs"
+          />
+          <Button onClick={handleSearch}>
+            <Search className="mr-2 h-4 w-4" />
+            Zoeken
+          </Button>
+          <Button variant="outline" onClick={handleFilterReset}>
+            Reset
+          </Button>
         </div>
       </div>
     </Layout>

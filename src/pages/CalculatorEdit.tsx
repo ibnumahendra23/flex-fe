@@ -1251,136 +1251,134 @@ const CalculatorEdit = () => {
     <Layout>
       <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(isEditing ? handleUpdate : handleStore)}>
-          <div className="container max-w-full p-2 sm:p-4 md:p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-2">
-                <Button type="button" variant="outline" size="icon" onClick={() => navigate("/calculator")}
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                </Button>
-                <div className="flex items-center gap-3">
-                  <div className="bg-blue-100 p-2 rounded-full">
-                    <CalculatorIcon className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <h1 className="text-xl font-bold">{methods.watch("title") || "Nieuwe berekening"}</h1>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="icon" onClick={() => navigate("/calculator")}
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
+              <div className="flex items-center gap-3">
+                <div className="bg-blue-100 p-2 rounded-full">
+                  <CalculatorIcon className="h-6 w-6 text-blue-600" />
                 </div>
-              </div>
-              <div className="flex gap-2">
-                <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
-                  <Save className="h-4 w-4 mr-2" />
-                  Opslaan
-                </Button>
+                <h1 className="text-xl font-bold">{methods.watch("title") || "Nieuwe berekening"}</h1>
               </div>
             </div>
+            <div className="flex gap-2">
+              <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
+                <Save className="h-4 w-4 mr-2" />
+                Opslaan
+              </Button>
+            </div>
+          </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2">
-                <Card className="bg-white rounded-lg shadow p-4 mb-4">
-                  <CardContent className="p-0 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <Input
-                        id="title"
-                        label="Naam"
-                        placeholder="Naam van de berekening"
-                        rules={{
-                          register: methods.register,
-                          name: "title",
-                          options: {
-                            required: "Naam is verplicht",
-                          },
-                          errors: methods.formState.errors,
-                        }}
-                      />
-
-                      <Input
-                        id="date"
-                        label="Datum"
-                        type="date"
-                        rules={{
-                          register: methods.register,
-                          name: "date",
-                          options: {},
-                          errors: methods.formState.errors,
-                        }}
-                      />
-                    </div>
-                    <Textarea
-                      id="description"
-                      label="Beschrijving"
-                      placeholder="Korte beschrijving"
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="lg:col-span-2">
+              <Card className="bg-white rounded-lg shadow p-4 mb-4">
+                <CardContent className="p-0 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Input
+                      id="title"
+                      label="Naam"
+                      placeholder="Naam van de berekening"
                       rules={{
                         register: methods.register,
-                        name: "description",
+                        name: "title",
                         options: {
-                          required: "Beschrijving is verplicht",
+                          required: "Naam is verplicht",
                         },
                         errors: methods.formState.errors,
                       }}
                     />
-                  </CardContent>
-                </Card>
 
-                <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)}>
-                  <TabsList className="w-full mb-4">
-                    <TabsTrigger value="details" className="flex-1">Dak details</TabsTrigger>
-                    <TabsTrigger value="materials" className="flex-1">Materialen</TabsTrigger>
-                    <TabsTrigger value="material_rates" className="flex-1">Arbeid</TabsTrigger>
-                    <TabsTrigger value="equipment" className="flex-1">Materieel</TabsTrigger>
-                    <TabsTrigger value="others" className="flex-1">Overig</TabsTrigger>
-                  </TabsList>
-
-                  <TabsContent value="details" className="mt-0">
-                    <DetailsTab />
-                  </TabsContent>
-
-                  <TabsContent value="materials" className="mt-0">
-                    <MaterialsTab
-                      fields={materialsFieldArray.fields}
-                      values={materialsValues}
-                      onAdd={() => materialsFieldArray.append(createEmptyMaterial())}
-                      onRemove={(index) => materialsFieldArray.remove(index)}
-                      onEstimate={handleEstimateMaterials}
-                      addLabel="Materiaal toevoegen"
-                      estimateLabel="Materialen schatten"
+                    <Input
+                      id="date"
+                      label="Datum"
+                      type="date"
+                      rules={{
+                        register: methods.register,
+                        name: "date",
+                        options: {},
+                        errors: methods.formState.errors,
+                      }}
                     />
-                  </TabsContent>
+                  </div>
+                  <Textarea
+                    id="description"
+                    label="Beschrijving"
+                    placeholder="Korte beschrijving"
+                    rules={{
+                      register: methods.register,
+                      name: "description",
+                      options: {
+                        required: "Beschrijving is verplicht",
+                      },
+                      errors: methods.formState.errors,
+                    }}
+                  />
+                </CardContent>
+              </Card>
 
-                  <TabsContent value="material_rates" className="mt-0">
-                    <LaborTab
-                      fields={laborFieldArray.fields}
-                      values={laborValues}
-                      onAdd={() => laborFieldArray.append(createEmptyLabor())}
-                      onRemove={(index) => laborFieldArray.remove(index)}
-                      onEstimate={handleEstimateLabor}
-                      addLabel="Arbeidsregel toevoegen"
-                      estimateLabel="Arbeid schatten"
-                    />
-                  </TabsContent>
+              <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as TabKey)}>
+                <TabsList className="w-full mb-4">
+                  <TabsTrigger value="details" className="flex-1">Dak details</TabsTrigger>
+                  <TabsTrigger value="materials" className="flex-1">Materialen</TabsTrigger>
+                  <TabsTrigger value="material_rates" className="flex-1">Arbeid</TabsTrigger>
+                  <TabsTrigger value="equipment" className="flex-1">Materieel</TabsTrigger>
+                  <TabsTrigger value="others" className="flex-1">Overig</TabsTrigger>
+                </TabsList>
 
-                  <TabsContent value="equipment" className="mt-0">
-                    <EquipmentTab
-                      fields={equipmentFieldArray.fields}
-                      values={equipmentValues}
-                      onAdd={() => equipmentFieldArray.append(createEmptyEquipment())}
-                      onRemove={(index) => equipmentFieldArray.remove(index)}
-                      addLabel="Materieel toevoegen"
-                    />
-                  </TabsContent>
+                <TabsContent value="details" className="mt-0">
+                  <DetailsTab />
+                </TabsContent>
 
-                  <TabsContent value="others" className="mt-0">
-                    <MiscTab
-                      fields={miscFieldArray.fields}
-                      onAdd={() => miscFieldArray.append(createEmptyMisc())}
-                      onRemove={(index) => miscFieldArray.remove(index)}
-                      addLabel="Kostenpost toevoegen"
-                    />
-                  </TabsContent>
-                </Tabs>
-              </div>
+                <TabsContent value="materials" className="mt-0">
+                  <MaterialsTab
+                    fields={materialsFieldArray.fields}
+                    values={materialsValues}
+                    onAdd={() => materialsFieldArray.append(createEmptyMaterial())}
+                    onRemove={(index) => materialsFieldArray.remove(index)}
+                    onEstimate={handleEstimateMaterials}
+                    addLabel="Materiaal toevoegen"
+                    estimateLabel="Materialen schatten"
+                  />
+                </TabsContent>
 
-              <div>
-                <CalculatorSummary summary={summary} roofArea={roofAreaNumber} />
-              </div>
+                <TabsContent value="material_rates" className="mt-0">
+                  <LaborTab
+                    fields={laborFieldArray.fields}
+                    values={laborValues}
+                    onAdd={() => laborFieldArray.append(createEmptyLabor())}
+                    onRemove={(index) => laborFieldArray.remove(index)}
+                    onEstimate={handleEstimateLabor}
+                    addLabel="Arbeidsregel toevoegen"
+                    estimateLabel="Arbeid schatten"
+                  />
+                </TabsContent>
+
+                <TabsContent value="equipment" className="mt-0">
+                  <EquipmentTab
+                    fields={equipmentFieldArray.fields}
+                    values={equipmentValues}
+                    onAdd={() => equipmentFieldArray.append(createEmptyEquipment())}
+                    onRemove={(index) => equipmentFieldArray.remove(index)}
+                    addLabel="Materieel toevoegen"
+                  />
+                </TabsContent>
+
+                <TabsContent value="others" className="mt-0">
+                  <MiscTab
+                    fields={miscFieldArray.fields}
+                    onAdd={() => miscFieldArray.append(createEmptyMisc())}
+                    onRemove={(index) => miscFieldArray.remove(index)}
+                    addLabel="Kostenpost toevoegen"
+                  />
+                </TabsContent>
+              </Tabs>
+            </div>
+
+            <div>
+              <CalculatorSummary summary={summary} roofArea={roofAreaNumber} />
             </div>
           </div>
         </form>

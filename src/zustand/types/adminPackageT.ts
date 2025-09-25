@@ -16,8 +16,6 @@ export type AdminPackageItemRes = {
 export type AdminPackageRes = {
     id: string;
     name: string;
-    description?: string | null;
-    status?: string;
     items: AdminPackageItemRes[];
     created_at: string;
     updated_at: string;
@@ -60,4 +58,22 @@ export type AdminPackageFeatureStatusReq = {
     package_id: string;
     feature_id: string;
     active: boolean | number;
+};
+
+export type AdminPackageForm = {
+    packages: Array<{
+        package_id: string;
+        name: string;
+        items: Array<{
+            item_id: string;
+            interval: 'month' | 'year';
+            currency: string;
+            data: {
+                unit_amount: number;
+                trial_period: number;
+                discount_amount: number;
+                discount_valid_at: number | null;
+            };
+        }>;
+    }>;
 };

@@ -1,3 +1,5 @@
+import { EmployeeRes } from "./employeeT";
+
 export type AdminMemberStatus = "active" | "inactive" | "suspended" | string;
 
 export type AdminMemberSubscriptionRes = {
@@ -16,6 +18,7 @@ export type AdminMemberRes = {
     phone?: string | null;
     avatar?: string | null;
     status: AdminMemberStatus;
+    users: EmployeeRes[];
     created_at: string;
     updated_at: string;
     subscription?: AdminMemberSubscriptionRes;

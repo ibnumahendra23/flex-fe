@@ -14,11 +14,17 @@ import { nl } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { InvoiceRes } from "@/zustand/types/invoiceT";
 
+type RevenuePoint = {
+  date: string;
+  value: number;
+};
+
 interface RevenueChartProps {
   timeRange: string;
   invoices?: InvoiceRes[];
   totalTurnover?: number;
   isLoading?: boolean;
+  dataset?: RevenuePoint[];
 }
 
 export const RevenueChart: React.FC<RevenueChartProps> = ({
@@ -26,14 +32,31 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
   invoices,
   totalTurnover,
   isLoading,
+  dataset,
 }) => {
   const isMobile = useIsMobile();
   const data = useMemo(() => {
-    if (!invoices || invoices.length === 0) {
+    if ((dataset && dataset.length === 0) || (!dataset && (!invoices || invoices.length === 0))) {
       return [];
     }
 
-    const grouped = invoices.reduce<Record<string, number>>((acc, invoice) => {
+    if (dataset && dataset.length > 0) {
+      const points = dataset
+        .map((entry) => ({
+          date: parseISO(entry.date),
+          value: entry.value,
+        }))
+        .filter((entry) => !Number.isNaN(entry.date.getTime()))
+        .sort((a, b) => a.date.getTime() - b.date.getTime());
+
+      return points.map(({ date, value }) => ({
+        month: format(date, isMobile ? "dd MMM" : "MMM", { locale: nl }),
+        revenue: value,
+        target: value,
+      }));
+    }
+
+    const grouped = (invoices ?? []).reduce<Record<string, number>>((acc, invoice) => {
       const dateString = invoice.payment_date || invoice.created_at;
       if (!dateString) return acc;
 
@@ -75,8 +98,8 @@ export const RevenueChart: React.FC<RevenueChartProps> = ({
       revenue: value,
       target: averageTarget ?? value,
     }));
-  }, [invoices, isMobile, timeRange, totalTurnover]);
-  
+  }, [dataset, invoices, isMobile, timeRange, totalTurnover]);
+
   const formatYAxis = (value: number) => {
     return new Intl.NumberFormat("nl-NL", {
       style: "currency",

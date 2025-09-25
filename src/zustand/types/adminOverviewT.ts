@@ -1,8 +1,7 @@
 export type AdminOverviewMemberRes = {
-    total_members: number;
-    active_members?: number;
-    new_today?: number;
-    new_this_month?: number;
+    name: string;
+    total: number;
+    value: number;
 };
 
 export type AdminOverviewProfitRes = {

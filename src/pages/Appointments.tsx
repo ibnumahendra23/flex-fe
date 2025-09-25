@@ -281,43 +281,41 @@ const Appointments = () => {
   return (
     <Layout>
       <TooltipProvider>
-        <div className="px-[24px] py-6 space-y-6">
-          <AppointmentsHeader
-            teams={[]}
-            handleSettingsClick={handleSettingsClick}
-            handleOpenCreateDialog={setIsDialogCreateOpen}
-          />
+        <AppointmentsHeader
+          teams={[]}
+          handleSettingsClick={handleSettingsClick}
+          handleOpenCreateDialog={setIsDialogCreateOpen}
+        />
 
-          <AppointmentsTabs
-            activeTab="planning"
-            setActiveTab={() => { }}
-            selectedDate={selectedDate}
-            appointmentsSales={appointmentsSales}
-            appointmentsExecutive={appointmentsExecutive}
-            teams={teams}
-            scheduleSettings={scheduleSettings}
-            unavailableDates={unavailableDates}
-            handlePreviousDays={handlePreviousDays}
-            handleNextDays={handleNextDays}
-            handleDateSelect={handleDateSelect}
-            dateOffset={dateOffset}
-            handleTeamNameEdit={handleTeamNameEdit}
-            isMobile={isMobile ?? false}
-            dates={dates}
-            handleSearch={handleSearch}
-            searchTerm={searchTerm}
-            onDateClick={onDateClick}
-          />
+        <AppointmentsTabs
+          activeTab="planning"
+          setActiveTab={() => { }}
+          selectedDate={selectedDate}
+          appointmentsSales={appointmentsSales}
+          appointmentsExecutive={appointmentsExecutive}
+          teams={teams}
+          scheduleSettings={scheduleSettings}
+          unavailableDates={unavailableDates}
+          handlePreviousDays={handlePreviousDays}
+          handleNextDays={handleNextDays}
+          handleDateSelect={handleDateSelect}
+          dateOffset={dateOffset}
+          handleTeamNameEdit={handleTeamNameEdit}
+          isMobile={isMobile ?? false}
+          dates={dates}
+          handleSearch={handleSearch}
+          searchTerm={searchTerm}
+          onDateClick={onDateClick}
+        />
 
-          <FormProvider {...methods}>
-            <AppointmentActions
-              isOpen={isDialogCreateOpen}
-              onOpenChange={setIsDialogCreateOpen}
-              onSubmit={handleCreate}
-              isLoading={createAppointmentZ.isPending}
-            />
-          </FormProvider>
-        </div>
+        <FormProvider {...methods}>
+          <AppointmentActions
+            isOpen={isDialogCreateOpen}
+            onOpenChange={setIsDialogCreateOpen}
+            onSubmit={handleCreate}
+            isLoading={createAppointmentZ.isPending}
+          />
+        </FormProvider>
       </TooltipProvider>
     </Layout>
   );

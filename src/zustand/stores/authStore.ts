@@ -39,11 +39,10 @@ export const useAuthStore = create<AuthStore>((set) => ({
         const result = res.result;
         Cookies.set(tokenName, result.token);
         set({ token: result.token, isAuthenticated: true });
-
         if (result.has_main_company) {
             window.location.href = "/";
         } else {
-            window.location.href = "/create-company";
+            window.location.href = "/company/setup";
         }
     },
     setLogout: () => {

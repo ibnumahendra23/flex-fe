@@ -7,12 +7,11 @@ import {
   RowSelectionState,
   Table as ReactTable,
 } from "@tanstack/react-table";
-import { ChevronLeftIcon, ChevronRightIcon, EllipsisVerticalIcon, MoveRightIcon, PencilIcon } from "lucide-react";
+import { EllipsisVerticalIcon, MoveRightIcon, PencilIcon } from "lucide-react";
 import { Checkbox } from "./checkbox";
 import { Button } from "./button";
 import { toastCreate } from "./toast/toast-create";
 import { Input } from "./input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDebounce } from "use-debounce";
 import { FilterOptionsMap, Meta, ParamGlobal } from "@/zustand/types/apiT";
 import { TableTanstackFilter } from "./table-tanstack-filter";

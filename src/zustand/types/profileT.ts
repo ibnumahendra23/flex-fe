@@ -1,3 +1,5 @@
+import { RoleRes } from "./roleT";
+
 export type ProfileReq = {
     name: string;
     email: string;
@@ -13,6 +15,7 @@ export type ProfileRes = {
     has_payment_method: boolean;
     address: ProfileAddressRes;
     status_subscription: StatusSubscriptionType;
+    role: RoleRes;
     created_at: string;
     updated_at: string;
 }

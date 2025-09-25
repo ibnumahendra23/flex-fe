@@ -1,4 +1,5 @@
 
+import { NavItem } from "@/zustand/types/navigationT";
 import {
   Home,
   Users,
@@ -10,10 +11,12 @@ import {
   Receipt,
   Calculator,
   Book,
+  CreditCard,
+  HeadphonesIcon,
+  MessageSquare,
 } from "lucide-react";
-import { NavItem } from "@/types/navigation";
 
-export const navigationItems: NavItem[] = [
+export const companyMenu: NavItem[] = [
   { name: "Dashboard", href: "/", icon: Home },
   { name: "Leads", href: "/leads", icon: Users },
   { name: "Pijplijn", href: "/pipeline", icon: Package },
@@ -62,4 +65,27 @@ export const navigationItems: NavItem[] = [
   },
   { name: "Instellingen", href: "/settings", icon: Settings },
   { name: "Admin Dashboard", href: "/admin", icon: Shield },
+];
+
+
+export const adminMenu: NavItem[] = [
+  { name: "Overzicht", href: "/admin/overview", icon: Home },
+  { name: "Leden", href: "/admin/members", icon: Users },
+  { name: "Abonnementen", href: "/admin/subscriptions", icon: CreditCard },
+  { name: "Pakketten", href: "/admin/packages", icon: Package },
+  { name: "Kennisbank", href: "/admin/knowledge-base", icon: Book },
+  { name: "Partners", href: "/admin/partners", icon: Briefcase },
+  { name: "Community", href: "/admin/community", icon: MessageSquare },
+  { name: "Support", href: "/admin/support", icon: HeadphonesIcon },
+  // { name: "Facturatie", href: "/billing", icon: Receipt },
+  // { name: "Financiën", href: "/finance", icon: Calculator },
+  // { name: "Instellingen", href: "/settings", icon: Settings },
+];
+
+export const employeeMenu: NavItem[] = [
+  { name: "Dashboard", href: "/", icon: Home },
+  { name: "Mijn Planning", href: "/planning", icon: Calendar },
+  { name: "Mijn Taken", href: "/tasks", icon: Briefcase },
+  { name: "Mijn Werkuren", href: "/work-hours", icon: Users },
+  { name: "Instellingen", href: "/settings", icon: Settings },
 ];

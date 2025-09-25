@@ -316,107 +316,105 @@ const CalculatorDetail = () => {
 
   return (
     <Layout>
-      <div className="container max-w-full p-2 sm:p-4 md:p-6 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" onClick={() => navigate("/calculator")}>
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-            <div className="flex items-center gap-3">
-              <div className="bg-blue-100 p-2 rounded-full">
-                <CalculatorIcon className="h-6 w-6 text-blue-600" />
-              </div>
-              <h1 className="text-xl font-bold">{calculator.name || "Nieuwe berekening"}</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="icon" onClick={() => navigate("/calculator")}>
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+          <div className="flex items-center gap-3">
+            <div className="bg-blue-100 p-2 rounded-full">
+              <CalculatorIcon className="h-6 w-6 text-blue-600" />
             </div>
-          </div>
-          <div className="flex gap-2">
-            <Button onClick={handleSave} className="w-full sm:w-auto">
-              <Save className="h-4 w-4 mr-2" />
-              Opslaan
-            </Button>
+            <h1 className="text-xl font-bold">{calculator.name || "Nieuwe berekening"}</h1>
           </div>
         </div>
+        <div className="flex gap-2">
+          <Button onClick={handleSave} className="w-full sm:w-auto">
+            <Save className="h-4 w-4 mr-2" />
+            Opslaan
+          </Button>
+        </div>
+      </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow p-4 mb-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                <Input
-                  label="Naam"
-                  id="name"
-                  placeholder="Naam van de berekening"
-                />
-                <Input
-                  label="Beschrijving"
-                  id="description"
-                  placeholder="Korte beschrijving"
-                />
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <div className="bg-white rounded-lg shadow p-4 mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <Input
+                label="Naam"
+                id="name"
+                placeholder="Naam van de berekening"
+              />
+              <Input
+                label="Beschrijving"
+                id="description"
+                placeholder="Korte beschrijving"
+              />
             </div>
-
-            <Tabs defaultValue="details">
-              <TabsList className="w-full mb-4">
-                <TabsTrigger value="details" className="flex-1">Dak details</TabsTrigger>
-                <TabsTrigger value="materials" className="flex-1">Materialen</TabsTrigger>
-                <TabsTrigger value="labor" className="flex-1">Arbeid</TabsTrigger>
-                <TabsTrigger value="equipment" className="flex-1">Materieel</TabsTrigger>
-                <TabsTrigger value="misc" className="flex-1">Overig</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="details" className="mt-0">
-                <CalculatorDetails
-                  roofParams={calculator.roofParams}
-                  onRoofParamsChange={handleRoofParamsChange}
-                  marginPercentage={calculator.marginPercentage}
-                  onMarginChange={handleMarginChange}
-                  taxRate={calculator.taxRate}
-                  onTaxRateChange={handleTaxRateChange}
-                />
-              </TabsContent>
-
-              <TabsContent value="materials" className="mt-0">
-                <CalculatorMaterials
-                  materials={calculator.materials}
-                  onAddMaterial={handleAddMaterial}
-                  onUpdateMaterial={handleUpdateMaterial}
-                  onDeleteMaterial={handleDeleteMaterial}
-                  onEstimateMaterials={handleEstimateMaterials}
-                />
-              </TabsContent>
-
-              <TabsContent value="labor" className="mt-0">
-                <CalculatorLabor
-                  labor={calculator.labor}
-                  onAddLabor={handleAddLabor}
-                  onUpdateLabor={handleUpdateLabor}
-                  onDeleteLabor={handleDeleteLabor}
-                  onEstimateLabor={handleEstimateLabor}
-                />
-              </TabsContent>
-
-              <TabsContent value="equipment" className="mt-0">
-                <CalculatorEquipment
-                  equipment={calculator.equipment}
-                  onAddEquipment={handleAddEquipment}
-                  onUpdateEquipment={handleUpdateEquipment}
-                  onDeleteEquipment={handleDeleteEquipment}
-                />
-              </TabsContent>
-
-              <TabsContent value="misc" className="mt-0">
-                <CalculatorMiscellaneous
-                  miscellaneous={calculator.miscellaneous}
-                  onAddMisc={handleAddMisc}
-                  onUpdateMisc={handleUpdateMisc}
-                  onDeleteMisc={handleDeleteMisc}
-                />
-              </TabsContent>
-            </Tabs>
           </div>
 
-          <div>
-            <CalculatorSummary summary={summary} roofArea={calculator.roofParams.roofArea} />
-          </div>
+          <Tabs defaultValue="details">
+            <TabsList className="w-full mb-4">
+              <TabsTrigger value="details" className="flex-1">Dak details</TabsTrigger>
+              <TabsTrigger value="materials" className="flex-1">Materialen</TabsTrigger>
+              <TabsTrigger value="labor" className="flex-1">Arbeid</TabsTrigger>
+              <TabsTrigger value="equipment" className="flex-1">Materieel</TabsTrigger>
+              <TabsTrigger value="misc" className="flex-1">Overig</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="details" className="mt-0">
+              <CalculatorDetails
+                roofParams={calculator.roofParams}
+                onRoofParamsChange={handleRoofParamsChange}
+                marginPercentage={calculator.marginPercentage}
+                onMarginChange={handleMarginChange}
+                taxRate={calculator.taxRate}
+                onTaxRateChange={handleTaxRateChange}
+              />
+            </TabsContent>
+
+            <TabsContent value="materials" className="mt-0">
+              <CalculatorMaterials
+                materials={calculator.materials}
+                onAddMaterial={handleAddMaterial}
+                onUpdateMaterial={handleUpdateMaterial}
+                onDeleteMaterial={handleDeleteMaterial}
+                onEstimateMaterials={handleEstimateMaterials}
+              />
+            </TabsContent>
+
+            <TabsContent value="labor" className="mt-0">
+              <CalculatorLabor
+                labor={calculator.labor}
+                onAddLabor={handleAddLabor}
+                onUpdateLabor={handleUpdateLabor}
+                onDeleteLabor={handleDeleteLabor}
+                onEstimateLabor={handleEstimateLabor}
+              />
+            </TabsContent>
+
+            <TabsContent value="equipment" className="mt-0">
+              <CalculatorEquipment
+                equipment={calculator.equipment}
+                onAddEquipment={handleAddEquipment}
+                onUpdateEquipment={handleUpdateEquipment}
+                onDeleteEquipment={handleDeleteEquipment}
+              />
+            </TabsContent>
+
+            <TabsContent value="misc" className="mt-0">
+              <CalculatorMiscellaneous
+                miscellaneous={calculator.miscellaneous}
+                onAddMisc={handleAddMisc}
+                onUpdateMisc={handleUpdateMisc}
+                onDeleteMisc={handleDeleteMisc}
+              />
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        <div>
+          <CalculatorSummary summary={summary} roofArea={calculator.roofParams.roofArea} />
         </div>
       </div>
     </Layout>

@@ -16,62 +16,62 @@ interface RecentMembersProps {
 }
 
 export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
-  
+
   const [members, setMembers] = useState([
-    { 
-      id: 1, 
-      name: 'Jan Jansen', 
-      email: 'jan@dakbedrijf.nl', 
-      plan: 'Professional', 
-      status: 'active', 
+    {
+      id: 1,
+      name: 'Jan Jansen',
+      email: 'jan@dakbedrijf.nl',
+      plan: 'Professional',
+      status: 'active',
       joined: '2024-04-15',
       company: 'Jansen Dakwerken',
       phone: '0612345678',
       lastActive: '2024-04-22',
       location: 'Amsterdam'
     },
-    { 
-      id: 2, 
-      name: 'Piet Peters', 
-      email: 'piet@dakwerk.nl', 
-      plan: 'Starter', 
-      status: 'active', 
+    {
+      id: 2,
+      name: 'Piet Peters',
+      email: 'piet@dakwerk.nl',
+      plan: 'Starter',
+      status: 'active',
       joined: '2024-04-14',
       company: 'Peters Dakservice',
       phone: '0623456789',
       lastActive: '2024-04-20',
       location: 'Rotterdam'
     },
-    { 
-      id: 3, 
-      name: 'Klaas Krol', 
-      email: 'klaas@dakexpert.nl', 
-      plan: 'Enterprise', 
-      status: 'blocked', 
+    {
+      id: 3,
+      name: 'Klaas Krol',
+      email: 'klaas@dakexpert.nl',
+      plan: 'Enterprise',
+      status: 'blocked',
       joined: '2024-04-13',
       company: 'Krol Dakspecialist',
       phone: '0634567890',
       lastActive: '2024-04-10',
       location: 'Utrecht'
     },
-    { 
-      id: 4, 
-      name: 'Lisa van Dijk', 
-      email: 'lisa@dakpro.nl', 
-      plan: 'Professional', 
-      status: 'active', 
+    {
+      id: 4,
+      name: 'Lisa van Dijk',
+      email: 'lisa@dakpro.nl',
+      plan: 'Professional',
+      status: 'active',
       joined: '2024-04-12',
       company: 'Van Dijk Dakwerken',
       phone: '0645678901',
       lastActive: '2024-04-21',
       location: 'Den Haag'
     },
-    { 
-      id: 5, 
-      name: 'Mark Visser', 
-      email: 'mark@dakmeester.nl', 
-      plan: 'Enterprise', 
-      status: 'active', 
+    {
+      id: 5,
+      name: 'Mark Visser',
+      email: 'mark@dakmeester.nl',
+      plan: 'Enterprise',
+      status: 'active',
       joined: '2024-04-10',
       company: 'Visser Dakconstructies',
       phone: '0656789012',
@@ -79,7 +79,7 @@ export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
       location: 'Eindhoven'
     },
   ]);
-  
+
   const [nameFilter, setNameFilter] = useState('');
   const [emailFilter, setEmailFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -89,23 +89,23 @@ export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
   const [showDetailDialog, setShowDetailDialog] = useState(false);
 
   const handleBlockUser = (memberId: number) => {
-    setMembers(members.map(member => 
-      member.id === memberId 
-        ? {...member, status: member.status === 'active' ? 'blocked' : 'active'} 
+    setMembers(members.map(member =>
+      member.id === memberId
+        ? { ...member, status: member.status === 'active' ? 'blocked' : 'active' }
         : member
     ));
-    
+
     const member = members.find(m => m.id === memberId);
     // if (member) {
-      
+
     // }
   };
 
   const handleGiveFreeMonths = (memberId: number, months: number) => {
     const member = members.find(m => m.id === memberId);
-    
+
   };
-  
+
   const handleViewDetails = (member) => {
     setSelectedMember(member);
     setShowDetailDialog(true);
@@ -113,7 +113,7 @@ export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
 
   const handleSendEmail = (memberId: number) => {
     const member = members.find(m => m.id === memberId);
-   
+
   };
 
   const filteredMembers = members.filter(member => {
@@ -123,12 +123,12 @@ export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
     const matchesPlan = planFilter === 'all' || member.plan === planFilter;
     return matchesName && matchesEmail && matchesStatus && matchesPlan;
   });
-  
+
   const getPlanBadge = (plan: string) => {
-    switch(plan) {
+    switch (plan) {
       case 'Starter':
         return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">Starter</Badge>;
-      case 'Professional': 
+      case 'Professional':
         return <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">Professional</Badge>;
       case 'Enterprise':
         return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">Enterprise</Badge>;
@@ -231,32 +231,32 @@ export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
                   <TableCell>{member.joined}</TableCell>
                   <TableCell>
                     <div className="flex justify-end space-x-2">
-                      <Button 
-                        variant="ghost" 
+                      <Button
+                        variant="ghost"
                         size="icon"
                         onClick={() => handleViewDetails(member)}
                       >
                         <Info className="h-4 w-4" />
                       </Button>
-                      
-                      <Button 
-                        variant="ghost" 
+
+                      <Button
+                        variant="ghost"
                         size="icon"
                         onClick={() => handleSendEmail(member.id)}
                       >
                         <Mail className="h-4 w-4" />
                       </Button>
-                      
+
                       {onMakeAdmin && (
-                        <Button 
-                          variant="ghost" 
+                        <Button
+                          variant="ghost"
                           size="icon"
                           onClick={() => onMakeAdmin(member.id)}
                         >
                           <Shield className="h-4 w-4" />
                         </Button>
                       )}
-                      
+
                       <Dialog>
                         <DialogTrigger asChild>
                           <Button variant="ghost" size="icon">
@@ -304,7 +304,7 @@ export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
                               {member.status === 'active' ? 'Lid Blokkeren' : 'Lid Deblokkeren'}
                             </AlertDialogTitle>
                             <AlertDialogDescription>
-                              {member.status === 'active' 
+                              {member.status === 'active'
                                 ? `Weet je zeker dat je ${member.name} wilt blokkeren? Het lid zal geen toegang meer hebben tot het platform.`
                                 : `Weet je zeker dat je ${member.name} wilt deblokkeren? Het lid krijgt weer toegang tot het platform.`}
                             </AlertDialogDescription>
@@ -374,13 +374,13 @@ export function RecentMembers({ onMakeAdmin }: RecentMembersProps) {
                 </div>
               </div>
               <DialogFooter>
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   onClick={() => setShowDetailDialog(false)}
                 >
                   Sluiten
                 </Button>
-                <Button 
+                <Button
                   onClick={() => {
                     handleSendEmail(selectedMember.id);
                     setShowDetailDialog(false);

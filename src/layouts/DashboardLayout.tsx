@@ -93,84 +93,89 @@ const DashboardLayout: React.FC = () => {
         return <Navigate to="/login" replace />;
     }
 
-    return (
-        <div className="flex min-h-screen max-w-full overflow-x-hidden">
-            {isMobile ? (
-                <Sheet>
-                    <SheetTrigger asChild>
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            className="fixed top-4 left-4 z-50"
-                        >
-                            <Menu className="h-5 w-5" />
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent side="left" className="p-0 max-w-[200px]">
-                        <Sidebar />
-                    </SheetContent>
-                </Sheet>
-            ) : (
-                <div className="w-[200px] flex-shrink-0 fixed h-screen">
-                    <Sidebar />
+    if (showMyProfileZ.isLoading) {
+        return <Loader />;
+    }
+
+    if (showMyProfileZ.data) {
+        return (
+            <div className="flex min-h-screen max-w-full overflow-x-hidden">
+                {isMobile ? (
+                    <Sheet>
+                        <SheetTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="icon"
+                                className="fixed top-4 left-4 z-50"
+                            >
+                                <Menu className="h-5 w-5" />
+                            </Button>
+                        </SheetTrigger>
+                        <SheetContent side="left" className="p-0 max-w-[200px]">
+                            <Sidebar role={showMyProfileZ.data.result.role} />
+                        </SheetContent>
+                    </Sheet>
+                ) : (
+                    <div className="w-[200px] flex-shrink-0 fixed h-screen">
+                        <Sidebar role={showMyProfileZ.data.result.role} />
+                    </div>
+                )}
+
+                <div className={`flex-1 min-h-screen flex flex-col ${!isMobile ? 'ml-[200px]' : ''} max-w-full overflow-x-hidden`}>
+                    {showMyProfileZ.data?.result.has_verified_email === false && (
+                        <div className="flex items-center gap-[14px] bg-orange-400 px-4 md:px-6 py-2">
+                            <MailOpenIcon className="h-6 w-6 text-white" />
+                            <div className='flex flex-col'>
+                                <h6 className="text-[14px] font-medium text-white">
+                                    {t('banner.emailNotVerified.title')}
+                                </h6>
+                                <div className='flex items-center gap-1'>
+                                    <span className="text-[12px] font-normal text-white">
+                                        {t("banner.emailNotVerified.description")}
+                                    </span>
+                                    <span onClick={handleOpenVerifyEmail} className="text-[12px] font-normal text-white cursor-pointer hover:underline">
+                                        {t("banner.emailNotVerified.cta")}
+                                    </span>
+                                </div>
+                            </div>
+                            <VerifyEmailDialog
+                                open={modal.verifyEmail}
+                                onOpenChange={() => setModal((modal) => ({ ...modal, verifyEmail: false }))}
+                                handleResendOtp={handleResendOtp}
+                                handleSubmitOtp={handleSubmitOtp}
+                            />
+                        </div>
+                    )}
+
+                    {showMyProfileZ.data?.result?.has_payment_method === false && (
+                        <div className="flex items-center gap-[14px] bg-indigo-400 px-4 md:px-6 py-2">
+                            <CreditCardIcon className="h-6 w-6 text-white" />
+                            <div className='flex flex-col'>
+                                <h6 className="text-[14px] font-medium text-white">
+                                    {t('banner.paymentMethod.title')}
+                                </h6>
+                                <div className='flex items-center gap-1'>
+                                    <span className="text-[12px] font-normal text-white">
+                                        {t("banner.paymentMethod.description")}
+                                    </span>
+                                    <span onClick={handleOpenSubscription} className="text-[12px] font-normal text-white cursor-pointer hover:underline">
+                                        {t("banner.paymentMethod.cta")}
+                                    </span>
+                                </div>
+                            </div>
+                            <SubscriptionTrialActivateDialog open={modal.subscription} onOpenChange={() => setModal((modal) => ({ ...modal, subscription: false }))} onNext={handleOpenPaymentMethod} />
+                            <PaymentMethodCardDialog open={modal.paymentMethod} onOpenChange={() => setModal((modal) => ({ ...modal, paymentMethod: false }))} onBack={handleOpenSubscription} />
+                        </div>
+                    )}
+                    <QuickActions />
+                    <main className="flex-1 overflow-y-auto overflow-x-hidden">
+                        <Outlet />
+                        <Loader />
+                    </main>
                 </div>
-            )}
-
-            <div className={`flex-1 min-h-screen flex flex-col ${!isMobile ? 'ml-[200px]' : ''} max-w-full overflow-x-hidden`}>
-                {showMyProfileZ.data?.result.has_verified_email === false && (
-                    <div className="flex items-center gap-[14px] bg-orange-400 px-4 md:px-6 py-2">
-                        <MailOpenIcon className="h-6 w-6 text-white" />
-                        <div className='flex flex-col'>
-                            <h6 className="text-[14px] font-medium text-white">
-                                {t('banner.emailNotVerified.title')}
-                            </h6>
-                            <div className='flex items-center gap-1'>
-                                <span className="text-[12px] font-normal text-white">
-                                    {t("banner.emailNotVerified.description")}
-                                </span>
-                                <span onClick={handleOpenVerifyEmail} className="text-[12px] font-normal text-white cursor-pointer hover:underline">
-                                    {t("banner.emailNotVerified.cta")}
-                                </span>
-                            </div>
-                        </div>
-                        <VerifyEmailDialog
-                            open={modal.verifyEmail}
-                            onOpenChange={() => setModal((modal) => ({ ...modal, verifyEmail: false }))}
-                            handleResendOtp={handleResendOtp}
-                            handleSubmitOtp={handleSubmitOtp}
-                        />
-                    </div>
-                )}
-
-                {showMyProfileZ.data?.result?.has_payment_method === false && (
-                    <div className="flex items-center gap-[14px] bg-indigo-400 px-4 md:px-6 py-2">
-                        <CreditCardIcon className="h-6 w-6 text-white" />
-                        <div className='flex flex-col'>
-                            <h6 className="text-[14px] font-medium text-white">
-                                {t('banner.paymentMethod.title')}
-                            </h6>
-                            <div className='flex items-center gap-1'>
-                                <span className="text-[12px] font-normal text-white">
-                                    {t("banner.paymentMethod.description")}
-                                </span>
-                                <span onClick={handleOpenSubscription} className="text-[12px] font-normal text-white cursor-pointer hover:underline">
-                                    {t("banner.paymentMethod.cta")}
-                                </span>
-                            </div>
-                        </div>
-                        <SubscriptionTrialActivateDialog open={modal.subscription} onOpenChange={() => setModal((modal) => ({ ...modal, subscription: false }))} onNext={handleOpenPaymentMethod} />
-                        <PaymentMethodCardDialog open={modal.paymentMethod} onOpenChange={() => setModal((modal) => ({ ...modal, paymentMethod: false }))} onBack={handleOpenSubscription} />
-                    </div>
-                )}
-                <QuickActions />
-                <main className="flex-1 overflow-y-auto overflow-x-hidden">
-
-                    <Outlet />
-                    <Loader />
-                </main>
             </div>
-        </div>
-    );
+        );
+    }
 };
 
 export default DashboardLayout;

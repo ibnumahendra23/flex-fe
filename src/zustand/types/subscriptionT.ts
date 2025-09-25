@@ -1,3 +1,4 @@
+import { CompanyRes } from "./companyT";
 import { StatusSubscriptionType } from "./profileT";
 
 export type SubscriptionItemRes = {
@@ -25,6 +26,7 @@ export type SubscriptionRes = {
 
 export type AdminSubscriptionRes = {
     id: string;
+    company: CompanyRes;
     company_name?: string;
     email?: string;
     plan_name?: string;

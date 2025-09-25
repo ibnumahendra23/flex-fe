@@ -60,37 +60,36 @@ export const ProjectsList: React.FC = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <ProjectsHeader
-          onCreateClick={handleCreate}
-          currentView={currentView}
-          onViewChange={handleViewChange}
-        />
+      <ProjectsHeader
+        onCreateClick={handleCreate}
+        currentView={currentView}
+        onViewChange={handleViewChange}
+      />
 
-        {/* <ProjectsKPIs projects={projects} /> */}
+      {/* <ProjectsKPIs projects={projects} /> */}
 
-        {/* <ProjectsFilters
+      {/* <ProjectsFilters
         filters={filters}
         onFilterChange={handleFilterChange}
         onReset={handleResetFilters}
       /> */}
 
-        <ProjectsTable
-          params={params}
-          setParams={setParams}
-          onEdit={handleEdit}
-          onShow={handleShow}
-          onDelete={handleDelete}
-          getProjectsZ={getProjectsZ}
-        />
+      <ProjectsTable
+        params={params}
+        setParams={setParams}
+        onEdit={handleEdit}
+        onShow={handleShow}
+        onDelete={handleDelete}
+        getProjectsZ={getProjectsZ}
+      />
 
 
-        {/* {currentView === "table" ? (
+      {/* {currentView === "table" ? (
         ) : (
           <ProjectsCardView projects={paginatedProjects} />
       )} */}
 
-        {/* <ProjectsPagination
+      {/* <ProjectsPagination
         currentPage={currentPage}
         totalPages={totalPages}
         itemsPerPage={itemsPerPage}
@@ -99,11 +98,10 @@ export const ProjectsList: React.FC = () => {
         onItemsPerPageChange={setItemsPerPage}
       /> */}
 
-        <ProjectWizard
-          isOpen={modal.create}
-          onOpenChange={(open) => setModal({ ...modal, create: open })}
-        />
-      </div>
+      <ProjectWizard
+        isOpen={modal.create}
+        onOpenChange={(open) => setModal({ ...modal, create: open })}
+      />
     </Layout>
   );
 };

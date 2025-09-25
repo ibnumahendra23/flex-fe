@@ -1,5 +1,5 @@
 // src/router.tsx
-import { KnowledgeBaseManagement } from '@/components/admin/KnowledgeBaseManagement';
+import { AdminKnowledgeBaseManagement } from '@/components/admin/AdminKnowledgeBaseManagement';
 
 import Appointments from '@/pages/Appointments';
 import ForgotPassword from '@/pages/auth/ForgotPassword';
@@ -7,15 +7,15 @@ import Login from '@/pages/auth/Login';
 import Register from '@/pages/auth/Register';
 
 
-import AdminDashboard from '@/pages/admin/AdminDashboard';
 import CalculatorDetail from '@/pages/CalculatorDetail';
 import Community from '@/pages/Community';
+import AdminDashboard from '@/pages/admin/AdminDashboard';
 import CustomerDashboard from '@/pages/CustomerDashboard';
+import CustomerPortalWorkOrder from '@/pages/CustomerPortalWorkOrder';
 import CustomerPortal from '@/pages/CustomerPortal';
 import CustomerPortalInvoice from '@/pages/CustomerPortalInvoice';
 import CustomerPortalQuote from '@/pages/CustomerPortalQuote';
 import CustomerPortalWorkAgreement from '@/pages/CustomerPortalWorkAgreement';
-import CustomerPortalWorkOrder from '@/pages/CustomerPortalWorkOrder';
 import EmployeeManagement from '@/pages/EmployeeManagement';
 import EmployeePlanning from '@/pages/EmployeePlanning';
 import EmployeeSchedule from '@/pages/EmployeeSchedule';
@@ -68,6 +68,13 @@ import InvoiceDetail from '@/pages/InvoiceDetail';
 import CustomerPortalWorkAgreementDetail from '@/pages/CustomerPortalWorkAgreementDetail';
 import CustomerPortalInvoiceDetail from '@/pages/CustomerPortalInvoiceDetail';
 import CalculatorEdit from '@/pages/CalculatorEdit';
+import AdminOverview from '@/components/admin/AdminOverview';
+import { AdminCommunityManagement } from '@/components/admin/AdminCommunityManagement';
+import { AdminMembersManagement } from '@/components/admin/AdminMembersManagement';
+import { AdminPackageManagement } from '@/components/admin/AdminPackageManagement';
+import { AdminPartnersManagement } from '@/components/admin/AdminPartnersManagement';
+import { AdminSubscriptionOverview } from '@/components/admin/AdminSubscriptionOverview';
+import { AdminSupportManagement } from '@/components/admin/AdminSupportManagement';
 
 const baseRouter = createBrowserRouter([
     {
@@ -141,7 +148,7 @@ const baseRouter = createBrowserRouter([
             }
         ],
     },
-    { path: "/create-company", element: <CompanyCreateFullPage />, handle: { title: "Create Company" } },
+    { path: "/company/setup", element: <CompanyCreateFullPage />, handle: { title: "Create Company" } },
     {
         path: "/",
         element: <DashboardLayout />,
@@ -181,8 +188,6 @@ const baseRouter = createBrowserRouter([
             { path: "employee/planning", element: <EmployeePlanning />, handle: { title: "Employee Planning" } },
             { path: "employees", element: <EmployeeManagement />, handle: { title: "Employees" } },
             { path: "employees/schedule", element: <EmployeeSchedule />, handle: { title: "Employee Schedule" } },
-            { path: "admin", element: <AdminDashboard />, handle: { title: "Admin Dashboard" } },
-            { path: "admin/knowledge-base", element: <KnowledgeBaseManagement />, handle: { title: "Knowledge Base Admin" } },
             { path: "reputation", element: <ReputationManagement />, handle: { title: "Reputation Management" } },
             { path: "support", element: <Support />, handle: { title: "Support" } },
             { path: "support/:id", element: <SupportTicketDetailPage />, handle: { title: "Support Detail" } },
@@ -190,6 +195,19 @@ const baseRouter = createBrowserRouter([
             { path: "faq", element: <FAQ />, handle: { title: "FAQ" } },
             { path: "knowledge-base", element: <KnowledgeBase />, handle: { title: "Knowledge Base" } },
             { path: 'payment/confirm', element: <PaymentConfirm />, handle: { title: "Payment Confirmation" } },
+
+            // Admin Routes
+            { path: "admin", element: <AdminDashboard />, handle: { title: "Admin Dashboard" } },
+            // { path: "admin/knowledge-base", element: <KnowledgeBaseManagement />, handle: { title: "Knowledge Base Admin" } },
+            { path: "admin/overview", element: <AdminOverview />, handle: { title: "Admin Overview" } },
+            { path: "admin/members", element: <AdminMembersManagement />, handle: { title: "Admin Members" } },
+            { path: "admin/subscriptions", element: <AdminSubscriptionOverview />, handle: { title: "Admin Subscriptions" } },
+            { path: "admin/packages", element: <AdminPackageManagement />, handle: { title: "Admin Packages" } },
+            { path: "admin/knowledge-base", element: <AdminKnowledgeBaseManagement />, handle: { title: "Admin Knowledge Base" } },
+            { path: "admin/partners", element: <AdminPartnersManagement />, handle: { title: "Admin Partners" } },
+            { path: "admin/community", element: <AdminCommunityManagement />, handle: { title: "Admin Community" } },
+            { path: "admin/support", element: <AdminSupportManagement />, handle: { title: "Admin Support" } },
+
         ],
     },
     {

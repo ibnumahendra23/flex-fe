@@ -1,22 +1,27 @@
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useLocation } from "react-router-dom";
-import { navigationItems } from "@/config/navigation";
 import { NavLink } from "./NavLink";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarFooter } from "./SidebarFooter";
+import { RoleContext } from "@/zustand/types/roleT";
+import { filterMenuByContext, resolveMenuByRole } from "@/utils/sidebarUtils";
 
-export const Sidebar: React.FC = () => {
+export const Sidebar: React.FC<RoleContext> = ({ role, permission }) => {
   const location = useLocation();
+
+  const items = useMemo(() => {
+    const base = resolveMenuByRole(role);
+    return filterMenuByContext(base, { role, permission });
+  }, [role, permission]);
+
 
   return (
     <div className="h-full bg-sidebar flex flex-col text-sidebar-foreground">
       <SidebarHeader />
       <nav className="flex-1 p-4 space-y-1">
-        {navigationItems.map((item) => {
-          // Only mark the item as active if it's an exact match (not for parent items)
+        {items.map((item) => {
           const isActive = location.pathname === item.href;
-          
           return (
             <NavLink
               key={item.name}
