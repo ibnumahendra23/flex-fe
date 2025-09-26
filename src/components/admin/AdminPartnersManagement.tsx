@@ -1,105 +1,244 @@
-import { useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table';
-import { AddPartnerDialog } from './partners/AddPartnerDialog';
-import { useGetPartners } from '@/zustand/hooks/usePartner';
-import { ParamGlobal } from '@/zustand/types/apiT';
-import { Skeleton } from '@/components/ui/skeleton';
-import { PartnerRes } from '@/zustand/types/partnerT';
-import { Layout } from '../layout/Layout';
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Layout } from "../layout/Layout";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { AddPartnerDialog } from "./partners/AddPartnerDialog";
+import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
+import { PartnerReq, PartnerRes } from "@/zustand/types/partnerT";
+import { useCreatePartner, useDeletePartner, useGetPartners, useUpdatePartner } from "@/zustand/hooks/usePartner";
+import { Search } from "lucide-react";
+import { useDebounce } from "use-debounce";
+import { appendIfExists } from "@/utils/dataTransform";
+import { FormProvider, useForm } from "react-hook-form";
 
-const statusBadgeClasses: Record<string, string> = {
-  active: 'bg-green-100 text-green-700',
-  inactive: 'bg-gray-100 text-gray-600',
+const statusLabels: Record<PartnerRes["status"], string> = {
+  active: "Actief",
+  inactive: "Inactief",
 };
 
+const createDefaultValues = (partner: PartnerRes): PartnerReq => ({
+  name: partner?.name ?? "",
+  description: partner?.description ?? "",
+  status: partner?.status ?? "active",
+  website: partner?.website ?? "",
+  phone: partner?.phone ?? "",
+  benefits: partner?.benefits,
+  logo: partner?.url ? [] : [],
+});
+
+
 export function AdminPartnersManagement() {
-  const params = useMemo<ParamGlobal>(() => ({
-    page: 1,
-    per_page: 50,
-    search: '',
-    filters: {},
-    sorts: {},
-  }), []);
+
+
+  const [params, setParams] = useState<ParamGlobal>(defaultParams);
+  const [searchValue, setSearchValue] = useState("");
+  const [debouncedSearch] = useDebounce(searchValue, 300);
+  const [deleteTarget, setDeleteTarget] = useState<PartnerRes | null>(null);
+  const [selectedPartner, setSelectedPartner] = useState<PartnerRes | null>(null);
+  const [modal, setModal] = useState({ edit: false });
+
+  const defaultValues = useMemo(() => createDefaultValues(selectedPartner), [selectedPartner]);
+  const methods = useForm<PartnerReq>({
+    defaultValues,
+  });
+
+  const createPartnerMutation = useCreatePartner();
+  const updatePartnerMutation = useUpdatePartner();
+
+
+  useEffect(() => {
+    setParams((prev) => ({ ...prev, page: 1, search: debouncedSearch }));
+  }, [debouncedSearch]);
 
   const partnersQuery = useGetPartners(true, params);
-  const partners = partnersQuery.data?.result?.data ?? [];
+  const deletePartnerMutation = useDeletePartner();
 
-  const renderStatusBadge = (status: PartnerRes['status']) => {
-    const classes = statusBadgeClasses[status] ?? 'bg-gray-100 text-gray-600';
-    return (
-      <span className={`${classes} px-2 py-1 rounded-full text-xs capitalize`}>
-        {status === 'active' ? 'Actief' : 'Inactief'}
-      </span>
-    );
-  };
+  const partners = partnersQuery.data?.result.data ?? [];
+  const meta = partnersQuery.data?.result.meta;
+
+  const handleParamsChange = useCallback((changed: Partial<ParamGlobal>) => {
+    setParams((prev) => ({ ...prev, ...changed }));
+  }, []);
+
+  const handleOpenDelete = useCallback((partner: PartnerRes) => {
+    setDeleteTarget(partner);
+  }, []);
+
+  const handleCloseDelete = useCallback(() => {
+    setDeleteTarget(null);
+  }, []);
+
+  const handleConfirmDelete = useCallback(async () => {
+    if (!deleteTarget) return;
+    await deletePartnerMutation.mutateAsync({ id: deleteTarget.id });
+    handleCloseDelete();
+  }, [deletePartnerMutation, deleteTarget, handleCloseDelete]);
+
+  const columns = useMemo<CustomColumnDef<PartnerRes>[]>(() => [
+    {
+      accessorKey: "name",
+      header: "Partner",
+      cell: (info) => (
+        <div className="flex flex-col">
+          <span className="font-medium">{info.row.original.name}</span>
+          <span className="text-xs text-muted-foreground">
+            {info.row.original.description ?? "Geen beschrijving"}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "website",
+      header: "Website",
+      cell: (info) => {
+        const website = info.row.original.website;
+        if (!website) return "-";
+        return (
+          <a
+            href={website}
+            target="_blank"
+            rel="noreferrer"
+            className="text-primary hover:underline"
+          >
+            {website}
+          </a>
+        );
+      },
+    },
+    {
+      accessorKey: "phone",
+      header: "Telefoon",
+      cell: (info) => info.row.original.phone ?? "-",
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: (info) => (
+        <Badge variant={info.row.original.status === "active" ? "success" : "secondary"}>
+          {statusLabels[info.row.original.status]}
+        </Badge>
+      ),
+    },
+    {
+      id: "actions",
+      header: "Acties",
+      cell: (info) => (
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-destructive"
+            onClick={() => handleOpenDelete(info.row.original)}
+          >
+            Verwijderen
+          </Button>
+        </div>
+      ),
+    },
+  ], [handleOpenDelete]);
+
+  const submitDisabled = createPartnerMutation.isPending || updatePartnerMutation.isPending;
+
+  const onSubmit = async (values: PartnerReq) => {
+    const formPayload = new FormData();
+
+    appendIfExists(formPayload, "name", values.name);
+    appendIfExists(formPayload, "description", values.description);
+    appendIfExists(formPayload, "status", values.status);
+    appendIfExists(formPayload, "website", values.website);
+    appendIfExists(formPayload, "phone", values.phone);
+
+    if (values.benefits && values.benefits.length > 0) {
+      values.benefits.forEach((benefit, index) => {
+        appendIfExists(formPayload, `benefits[${index}][name]`, benefit.name);
+      });
+
+      if (values.logo && values.logo.length > 0) {
+        formPayload.append("logo", values.logo[0]);
+      }
+
+      try {
+        if (selectedPartner) {
+          await updatePartnerMutation.mutateAsync({ id: selectedPartner.id, payload: formPayload });
+        } else {
+          await createPartnerMutation.mutateAsync(formPayload);
+          methods.reset(createDefaultValues());
+        }
+        setSelectedPartner(null);
+        setModal({ edit: false });
+      } catch (error) {
+        // Errors handled by react-query / toast elsewhere
+      }
+    };
+  }
+
+  const handleEdit = (partner: PartnerRes) => {
+    setSelectedPartner(partner);
+    methods.reset(createDefaultValues(partner));
+    setModal({ edit: true });
+  }
 
   return (
     <Layout>
-      <div className="space-y-6">
-        <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold">Partners Beheer</h2>
-          <AddPartnerDialog />
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+        <div className="flex-1">
+          <h1 className="text-3xl font-bold tracking-tight">Partners beheer</h1>
+          <p className="text-sm text-muted-foreground">
+            Beheer partners, werk gegevens bij en houd het netwerk up-to-date.
+          </p>
         </div>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Actieve Partners</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Partner Naam</TableHead>
-                  <TableHead>Website</TableHead>
-                  <TableHead>Telefoon</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Actie</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {partnersQuery.isLoading ? (
-                  Array.from({ length: 3 }).map((_, idx) => (
-                    <TableRow key={`partner-skeleton-${idx}`}>
-                      <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-28" /></TableCell>
-                      <TableCell><Skeleton className="h-6 w-16 rounded-full" /></TableCell>
-                      <TableCell><Skeleton className="h-9 w-32" /></TableCell>
-                    </TableRow>
-                  ))
-                ) : partners.length > 0 ? (
-                  partners.map((partner) => (
-                    <TableRow key={partner.id}>
-                      <TableCell>{partner.name}</TableCell>
-                      <TableCell>
-                        {partner.website ? (
-                          <a href={partner.website} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-                            {partner.website}
-                          </a>
-                        ) : (
-                          '-'
-                        )}
-                      </TableCell>
-                      <TableCell>{partner.phone ?? '-'}</TableCell>
-                      <TableCell>{renderStatusBadge(partner.status)}</TableCell>
-                      <TableCell>
-                        <AddPartnerDialog isEdit partner={partner} />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
-                      Momenteel zijn er geen partners geregistreerd.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        <AddPartnerDialog />
       </div>
-    </Layout>
+
+      <TableTanstack
+        columns={columns}
+        data={partners}
+        meta={meta}
+        params={params}
+        onParamsChange={handleParamsChange}
+        isLoading={partnersQuery.isLoading}
+        onEdit={ }
+        filterOptions={{
+          status: {
+            label: "Status",
+            type: FilterType.SELECT,
+            options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
+          },
+        }}
+      />
+      <FormProvider {...methods}>
+        <AddPartnerDialog
+          open={modal.edit}
+          onOpenChange={(prev) => {
+            if (!prev) {
+              setSelectedPartner(null);
+              methods.reset(createDefaultValues());
+            }
+            setModal({ edit: prev });
+          }}
+          onSubmit={onSubmit}
+          partner={info.row.original} />
+      </FormProvider>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onCancel={handleCloseDelete}
+        onConfirm={handleConfirmDelete}
+        loading={deletePartnerMutation.isPending}
+        title="Partner verwijderen"
+        description={deleteTarget ? `Weet je zeker dat je ${deleteTarget.name} wilt verwijderen?` : undefined}
+      />
+    </Layout >
   );
 }
