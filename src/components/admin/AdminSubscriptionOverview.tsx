@@ -86,6 +86,14 @@ export function AdminSubscriptionOverview() {
 
   return (
     <Layout>
+      <div className="flex-1">
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+          Abonnementen Overzicht
+        </h1>
+        <p className="text-muted-foreground">
+          Beheer en monitor alle partners en hun abonnementen
+        </p>
+      </div>
       <TableTanstack
         columns={columns}
         data={data}

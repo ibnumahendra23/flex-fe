@@ -2,7 +2,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, Save, RefreshCcw, Send, ArrowLeft } from "lucide-react";
+import { Save, RefreshCcw, Send, ArrowLeft } from "lucide-react";
 
 
 interface InvoiceHeaderProps {

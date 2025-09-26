@@ -275,66 +275,62 @@ const Products = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <ProductsHeader
-          onNewProduct={handleCreate}
+      <ProductsHeader
+        onNewProduct={handleCreate}
+      />
+
+      <ProductsTable
+        params={params}
+        setParams={setParams}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onShow={handleShow}
+        getProductsZ={getProductsZ}
+        getCategoriesZ={getProductCategoryZ}
+      />
+
+      <FormProvider {...methods}>
+        <ProductDialog
+          open={modal.product}
+          onOpenChange={(value) => setModal(prev => ({ ...prev, product: value }))}
+          productId={productId}
+          onSave={productId ? handleUpdate : handleStore}
         />
+      </FormProvider>
 
-        <ProductsTable
-          params={params}
-          setParams={setParams}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onShow={handleShow}
-          getProductsZ={getProductsZ}
-          getCategoriesZ={getProductCategoryZ}
-        />
+      <ProductCategoryCanvas
+        handleCreateCategory={handleCreateCategory}
+        handleEditCategory={handleEditCategory}
+        handleDeleteCategory={handleDeleteCategory}
+        getProductCategoryZ={getProductCategoryZ}
+        params={paramsCategory}
+        setParams={setParamsCategory}
+      />
 
-        <FormProvider {...methods}>
-          <ProductDialog
-            open={modal.product}
-            onOpenChange={(value) => setModal(prev => ({ ...prev, product: value }))}
-            productId={productId}
-            onSave={productId ? handleUpdate : handleStore}
-          />
-        </FormProvider>
-
-        <ProductCategoryCanvas
-          handleCreateCategory={handleCreateCategory}
-          handleEditCategory={handleEditCategory}
-          handleDeleteCategory={handleDeleteCategory}
-          getProductCategoryZ={getProductCategoryZ}
-          params={paramsCategory}
-          setParams={setParamsCategory}
-        />
-
-        <FormProvider {...methodCategory}>
-          <CategoryDialog
-            open={modal.category}
-            onOpenChange={(value) => {
-              setModal(prev => ({ ...prev, category: value }));
-              openProductCategoryCanvas();
-            }}
-            productCategoryId={productCategoryId}
-            onSave={productCategoryId ? handleUpdateCategory : handleStoreCategory}
-          />
-        </FormProvider>
-
-
-        {/* Delete Category */}
-        <ConfirmDialog
-          open={modal.deleteCategory}
-          onCancel={() => {
-            setModal(prev => ({ ...prev, deleteCategory: false }));
+      <FormProvider {...methodCategory}>
+        <CategoryDialog
+          open={modal.category}
+          onOpenChange={(value) => {
+            setModal(prev => ({ ...prev, category: value }));
             openProductCategoryCanvas();
           }}
-          onConfirm={() => handleDestroyCategory(productCategoryId)}
-          title="Weet je het zeker?"
-          description="Weet je zeker dat je deze categorie wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
-          loading={deleteProductZ.isPending}
+          productCategoryId={productCategoryId}
+          onSave={productCategoryId ? handleUpdateCategory : handleStoreCategory}
         />
+      </FormProvider>
 
-      </div>
+      <ConfirmDialog
+        open={modal.deleteCategory}
+        onCancel={() => {
+          setModal(prev => ({ ...prev, deleteCategory: false }));
+          openProductCategoryCanvas();
+        }}
+        onConfirm={() => handleDestroyCategory(productCategoryId)}
+        title="Weet je het zeker?"
+        description="Weet je zeker dat je deze categorie wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+        loading={deleteProductZ.isPending}
+      />
+
     </Layout>
   );
 };

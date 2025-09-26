@@ -28,38 +28,43 @@ export default function AdminOverview() {
 
     return (
         <Layout>
-            <div className="flex flex-col gap-6 w-full">
-                <div className="">
-                    <AdminStats />
-                </div>
+            <div className="flex-1">
+                <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+                    Admin Overzicht
+                </h1>
+                <p className="text-muted-foreground">
+                    Beheer en monitor alle partners en hun activiteiten
+                </p>
+            </div>
 
-                <Card className="">
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle>Omzet Overzicht</CardTitle>
-                        <Select
-                            value={timeRange}
-                            onValueChange={(value) => setTimeRange(value)}
-                        >
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Selecteer periode" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="week">Deze week</SelectItem>
-                                <SelectItem value="month">Deze maand</SelectItem>
-                                <SelectItem value="quarter">Dit kwartaal</SelectItem>
-                                <SelectItem value="year">Dit jaar</SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </CardHeader>
-                    <CardContent>
-                        {/* <RevenueChart
+            <AdminStats />
+
+            <Card className="">
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <CardTitle>Omzet Overzicht</CardTitle>
+                    <Select
+                        value={timeRange}
+                        onValueChange={(value) => setTimeRange(value)}
+                    >
+                        <SelectTrigger className="w-[180px]">
+                            <SelectValue placeholder="Selecteer periode" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="week">Deze week</SelectItem>
+                            <SelectItem value="month">Deze maand</SelectItem>
+                            <SelectItem value="quarter">Dit kwartaal</SelectItem>
+                            <SelectItem value="year">Dit jaar</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </CardHeader>
+                <CardContent>
+                    {/* <RevenueChart
                         timeRange={timeRange}
                         dataset={profitDataset}
                         isLoading={overviewProfit.isLoading}
                     /> */}
-                    </CardContent>
-                </Card>
-            </div>
+                </CardContent>
+            </Card>
         </Layout>
     )
 }

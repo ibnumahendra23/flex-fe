@@ -279,8 +279,8 @@ const Appointments = () => {
   };
 
   return (
-    <Layout>
-      <TooltipProvider>
+    <TooltipProvider>
+      <Layout>
         <AppointmentsHeader
           teams={[]}
           handleSettingsClick={handleSettingsClick}
@@ -316,8 +316,8 @@ const Appointments = () => {
             isLoading={createAppointmentZ.isPending}
           />
         </FormProvider>
-      </TooltipProvider>
-    </Layout>
+      </Layout>
+    </TooltipProvider>
   );
 };
 

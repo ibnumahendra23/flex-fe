@@ -95,10 +95,9 @@ const Pipeline = () => {
   }
 
   return (
-    <Layout>
-      <div className="px-[24px] py-6 space-y-6">
+    <>
+      <Layout>
         <div className="flex flex-col gap-4">
-
           <div className="flex justify-end">
             <Button size="sm" onClick={() => setCardDialogState((prev) => ({ ...prev, open: true, card: null }))}>
               <Plus className="mr-2 h-4 w-4" />
@@ -139,38 +138,38 @@ const Pipeline = () => {
             Gegevens laden...
           </div>
         )}
-      </div>
-      <PipelineCardFormDialog
-        open={cardDialogState.open}
-        onOpenChange={(open) =>
-          setCardDialogState((prev) => ({ ...prev, open, card: open ? cardDialogState.card : null }))
-        }
-        initial={activeCard ?? undefined}
-        // onSubmit={async (values) => {
-        //   try {
-        //     if (activeCard) {
-        //       await updatePipelineCardZ.mutateAsync({ id: activeCard.id, payload: values });
-        //     } else {
-        //       await createPipelineCardZ.mutateAsync(values);
-        //     }
-        //     setCardDialogState((prev) => ({ ...prev, open: false, card: null }));
-        //   } catch (error) {
-        //     console.error("Pipeline card bewaren mislukt", error);
-        //   }
-        // }}
-        onSubmit={handleSubmitStage}
-        isSubmitting={createPipelineCardZ.isPending || updatePipelineCardZ.isPending}
-      />
+        <PipelineCardFormDialog
+          open={cardDialogState.open}
+          onOpenChange={(open) =>
+            setCardDialogState((prev) => ({ ...prev, open, card: open ? cardDialogState.card : null }))
+          }
+          initial={activeCard ?? undefined}
+          // onSubmit={async (values) => {
+          //   try {
+          //     if (activeCard) {
+          //       await updatePipelineCardZ.mutateAsync({ id: activeCard.id, payload: values });
+          //     } else {
+          //       await createPipelineCardZ.mutateAsync(values);
+          //     }
+          //     setCardDialogState((prev) => ({ ...prev, open: false, card: null }));
+          //   } catch (error) {
+          //     console.error("Pipeline card bewaren mislukt", error);
+          //   }
+          // }}
+          onSubmit={handleSubmitStage}
+          isSubmitting={createPipelineCardZ.isPending || updatePipelineCardZ.isPending}
+        />
 
-      <ConfirmDialog
-        open={modal.deleteStage}
-        onCancel={() => setModal((prev) => ({ ...prev, deleteStage: false }))}
-        onConfirm={handleDestroyStage}
-        title="Fase verwijderen"
-        description="Weet je zeker dat je deze fase wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
-      // isLoading={deletePipelineCardZ.isPending}
-      />
-    </Layout>
+        <ConfirmDialog
+          open={modal.deleteStage}
+          onCancel={() => setModal((prev) => ({ ...prev, deleteStage: false }))}
+          onConfirm={handleDestroyStage}
+          title="Fase verwijderen"
+          description="Weet je zeker dat je deze fase wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+        // isLoading={deletePipelineCardZ.isPending}
+        />
+      </Layout>
+    </>
   );
 };
 

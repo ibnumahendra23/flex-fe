@@ -1,7 +1,7 @@
 
 import React, { useCallback, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Book, Plus, Search } from "lucide-react";
+import { Book, Plus, PlusCircle, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
@@ -155,93 +155,87 @@ export function AdminKnowledgeBaseManagement() {
 
   return (
     <Layout>
-      <Card>
-        <CardHeader className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            <Book className="h-5 w-5" />
-            Kennisbank
-          </CardTitle>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={handleCreateCategory}>
-              <Plus className="h-4 w-4 mr-1" />
-              Categorie
-            </Button>
-            <Button onClick={handleCreateEntry}>
-              <Plus className="h-4 w-4 mr-1" />
-              Item
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="relative max-w-md">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Zoeken in kennisbank..."
-              className="pl-8"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-            />
-          </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            Kennisbank Beheer
+          </h1>
+          <p className="text-muted-foreground">
+            Beheer en monitor alle kennisbank items en categorieën
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button type="button" onClick={handleCreateEntry}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Nieuw Item
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="ml-2"
+            onClick={handleCreateCategory}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Categorie
+          </Button>
+        </div>
+      </div>
+      <TableTanstack
+        columns={columns}
+        data={faqs}
+        meta={meta}
+        params={faqParams}
+        onParamsChange={handleParamsChange}
+        isLoading={faqQuery.isLoading}
+        filterOptions={{
+          status: {
+            label: "Status",
+            type: FilterType.SELECT,
+            options: [
+              { value: "published", label: "Gepubliceerd" },
+              { value: "concept", label: "Concept" },
+            ],
+          },
+        }}
+      />
+      <KnowledgeBaseEntryDialog
+        open={entryDialogOpen}
+        onOpenChange={setEntryDialogOpen}
+        onSubmit={handleEntrySubmit}
+        entryId={editingEntry?.id}
+        categories={categories}
+        isSubmitting={createFaqMutation.isPending || updateFaqMutation.isPending}
+        initialValues={editingEntry ? {
+          question: editingEntry.question,
+          answer: editingEntry.answer,
+          type: editingEntry.type,
+          category_id: editingEntry.category_id,
+          published: editingEntry.status === "published",
+        } : undefined}
+      />
 
-          <TableTanstack
-            columns={columns}
-            data={faqs}
-            meta={meta}
-            params={faqParams}
-            onParamsChange={handleParamsChange}
-            isLoading={faqQuery.isLoading}
-            filterOptions={{
-              status: {
-                label: "Status",
-                type: FilterType.SELECT,
-                options: [
-                  { value: "published", label: "Gepubliceerd" },
-                  { value: "concept", label: "Concept" },
-                ],
-              },
-            }}
-          />
-        </CardContent>
+      <CategoryDialog
+        open={categoryDialogOpen}
+        onOpenChange={setCategoryDialogOpen}
+        onSave={handleSaveCategory}
+      />
 
-        <KnowledgeBaseEntryDialog
-          open={entryDialogOpen}
-          onOpenChange={setEntryDialogOpen}
-          onSubmit={handleEntrySubmit}
-          entryId={editingEntry?.id}
-          categories={categories}
-          isSubmitting={createFaqMutation.isPending || updateFaqMutation.isPending}
-          initialValues={editingEntry ? {
-            question: editingEntry.question,
-            answer: editingEntry.answer,
-            type: editingEntry.type,
-            category_id: editingEntry.category_id,
-            published: editingEntry.status === "published",
-          } : undefined}
-        />
-
-        <CategoryDialog
-          open={categoryDialogOpen}
-          onOpenChange={setCategoryDialogOpen}
-          onSave={handleSaveCategory}
-        />
-
-        <DeleteEntryDialog
-          open={deleteDialogOpen}
-          onOpenChange={setDeleteDialogOpen}
-          onConfirm={handleDeleteConfirm}
-          entry={editingEntry ? ({
-            id: editingEntry.id,
-            question: editingEntry.question,
-            answer: editingEntry.answer,
-            type: editingEntry.type,
-            mediaUrl: editingEntry.attachment_url ?? undefined,
-            categoryId: editingEntry.category_id,
-            published: editingEntry.status === "published",
-            createdAt: editingEntry.created_at,
-            updatedAt: editingEntry.updated_at,
-          } as KnowledgeBaseEntry) : null}
-        />
-      </Card>
+      <DeleteEntryDialog
+        open={deleteDialogOpen}
+        onOpenChange={setDeleteDialogOpen}
+        onConfirm={handleDeleteConfirm}
+        entry={editingEntry ? ({
+          id: editingEntry.id,
+          question: editingEntry.question,
+          answer: editingEntry.answer,
+          type: editingEntry.type,
+          mediaUrl: editingEntry.attachment_url ?? undefined,
+          categoryId: editingEntry.category_id,
+          published: editingEntry.status === "published",
+          createdAt: editingEntry.created_at,
+          updatedAt: editingEntry.updated_at,
+        } as KnowledgeBaseEntry) : null}
+      />
     </Layout>
   );
 }

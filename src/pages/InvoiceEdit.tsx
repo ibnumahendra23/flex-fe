@@ -96,7 +96,6 @@ const appendInvoice = (data: InvoiceReq, isUpdate: boolean, appointmentId: strin
 }
 
 const InvoiceEdit = () => {
-  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
@@ -180,7 +179,7 @@ const InvoiceEdit = () => {
         subtotal: Number(data.subtotal),
         discount_amount: Number(data.discount_amount).toString(),
         total_amount: Number(data.total_amount),
-        attachments: data?.attachments.map((file) =>
+        attachments: data?.attachments?.map((file) =>
           file
         ),
       });
@@ -207,10 +206,10 @@ const InvoiceEdit = () => {
   }, [leadId, methods]);
 
   return (
-    <Layout>
+    <>
       <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
-          <div className="px-[24px] py-6 space-y-6">
+          <Layout>
             <InvoiceHeader
               isEditing={!!id}
               loadingSubmit={createInvoiceZ.isPending || updateInvoiceZ.isPending}
@@ -247,7 +246,7 @@ const InvoiceEdit = () => {
                 </CardHeader>
                 <CardContent>
                   <DropZoneAlpha
-                    label={t("settings.attachment.label.upload")}
+                    label="Bestanden hierheen slepen of klikken om te uploaden"
                     multiple={true}
                     accept={{
                       "image/*": [".jpg", ".jpeg", ".png", ".webp"],
@@ -278,31 +277,36 @@ const InvoiceEdit = () => {
                 </CardContent>
               </Card>
             </div>
-          </div>
+          </Layout>
+
         </form>
       </FormProvider>
 
-      {getInvoiceZ.isSuccess && getInvoiceZ.data.result && (
-        <FormProvider {...methods}>
-          <form onSubmit={methodsSend.handleSubmit(handleSendInvoice)}>
-            <SendInvoiceDialog
-              open={modal.send}
-              onOpenChange={(open) => setModal((prev) => ({ ...prev, send: open }))}
-              invoice={getInvoiceZ.data.result}
-            />
-          </form>
-        </FormProvider>
-      )}
+      {
+        getInvoiceZ.isSuccess && getInvoiceZ.data.result && (
+          <FormProvider {...methods}>
+            <form onSubmit={methodsSend.handleSubmit(handleSendInvoice)}>
+              <SendInvoiceDialog
+                open={modal.send}
+                onOpenChange={(open) => setModal((prev) => ({ ...prev, send: open }))}
+                invoice={getInvoiceZ.data.result}
+              />
+            </form>
+          </FormProvider>
+        )
+      }
 
-      {getInvoiceZ.isSuccess && getInvoiceZ.data.result && (
-        <CreditInvoiceDialog
-          open={modal.credit}
-          onOpenChange={(open) => setModal((prev) => ({ ...prev, credit: open }))}
-          invoice={getInvoiceZ.data?.result}
-          onSubmit={handleCreditInvoice}
-        />
-      )}
-    </Layout>
+      {
+        getInvoiceZ.isSuccess && getInvoiceZ.data.result && (
+          <CreditInvoiceDialog
+            open={modal.credit}
+            onOpenChange={(open) => setModal((prev) => ({ ...prev, credit: open }))}
+            invoice={getInvoiceZ.data?.result}
+            onSubmit={handleCreditInvoice}
+          />
+        )
+      }
+    </>
   );
 };
 

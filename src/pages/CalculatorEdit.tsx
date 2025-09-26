@@ -1240,17 +1240,15 @@ const CalculatorEdit = () => {
   if (isEditing && getCalculatorZ.isLoading) {
     return (
       <Layout>
-        <div className="px-[24px] py-6">
-          <p>Laden...</p>
-        </div>
+        <p>Laden...</p>
       </Layout>
     );
   }
 
   return (
-    <Layout>
-      <FormProvider {...methods}>
-        <form onSubmit={methods.handleSubmit(isEditing ? handleUpdate : handleStore)}>
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(isEditing ? handleUpdate : handleStore)}>
+        <Layout>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
               <Button type="button" variant="outline" size="icon" onClick={() => navigate("/calculator")}
@@ -1381,9 +1379,9 @@ const CalculatorEdit = () => {
               <CalculatorSummary summary={summary} roofArea={roofAreaNumber} />
             </div>
           </div>
-        </form>
-      </FormProvider>
-    </Layout>
+        </Layout>
+      </form>
+    </FormProvider>
   );
 };
 

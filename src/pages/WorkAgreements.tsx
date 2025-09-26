@@ -44,18 +44,16 @@ const WorkAgreements = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <WorkAgreementsHeader onCreate={handleCreate} />
-        <WorkAgreementsTable
-          params={params}
-          setParams={setParams}
-          onEdit={handleEdit}
-          onShow={handleShow}
-          onDelete={handleDelete}
-          getWorkAgreementsZ={getWorkAgreementsZ}
-        />
-      </div>
-    </Layout >
+      <WorkAgreementsHeader onCreate={handleCreate} />
+      <WorkAgreementsTable
+        params={params}
+        setParams={setParams}
+        onEdit={handleEdit}
+        onShow={handleShow}
+        onDelete={handleDelete}
+        getWorkAgreementsZ={getWorkAgreementsZ}
+      />
+    </Layout>
   );
 };
 

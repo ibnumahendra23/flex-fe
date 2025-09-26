@@ -45,8 +45,8 @@ const QuoteDetail = () => {
   if (!quote) return <DetailNotFound title="Offerte niet gevonden." />;
 
   return (
-    <Layout>
-      <div className="px-[24px] py-6 space-y-6">
+    <>
+      <Layout>
         <DetailHeader
           title={`Offerte ${quote.quote_number}`}
           description={`Bewerkt op ${formatIsoToDate(quote.created_at)}`}
@@ -96,21 +96,21 @@ const QuoteDetail = () => {
           />
           <VisitResDetail id="" />
         </div>
-      </div>
 
-      <SendEmailDialog
-        open={modal.email}
-        onOpenChange={(open) => setModal({ ...modal, email: open })}
-        type={emailSendTypeMap.quotes.value}
-        queryKey={emailSendTypeMap.quotes.key}
-        defaultData={{
-          email: quote.leads?.[0]?.email || "",
-          name: quote.leads?.[0]?.name || "",
-          reference: quote.quote_number || "",
-          date: quote.planned_start_date || "",
-        }}
-      />
-    </Layout>
+        <SendEmailDialog
+          open={modal.email}
+          onOpenChange={(open) => setModal({ ...modal, email: open })}
+          type={emailSendTypeMap.quotes.value}
+          queryKey={emailSendTypeMap.quotes.key}
+          defaultData={{
+            email: quote.leads?.[0]?.email || "",
+            name: quote.leads?.[0]?.name || "",
+            reference: quote.quote_number || "",
+            date: quote.planned_start_date || "",
+          }}
+        />
+      </Layout>
+    </>
   );
 };
 

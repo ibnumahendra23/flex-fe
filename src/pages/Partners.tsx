@@ -2,7 +2,6 @@ import React, { useMemo } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Handshake, Users } from "lucide-react";
 import { useGetPartners } from "@/zustand/hooks/usePartner";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { PartnerRes } from "@/zustand/types/partnerT";
@@ -114,49 +113,47 @@ const Partners = () => {
   };
 
   return (
-    <Layout>
-      <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white">
-        <div className="container px-4 sm:px-6 py-12 sm:py-16">
-          <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-16">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-purple-600 to-blue-500 bg-clip-text text-transparent animate-fade-in">
-              Partner Voordelen
-            </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              Ontdek exclusieve voordelen van onze partners speciaal voor jouw dakbedrijf.
-              Profiteer van kortingen en speciale aanbiedingen.
-            </p>
-          </div>
+    <div className="bg-gradient-to-b from-purple-50 to-white">
+      <Layout>
+        <div className="max-w-3xl mx-auto text-center mb-10 sm:mb-16">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-purple-600 to-blue-500 bg-clip-text text-transparent animate-fade-in">
+            Partner Voordelen
+          </h1>
+          <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+            Ontdek exclusieve voordelen van onze partners speciaal voor jouw dakbedrijf.
+            Profiteer van kortingen en speciale aanbiedingen.
+          </p>
+        </div>
 
-          <div className="grid gap-6 md:gap-10 md:grid-cols-2 lg:grid-cols-3 items-stretch">
-            {partnersQuery.isLoading ? (
-              Array.from({ length: 3 }).map((_, idx) => (
-                <Card key={`partner-skeleton-${idx}`} className="border-2 flex flex-col">
-                  <CardHeader className="pb-6 pt-16 px-6">
-                    <Skeleton className="h-12 w-12 rounded-full mx-auto mb-4" />
-                    <Skeleton className="h-6 w-2/3 mx-auto mb-2" />
-                    <Skeleton className="h-4 w-full" />
-                  </CardHeader>
-                  <CardContent className="px-6 pb-8 pt-2 space-y-4">
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-5/6" />
-                    <Skeleton className="h-4 w-4/5" />
-                    <Skeleton className="h-12 w-full" />
-                  </CardContent>
-                </Card>
-              ))
-            ) : partners.length > 0 ? (
-              partners.map((partner, index) => renderPartnerCard(partner, index))
-            ) : (
-              <Card className="md:col-span-2 lg:col-span-3">
-                <CardContent className="py-12 text-center text-muted-foreground">
-                  Momenteel zijn er geen partners beschikbaar.
+        <div className="grid gap-6 md:gap-10 md:grid-cols-2 lg:grid-cols-3 items-stretch">
+          {partnersQuery.isLoading ? (
+            Array.from({ length: 3 }).map((_, idx) => (
+              <Card key={`partner-skeleton-${idx}`} className="border-2 flex flex-col">
+                <CardHeader className="pb-6 pt-16 px-6">
+                  <Skeleton className="h-12 w-12 rounded-full mx-auto mb-4" />
+                  <Skeleton className="h-6 w-2/3 mx-auto mb-2" />
+                  <Skeleton className="h-4 w-full" />
+                </CardHeader>
+                <CardContent className="px-6 pb-8 pt-2 space-y-4">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-5/6" />
+                  <Skeleton className="h-4 w-4/5" />
+                  <Skeleton className="h-12 w-full" />
                 </CardContent>
               </Card>
-            )}
-          </div>
+            ))
+          ) : partners.length > 0 ? (
+            partners.map((partner, index) => renderPartnerCard(partner, index))
+          ) : (
+            <Card className="md:col-span-2 lg:col-span-3">
+              <CardContent className="py-12 text-center text-muted-foreground">
+                Momenteel zijn er geen partners beschikbaar.
+              </CardContent>
+            </Card>
+          )}
         </div>
-      </div>
-    </Layout>
+      </Layout>
+    </div>
   );
 };
 

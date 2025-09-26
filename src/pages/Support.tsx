@@ -17,22 +17,20 @@ const Support = () => {
 
   return (
     <Layout>
-      <div className="container mx-auto">
-        <SupportHeader onNewTicket={() => setShowCreateDialog(true)} />
-        <div className="p-4 md:p-6">
-          {loading ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">Tickets laden...</p>
-            </div>
-          ) : (
-            <SupportTicketsTable tickets={tickets} onDelete={handleDeleteTicket} />
-          )}
-        </div>
-        <CreateTicketDialog 
-          open={showCreateDialog} 
-          onOpenChange={setShowCreateDialog} 
-        />
+      <SupportHeader onNewTicket={() => setShowCreateDialog(true)} />
+      <div className="p-4 md:p-6">
+        {loading ? (
+          <div className="text-center py-8">
+            <p className="text-muted-foreground">Tickets laden...</p>
+          </div>
+        ) : (
+          <SupportTicketsTable tickets={tickets} onDelete={handleDeleteTicket} />
+        )}
       </div>
+      <CreateTicketDialog
+        open={showCreateDialog}
+        onOpenChange={setShowCreateDialog}
+      />
     </Layout>
   );
 };

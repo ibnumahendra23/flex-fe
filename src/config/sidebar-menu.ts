@@ -64,7 +64,7 @@ export const companyMenu: NavItem[] = [
     ],
   },
   { name: "Instellingen", href: "/settings", icon: Settings },
-  { name: "Admin Dashboard", href: "/admin", icon: Shield },
+  // { name: "Admin Dashboard", href: "/admin", icon: Shield },
 ];
 
 

@@ -100,22 +100,20 @@ const mockEmployees: Employee[] = [
 export default function EmployeeSchedule() {
   const [employees] = useState<Employee[]>(mockEmployees);
   const navigate = useNavigate();
-  
+
   return (
     <Layout>
-      <div className="container mx-auto p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <Users className="h-6 w-6" />
-            <h1 className="text-2xl font-semibold">Medewerkers Rooster</h1>
-          </div>
-          <Button onClick={() => navigate("/employees")}>
-            Terug naar medewerkers overzicht
-          </Button>
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-2">
+          <Users className="h-6 w-6" />
+          <h1 className="text-2xl font-semibold">Medewerkers Rooster</h1>
         </div>
-
-        <EmployeeScheduleView employees={employees} />
+        <Button onClick={() => navigate("/employees")}>
+          Terug naar medewerkers overzicht
+        </Button>
       </div>
+
+      <EmployeeScheduleView employees={employees} />
     </Layout>
   );
 }

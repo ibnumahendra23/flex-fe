@@ -294,9 +294,7 @@ const CalculatorDetail = () => {
   if (isLoading) {
     return (
       <Layout>
-        <div className="container py-6">
-          <p>Laden...</p>
-        </div>
+        <p>Laden...</p>
       </Layout>
     );
   }
@@ -304,10 +302,8 @@ const CalculatorDetail = () => {
   if (!calculator) {
     return (
       <Layout>
-        <div className="container py-6">
-          <p>Berekening niet gevonden.</p>
-          <Button onClick={() => navigate("/calculator")}>Terug naar overzicht</Button>
-        </div>
+        <p>Berekening niet gevonden.</p>
+        <Button onClick={() => navigate("/calculator")}>Terug naar overzicht</Button>
       </Layout>
     );
   }

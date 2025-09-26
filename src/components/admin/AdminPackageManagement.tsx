@@ -4,7 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import { Package, PercentCircle } from 'lucide-react';
+import { Package, PercentCircle, PlusCircle } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
 import {
@@ -54,18 +54,23 @@ export function AdminPackageManagement() {
   }
 
   return (
-    <Layout>
-      <FormProvider {...methods}>
-        <form onSubmit={onSubmit} className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-3xl font-bold tracking-tight">Pakketten Beheer</h2>
+    <FormProvider {...methods}>
+      <form onSubmit={onSubmit} className="space-y-6">
+        <Layout>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex-1">
+              <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+                Pakketten Beheer
+              </h1>
+              <p className="text-muted-foreground">
+                Beheer en monitor alle partners en hun activiteiten
+              </p>
+            </div>
             <Button type="submit" disabled={updatePackagesZ.isPending}>
+              <PlusCircle className="mr-2 h-4 w-4" />
               {updatePackagesZ.isPending ? 'Bezig met opslaan…' : 'Wijzigingen opslaan'}
             </Button>
           </div>
-
-          <Separator className="my-6" />
-
           <Tabs defaultValue="pricing" className="space-y-6">
             <TabsList className="bg-muted/50 p-1">
               <TabsTrigger value="pricing" className="flex items-center gap-2">
@@ -94,8 +99,8 @@ export function AdminPackageManagement() {
               </Card>
             </TabsContent>
           </Tabs>
-        </form>
-      </FormProvider>
-    </Layout>
+        </Layout>
+      </form>
+    </FormProvider>
   );
 }

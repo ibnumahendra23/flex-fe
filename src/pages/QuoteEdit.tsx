@@ -177,9 +177,9 @@ const QuoteEdit = () => {
   }, [leadId, methods]);
 
   return (
-    <Layout>
-      <FormProvider {...methods}>
-        <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
+        <Layout>
           <QuoteHeader
             isEditing={!!id}
             loadingSubmit={createQuotationZ.isPending || updateQuotationZ.isPending}
@@ -241,9 +241,9 @@ const QuoteEdit = () => {
               </CardContent>
             </Card>
           </div>
-        </form>
-      </FormProvider>
-    </Layout>
+        </Layout>
+      </form>
+    </FormProvider>
   );
 };
 

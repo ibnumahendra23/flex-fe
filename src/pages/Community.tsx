@@ -17,46 +17,44 @@ export default function Community() {
 
   return (
     <Layout>
-      <div className="container mx-auto py-6 px-4 max-w-7xl">
-        <CommunityHeader onCreatePost={() => setCreatePostOpen(true)} />
-        
-        <div className="mt-6 flex flex-col lg:flex-row gap-6">
-          {isDesktop && (
-            <div className="w-80 flex-shrink-0">
-              <CommunityGroups 
-                onSelectGroup={(group) => setSelectedGroup(group)}
-                selectedGroup={selectedGroup}
-              />
-            </div>
-          )}
-          
-          <div className="flex-1">
-            <CommunityFeed 
-              groupFilter={selectedGroup?.id} 
+      <CommunityHeader onCreatePost={() => setCreatePostOpen(true)} />
+
+      <div className="mt-6 flex flex-col lg:flex-row gap-6">
+        {isDesktop && (
+          <div className="w-80 flex-shrink-0">
+            <CommunityGroups
+              onSelectGroup={(group) => setSelectedGroup(group)}
+              selectedGroup={selectedGroup}
             />
           </div>
-        </div>
+        )}
 
-        <Dialog open={createPostOpen} onOpenChange={setCreatePostOpen}>
+        <div className="flex-1">
+          <CommunityFeed
+            groupFilter={selectedGroup?.id}
+          />
+        </div>
+      </div>
+
+      <Dialog open={createPostOpen} onOpenChange={setCreatePostOpen}>
+        <DialogContent className="sm:max-w-[600px]">
+          <CommunityCreatePost
+            onPostCreated={() => setCreatePostOpen(false)}
+            preselectedGroup={selectedGroup}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {!isDesktop && selectedGroup && (
+        <Dialog open={!!selectedGroup} onOpenChange={() => setSelectedGroup(null)}>
           <DialogContent className="sm:max-w-[600px]">
-            <CommunityCreatePost 
-              onPostCreated={() => setCreatePostOpen(false)}
-              preselectedGroup={selectedGroup}
+            <CommunityGroupDetail
+              group={selectedGroup}
+              onClose={() => setSelectedGroup(null)}
             />
           </DialogContent>
         </Dialog>
-
-        {!isDesktop && selectedGroup && (
-          <Dialog open={!!selectedGroup} onOpenChange={() => setSelectedGroup(null)}>
-            <DialogContent className="sm:max-w-[600px]">
-              <CommunityGroupDetail 
-                group={selectedGroup}
-                onClose={() => setSelectedGroup(null)}
-              />
-            </DialogContent>
-          </Dialog>
-        )}
-      </div>
+      )}
     </Layout>
   );
 }

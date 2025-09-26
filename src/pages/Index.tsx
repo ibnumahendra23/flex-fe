@@ -17,6 +17,7 @@ import {
   TotalProfitOverviewRes,
   UpcomingAppointmentOverviewRes,
 } from "@/zustand/types/overviewT";
+import { Layout } from "@/components/layout/Layout";
 
 const Dashboard = () => {
   const [timeRange, setTimeRange] = useState("week");
@@ -63,11 +64,8 @@ const Dashboard = () => {
     [agreement, bestSellingServices, conversionRate, customerReview, reviews, totalProfit, totalQuote, upcomingAppointment]
   );
 
-  console.log(upcomingAppointmentOverview);
-
-
   return (
-    <div className="container py-3 md:py-6 px-2 md:px-6 space-y-4 md:space-y-6">
+    <Layout>
       <DashboardHeader
         timeRange={timeRange}
         setTimeRange={setTimeRange}
@@ -114,7 +112,7 @@ const Dashboard = () => {
           <RecentLeads leads={recentLeads} />
         </TabsContent>
       </Tabs>
-    </div>
+    </Layout>
   );
 };
 

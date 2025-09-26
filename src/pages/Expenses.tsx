@@ -163,45 +163,43 @@ const Expenses = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <ExpensesHeader
-          handleCreateExpense={handleCreate}
-          handleOpenModalReceipt={handleStoreReceipt}
-          handleExportExpenses={handleExportExpenses}
-        />
+      <ExpensesHeader
+        handleCreateExpense={handleCreate}
+        handleOpenModalReceipt={handleStoreReceipt}
+        handleExportExpenses={handleExportExpenses}
+      />
 
-        <div className="space-y-4">
-          <TableTanstack
-            columns={columns}
-            data={data}
-            meta={meta}
-            isLoading={useGetExpensesZ.isLoading}
-            params={params}
-            onParamsChange={handleParamsChange}
-            onEdit={handleEdit}
-            onShow={handleShow}
-            onDelete={handleDelete}
-            // onArchive={onArchive}
-            filterOptions={{
-              status: {
-                label: "Status",
-                type: FilterType.SELECT,
-                options: statusFilterOptions,
-              },
-              created_at: {
-                placeholder: "Van",
-                type: FilterType.DATE
-              }
-            }}
-          />
-        </div>
-
-        <ReceiptUploadDialog
-          open={modal.receipt}
-          onOpenChange={(open) => setModal({ ...modal, receipt: open })}
-          onResult={handleStoreReceipt}
+      <div className="space-y-4">
+        <TableTanstack
+          columns={columns}
+          data={data}
+          meta={meta}
+          isLoading={useGetExpensesZ.isLoading}
+          params={params}
+          onParamsChange={handleParamsChange}
+          onEdit={handleEdit}
+          onShow={handleShow}
+          onDelete={handleDelete}
+          // onArchive={onArchive}
+          filterOptions={{
+            status: {
+              label: "Status",
+              type: FilterType.SELECT,
+              options: statusFilterOptions,
+            },
+            created_at: {
+              placeholder: "Van",
+              type: FilterType.DATE
+            }
+          }}
         />
       </div>
+
+      <ReceiptUploadDialog
+        open={modal.receipt}
+        onOpenChange={(open) => setModal({ ...modal, receipt: open })}
+        onResult={handleStoreReceipt}
+      />
     </Layout>
   );
 };
