@@ -30,7 +30,7 @@ export const updatePartnerService = async (
   id: string,
   payload: FormData
 ): Promise<ApiSuccess<PartnerRes>> => {
-  const { data } = await mainApi.put(`/admin/partners/${id}`, payload);
+  const { data } = await mainApi.post(`/admin/partners/${id}`, payload);
   if (!data.success) throw data;
   return data;
 };

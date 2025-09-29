@@ -20,7 +20,6 @@ import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { appendAddress, appendAttachments, appendIfExists, appendItems, appendLeads } from "@/utils/dataTransform";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import { useTranslation } from "react-i18next";
 import { formatDateToPayload } from "@/utils/format";
 import { defaultParams } from "@/zustand/types/apiT";
 import { useGetLead } from "@/zustand/hooks/useLead";
