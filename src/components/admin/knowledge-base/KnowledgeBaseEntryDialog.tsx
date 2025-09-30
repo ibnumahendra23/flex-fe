@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -8,77 +8,64 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { KnowledgeBaseCategory } from "@/types/knowledge-base";
 import { FormProvider, useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { appendIfExists } from "@/utils/dataTransform";
+import { AdminFaqReq, AdminFaqRes, AdminFaqType, mapFaqStatus, mapFaqType } from "@/zustand/types/adminFaqT";
+import { Switch } from "@/components/ui/switch";
+import { SelectSearchAsyncCreatable } from "@/components/ui/react-select/select-search-async-creatable";
+import { getAdminFaqCategoriesService } from "@/zustand/services/adminFaqService";
+import { defaultParams } from "@/zustand/types/apiT";
 
-export type KnowledgeBaseEntryFormValues = {
-  question: string;
-  answer: string;
-  type: string;
-  category_id?: string;
-  published: boolean;
-  attachment?: FileList;
-};
+
+interface Option {
+  value: string;
+  label: string;
+}
 
 interface KnowledgeBaseEntryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (formData: FormData, isUpdate: boolean) => Promise<void> | void;
   entryId?: string;
-  categories: KnowledgeBaseCategory[];
   isSubmitting?: boolean;
-  initialValues?: Partial<KnowledgeBaseEntryFormValues>;
+  initialValues?: AdminFaqRes;
 }
 
-const entryTypes = [
-  { value: "text", label: "Tekst" },
-  { value: "image", label: "Afbeelding" },
-  { value: "video", label: "Video" },
-  { value: "article", label: "Artikel" },
-];
+const defaultValues: AdminFaqReq = {
+  question: "",
+  answer: "",
+  status: "published",
+  type: "text",
+  category_id: ""
+}
 
 export function KnowledgeBaseEntryDialog({
   open,
   onOpenChange,
   onSubmit,
   entryId,
-  categories,
   isSubmitting,
   initialValues,
 }: KnowledgeBaseEntryDialogProps) {
-  const methods = useForm<KnowledgeBaseEntryFormValues>({
-    defaultValues: {
-      question: "",
-      answer: "",
-      type: "text",
-      category_id: undefined,
-      published: false,
-    },
+  const [defaultOptions, setDefaultOptions] = useState<Option[]>([]);
+  const [params, setParams] = useState(defaultParams);
+
+  const methods = useForm<AdminFaqReq>({
+    defaultValues: defaultValues
   });
 
   useEffect(() => {
     if (!open) {
-      methods.reset({
-        question: "",
-        answer: "",
-        type: "text",
-        category_id: undefined,
-        published: false,
-        attachment: undefined,
-      });
+      methods.reset(defaultValues);
     } else if (initialValues) {
       methods.reset({
-        question: initialValues.question ?? "",
-        answer: initialValues.answer ?? "",
-        type: initialValues.type ?? "text",
-        category_id: initialValues.category_id ?? undefined,
-        published: initialValues.published ?? false,
-        attachment: undefined,
+        ...initialValues, category_id: {
+          value: initialValues.category.id,
+          label: initialValues.category.name
+        }
       });
     }
   }, [open, methods, initialValues]);
@@ -87,17 +74,36 @@ export function KnowledgeBaseEntryDialog({
     const formData = new FormData();
     appendIfExists(formData, "question", values.question);
     appendIfExists(formData, "answer", values.answer);
+    appendIfExists(formData, "status", values.status ?? mapFaqStatus.concept.value);
     appendIfExists(formData, "type", values.type);
-    appendIfExists(formData, "published", values.published ? "1" : "0");
-    appendIfExists(formData, "category_id", values.category_id ?? "");
+    appendIfExists(formData, "category_id", typeof values.category_id === "string" ? values.category_id : values.category_id?.value);
 
-    const file = values.attachment?.item(0);
-    if (file) {
-      appendIfExists(formData, "attachment", file);
-    }
+    // const file = methods.getValues("attachment");
+
+    // if (file) {
+    //   appendIfExists(formData, "attachment", file);
+    // }
 
     await onSubmit(formData, Boolean(entryId));
   });
+
+  const loadOptions = async (inputValue: string) => {
+    const response = await getAdminFaqCategoriesService({
+      ...params,
+      search: inputValue,
+    });
+
+    return response.result.data.map((item) => ({
+      value: item.id,
+      label: item.name
+    }));
+  };
+
+  useEffect(() => {
+    if (open) {
+      loadOptions("").then(setDefaultOptions);
+    }
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -136,17 +142,17 @@ export function KnowledgeBaseEntryDialog({
               }}
             />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
+              <div className="space-y-1">
                 <label className="text-sm font-medium text-muted-foreground">Type</label>
                 <Select
                   value={methods.watch("type")}
-                  onValueChange={(value) => methods.setValue("type", value)}
+                  onValueChange={(value: AdminFaqType) => methods.setValue("type", value)}
                 >
                   <SelectTrigger>
                     <SelectValue placeholder="Selecteer type" />
                   </SelectTrigger>
                   <SelectContent>
-                    {entryTypes.map((option) => (
+                    {Object.values(mapFaqType).map((option) => (
                       <SelectItem key={option.value} value={option.value}>
                         {option.label}
                       </SelectItem>
@@ -154,25 +160,18 @@ export function KnowledgeBaseEntryDialog({
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <label className="text-sm font-medium text-muted-foreground">Categorie</label>
-                <Select
-                  value={methods.watch("category_id") ?? ""}
-                  onValueChange={(value) => methods.setValue("category_id", value || undefined)}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecteer categorie" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="">Geen categorie</SelectItem>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+              <SelectSearchAsyncCreatable
+                id="category"
+                label="Categorie"
+                loadOptions={loadOptions}
+                defaultOptions={defaultOptions}
+                rules={{
+                  name: "category_id",
+                  control: methods.control,
+                  options: { required: "Categorie is verplicht" },
+                  errors: methods.formState.errors
+                }}
+              />
             </div>
             <div className="flex items-center justify-between rounded border p-3">
               <div>
@@ -180,13 +179,13 @@ export function KnowledgeBaseEntryDialog({
                 <p className="text-xs text-muted-foreground">Maak zichtbaar voor klanten</p>
               </div>
               <Switch
-                checked={methods.watch("published")}
-                onCheckedChange={(value) => methods.setValue("published", value)}
+                checked={methods.watch("status") === mapFaqStatus.published.value}
+                onCheckedChange={(value) => methods.setValue("status", value ? mapFaqStatus.published.value : mapFaqStatus.concept.value)}
               />
             </div>
             <div>
               <label className="text-sm font-medium text-muted-foreground">Bijlage (optioneel)</label>
-              <Input
+              {/* <Input
                 type="file"
                 accept="image/*,video/*,application/pdf"
                 rules={{
@@ -195,7 +194,7 @@ export function KnowledgeBaseEntryDialog({
                   options: {},
                   errors: methods.formState.errors,
                 }}
-              />
+              /> */}
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

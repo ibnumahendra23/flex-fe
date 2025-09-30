@@ -179,9 +179,6 @@ export const ReputationSettingsPanel = () => {
                   errors,
                 }}
               />
-              {errors.mail_template && (
-                <p className="text-sm text-destructive">{errors.mail_template.message}</p>
-              )}
               <p className="text-sm text-muted-foreground">
                 Dit template wordt gebruikt als basis bij het beantwoorden van reviews
               </p>

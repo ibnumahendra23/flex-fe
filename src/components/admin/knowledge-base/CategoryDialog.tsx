@@ -11,14 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { KnowledgeBaseCategory } from "@/types/knowledge-base";
+import { AdminFaqCategoryReq, AdminFaqCategoryRes } from "@/zustand/types/adminFaqT";
 import { useForm } from "react-hook-form";
 
 interface CategoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (category: Omit<KnowledgeBaseCategory, 'id'>) => void;
-  category?: KnowledgeBaseCategory;
+  onSave: (category: AdminFaqCategoryReq) => void;
+  category?: AdminFaqCategoryRes | null;
 }
 
 export function CategoryDialog({ 
@@ -27,7 +27,7 @@ export function CategoryDialog({
   onSave, 
   category 
 }: CategoryDialogProps) {
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<Omit<KnowledgeBaseCategory, 'id'>>({
+  const { register, handleSubmit, formState: { errors }, reset } = useForm<AdminFaqCategoryReq>({
     defaultValues: category ? {
       name: category.name,
       description: category.description || ""
@@ -49,7 +49,7 @@ export function CategoryDialog({
     }
   }, [open, category, reset]);
 
-  const onSubmit = (data: Omit<KnowledgeBaseCategory, 'id'>) => {
+  const onSubmit = (data: AdminFaqCategoryReq) => {
     onSave(data);
     onOpenChange(false);
   };

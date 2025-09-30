@@ -7,7 +7,6 @@ export type PipelineReq = {
     order?: number;
 }
 
-
 export type PipelineRes = {
     id: string;
     company_id: string;

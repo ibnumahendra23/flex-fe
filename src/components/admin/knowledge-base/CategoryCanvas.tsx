@@ -10,8 +10,8 @@ import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 
 interface AdminFaqCategoryProps {
     handleCreateCategory: () => void;
-    handleEditCategory: (id: AdminFaqCategoryRes) => void;
-    handleDeleteCategory: (id: string) => void;
+    handleEditCategory: (category: AdminFaqCategoryRes) => void;
+    handleDeleteCategory: (category: AdminFaqCategoryRes) => void;
     getAdminFaqCategoryZ: ReturnType<typeof useGetAdminFaqCategories>;
     params: ParamGlobal;
     setParams: React.Dispatch<React.SetStateAction<ParamGlobal>>;
@@ -53,7 +53,7 @@ export default function AdminFaqCategoryCanvas({
                     <Button
                         variant="link"
                         size="sm"
-                        onClick={() => handleDeleteCategory(row.original.id)}
+                        onClick={() => handleDeleteCategory(row.original)}
                     >
                         <TrashIcon className="h-4 w-4 text-danger" />
                     </Button>

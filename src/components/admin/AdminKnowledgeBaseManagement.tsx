@@ -1,9 +1,9 @@
 
-import { SetStateAction, useCallback, useMemo, useState } from "react";
-import { FolderIcon, Plus, PlusCircle } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FolderIcon, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
-import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
+import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import {
   useCreateAdminFaq,
   useCreateAdminFaqCategory,
@@ -17,33 +17,26 @@ import {
 import { CategoryDialog } from "@/components/admin/knowledge-base/CategoryDialog";
 import { KnowledgeBaseEntryDialog } from "@/components/admin/knowledge-base/KnowledgeBaseEntryDialog";
 import { DeleteEntryDialog } from "@/components/admin/knowledge-base/DeleteEntryDialog";
-import { Badge } from "@/components/ui/badge";
-import { format } from "date-fns";
-import { AdminFaqCategoryRes, AdminFaqRes } from "@/zustand/types/adminFaqT";
-import { KnowledgeBaseEntry } from "@/types/knowledge-base";
+import { AdminFaqCategoryReq, AdminFaqCategoryRes, AdminFaqRes, AdminFaqType } from "@/zustand/types/adminFaqT";
 import { Layout } from "../layout/Layout";
 import AdminFaqCategoryCanvas from "./knowledge-base/CategoryCanvas";
 import { Offcanvas } from "tw-elements";
-
-const defaultFaqParams: ParamGlobal = {
-  page: 1,
-  per_page: 10,
-  search: "",
-  filters: {},
-  sorts: {},
-};
-
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { formatIsoToDate } from "@/utils/format";
+import KnowledgeBaseBadgeStatus from "./knowledge-base/KnowledgeBaseBadgeStatus";
+import KnowledgeBaseBadgeType from "./knowledge-base/KnowledgeBaseBadgeType";
 
 export function AdminKnowledgeBaseManagement() {
-  const [faqParams, setFaqParams] = useState<ParamGlobal>(defaultFaqParams);
-  const [categoryParams, setCategoryParams] = useState<ParamGlobal>(defaultFaqParams);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [faqParams, setFaqParams] = useState<ParamGlobal>(defaultParams);
+  const [categoryParams, setCategoryParams] = useState<ParamGlobal>(defaultParams);
   const [entryDialogOpen, setEntryDialogOpen] = useState(false);
   const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<AdminFaqRes | null>(null);
+  const [editingCategory, setEditingCategory] = useState<AdminFaqCategoryRes | null>(null);
+  const [deleteCategoryTarget, setDeleteCategoryTarget] = useState<AdminFaqCategoryRes | null>(null);
 
-  const getAdminFaqsZ = useGetAdminFaqs({ ...faqParams, search: searchQuery });
+  const getAdminFaqsZ = useGetAdminFaqs(faqParams);
   const createAdminFaqZ = useCreateAdminFaq();
   const updateAdminFaqZ = useUpdateAdminFaq();
   const deleteAdminFaqZ = useDeleteAdminFaq();
@@ -53,7 +46,7 @@ export function AdminKnowledgeBaseManagement() {
   const updateAdminFaqCategoryZ = useUpdateAdminFaqCategory();
   const deleteAdminFaqCategoriesZ = useDeleteAdminFaqCategories();
 
-  const categories = getAdminFaqCategoriesZ.data?.result.data ?? [];
+  // const categories = getAdminFaqCategoriesZ.data?.result.data ?? [];
   const faqs = getAdminFaqsZ.data?.result.data ?? [];
   const meta = getAdminFaqsZ.data?.result.meta;
 
@@ -67,12 +60,7 @@ export function AdminKnowledgeBaseManagement() {
     setEntryDialogOpen(true);
   }, []);
 
-  const handleDeleteEntry = useCallback((entry: AdminFaqRes) => {
-    setEditingEntry(entry);
-    setDeleteDialogOpen(true);
-  }, []);
-
-  const handleStoreEntry = async (formData: FormData, isUpdate: boolean) => {
+  const handleSubmitEntry = async (formData: FormData, isUpdate: boolean) => {
     if (isUpdate && editingEntry) {
       formData.append("_method", "patch");
       await updateAdminFaqZ.mutateAsync({ id: editingEntry.id, payload: formData });
@@ -88,14 +76,47 @@ export function AdminKnowledgeBaseManagement() {
     setDeleteDialogOpen(false);
   };
 
-  const handleCreateCategory = () => {
+  const handleCreateCategory = useCallback(() => {
+    closeFaqCategoryCanvas();
+    setEditingCategory(null);
     setCategoryDialogOpen(true);
-  };
+  }, []);
 
-  const handleSaveCategory = async (data: { name: string; description?: string }) => {
-    await createAdminFaqCategoryZ.mutateAsync(data);
-    setCategoryDialogOpen(false);
-  };
+  const handleEditCategory = useCallback((category: AdminFaqCategoryRes) => {
+    closeFaqCategoryCanvas();
+    setEditingCategory(category);
+    setCategoryDialogOpen(true);
+  }, []);
+
+  const handleSaveCategory = useCallback(async (data: AdminFaqCategoryReq) => {
+    try {
+      if (editingCategory) {
+        await updateAdminFaqCategoryZ.mutateAsync({ id: editingCategory.id, payload: data });
+      } else {
+        await createAdminFaqCategoryZ.mutateAsync(data);
+      }
+      setCategoryDialogOpen(false);
+      setEditingCategory(null);
+    } catch (error) {
+      // handled via toast in mutation layer
+    }
+  }, [createAdminFaqCategoryZ, editingCategory, updateAdminFaqCategoryZ]);
+
+  const handleDeleteCategory = useCallback((category: AdminFaqCategoryRes) => {
+    closeFaqCategoryCanvas();
+    setDeleteCategoryTarget(category);
+  }, []);
+
+  const handleConfirmDeleteCategory = useCallback(async () => {
+    if (!deleteCategoryTarget) return;
+    try {
+      await deleteAdminFaqCategoriesZ.mutateAsync({ ids: [deleteCategoryTarget.id] });
+      setDeleteCategoryTarget(null);
+    } catch (error) {
+      // error handling surfaced via mutation
+      console.error("Categorie verwijderen mislukt", error);
+    }
+  }, [deleteAdminFaqCategoriesZ, deleteCategoryTarget]);
 
   const closeFaqCategoryCanvas = () => {
     const instance = Offcanvas.getInstance("#adminFaqCategoryCanvas");
@@ -116,55 +137,39 @@ export function AdminKnowledgeBaseManagement() {
     {
       accessorKey: "category_name",
       header: "Categorie",
-      cell: (info) => info.row.original.category_name ?? "-",
+      cell: (info) => info.row.original.category.name ?? "-",
     },
     {
       accessorKey: "type",
       header: "Type",
       cell: (info) => (
-        <Badge variant="secondary">{info.row.original.type}</Badge>
+        <KnowledgeBaseBadgeType type={info.row.original.type} />
       ),
     },
     {
       accessorKey: "status",
       header: "Status",
       cell: (info) => (
-        <Badge variant={info.row.original.status === "published" ? "success" : "secondary"}>
-          {info.row.original.status === "published" ? "Gepubliceerd" : "Concept"}
-        </Badge>
+        <KnowledgeBaseBadgeStatus status={info.row.original.status} />
       ),
     },
     {
-      accessorKey: "updated_at",
-      header: "Bijgewerkt",
-      cell: (info) => format(new Date(info.row.original.updated_at), "dd-MM-yyyy"),
+      accessorKey: "created_at",
+      header: "Aangemaakt",
+      cell: (info) => formatIsoToDate(info.row.original.created_at),
     },
-    {
-      id: "actions",
-      header: "Acties",
-      cell: (info) => (
-        <div className="flex gap-2">
-          <Button variant="ghost" size="sm" onClick={() => handleEditEntry(info.row.original)}>
-            Bewerken
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-destructive"
-            onClick={() => handleDeleteEntry(info.row.original)}
-          >
-            Verwijderen
-          </Button>
-        </div>
-      ),
-    },
-  ], [handleDeleteEntry, handleEditEntry]);
+  ], []);
 
   const handleParamsChange = useCallback(
     (changed: Partial<ParamGlobal>) => setFaqParams((prev) => ({ ...prev, ...changed })),
     []
   );
 
+  useEffect(() => {
+    if (!categoryDialogOpen) {
+      setEditingCategory(null);
+    }
+  }, [categoryDialogOpen]);
 
   return (
     <Layout>
@@ -203,6 +208,8 @@ export function AdminKnowledgeBaseManagement() {
         params={faqParams}
         onParamsChange={handleParamsChange}
         isLoading={getAdminFaqsZ.isLoading}
+        onEdit={handleEditEntry}
+        onDelete={handleDeleteConfirm}
         filterOptions={{
           status: {
             label: "Status",
@@ -217,23 +224,21 @@ export function AdminKnowledgeBaseManagement() {
       <KnowledgeBaseEntryDialog
         open={entryDialogOpen}
         onOpenChange={setEntryDialogOpen}
-        onSubmit={handleStoreEntry}
+        onSubmit={handleSubmitEntry}
         entryId={editingEntry?.id}
-        categories={categories}
         isSubmitting={createAdminFaqZ.isPending || updateAdminFaqZ.isPending}
-        initialValues={editingEntry ? {
-          question: editingEntry.question,
-          answer: editingEntry.answer,
-          type: editingEntry.type,
-          category_id: editingEntry.category_id,
-          published: editingEntry.status === "published",
-        } : undefined}
+        initialValues={editingEntry ?? undefined}
       />
 
       <CategoryDialog
         open={categoryDialogOpen}
-        onOpenChange={setCategoryDialogOpen}
+        onOpenChange={(prev) => {
+          if (!prev) setEditingCategory(null);
+          setCategoryDialogOpen(prev);
+          openFaqCategoryCanvas();
+        }}
         onSave={handleSaveCategory}
+        category={editingCategory}
       />
 
       <AdminFaqCategoryCanvas
@@ -245,21 +250,24 @@ export function AdminKnowledgeBaseManagement() {
         setParams={setCategoryParams}
       />
 
+      <ConfirmDialog
+        open={Boolean(deleteCategoryTarget)}
+        onCancel={() => {
+          setDeleteCategoryTarget(null);
+          setCategoryDialogOpen(false);
+          openFaqCategoryCanvas();
+        }}
+        onConfirm={handleConfirmDeleteCategory}
+        loading={deleteAdminFaqCategoriesZ.isPending}
+        title="Categorie verwijderen"
+        description={deleteCategoryTarget ? `Weet je zeker dat je ${deleteCategoryTarget.name} wilt verwijderen?` : undefined}
+      />
+
       <DeleteEntryDialog
         open={deleteDialogOpen}
         onOpenChange={setDeleteDialogOpen}
         onConfirm={handleDeleteConfirm}
-        entry={editingEntry ? ({
-          id: editingEntry.id,
-          question: editingEntry.question,
-          answer: editingEntry.answer,
-          type: editingEntry.type,
-          mediaUrl: editingEntry.attachment_url ?? undefined,
-          categoryId: editingEntry.category_id,
-          published: editingEntry.status === "published",
-          createdAt: editingEntry.created_at,
-          updatedAt: editingEntry.updated_at,
-        } as KnowledgeBaseEntry) : null}
+        entry={editingEntry}
       />
     </Layout>
   );

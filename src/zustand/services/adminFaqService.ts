@@ -47,7 +47,7 @@ export const createAdminFaqService = async (payload: FormData | AdminFaqReq): Pr
 };
 
 export const updateAdminFaqService = async (id: string, payload: FormData | AdminFaqReq): Promise<ApiSuccess<AdminFaqRes>> => {
-    const { data } = await mainApi.patch(`/admin/faq/${id}`, payload);
+    const { data } = await mainApi.post(`/admin/faq/${id}`, payload);
     if (!data.success) throw data;
     return data;
 };

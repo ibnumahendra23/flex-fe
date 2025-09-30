@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { PipelineCardFormDialog } from "@/components/pipeline/PipelineCardFormDialog";
 import { PipelineCardReq, PipelineCardRes } from "@/zustand/types/pipelineT";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Select, SelectContent, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 const Pipeline = () => {
@@ -103,6 +104,20 @@ const Pipeline = () => {
               <Plus className="mr-2 h-4 w-4" />
               Nieuwe fase
             </Button>
+
+            {/* <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Alle categorieën" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Alle categorieën</SelectItem>
+                {categories.map(category => (
+                  <SelectItem key={category} value={category}>
+                    {category.charAt(0).toUpperCase() + category.slice(1)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select> */}
           </div>
 
           {isError && (
