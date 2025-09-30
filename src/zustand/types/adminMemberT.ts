@@ -1,6 +1,7 @@
 import { EmployeeRes } from "./employeeT";
+import { PackageRes } from "./stripeT";
 
-export type AdminMemberStatus = "active" | "inactive" | "suspended" | string;
+export type AdminMemberStatus = "active" | "inactive" | "suspended";
 
 export type AdminMemberSubscriptionRes = {
     plan_name?: string | null;
@@ -19,7 +20,9 @@ export type AdminMemberRes = {
     avatar?: string | null;
     status: AdminMemberStatus;
     users: EmployeeRes[];
+    month: number | null;
     created_at: string;
+    package: PackageRes;
     updated_at: string;
     subscription?: AdminMemberSubscriptionRes;
 };
@@ -32,4 +35,22 @@ export type AdminMemberStatusReq = {
 export type AdminMemberPeriodReq = {
     id: string;
     month: number;
+};
+
+export const mapMemberStatus: Record<AdminMemberStatus, { value: AdminMemberStatus; label: string; variant: "success" | "warning" | "danger" }> = {
+    active: {
+        value: "active",
+        label: "Actief",
+        variant: "success"
+    },
+    inactive: {
+        value: "inactive",
+        label: "Inactief",
+        variant: "warning"
+    },
+    suspended: {
+        value: "suspended",
+        label: "Geblokkeerd",
+        variant: "danger"
+    },
 };

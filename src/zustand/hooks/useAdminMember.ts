@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { AdminMemberPeriodReq, AdminMemberRes, AdminMemberStatusReq } from "@/zustand/types/adminMemberT";
+import { AdminMemberRes } from "@/zustand/types/adminMemberT";
 import {
     addAdminMemberPeriodService,
     getAdminMembersService,
@@ -17,7 +17,7 @@ export const useGetAdminMembers = (params: ParamGlobal) =>
 
 export const useUpdateAdminMemberStatus = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<AdminMemberRes>, ApiError, AdminMemberStatusReq>({
+    return useMutation<ApiSuccess<AdminMemberRes>, ApiError, { id: string; formData: FormData }>({
         mutationFn: updateAdminMemberStatusService,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_KEY });
@@ -27,7 +27,7 @@ export const useUpdateAdminMemberStatus = () => {
 
 export const useAddAdminMemberPeriod = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<AdminMemberRes>, ApiError, AdminMemberPeriodReq>({
+    return useMutation<ApiSuccess<AdminMemberRes>, ApiError, { id: string; formData: FormData }>({
         mutationFn: addAdminMemberPeriodService,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_KEY });

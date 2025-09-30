@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import {
     Dialog,
     DialogContent,
@@ -33,7 +33,7 @@ export function MemberPeriodDialog({ member, open, onOpenChange, onSubmit, isSub
 
     useEffect(() => {
         if (open) {
-            methods.reset({ month: 1 });
+            methods.reset({ month: member?.month ?? 1 });
         }
     }, [methods, open]);
 

@@ -21,10 +21,11 @@ export default function AdminOverview() {
         const result = overviewProfit.data?.result?.data;
         if (!result) return [];
         return result.map((item) => ({
-            date: Array.isArray(item.labels) ? item.labels[0] : item.labels,
-            value: Array.isArray(item.values) ? item.values[0] ?? 0 : item.values ?? 0,
+            date: item.label.toString(),
+            value: parseFloat(item.total.replace(/[^0-9.-]+/g, "")) || 0,
         }));
     }, [overviewProfit.data]);
+
 
     return (
         <Layout>
@@ -58,11 +59,11 @@ export default function AdminOverview() {
                     </Select>
                 </CardHeader>
                 <CardContent>
-                    {/* <RevenueChart
+                    <RevenueChart
                         timeRange={timeRange}
                         dataset={profitDataset}
                         isLoading={overviewProfit.isLoading}
-                    /> */}
+                    />
                 </CardContent>
             </Card>
         </Layout>

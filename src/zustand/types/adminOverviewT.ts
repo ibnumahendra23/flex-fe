@@ -5,7 +5,7 @@ export type AdminOverviewMemberRes = {
 };
 
 export type AdminOverviewProfitRes = {
-    labels: string[];
-    values: number[];
+    label: number;
+    total: string;
     filter: "weekly" | "monthly" | "quarterly" | "year" | string;
 };

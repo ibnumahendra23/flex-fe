@@ -10,7 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import { useGetAdminOverviewMember } from "@/zustand/hooks/useAdminOverview";
-import { formatEuro } from "@/utils/format";
+import { formatEuro, formatPercentage } from "@/utils/format";
 
 type StatCard = {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
@@ -43,7 +43,7 @@ export function AdminStats() {
       label: "Actieve abonnementen",
       value: activeSubscriptions?.total ?? 0,
       helper: activeSubscriptions
-        ? `+${activeSubscriptions?.value ?? 0} deze maand`
+        ? `${formatPercentage(activeSubscriptions?.value)} van totaal`
         : undefined,
     },
     {
@@ -51,7 +51,7 @@ export function AdminStats() {
       label: "Geblokkeerde accounts",
       value: blockedAccounts?.total ?? 0,
       helper: blockedAccounts
-        ? `+${blockedAccounts?.value} deze maand`
+        ? `${formatPercentage(blockedAccounts?.value)} van totaal`
         : undefined,
     },
     {
@@ -59,7 +59,7 @@ export function AdminStats() {
       label: "Maandelijkse omzet",
       value: formatEuro(monthly_turnover?.total),
       helper: monthly_turnover
-        ? `+${formatEuro(monthly_turnover?.value)} deze maand`
+        ? `+${formatEuro(monthly_turnover?.value)} t.o.v. vorige maand`
         : undefined,
     },
     {
@@ -67,7 +67,7 @@ export function AdminStats() {
       label: "Gratis proefperiode",
       value: free_period?.total ?? 0,
       helper: free_period
-        ? `+${free_period?.value ?? 0} deze maand`
+        ? `${free_period?.value ?? 0} actief deze maand`
         : undefined,
     },
     {
@@ -75,7 +75,7 @@ export function AdminStats() {
       label: "Opzeggingen",
       value: cancellations?.total ?? 0,
       helper: cancellations
-        ? `+${cancellations?.value} deze maand`
+        ? `${formatPercentage(cancellations?.value)} omzetdaling`
         : undefined,
     },
   ];

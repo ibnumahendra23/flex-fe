@@ -6,12 +6,13 @@ import { useAddAdminMemberPeriod, useGetAdminMembers, useUpdateAdminMemberStatus
 import { AdminMemberRes, AdminMemberStatus } from "@/zustand/types/adminMemberT";
 import { MemberStatusDialog, MemberStatusFormValues } from "./members/MemberStatusDialog";
 import { MemberPeriodDialog, MemberPeriodFormValues } from "./members/MemberPeriodDialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { EllipsisVertical } from "lucide-react";
-import { format } from "date-fns";
 import { Layout } from "../layout/Layout";
+import { formatIsoToDate } from "@/utils/format";
+import MemberBadgeStatus from "./members/MemberBadgeStatus";
+import { appendIfExists } from "@/utils/dataTransform";
 
 const defaultParams: ParamGlobal = {
     page: 1,
@@ -66,34 +67,22 @@ export function AdminMembersManagement() {
             accessorKey: "subscription",
             header: "Abonnement",
             cell: (info) => {
-                const subscription = info.row.original.subscription;
+                const subscription = info.row.original.package;
                 if (!subscription) return "-";
                 return (
-                    <div className="flex flex-col gap-1">
-                        <span>{subscription.plan_name ?? "Onbekend"}</span>
-                        {subscription.status && (
-                            <Badge>{subscription.status}</Badge>
-                        )}
-                    </div>
+                    <span>{subscription.name ?? "Onbekend"}</span>
                 );
             },
         },
         {
             accessorKey: "status",
             header: "Status",
-            cell: (info) => {
-                const status = info.row.original.status;
-                return (
-                    <Badge variant={status === "active" ? "success" : "secondary"}>
-                        {memberStatusLabels[status] ?? status}
-                    </Badge>
-                );
-            },
+            cell: (info) => <MemberBadgeStatus type={info.row.original.status} />,
         },
         {
             accessorKey: "created_at",
             header: "Geregistreerd",
-            cell: (info) => format(new Date(info.row.original.created_at), "dd-MM-yyyy"),
+            cell: (info) => formatIsoToDate(info.row.original.created_at),
         },
         {
             id: "actions",
@@ -135,13 +124,22 @@ export function AdminMembersManagement() {
 
     const handleStatusSubmit = useCallback(async (values: MemberStatusFormValues) => {
         if (!selectedMember) return;
-        await updateStatusMutation.mutateAsync({ id: selectedMember.id, status: values.status });
+        const formData = new FormData();
+        appendIfExists(formData, "_method", "PUT");
+        appendIfExists(formData, "status", values.status);
+        appendIfExists(formData, "note", values.note);
+
+        await updateStatusMutation.mutateAsync({ id: selectedMember.id, formData });
         setStatusDialogOpen(false);
     }, [selectedMember, updateStatusMutation]);
 
     const handlePeriodSubmit = useCallback(async (values: MemberPeriodFormValues) => {
         if (!selectedMember) return;
-        await addPeriodMutation.mutateAsync({ id: selectedMember.id, month: values.month });
+        const formData = new FormData();
+        appendIfExists(formData, "_method", "PUT");
+        appendIfExists(formData, "month", values.month);
+
+        await addPeriodMutation.mutateAsync({ id: selectedMember.id, formData });
         setPeriodDialogOpen(false);
     }, [selectedMember, addPeriodMutation]);
 

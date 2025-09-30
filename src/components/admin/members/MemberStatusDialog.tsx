@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import {
     Dialog,
     DialogContent,
@@ -10,8 +10,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FormProvider, useForm } from "react-hook-form";
-import { AdminMemberRes, AdminMemberStatus } from "@/zustand/types/adminMemberT";
-import { Input } from "@/components/ui/input";
+import { AdminMemberRes, AdminMemberStatus, mapMemberStatus } from "@/zustand/types/adminMemberT";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 export type MemberStatusFormValues = {
     status: AdminMemberStatus;
@@ -25,8 +26,6 @@ interface MemberStatusDialogProps {
     onSubmit: (values: MemberStatusFormValues) => Promise<void> | void;
     isSubmitting?: boolean;
 }
-
-const statusOptions: AdminMemberStatus[] = ["active", "inactive", "suspended"];
 
 export function MemberStatusDialog({ member, open, onOpenChange, onSubmit, isSubmitting }: MemberStatusDialogProps) {
     const methods = useForm<MemberStatusFormValues>({
@@ -61,6 +60,7 @@ export function MemberStatusDialog({ member, open, onOpenChange, onSubmit, isSub
                 <FormProvider {...methods}>
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <div>
+                            <Label className="mb-2 block">Status</Label>
                             <Select
                                 value={methods.watch("status")}
                                 onValueChange={(value) => methods.setValue("status", value as AdminMemberStatus)}
@@ -69,15 +69,15 @@ export function MemberStatusDialog({ member, open, onOpenChange, onSubmit, isSub
                                     <SelectValue placeholder="Selecteer status" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {statusOptions.map((status) => (
-                                        <SelectItem key={status} value={status}>
-                                            {status}
+                                    {Object.values(mapMemberStatus).map((option) => (
+                                        <SelectItem key={option.value} value={option.value}>
+                                            {option.label}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
-                        <Input
+                        <Textarea
                             label="Notitie"
                             placeholder="Optionele notitie"
                             rules={{
