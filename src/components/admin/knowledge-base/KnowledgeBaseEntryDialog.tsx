@@ -28,7 +28,7 @@ interface Option {
 interface KnowledgeBaseEntryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (formData: FormData, isUpdate: boolean) => Promise<void> | void;
+  onSubmit: (formData: AdminFaqReq, isUpdate: boolean) => Promise<void> | void;
   entryId?: string;
   isSubmitting?: boolean;
   initialValues?: AdminFaqRes;
@@ -62,29 +62,17 @@ export function KnowledgeBaseEntryDialog({
       methods.reset(defaultValues);
     } else if (initialValues) {
       methods.reset({
-        ...initialValues, category_id: {
-          value: initialValues.category.id,
-          label: initialValues.category.name
+        ...initialValues,
+        category_id: {
+          value: initialValues.category?.id,
+          label: initialValues.category?.name
         }
       });
     }
   }, [open, methods, initialValues]);
 
   const handleSubmit = methods.handleSubmit(async (values) => {
-    const formData = new FormData();
-    appendIfExists(formData, "question", values.question);
-    appendIfExists(formData, "answer", values.answer);
-    appendIfExists(formData, "status", values.status ?? mapFaqStatus.concept.value);
-    appendIfExists(formData, "type", values.type);
-    appendIfExists(formData, "category_id", typeof values.category_id === "string" ? values.category_id : values.category_id?.value);
-
-    // const file = methods.getValues("attachment");
-
-    // if (file) {
-    //   appendIfExists(formData, "attachment", file);
-    // }
-
-    await onSubmit(formData, Boolean(entryId));
+    await onSubmit(values, Boolean(entryId));
   });
 
   const loadOptions = async (inputValue: string) => {
@@ -185,7 +173,7 @@ export function KnowledgeBaseEntryDialog({
             </div>
             <div>
               <label className="text-sm font-medium text-muted-foreground">Bijlage (optioneel)</label>
-              {/* <Input
+              <Input
                 type="file"
                 accept="image/*,video/*,application/pdf"
                 rules={{
@@ -194,7 +182,7 @@ export function KnowledgeBaseEntryDialog({
                   options: {},
                   errors: methods.formState.errors,
                 }}
-              /> */}
+              />
             </div>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

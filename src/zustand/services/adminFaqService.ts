@@ -20,8 +20,8 @@ export const createAdminFaqCategoryService = async (payload: AdminFaqCategoryReq
     return data;
 };
 
-export const updateAdminFaqCategoryService = async (id: string, payload: AdminFaqCategoryReq): Promise<ApiSuccess<AdminFaqCategoryRes>> => {
-    const { data } = await mainApi.put(`/admin/faq/categories/${id}`, payload);
+export const updateAdminFaqCategoryService = async (id: string, formData: FormData): Promise<ApiSuccess<AdminFaqCategoryRes>> => {
+    const { data } = await mainApi.post(`/admin/faq/categories/${id}`, formData);
     if (!data.success) throw data;
     return data;
 };
@@ -46,7 +46,7 @@ export const createAdminFaqService = async (payload: FormData | AdminFaqReq): Pr
     return data;
 };
 
-export const updateAdminFaqService = async (id: string, payload: FormData | AdminFaqReq): Promise<ApiSuccess<AdminFaqRes>> => {
+export const updateAdminFaqService = async (id: string, payload: FormData): Promise<ApiSuccess<AdminFaqRes>> => {
     const { data } = await mainApi.post(`/admin/faq/${id}`, payload);
     if (!data.success) throw data;
     return data;

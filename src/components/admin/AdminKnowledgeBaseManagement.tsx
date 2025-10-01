@@ -17,7 +17,7 @@ import {
 import { CategoryDialog } from "@/components/admin/knowledge-base/CategoryDialog";
 import { KnowledgeBaseEntryDialog } from "@/components/admin/knowledge-base/KnowledgeBaseEntryDialog";
 import { DeleteEntryDialog } from "@/components/admin/knowledge-base/DeleteEntryDialog";
-import { AdminFaqCategoryReq, AdminFaqCategoryRes, AdminFaqRes, AdminFaqType } from "@/zustand/types/adminFaqT";
+import { AdminFaqCategoryReq, AdminFaqCategoryRes, AdminFaqReq, AdminFaqRes, AdminFaqType } from "@/zustand/types/adminFaqT";
 import { Layout } from "../layout/Layout";
 import AdminFaqCategoryCanvas from "./knowledge-base/CategoryCanvas";
 import { Offcanvas } from "tw-elements";
@@ -25,6 +25,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatIsoToDate } from "@/utils/format";
 import KnowledgeBaseBadgeStatus from "./knowledge-base/KnowledgeBaseBadgeStatus";
 import KnowledgeBaseBadgeType from "./knowledge-base/KnowledgeBaseBadgeType";
+import { appendIfExists } from "@/utils/dataTransform";
 
 export function AdminKnowledgeBaseManagement() {
   const [faqParams, setFaqParams] = useState<ParamGlobal>(defaultParams);
@@ -60,12 +61,27 @@ export function AdminKnowledgeBaseManagement() {
     setEntryDialogOpen(true);
   }, []);
 
-  const handleSubmitEntry = async (formData: FormData, isUpdate: boolean) => {
+  const handleSubmitEntry = async (data: AdminFaqReq, isUpdate: boolean) => {
     if (isUpdate && editingEntry) {
-      formData.append("_method", "patch");
-      await updateAdminFaqZ.mutateAsync({ id: editingEntry.id, payload: formData });
+      console.log(data);
+
+      const formData = new FormData();
+      appendIfExists(formData, "_method", "patch");
+      appendIfExists(formData, "question", data.question);
+      appendIfExists(formData, "answer", data.answer);
+      appendIfExists(formData, "type", data.type);
+      appendIfExists(formData, "status", data.status);
+      appendIfExists(formData, "category_id", typeof data.category_id === "string" ? data.category_id : data.category_id?.value);
+
+      // if (data.attachment instanceof FileList && data.attachment.length > 0) {
+      //   appendIfExists(formData, "attachment", data.attachment);
+      // } else {
+      // }
+      formData.append("attachment", data.attachment as Blob);
+
+      await updateAdminFaqZ.mutateAsync({ id: editingEntry.id, formData });
     } else {
-      await createAdminFaqZ.mutateAsync(formData);
+      await createAdminFaqZ.mutateAsync(data);
     }
     setEntryDialogOpen(false);
   };
@@ -91,7 +107,10 @@ export function AdminKnowledgeBaseManagement() {
   const handleSaveCategory = useCallback(async (data: AdminFaqCategoryReq) => {
     try {
       if (editingCategory) {
-        await updateAdminFaqCategoryZ.mutateAsync({ id: editingCategory.id, payload: data });
+        const formData = new FormData();
+        appendIfExists(formData, "_method", "put");
+        appendIfExists(formData, "name", data.name);
+        await updateAdminFaqCategoryZ.mutateAsync({ id: editingCategory.id, formData });
       } else {
         await createAdminFaqCategoryZ.mutateAsync(data);
       }
@@ -137,7 +156,7 @@ export function AdminKnowledgeBaseManagement() {
     {
       accessorKey: "category_name",
       header: "Categorie",
-      cell: (info) => info.row.original.category.name ?? "-",
+      cell: (info) => info.row.original?.category?.name ?? "-",
     },
     {
       accessorKey: "type",

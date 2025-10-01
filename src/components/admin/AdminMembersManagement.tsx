@@ -13,6 +13,7 @@ import { Layout } from "../layout/Layout";
 import { formatIsoToDate } from "@/utils/format";
 import MemberBadgeStatus from "./members/MemberBadgeStatus";
 import { appendIfExists } from "@/utils/dataTransform";
+import SubscriptionBadgePackage from "./subscription/SubscriptionBadgePackage";
 
 const defaultParams: ParamGlobal = {
     page: 1,
@@ -64,20 +65,14 @@ export function AdminMembersManagement() {
             ),
         },
         {
-            accessorKey: "subscription",
+            accessorKey: "package",
             header: "Abonnement",
-            cell: (info) => {
-                const subscription = info.row.original.package;
-                if (!subscription) return "-";
-                return (
-                    <span>{subscription.name ?? "Onbekend"}</span>
-                );
-            },
+            cell: (info) => <SubscriptionBadgePackage name={info.row.original.package.name} />,
         },
         {
             accessorKey: "status",
             header: "Status",
-            cell: (info) => <MemberBadgeStatus type={info.row.original.status} />,
+            cell: (info) => <MemberBadgeStatus status={info.row.original.status} />,
         },
         {
             accessorKey: "created_at",

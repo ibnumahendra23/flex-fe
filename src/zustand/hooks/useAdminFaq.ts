@@ -39,8 +39,8 @@ export const useCreateAdminFaqCategory = () => {
 
 export const useUpdateAdminFaqCategory = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<AdminFaqCategoryRes>, ApiError, { id: string; payload: AdminFaqCategoryReq }>({
-        mutationFn: ({ id, payload }) => updateAdminFaqCategoryService(id, payload),
+    return useMutation<ApiSuccess<AdminFaqCategoryRes>, ApiError, { id: string; formData: FormData }>({
+        mutationFn: ({ id, formData }) => updateAdminFaqCategoryService(id, formData),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ADMIN_FAQ_CATEGORIES_KEY });
         },
@@ -75,8 +75,8 @@ export const useCreateAdminFaq = () => {
 
 export const useUpdateAdminFaq = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<AdminFaqRes>, ApiError, { id: string; payload: FormData | AdminFaqReq }>({
-        mutationFn: ({ id, payload }) => updateAdminFaqService(id, payload),
+    return useMutation<ApiSuccess<AdminFaqRes>, ApiError, { id: string; formData: FormData }>({
+        mutationFn: ({ id, formData }) => updateAdminFaqService(id, formData),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ADMIN_FAQ_KEY });
         },
