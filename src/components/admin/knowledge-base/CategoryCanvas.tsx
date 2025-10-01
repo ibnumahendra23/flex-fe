@@ -6,6 +6,7 @@ import { AdminFaqCategoryRes } from "@/zustand/types/adminFaqT";
 import { useGetAdminFaqCategories } from "@/zustand/hooks/useAdminFaq";
 import { Button } from "@/components/ui/button";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
+import { formatIsoToDate } from "@/utils/format";
 
 
 interface AdminFaqCategoryProps {
@@ -32,10 +33,14 @@ export default function AdminFaqCategoryCanvas({
 
     const columns = useMemo<CustomColumnDef<AdminFaqCategoryRes>[]>(() => [
         { accessorKey: "name", header: "Name", cell: info => info.getValue() },
-        { accessorKey: "description", header: "Description", cell: info => info.getValue() },
+        // {
+        //     accessorKey: "products_count",
+        //     header: "Product Count",
+        // },
         {
-            accessorKey: "products_count",
-            header: "Product Count",
+            accessorKey: "created_at",
+            header: "Created At",
+            cell: info => formatIsoToDate(info.getValue() as string)
         },
         {
             id: "actions",
@@ -115,6 +120,7 @@ export default function AdminFaqCategoryCanvas({
                     isLoading={getAdminFaqCategoryZ.isLoading}
                     params={params}
                     onParamsChange={handleParamsChange}
+                    containerSearchClassName="sm:!w-full"
                 />
             </div>
         </div>

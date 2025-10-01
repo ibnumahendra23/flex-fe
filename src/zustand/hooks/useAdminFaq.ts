@@ -85,8 +85,8 @@ export const useUpdateAdminFaq = () => {
 
 export const useDeleteAdminFaq = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<null>, ApiError, AdminFaqDeleteReq>({
-        mutationFn: deleteAdminFaqService,
+    return useMutation<ApiSuccess<null>, ApiError, { ids: string[]; force: boolean }>({
+        mutationFn: ({ ids, force }) => deleteAdminFaqService(ids, force),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ADMIN_FAQ_KEY });
         },

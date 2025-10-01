@@ -36,6 +36,7 @@ export type AdminFaqReq = {
 
 export type AdminFaqDeleteReq = {
     ids: string[];
+    force?: boolean;
 };
 
 export const mapFaqType: Record<AdminFaqType, { value: AdminFaqType; label: string; variant: "secondary" | "light" | "default" }> = {

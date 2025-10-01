@@ -36,9 +36,10 @@ export const updatePartnerService = async (
 };
 
 export const deletePartnerService = async (
-  id: string
+  ids: string[],
+  force: boolean
 ): Promise<ApiSuccess<PartnerRes>> => {
-  const { data } = await mainApi.delete(`/admin/partners/${id}`);
+  const { data } = await mainApi.delete(`/admin/partners`, { data: { ids, force } });
   if (!data.success) throw data;
   return data;
 };

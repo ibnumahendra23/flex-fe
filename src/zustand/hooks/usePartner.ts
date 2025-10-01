@@ -47,8 +47,8 @@ export const useUpdatePartner = () => {
 
 export const useDeletePartner = () => {
   const queryClient = useQueryClient();
-  return useMutation<ApiSuccess<PartnerRes>, ApiError, { id: string }>({
-    mutationFn: ({ id }) => deletePartnerService(id),
+  return useMutation<ApiSuccess<PartnerRes>, ApiError, { ids: string[]; force: boolean }>({
+    mutationFn: ({ ids, force }) => deletePartnerService(ids, force),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: PARTNERS_KEY });
     },

@@ -1,5 +1,5 @@
 
-import React, { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { HeadphonesIcon, Plus, EllipsisVertical } from "lucide-react";
@@ -147,6 +147,26 @@ export function AdminSupportManagement() {
 
   return (
     <Layout>
+      <TableTanstack
+        columns={columns}
+        data={data}
+        meta={meta}
+        params={params}
+        onParamsChange={handleParamsChange}
+        isLoading={supportsQuery.isLoading}
+        filterOptions={{
+          status: {
+            label: "Status",
+            type: FilterType.SELECT,
+            options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
+          },
+          priority: {
+            label: "Prioriteit",
+            type: FilterType.SELECT,
+            options: Object.entries(priorityLabels).map(([value, label]) => ({ value, label })),
+          },
+        }}
+      />
       <Card>
         <CardHeader className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
@@ -159,26 +179,7 @@ export function AdminSupportManagement() {
           </Button>
         </CardHeader>
         <CardContent>
-          <TableTanstack
-            columns={columns}
-            data={data}
-            meta={meta}
-            params={params}
-            onParamsChange={handleParamsChange}
-            isLoading={supportsQuery.isLoading}
-            filterOptions={{
-              status: {
-                label: "Status",
-                type: FilterType.SELECT,
-                options: Object.entries(statusLabels).map(([value, label]) => ({ value, label })),
-              },
-              priority: {
-                label: "Prioriteit",
-                type: FilterType.SELECT,
-                options: Object.entries(priorityLabels).map(([value, label]) => ({ value, label })),
-              },
-            }}
-          />
+
         </CardContent>
 
         <SupportTicketDialog

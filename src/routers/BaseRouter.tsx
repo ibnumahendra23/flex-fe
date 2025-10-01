@@ -75,6 +75,7 @@ import { AdminPackageManagement } from '@/components/admin/AdminPackageManagemen
 import { AdminPartnersManagement } from '@/components/admin/AdminPartnersManagement';
 import { AdminSubscriptionOverview } from '@/components/admin/AdminSubscriptionOverview';
 import { AdminSupportManagement } from '@/components/admin/AdminSupportManagement';
+import { AdminCommunity } from '@/components/admin/AdminCommunity';
 
 const baseRouter = createBrowserRouter([
     {
@@ -198,14 +199,14 @@ const baseRouter = createBrowserRouter([
 
             // Admin Routes
             { path: "admin", element: <AdminDashboard />, handle: { title: "Admin Dashboard" } },
-            // { path: "admin/knowledge-base", element: <KnowledgeBaseManagement />, handle: { title: "Knowledge Base Admin" } },
             { path: "admin/overview", element: <AdminOverview />, handle: { title: "Admin Overview" } },
             { path: "admin/members", element: <AdminMembersManagement />, handle: { title: "Admin Members" } },
             { path: "admin/subscriptions", element: <AdminSubscriptionOverview />, handle: { title: "Admin Subscriptions" } },
             { path: "admin/packages", element: <AdminPackageManagement />, handle: { title: "Admin Packages" } },
             { path: "admin/knowledge-base", element: <AdminKnowledgeBaseManagement />, handle: { title: "Admin Knowledge Base" } },
             { path: "admin/partners", element: <AdminPartnersManagement />, handle: { title: "Admin Partners" } },
-            { path: "admin/community", element: <AdminCommunityManagement />, handle: { title: "Admin Community" } },
+            // { path: "admin/community", element: <AdminCommunityManagement />, handle: { title: "Admin Community" } },
+            // { path: "admin/community", element: <AdminCommunity />, handle: { title: "Admin Community" } },
             { path: "admin/support", element: <AdminSupportManagement />, handle: { title: "Admin Support" } },
 
         ],

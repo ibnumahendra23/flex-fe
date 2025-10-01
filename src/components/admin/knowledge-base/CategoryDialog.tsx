@@ -54,7 +54,7 @@ export function CategoryDialog({
         <DialogHeader>
           <DialogTitle>{category ? "Categorie bewerken" : "Nieuwe categorie"}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <Input
             label="Naam"
             id="name"

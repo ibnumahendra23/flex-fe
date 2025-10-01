@@ -52,8 +52,9 @@ export const updateAdminFaqService = async (id: string, payload: FormData): Prom
     return data;
 };
 
-export const deleteAdminFaqService = async ({ ids }: AdminFaqDeleteReq): Promise<ApiSuccess<null>> => {
+export const deleteAdminFaqService = async (ids: string[], force: boolean): Promise<ApiSuccess<null>> => {
     const { data } = await mainApi.delete("/admin/faq", {
+        params: { force },
         data: { ids },
     });
     if (!data.success) throw data;

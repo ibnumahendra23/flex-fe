@@ -17,7 +17,7 @@ import { Control, FieldValues, FormProvider, useForm } from "react-hook-form";
 import { QuotationReq, quotationStatusMap } from "@/zustand/types/quotationT";
 import { useCreateQuotation, useGetQuotation, useUpdateQuotation } from "@/zustand/hooks/useQuotation";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
-import { appendAddress, appendAttachments, appendIfExists, appendItems, appendLeads } from "@/utils/dataTransform";
+import { appendAddress, appendAttachments, appendIfExists, appendItems } from "@/utils/dataTransform";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { formatDateToPayload } from "@/utils/format";
@@ -78,7 +78,6 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean, appointmentId: s
   appendIfExists(formData, "status", data.status);
   appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 
-  // appendLeads(formData, data.leads);
   appendAddress(formData, data.address);
   appendAttachments(formData, data.attachments);
   appendItems(formData, data);

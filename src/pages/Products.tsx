@@ -160,7 +160,7 @@ const Products = () => {
    * @param data 
    * @returns void
    */
-  const handleShow = (data: ProductRes) => {
+  const handleShow = () => {
     // navigate(`/lead/${data.id}`);
   };
 
