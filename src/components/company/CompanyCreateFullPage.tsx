@@ -117,7 +117,7 @@ export default function CompanyCreateFullPage() {
     }
 
     if (showMyProfile.data?.result?.role.name === mapRoleType.admin.value) {
-        navigate("/admin");
+        navigate("/admin/overview");
     }
 
     return (

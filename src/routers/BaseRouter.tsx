@@ -76,6 +76,7 @@ import { AdminPartnersManagement } from '@/components/admin/AdminPartnersManagem
 import { AdminSubscriptionOverview } from '@/components/admin/AdminSubscriptionOverview';
 import { AdminSupportManagement } from '@/components/admin/AdminSupportManagement';
 import { AdminCommunity } from '@/components/admin/AdminCommunity';
+import { AdminSupportDetail } from '@/components/admin/AdminSupportDetail';
 
 const baseRouter = createBrowserRouter([
     {
@@ -205,9 +206,11 @@ const baseRouter = createBrowserRouter([
             { path: "admin/packages", element: <AdminPackageManagement />, handle: { title: "Admin Packages" } },
             { path: "admin/knowledge-base", element: <AdminKnowledgeBaseManagement />, handle: { title: "Admin Knowledge Base" } },
             { path: "admin/partners", element: <AdminPartnersManagement />, handle: { title: "Admin Partners" } },
+            { path: "admin/support", element: <AdminSupportManagement />, handle: { title: "Admin Support" } },
+            { path: "admin/support/:id", element: <AdminSupportDetail />, handle: { title: "Admin Support" } },
+
             // { path: "admin/community", element: <AdminCommunityManagement />, handle: { title: "Admin Community" } },
             // { path: "admin/community", element: <AdminCommunity />, handle: { title: "Admin Community" } },
-            { path: "admin/support", element: <AdminSupportManagement />, handle: { title: "Admin Support" } },
 
         ],
     },

@@ -61,11 +61,11 @@ export function formatIsoToDate(date?: string, formatString?: string): string {
 }
 
 export function formatDate(date: Date): string {
-  return format(date, "dd MMMM yyyy", { locale: nl });
+  return format(date, "dd/MM/yyyy", { locale: nl });
 }
 
 export function formatDateTime(date: Date): string {
-  return format(date, "dd MMM yyyy HH:mm", { locale: nl });
+  return format(date, "dd/MM/yyyy HH:mm", { locale: nl });
 }
 
 export function formatRelativeDate(date: Date): string {
@@ -83,7 +83,7 @@ export function formatRelativeDate(date: Date): string {
     return formatDistanceToNow(date, { addSuffix: true, locale: nl });
   }
 
-  return format(date, "d MMM yyyy", { locale: nl });
+  return format(date, "dd/MM/yyyy", { locale: nl });
 }
 
 export function formatTimeAgo(date: Date): string {
