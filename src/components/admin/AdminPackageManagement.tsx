@@ -3,7 +3,6 @@ import { useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Separator } from '@/components/ui/separator';
 import { Package, PercentCircle, PlusCircle, SaveAll } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -20,6 +19,7 @@ import { defaultParams } from '@/zustand/types/apiT';
 import { useGetAdminPackages, useUpdateAdminPackages } from '@/zustand/hooks/useAdminPackage';
 import { mapApiToForm, mapFormToUpdate } from '@/utils/packageMap';
 import { Layout } from '../layout/Layout';
+import Loader from '../ui/loader';
 
 
 export function AdminPackageManagement() {
@@ -50,7 +50,7 @@ export function AdminPackageManagement() {
   });
 
   if (getPackagesZ.isLoading) {
-    return <div className="p-6">Bezig met laden…</div>;
+    return <Loader show />
   }
 
   return (

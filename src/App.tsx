@@ -16,9 +16,7 @@ const queryClient = new QueryClient();
 function App() {
   return (
     // <StrictMode>
-    <Suspense fallback={
-      <Loader />
-    }>
+    <Suspense fallback={<Loader show />}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <ToastContainer />

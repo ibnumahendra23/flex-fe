@@ -10,11 +10,13 @@ import { useEffect } from "react";
 
 export const useLogin = () => {
     const { setLogin } = useAuthStore();
+    const navigate = useNavigate();
 
     return useMutation<ApiSuccess<LoginRes>, ApiError, LoginReq>({
         mutationFn: loginService,
         onSuccess: (res) => {
-            setLogin(res);
+            const path = setLogin(res);
+            navigate(path, { replace: true });
         },
     });
 };

@@ -1,11 +1,12 @@
 import React from 'react';
 import { Navigate, Outlet, useMatches } from 'react-router-dom';
-import { useAuth } from '@/hooks/use-auth';
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Logo } from "@/components/ui/logo";
 import LocalizationToggle from "@/components/ui/localization-toggle";
 import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { useAuthStore } from '@/zustand/stores/authStore';
+import { LoginPath } from '@/zustand/types/authT';
 
 type Handle = {
     title?: string | (() => string);
@@ -14,22 +15,22 @@ type Handle = {
 
 const AuthLayout: React.FC = () => {
     usePageTitle();
-
     const { t } = useTranslation();
-    const { token } = useAuth();
+    const { token, acc } = useAuthStore();
 
     const matches = useMatches();
     const currentHandle = matches.find((match) => match.handle)?.handle as Handle;
-
-    if (token) {
-        return <Navigate to="/" replace />;
-    }
 
     const resolveHandleValue = (value?: string | (() => string)) =>
         typeof value === "function" ? value() : value || "";
 
     const titleKey = resolveHandleValue(currentHandle?.title || "login.text.title");
     const descriptionKey = resolveHandleValue(currentHandle?.description || "login.text.description");
+
+    if (token) {
+        if (acc) return <Navigate to={LoginPath[acc]} replace />;
+        return <Navigate to="/" replace />;
+    }
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-background px-4">

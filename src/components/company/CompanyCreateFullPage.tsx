@@ -15,17 +15,11 @@ import { useCreateMyCompany } from '@/zustand/hooks/useSetting';
 import { useLogout } from '@/zustand/hooks/useAuth';
 import { mapApiErrorsToForm } from '@/utils/mapApiErrorsToForm';
 import { appendIfExists } from '@/utils/dataTransform';
-import { useShowMyProfile } from '@/zustand/hooks/useProfile';
-import Loader from '../ui/loader';
-import { mapRoleType } from '@/zustand/types/roleT';
 
 export default function CompanyCreateFullPage() {
     const createMyCompanyZ = useCreateMyCompany();
-    const showMyProfile = useShowMyProfile();
-
-    console.log(showMyProfile.data);
-
     const logoutZ = useLogout();
+
     const { t } = useTranslation('dashboard');
     const navigate = useNavigate();
     const {
@@ -110,14 +104,6 @@ export default function CompanyCreateFullPage() {
      */
     const handleLogout = () => {
         logoutZ.mutate();
-    }
-
-    if (showMyProfile.isLoading) {
-        <Loader />
-    }
-
-    if (showMyProfile.data?.result?.role.name === mapRoleType.admin.value) {
-        navigate("/admin/overview");
     }
 
     return (

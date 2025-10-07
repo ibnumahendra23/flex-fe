@@ -1,3 +1,5 @@
+export type AccCode = '1' | '2' | '3' | '4' | '5';
+
 export type LoginReq = {
     email: string;
     password: string;
@@ -6,7 +8,7 @@ export type LoginReq = {
 export type LoginRes = {
     token: string;
     expires_at: string;
-    has_main_company: boolean;
+    acc: AccCode;
 };
 
 export type RegisterReq = {
@@ -95,3 +97,12 @@ export type VerifyResetPasswordRes = {
     email: string;
     name: string;
 };
+
+export const LoginPath: Record<LoginRes['acc'], string> = {
+    '1': '/admin',                 // Admin?
+    '2': '/',                 // Company User with company?
+    '3': '/company/setup',    // Company User w/o company
+    '4': '/employee/administrator', // Employee Administrator
+    '5': '/employee/sales',     // Employee Sales
+};
+
