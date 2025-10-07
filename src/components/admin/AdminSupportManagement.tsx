@@ -107,7 +107,7 @@ export function AdminSupportManagement() {
   // };
 
   const handleShow = (ticket: AdminSupportTicketRes) => {
-    navigate(`/admin/support/${ticket.id}`);
+    navigate(`/support-overview/${ticket.id}`);
   };
 
   return (

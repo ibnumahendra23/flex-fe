@@ -7,15 +7,24 @@ import { FAQGrid } from "@/components/faq/FAQGrid";
 import { FAQDetailDialog } from "@/components/faq/FAQDetailDialog";
 import { useKnowledgeBase } from "@/hooks/use-knowledge-base";
 import { KnowledgeBaseEntry } from "@/types/knowledge-base";
+import { useGetFaqCategories, useGetFaqs } from "@/zustand/hooks/useFaq";
+import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 
 export default function FAQ() {
   const { categories, getPublishedEntries } = useKnowledgeBase();
   const publishedEntries = getPublishedEntries();
-  
+
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedEntry, setSelectedEntry] = useState<KnowledgeBaseEntry | null>(null);
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
+
+  const [faqParams, setFaqParams] = useState<ParamGlobal>(defaultParams);
+  const [categoryParams, setCategoryParams] = useState<ParamGlobal>(defaultParams);
+
+  // Integration
+  const getFaqZ = useGetFaqs(faqParams);
+  const getFaqCategoriesZ = useGetFaqCategories(categoryParams);
 
   const handleCategorySelect = (categoryId: string) => {
     setActiveCategory(categoryId);
@@ -28,8 +37,8 @@ export default function FAQ() {
 
   const filteredEntries = publishedEntries.filter(entry => {
     const matchesSearch = entry.question.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          entry.answer.toLowerCase().includes(searchQuery.toLowerCase());
-    
+      entry.answer.toLowerCase().includes(searchQuery.toLowerCase());
+
     if (activeCategory === "all") {
       return matchesSearch;
     } else {
@@ -43,18 +52,18 @@ export default function FAQ() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
-      
+
       <FAQCategories
         categories={categories}
         activeCategory={activeCategory}
         onSelectCategory={handleCategorySelect}
       />
-      
+
       <FAQGrid
         entries={filteredEntries}
         onSelectEntry={handleEntrySelect}
       />
-      
+
       <FAQDetailDialog
         entry={selectedEntry}
         open={detailDialogOpen}
