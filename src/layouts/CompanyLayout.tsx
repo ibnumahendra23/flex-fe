@@ -20,13 +20,6 @@ import { useProfileStore } from '@/zustand/stores/profileStore';
 
 const CompanyLayout: React.FC = () => {
     usePageTitle();
-    const { profile } = useProfileStore();
-    const role = profile?.role;
-
-    const { t } = useTranslation('dashboard');
-    // const { setLoader } = useGlobalStore();
-
-    // const showMyProfileZ = useShowMyProfile();
     const requestEmailVerificationMyProfileZ = useRequestEmailVerificationMyProfile();
     const verifyEmailMyProfileZ = useVerifyEmailMyProfile();
     const isMobile = useIsMobile();
@@ -36,21 +29,6 @@ const CompanyLayout: React.FC = () => {
         paymentMethod: false,
         verifyEmail: false,
     });
-
-    // useEffect(() => {
-    //     const fetchProfile = async () => {
-    //         try {
-    //             setLoader(true, "Loading your dashboard...");
-    //             await showMyProfileZ.refetch();
-    //         } catch (error) {
-    //             setLoader(false);
-    //         } finally {
-    //             setLoader(false);
-    //         }
-    //     };
-
-    //     fetchProfile();
-    // }, [setLoader]);
 
     const handleOpenVerifyEmail = () => {
         setModal((modal) => ({
@@ -105,21 +83,17 @@ const CompanyLayout: React.FC = () => {
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="p-0 max-w-[200px]">
-                        {role &&
-                            <Sidebar role={role} />
-                        }
+                        <Sidebar />
                     </SheetContent>
                 </Sheet>
             ) : (
                 <div className="w-[200px] flex-shrink-0 fixed h-screen">
-                    {role &&
-                        <Sidebar role={role} />
-                    }
+                    <Sidebar />
                 </div>
             )}
 
             <div className={`flex-1 min-h-screen flex flex-col ${!isMobile ? 'ml-[200px]' : ''} max-w-full overflow-x-hidden`}>
-                {profile?.has_verified_email === false && (
+                {/* {profile?.has_verified_email === false && (
                     <div className="flex items-center gap-[14px] bg-orange-400 px-4 md:px-6 py-2">
                         <MailOpenIcon className="h-6 w-6 text-white" />
                         <div className='flex flex-col'>
@@ -163,7 +137,7 @@ const CompanyLayout: React.FC = () => {
                         <SubscriptionTrialActivateDialog open={modal.subscription} onOpenChange={() => setModal((modal) => ({ ...modal, subscription: false }))} onNext={handleOpenPaymentMethod} />
                         <PaymentMethodCardDialog open={modal.paymentMethod} onOpenChange={() => setModal((modal) => ({ ...modal, paymentMethod: false }))} onBack={handleOpenSubscription} />
                     </div>
-                )}
+                )} */}
                 <QuickActions />
                 <main className="flex-1 overflow-y-auto overflow-x-hidden">
                     <Outlet />

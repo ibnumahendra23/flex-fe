@@ -28,8 +28,3 @@ export type RolePermissions = {
     canManageUsers?: boolean;
     canViewFinance?: boolean;
 };
-
-export type RoleContext = {
-    role: RoleRes;
-    permission?: RolePermissions;
-};

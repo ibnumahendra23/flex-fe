@@ -57,7 +57,8 @@ export const companyMenu: NavItem[] = [
     href: "#",
     icon: Book,
     children: [
-      { name: "Kennisbank", href: "/knowledge-base" },
+      { name: "FAQ", href: "/faq" },
+      // { name: "Kennisbank", href: "/knowledge-base" },
       { name: "Support", href: "/support" },
       { name: "Request Idee", href: "/requests" },
       { name: "Community", href: "/community" },
@@ -69,13 +70,13 @@ export const companyMenu: NavItem[] = [
 
 
 export const adminMenu: NavItem[] = [
-  { name: "Overzicht", href: "/admin/overview", icon: Home },
-  { name: "Leden", href: "/admin/members", icon: Users },
-  { name: "Abonnementen", href: "/admin/subscriptions", icon: CreditCard },
-  { name: "Pakketten", href: "/admin/packages", icon: Package },
-  { name: "Kennisbank", href: "/admin/knowledge-base", icon: Book },
-  { name: "Partners", href: "/admin/partners", icon: Briefcase },
-  { name: "Support", href: "/admin/support", icon: HeadphonesIcon },
+  { name: "Overzicht", href: "/overview", icon: Home },
+  { name: "Leden", href: "/members", icon: Users },
+  { name: "Abonnementen", href: "/subscriptions", icon: CreditCard },
+  { name: "Pakketten", href: "/packages", icon: Package },
+  { name: "Kennisbank", href: "/knowledge-base", icon: Book },
+  { name: "Partners", href: "/partners", icon: Briefcase },
+  { name: "Support", href: "/support", icon: HeadphonesIcon },
   // { name: "Community", href: "/admin/community", icon: MessageSquare },
   // { name: "Facturatie", href: "/billing", icon: Receipt },
   // { name: "Financiën", href: "/finance", icon: Calculator },

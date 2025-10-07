@@ -19,6 +19,6 @@ export default function AuthBootstrap() {
         }
     }, [profile, setProfile]);
 
-    if (!profile) return <div>Loading 3</div>;
+    if (!profile) return <div>Loading Profile</div>;
     return <Outlet />;
 }

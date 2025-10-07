@@ -99,7 +99,7 @@ export type VerifyResetPasswordRes = {
 };
 
 export const LoginPath: Record<LoginRes['acc'], string> = {
-    '1': '/admin',                 // Admin?
+    '1': '/overview',                 // Admin?
     '2': '/',                 // Company User with company?
     '3': '/company/setup',    // Company User w/o company
     '4': '/employee/administrator', // Employee Administrator

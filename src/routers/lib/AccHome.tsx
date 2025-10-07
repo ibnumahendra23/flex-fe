@@ -10,7 +10,7 @@ export default function AccHome() {
 
     if (!hydrated) return <div>Hydrated 2</div>;
     if (!isAuthenticated) return <Navigate to="/login" replace />;
-    if (!acc) return <div>Bezig met laden...1</div>;
+    if (!acc) return <div>Acc Role</div>;
 
     return <Navigate to={LoginPath[acc]} replace />;
 }
