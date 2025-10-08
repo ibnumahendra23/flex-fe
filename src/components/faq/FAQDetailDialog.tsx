@@ -1,19 +1,14 @@
 
-import React from "react";
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogHeader, 
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
   DialogTitle,
-  DialogDescription
 } from "@/components/ui/dialog";
-import { KnowledgeBaseEntry } from "@/types/knowledge-base";
-import { FileText, Image, Video } from "lucide-react";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
+import { FaqRes } from "@/zustand/types/faqT";
 
 interface FAQDetailDialogProps {
-  entry: KnowledgeBaseEntry | null;
+  entry: FaqRes | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
@@ -21,62 +16,49 @@ interface FAQDetailDialogProps {
 export function FAQDetailDialog({ entry, open, onOpenChange }: FAQDetailDialogProps) {
   if (!entry) return null;
 
-  const renderTypeIcon = () => {
-    switch (entry.type) {
-      case 'text':
-        return <FileText className="h-5 w-5" />;
-      case 'image':
-        return <Image className="h-5 w-5" />;
-      case 'video':
-        return <Video className="h-5 w-5" />;
-      default:
-        return null;
-    }
-  };
-
   const renderContent = () => {
     switch (entry.type) {
       case 'text':
         return (
-          <div className="mt-4 prose prose-sm max-w-none">
+          <div className="prose prose-sm max-w-none">
             {entry.answer.split('\n').map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
+              <p key={i} className="text-[14px]">{paragraph}</p>
             ))}
           </div>
         );
-      
+
       case 'image':
         return (
-          <div className="mt-4">
-            <div className="prose prose-sm max-w-none mb-4">
+          <div className="space-y-4">
+            <div className="prose prose-sm max-w-none ">
               {entry.answer.split('\n').map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+                <p key={i} className="text-[14px]">{paragraph}</p>
               ))}
             </div>
-            {entry.mediaUrl && (
-              <div className="mt-4 rounded-md overflow-hidden bg-muted w-full flex items-center justify-center">
-                <img 
-                  src={entry.mediaUrl} 
-                  alt={entry.question} 
-                  className="max-w-full h-auto" 
+            {entry.url && (
+              <div className=" rounded-md overflow-hidden bg-muted w-full flex items-center justify-center">
+                <img
+                  src={entry.url}
+                  alt={entry.question}
+                  className="max-h-[400px] max-w-full object-cover"
                 />
               </div>
             )}
           </div>
         );
-      
+
       case 'video':
         return (
-          <div className="mt-4">
-            <div className="prose prose-sm max-w-none mb-4">
+          <div className="space-y-4">
+            <div className="prose prose-sm max-w-none ">
               {entry.answer.split('\n').map((paragraph, i) => (
-                <p key={i}>{paragraph}</p>
+                <p key={i} className="text-[14px]">{paragraph}</p>
               ))}
             </div>
-            {entry.mediaUrl && (
-              <div className="mt-4 rounded-md overflow-hidden w-full aspect-video">
+            {entry.url && (
+              <div className=" rounded-md overflow-hidden w-full aspect-video">
                 <iframe
-                  src={entry.mediaUrl}
+                  src={entry.url}
                   title={entry.question}
                   className="w-full h-full"
                   allowFullScreen
@@ -85,7 +67,7 @@ export function FAQDetailDialog({ entry, open, onOpenChange }: FAQDetailDialogPr
             )}
           </div>
         );
-      
+
       default:
         return null;
     }
@@ -95,17 +77,14 @@ export function FAQDetailDialog({ entry, open, onOpenChange }: FAQDetailDialogPr
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <div className="flex items-center gap-2 mb-2">
-            {renderTypeIcon()}
-            <span className="text-sm text-muted-foreground">
-              Bijgewerkt op {format(new Date(entry.updatedAt), 'd MMMM yyyy', { locale: nl })}
-            </span>
-          </div>
-          <DialogTitle className="text-2xl">{entry.question}</DialogTitle>
-          <DialogDescription>
-            {renderContent()}
-          </DialogDescription>
+          {/* <div className="flex items-center gap-2 ">
+              <span className="text-sm text-muted-foreground">
+                {entry.question}
+              </span>
+            </div> */}
+          <DialogTitle className="text-[20px]">{entry.question}</DialogTitle>
         </DialogHeader>
+        {renderContent()}
       </DialogContent>
     </Dialog>
   );

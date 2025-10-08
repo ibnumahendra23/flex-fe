@@ -18,6 +18,8 @@ import { Switch } from "@/components/ui/switch";
 import { SelectSearchAsyncCreatable } from "@/components/ui/react-select/select-search-async-creatable";
 import { getAdminFaqCategoriesService } from "@/zustand/services/adminFaqService";
 import { defaultParams } from "@/zustand/types/apiT";
+import { SelectSearchAsync } from "@/components/ui/react-select/select-search-async";
+import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
 
 
 interface Option {
@@ -66,7 +68,8 @@ export function KnowledgeBaseEntryDialog({
         category_id: {
           value: initialValues.category?.id,
           label: initialValues.category?.name
-        }
+        },
+        // attachment: initialValues.url ?? ""
       });
     }
   }, [open, methods, initialValues]);
@@ -148,7 +151,7 @@ export function KnowledgeBaseEntryDialog({
                   </SelectContent>
                 </Select>
               </div>
-              <SelectSearchAsyncCreatable
+              <SelectSearchAsync
                 id="category"
                 label="Categorie"
                 loadOptions={loadOptions}
@@ -171,19 +174,20 @@ export function KnowledgeBaseEntryDialog({
                 onCheckedChange={(value) => methods.setValue("status", value ? mapFaqStatus.published.value : mapFaqStatus.concept.value)}
               />
             </div>
-            <div>
-              <label className="text-sm font-medium text-muted-foreground">Bijlage (optioneel)</label>
-              <Input
-                type="file"
-                accept="image/*,video/*,application/pdf"
+            {methods.watch("type") !== mapFaqType.text.value && (
+              <Dropzone
+                previewUrl={initialValues?.url ?? ""}
                 rules={{
-                  register: methods.register,
                   name: "attachment",
-                  options: {},
+                  control: methods.control,
                   errors: methods.formState.errors,
                 }}
+                label="Upload bijlage"
+                multiple={false}
+                text="Upload een afbeelding"
+                dropText="Sleep hierheen of klik om te uploaden."
               />
-            </div>
+            )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Annuleren

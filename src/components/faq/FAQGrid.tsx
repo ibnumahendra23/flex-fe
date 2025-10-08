@@ -1,11 +1,10 @@
 
-import React from "react";
-import { KnowledgeBaseEntry } from "@/types/knowledge-base";
 import { FAQCard } from "./FAQCard";
+import { FaqRes } from "@/zustand/types/faqT";
 
 interface FAQGridProps {
-  entries: KnowledgeBaseEntry[];
-  onSelectEntry: (entry: KnowledgeBaseEntry) => void;
+  entries: FaqRes[];
+  onSelectEntry: (entry: FaqRes) => void;
 }
 
 export function FAQGrid({ entries, onSelectEntry }: FAQGridProps) {
@@ -20,9 +19,9 @@ export function FAQGrid({ entries, onSelectEntry }: FAQGridProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {entries.map(entry => (
-        <FAQCard 
-          key={entry.id} 
-          entry={entry} 
+        <FAQCard
+          key={entry.id}
+          entry={entry}
           onClick={onSelectEntry}
         />
       ))}

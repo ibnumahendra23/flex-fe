@@ -93,8 +93,6 @@ export function AdminKnowledgeBaseManagement() {
 
   const handleStoreEntry = async (data: AdminFaqReq, isUpdate: boolean) => {
     if (isUpdate && editingEntry) {
-      console.log(data);
-
       const formData = new FormData();
       appendIfExists(formData, "_method", "patch");
       appendIfExists(formData, "question", data.question);
@@ -103,15 +101,22 @@ export function AdminKnowledgeBaseManagement() {
       appendIfExists(formData, "status", data.status);
       appendIfExists(formData, "category_id", typeof data.category_id === "string" ? data.category_id : data.category_id?.value);
 
-      // if (data.attachment instanceof FileList && data.attachment.length > 0) {
-      //   appendIfExists(formData, "attachment", data.attachment);
-      // } else {
-      // }
-      formData.append("attachment", data.attachment as Blob);
-
+      if (data.attachment && data.attachment instanceof File) {
+        appendIfExists(formData, "attachment", data.attachment);
+      }
       await updateAdminFaqZ.mutateAsync({ id: editingEntry.id, formData });
     } else {
-      await createAdminFaqZ.mutateAsync(data);
+      const formData = new FormData();
+      appendIfExists(formData, "question", data.question);
+      appendIfExists(formData, "answer", data.answer);
+      appendIfExists(formData, "type", data.type);
+      appendIfExists(formData, "status", data.status);
+      appendIfExists(formData, "category_id", typeof data.category_id === "string" ? data.category_id : data.category_id?.value);
+
+      if (data.attachment && data.attachment instanceof File) {
+        appendIfExists(formData, "attachment", data.attachment);
+      }
+      await createAdminFaqZ.mutateAsync(formData);
     }
     setEntryDialogOpen(false);
   };
@@ -146,7 +151,7 @@ export function AdminKnowledgeBaseManagement() {
       setCategoryDialogOpen(false);
       setEditingCategory(null);
     } catch (error) {
-      // handled via toast in mutation layer
+      console.error("Categorie opslaan mislukt", error);
     }
   };
 
@@ -167,7 +172,6 @@ export function AdminKnowledgeBaseManagement() {
       await deleteAdminFaqCategoriesZ.mutateAsync({ ids: [deleteCategoryTarget.id] });
       setDeleteCategoryTarget(null);
     } catch (error) {
-      // error handling surfaced via mutation
       console.error("Categorie verwijderen mislukt", error);
     }
   };

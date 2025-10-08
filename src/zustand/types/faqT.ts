@@ -4,7 +4,7 @@ export type FaqRes = {
     answer: string;
     status: FaqStatus;
     type: FaqType;
-    attachment_url?: string | null;
+    url: string | null;
     category?: FaqCategory;
     created_at: string;
     updated_at: string;
@@ -19,7 +19,7 @@ export type FaqCategory = {
 };
 
 export type FaqType = "text" | "video" | "image";
-export type FaqStatus = "draft" | "published" | "archived";
+export type FaqStatus = "published" | "concept";
 
 export const mapFaqType: Record<FaqType, { value: FaqType; label: string; variant: "secondary" | "light" | "default" }> = {
     text: {
@@ -36,5 +36,18 @@ export const mapFaqType: Record<FaqType, { value: FaqType; label: string; varian
         value: "video",
         label: "Video",
         variant: "default"
+    },
+};
+
+export const mapFaqStatus: Record<FaqStatus, { value: FaqStatus; label: string; variant: "primary" | "secondary" | "warning" | "danger" | "success" }> = {
+    published: {
+        value: "published",
+        label: "Gepubliceerd",
+        variant: "success"
+    },
+    concept: {
+        value: "concept",
+        label: "Concept",
+        variant: "secondary"
     },
 };

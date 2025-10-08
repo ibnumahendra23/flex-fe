@@ -19,7 +19,7 @@ export type AdminFaqRes = {
     answer: string;
     status: AdminFaqStatus;
     type: AdminFaqType;
-    attachment_url?: string | null;
+    url: string | null;
     category?: AdminFaqCategoryRes;
     created_at: string;
     updated_at: string;
