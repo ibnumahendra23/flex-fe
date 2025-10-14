@@ -16,10 +16,11 @@ import { PackageCard } from './packages/PackageCard';
 
 import { useState } from 'react';
 import { defaultParams } from '@/zustand/types/apiT';
-import { useGetAdminPackages, useUpdateAdminPackages } from '@/zustand/hooks/useAdminPackage';
+import { useGetAdminPackageFeatures, useGetAdminPackages, useUpdateAdminPackages } from '@/zustand/hooks/useAdminPackage';
 import { mapApiToForm, mapFormToUpdate } from '@/utils/packageMap';
 import { Layout } from '../layout/Layout';
 import Loader from '../ui/loader';
+import { FeaturesTable } from './packages/FeaturesTable';
 
 
 export function AdminPackageManagement() {
@@ -28,6 +29,8 @@ export function AdminPackageManagement() {
 
   // get data via zustand hook
   const getPackagesZ = useGetAdminPackages(params);
+  const getAdminPackageFeaturesZ = useGetAdminPackageFeatures(params);
+
   const updatePackagesZ = useUpdateAdminPackages();
 
   const methods = useForm<AdminPackageForm>({
@@ -48,6 +51,12 @@ export function AdminPackageManagement() {
     const data: AdminPackageUpdateReq = mapFormToUpdate(values);
     updatePackagesZ.mutate(data);
   });
+
+  const onFeatureToggle = (featureId: string, packageType: 'starter' | 'professional' | 'enterprise') => {
+  }
+
+  const onAddFeature = () => {
+  }
 
   if (getPackagesZ.isLoading) {
     return <Loader show />
@@ -84,7 +93,7 @@ export function AdminPackageManagement() {
             </TabsList>
 
             <TabsContent value="pricing" className="space-y-6">
-              <div className="grid grid-cols-1  lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {methods.getValues('packages').map((pkg, idx) => (
                   <PackageCard key={pkg.package_id} pkgIndex={idx} name={pkg.name} />
                 ))}
@@ -94,7 +103,11 @@ export function AdminPackageManagement() {
             <TabsContent value="features" className="space-y-6">
               <Card>
                 <CardContent className="p-6">
-                  <div className="text-muted-foreground">Nog niet beschikbaar</div>
+                  {/* <div className="text-muted-foreground">Nog niet beschikbaar</div> */}
+                  <FeaturesTable
+                    features={getAdminPackageFeaturesZ.data?.result?.data ?? []}
+                    onFeatureToggle={onFeatureToggle}
+                    onAddFeature={onAddFeature} />
                 </CardContent>
               </Card>
             </TabsContent>

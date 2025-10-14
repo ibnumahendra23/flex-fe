@@ -66,7 +66,7 @@ export type AdminPackageForm = {
         name: string;
         items: Array<{
             item_id: string;
-            interval: 'month' | 'year';
+            interval: IntervalPackage;
             currency: string;
             data: {
                 unit_amount: number;
@@ -77,3 +77,5 @@ export type AdminPackageForm = {
         }>;
     }>;
 };
+
+export type IntervalPackage = 'month' | 'year';

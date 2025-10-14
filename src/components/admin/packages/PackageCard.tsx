@@ -84,7 +84,7 @@ export function PackageCard({ pkgIndex, name }: Props) {
             </div>
 
             <Input
-              type="number"
+              type="date"
               label='Korting geldig tot'
               placeholder="30"
               rules={{

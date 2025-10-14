@@ -1,6 +1,6 @@
-import Loader from '@/components/ui/loader';
+// import Loader from '@/components/ui/loader';
+// import NotFound from '@/pages/NotFound';
 import { useStoreHydrated } from '@/hooks/useStoreHydrated';
-import NotFound from '@/pages/NotFound';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { AccCode } from '@/zustand/types/authT';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
