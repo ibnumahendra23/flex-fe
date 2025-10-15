@@ -1,3 +1,5 @@
+import { PackageRes } from "./stripeT";
+
 export type AdminPackageItemRes = {
     id: string;
     package_id: string;
@@ -8,7 +10,7 @@ export type AdminPackageItemRes = {
     currency?: string;
     interval?: string;
     discount_amount?: number | string;
-    discount_valid_at?: number | string | null;
+    discount_valid_at?: string | null;
     created_at: string;
     updated_at: string;
 };
@@ -21,11 +23,22 @@ export type AdminPackageRes = {
     updated_at: string;
 };
 
+export type AdminPackageFeatureReq = {
+    name: string;
+    description?: string;
+    category?: string;
+    packages: string[];
+    active?: boolean;
+    professional?: boolean;
+    enterprise?: boolean;
+}
+
 export type AdminPackageFeatureRes = {
     id: string;
     name: string;
     description?: string | null;
     category?: string | null;
+    packages: PackageRes[];
     active?: boolean;
     created_at: string;
     updated_at: string;
@@ -33,8 +46,7 @@ export type AdminPackageFeatureRes = {
 
 export type AdminPackageFeatureCategoryRes = {
     id: string;
-    name: string;
-    description?: string | null;
+    category: string;
     created_at: string;
     updated_at: string;
 };
@@ -48,7 +60,7 @@ export type AdminPackageUpdateReq = {
                 unit_amount?: number;
                 trial_period?: number;
                 discount_amount?: number;
-                discount_valid_at?: number | null;
+                discount_valid_at?: string | null
             };
         }>;
     }>;
@@ -57,8 +69,10 @@ export type AdminPackageUpdateReq = {
 export type AdminPackageFeatureStatusReq = {
     package_id: string;
     feature_id: string;
-    active: boolean | number;
+    active: boolean;
 };
+
+
 
 export type AdminPackageForm = {
     packages: Array<{
@@ -72,7 +86,7 @@ export type AdminPackageForm = {
                 unit_amount: number;
                 trial_period: number;
                 discount_amount: number;
-                discount_valid_at: number | null;
+                discount_valid_at: string | null;
             };
         }>;
     }>;

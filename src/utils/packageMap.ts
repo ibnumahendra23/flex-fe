@@ -1,4 +1,5 @@
 import { AdminPackageForm, AdminPackageRes, AdminPackageUpdateReq } from "@/zustand/types/adminPackageT";
+import { format } from "date-fns";
 
 export function mapApiToForm(data: AdminPackageRes[]): AdminPackageForm {
     return {
@@ -13,8 +14,7 @@ export function mapApiToForm(data: AdminPackageRes[]): AdminPackageForm {
                     unit_amount: Number(it.unit_amount ?? 0),
                     trial_period: Number(it.trial_period ?? 0),
                     discount_amount: Number(it.discount_amount ?? 0),
-                    // allow nullable
-                    discount_valid_at: Number(it.discount_valid_at ?? 0),
+                    discount_valid_at: format(it.discount_valid_at ? new Date(it.discount_valid_at) : new Date(), 'yyyy-MM-dd') ?? null,
                 },
             })),
         })),
@@ -31,7 +31,7 @@ export function mapFormToUpdate(form: AdminPackageForm): AdminPackageUpdateReq {
                     unit_amount: Number(it.data.unit_amount ?? 0),
                     trial_period: Number(it.data.trial_period ?? 0),
                     discount_amount: Number(it.data.discount_amount ?? 0),
-                    discount_valid_at: Number(it.data.discount_valid_at),
+                    discount_valid_at: it.data.discount_valid_at,
                 },
             })),
         })),

@@ -10,12 +10,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Textarea } from '@/components/ui/textarea';
-import { AdminPackageFeatureRes } from '@/zustand/types/adminPackageT';
+import { AdminPackageFeatureCategoryRes, AdminPackageFeatureReq, AdminPackageFeatureRes, AdminPackageFeatureStatusReq, AdminPackageRes } from '@/zustand/types/adminPackageT';
+import { Controller, useFormContext } from 'react-hook-form';
 
 interface FeaturesTableProps {
+  packages: AdminPackageRes[];
   features: AdminPackageFeatureRes[];
-  onFeatureToggle: (featureId: string, packageType: 'starter' | 'professional' | 'enterprise') => void;
-  onAddFeature: (feature: Omit<AdminPackageFeatureRes, 'id'>) => void;
+  handleUpdateFeature: (data: AdminPackageFeatureStatusReq) => void;
+  handleCreateFeature: (data: AdminPackageFeatureReq) => void;
+  // featureCategories: AdminPackageFeatureCategoryRes[];
 }
 
 const featureDescriptions: Record<string, string> = {
@@ -45,37 +48,24 @@ const featureDescriptions: Record<string, string> = {
   "support": "Wij hebben een support afdeling die van maandag t/m vrijdag bereikbaar is."
 };
 
-export function FeaturesTable({ features, onFeatureToggle, onAddFeature }: FeaturesTableProps) {
-  const [showAddDialog, setShowAddDialog] = useState(false);
-  const [newFeature, setNewFeature] = useState({
-    name: '',
-    description: '',
-    category: 'general',
-    starter: false,
-    professional: true,
-    enterprise: true
-  });
+export function FeaturesTable({ features, packages, handleUpdateFeature, handleCreateFeature }: FeaturesTableProps) {
+  const methodsCreateFeature = useFormContext<AdminPackageFeatureReq>();
+  // const methodsUpdateFeature = useFormContext<AdminPackageFeatureStatusReq>();
 
+  const [showAddDialog, setShowAddDialog] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  const categories = Array.from(new Set(features.map(feature => feature.category)));
+  const categories = Array.from(
+    new Set(
+      features
+        .map((feature) => feature.category)
+        .filter((category): category is string => Boolean(category))
+    )
+  );
 
   const filteredFeatures = selectedCategory === 'all'
     ? features
     : features.filter(feature => feature.category === selectedCategory);
-
-  const handleAddFeature = () => {
-    // onAddFeature(newFeature);
-    // setNewFeature({
-    //   name: '',
-    //   description: '',
-    //   category: 'general',
-    //   starter: false,
-    //   professional: true,
-    //   enterprise: true
-    // });
-    // setShowAddDialog(false);
-  };
 
   const getFeatureDescription = (feature: AdminPackageFeatureRes) => {
     // First try to get the description from our predefined list
@@ -100,16 +90,16 @@ export function FeaturesTable({ features, onFeatureToggle, onAddFeature }: Featu
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Alle categorieën</SelectItem>
-              {/* {categories.map(category => (
+              {categories.map(category => (
                 <SelectItem key={category} value={category}>
                   {category.charAt(0).toUpperCase() + category.slice(1)}
                 </SelectItem>
-              ))} */}
+              ))}
             </SelectContent>
           </Select>
         </div>
 
-        <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+        {/* <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogTrigger asChild>
             <Button>
               <Plus className="h-4 w-4 mr-2" />
@@ -117,85 +107,115 @@ export function FeaturesTable({ features, onFeatureToggle, onAddFeature }: Featu
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
-            <DialogHeader>
-              <DialogTitle>Nieuwe feature toevoegen</DialogTitle>
-              <DialogDescription>
-                Voeg een nieuwe feature toe aan je pakketten. Geef een duidelijke beschrijving om klanten te helpen begrijpen wat de feature doet.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="featureName">Feature naam</Label>
+            <form onSubmit={methodsCreateFeature.handleSubmit(handleCreateFeature)}>
+              <DialogHeader>
+                <DialogTitle>Nieuwe feature toevoegen</DialogTitle>
+                <DialogDescription>
+                  Voeg een nieuwe feature toe aan je pakketten. Geef een duidelijke beschrijving om klanten te helpen begrijpen wat de feature doet.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
                 <Input
+                  label='Naam'
                   id="featureName"
-                  value={newFeature.name}
-                  onChange={(e) => setNewFeature({ ...newFeature, name: e.target.value })}
+                  rules={{
+                    register: methodsCreateFeature.register,
+                    name: "name",
+                    options: { required: 'Naam is verplicht' },
+                    errors: methodsCreateFeature.formState.errors,
+                  }}
                   placeholder="Bijv. Lead management"
                 />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="featureDescription">Beschrijving</Label>
                 <Textarea
+                  label='Beschrijving'
                   id="featureDescription"
-                  value={newFeature.description}
-                  onChange={(e) => setNewFeature({ ...newFeature, description: e.target.value })}
+                  rules={{
+                    register: methodsCreateFeature.register,
+                    name: "description",
+                    options: { required: 'Beschrijving is verplicht' },
+                    errors: methodsCreateFeature.formState.errors,
+                  }}
                   placeholder="Beschrijf wat deze feature doet en hoe het de gebruiker helpt"
                   className="min-h-[100px]"
                 />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="featureCategory">Categorie</Label>
-                <Select
-                  value={newFeature.category}
-                  onValueChange={(value) => setNewFeature({ ...newFeature, category: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecteer een categorie" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="general">Algemeen</SelectItem>
-                    <SelectItem value="leads">Leads</SelectItem>
-                    <SelectItem value="projects">Projecten</SelectItem>
-                    <SelectItem value="invoices">Facturatie</SelectItem>
-                    <SelectItem value="quotes">Offertes</SelectItem>
-                    <SelectItem value="appointments">Afspraken</SelectItem>
-                    <SelectItem value="community">Community</SelectItem>
-                    <SelectItem value="support">Support</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-3 gap-4">
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="starterAccess"
-                    checked={newFeature.starter}
-                    onCheckedChange={(checked) => setNewFeature({ ...newFeature, starter: checked })}
+                <div className="grid gap-2">
+                  <Label htmlFor="featureCategory">Categorie</Label>
+                  <Controller
+                    name="category"
+                    control={methodsCreateFeature.control}
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecteer een categorie" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="general">Algemeen</SelectItem>
+                          <SelectItem value="leads">Leads</SelectItem>
+                          <SelectItem value="projects">Projecten</SelectItem>
+                          <SelectItem value="invoices">Facturatie</SelectItem>
+                          <SelectItem value="quotes">Offertes</SelectItem>
+                          <SelectItem value="appointments">Afspraken</SelectItem>
+                          <SelectItem value="community">Community</SelectItem>
+                          <SelectItem value="support">Support</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    )}
                   />
-                  <Label htmlFor="starterAccess">Starter</Label>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="professionalAccess"
-                    checked={newFeature.professional}
-                    onCheckedChange={(checked) => setNewFeature({ ...newFeature, professional: checked })}
-                  />
-                  <Label htmlFor="professionalAccess">Professional</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="enterpriseAccess"
-                    checked={newFeature.enterprise}
-                    onCheckedChange={(checked) => setNewFeature({ ...newFeature, enterprise: checked })}
-                  />
-                  <Label htmlFor="enterpriseAccess">Enterprise</Label>
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="flex items-center space-x-2">
+                    <Controller
+                      name="active"
+                      control={methodsCreateFeature.control}
+                      render={({ field }) => (
+                        <Switch
+                          id="featureActive"
+                          checked={field.value || false}
+                          onCheckedChange={field.onChange}
+                        />
+                      )}
+                    />
+                    <Label htmlFor="starterAccess">Starter</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Controller
+                      name="professional"
+                      control={methodsCreateFeature.control}
+                      render={({ field }) => (
+                        <Switch
+                          id="featureProfessional"
+                          checked={field.value || false}
+                          onCheckedChange={field.onChange}
+                        />
+                      )}
+                    />
+                    <Label htmlFor="professionalAccess">Professional</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Controller
+                      name="enterprise"
+                      control={methodsCreateFeature.control}
+                      render={({ field }) => (
+                        <Switch
+                          id="featureEnterprise"
+                          checked={field.value || false}
+                          onCheckedChange={field.onChange}
+                        />
+                      )}
+                    />
+                    <Label htmlFor="enterpriseAccess">Enterprise</Label>
+                  </div>
                 </div>
               </div>
-            </div>
-            <DialogFooter>
-              <Button onClick={handleAddFeature}>Feature toevoegen</Button>
-            </DialogFooter>
+              <DialogFooter>
+                <Button type="submit">Feature toevoegen</Button>
+              </DialogFooter>
+            </form>
           </DialogContent>
-        </Dialog>
+        </Dialog> */}
       </div>
 
       <div className="w-full rounded-md border overflow-x-auto">
@@ -203,54 +223,66 @@ export function FeaturesTable({ features, onFeatureToggle, onAddFeature }: Featu
           <TableHeader className="bg-muted/50">
             <TableRow>
               <TableHead className="w-[60%]">Feature</TableHead>
-              <TableHead className="text-center">Starter</TableHead>
-              <TableHead className="text-center">Professional</TableHead>
-              <TableHead className="text-center">Enterprise</TableHead>
+              {packages.map((pkg) => (
+                <TableHead key={pkg.id} className="text-center whitespace-nowrap">
+                  {pkg.name}
+                </TableHead>
+              ))}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredFeatures.map((feature) => (
-              <TableRow key={feature.id}>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    {feature.name}
-                    {getFeatureDescription(feature) && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Info className="h-4 w-4 text-muted-foreground cursor-help" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p className="w-[300px] text-sm">{getFeatureDescription(feature)}</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-                  </div>
-                  <div className="text-xs text-muted-foreground mt-1">
-                    {feature.category}
-                  </div>
+            {filteredFeatures.map((feature) => {
+              const featurePackages = feature.packages ?? [];
+              return (
+                <TableRow key={feature.id}>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      {feature.name}
+                      {getFeatureDescription(feature) && (
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p className="w-[300px] text-sm">{getFeatureDescription(feature)}</p>
+                            </TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground mt-1">
+                      {feature.category}
+                    </div>
+                  </TableCell>
+                  {packages.map((pkg) => {
+                    const isActive = featurePackages.some((featurePackage) => featurePackage.id === pkg.id);
+                    return (
+                      <TableCell key={`${feature.id}-${pkg.id}`} className="text-center">
+                        <Switch
+                          checked={isActive}
+                          onCheckedChange={() => handleUpdateFeature({
+                            package_id: pkg.id,
+                            feature_id: feature.id,
+                            active: !isActive
+                          })}
+                        />
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              );
+            })}
+            {!filteredFeatures.length && (
+              <TableRow>
+                <TableCell
+                  colSpan={packages.length + 1}
+                  className="text-center text-muted-foreground"
+                >
+                  Geen features gevonden
                 </TableCell>
-                {/* <TableCell className="text-center">
-                  <Switch
-                    checked={feature.starter}
-                    onCheckedChange={() => onFeatureToggle(feature.id, 'starter')}
-                  />
-                </TableCell>
-                <TableCell className="text-center">
-                  <Switch
-                    checked={feature.professional}
-                    onCheckedChange={() => onFeatureToggle(feature.id, 'professional')}
-                  />
-                </TableCell>
-                <TableCell className="text-center">
-                  <Switch
-                    checked={feature.enterprise}
-                    onCheckedChange={() => onFeatureToggle(feature.id, 'enterprise')}
-                  />
-                </TableCell> */}
               </TableRow>
-            ))}
+            )}
           </TableBody>
         </Table>
       </div>

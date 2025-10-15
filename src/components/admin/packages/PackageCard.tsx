@@ -18,7 +18,6 @@ export function PackageCard({ pkgIndex, name }: Props) {
     formState: { errors },
   } = useFormContext<AdminPackageForm>();
 
-  // English: Watch items for the specific package to render all intervals
   const items = useWatch({ control, name: `packages.${pkgIndex}.items` }) ?? [];
 
   const path = (itemIdx: number, field: keyof AdminPackageForm['packages'][number]['items'][number]['data']) =>
