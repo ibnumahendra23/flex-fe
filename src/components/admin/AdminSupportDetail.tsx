@@ -28,7 +28,7 @@ import {
   User2Icon
 } from "lucide-react";
 import { formatIsoToDate } from "@/utils/format";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Layout } from "../layout/Layout";
 import { useGetAdminSupport, useGetAdminSupportMessages, useUpdateAdminSupport, useCreateAdminSupportMessage } from "@/zustand/hooks/useAdminSupport";
@@ -203,9 +203,9 @@ export const AdminSupportDetail = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 order-2 lg:order-1">
-          <Card className="mb-6">
+          <Card>
             <CardHeader>
-              <div className="flex justify-between items-start">
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
                 <div>
                   <CardTitle className="text-xl">{ticket.subject}</CardTitle>
                   <CardDescription>{ticket.ticket_number}</CardDescription>
@@ -231,7 +231,7 @@ export const AdminSupportDetail = () => {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
-                      <div className="flex items-baseline justify-between">
+                      <div className="flex flex-col-reverse sm:flex-row items-baseline justify-between">
                         <div className="font-medium flex items-center gap-2">
                           {message.sender.name}
                           {/* {message.isInternal && (
@@ -290,7 +290,7 @@ export const AdminSupportDetail = () => {
         </div>
 
         <div className="order-1 lg:order-2 space-y-6">
-          <Card className="mb-6">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Ticket Informatie</CardTitle>
             </CardHeader>
@@ -309,9 +309,6 @@ export const AdminSupportDetail = () => {
                     <Calendar className="h-4 w-4" /> Datum
                   </h3>
                   <p className="mt-1">Aangemaakt: {formatIsoToDate(ticket.created_at)}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Laatste update: {formatIsoToDate(ticket.updated_at)}
-                  </p>
                 </div>
 
                 <div>
@@ -358,7 +355,7 @@ export const AdminSupportDetail = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                {ticket.status === mapAdminSupportStatus.open.value && (
+                {ticket.status === mapAdminSupportStatus.in_treatment.value && (
                   <Button
                     variant="outline"
                     className="w-full justify-start"
@@ -369,7 +366,7 @@ export const AdminSupportDetail = () => {
                   </Button>
                 )}
 
-                {ticket.status === mapAdminSupportStatus.open.value && (
+                {ticket.status === mapAdminSupportStatus.in_treatment.value && (
                   <Button
                     variant="outline"
                     className="w-full justify-start"
@@ -426,27 +423,28 @@ export const AdminSupportDetail = () => {
                       Prioriteit wijzigen
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
+                  <DialogContent className="sm:max-w-[425px] space-y-4">
                     <DialogHeader>
                       <DialogTitle>Prioriteit wijzigen</DialogTitle>
+                      <DialogDescription>
+                        Wijzig de prioriteit van dit support ticket.
+                      </DialogDescription>
                     </DialogHeader>
-                    <div className="py-4">
-                      <Select
-                        value={selectedPriority}
-                        onValueChange={setSelectedPriority}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecteer prioriteit" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {adminSupportPriorityOptions.map(({ value, label }) => (
-                            <SelectItem value={value} key={value}>
-                              {label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <Select
+                      value={selectedPriority}
+                      onValueChange={setSelectedPriority}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Selecteer prioriteit" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {adminSupportPriorityOptions.map(({ value, label }) => (
+                          <SelectItem value={value} key={value}>
+                            {label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <DialogFooter>
                       <Button
                         type="submit"
@@ -464,8 +462,6 @@ export const AdminSupportDetail = () => {
         </div>
       </div>
 
-
-
       <ConfirmDialog
         open={modal.close}
         onCancel={() => setModal((prev) => ({ ...prev, close: false }))}
@@ -482,6 +478,7 @@ export const AdminSupportDetail = () => {
         title="Ticket markeren als opgelost"
         description="Weet je zeker dat je dit ticket als opgelost wilt markeren?"
         loading={updateAdminSupportZ.isPending}
+        isConfirm={true}
       />
     </Layout>
   );
