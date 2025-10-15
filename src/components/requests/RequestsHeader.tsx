@@ -1,34 +1,19 @@
-
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { RequestStatus } from "@/types/requests";
 import { Plus } from "lucide-react";
 
 interface RequestsHeaderProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  selectedStatus: RequestStatus | "all";
-  onStatusChange: (status: RequestStatus | "all") => void;
   onCreateRequest: () => void;
 }
 
 export const RequestsHeader: React.FC<RequestsHeaderProps> = ({
   searchQuery,
   onSearchChange,
-  selectedStatus,
-  onStatusChange,
   onCreateRequest,
 }) => {
-  const statuses: { value: RequestStatus | "all"; label: string }[] = [
-    { value: "all", label: "Alle requests" },
-    { value: "idea", label: "Ideeën" },
-    { value: "planned", label: "Gepland" },
-    { value: "in_progress", label: "In ontwikkeling" },
-    { value: "beta", label: "Beta" },
-    { value: "rolled_out", label: "Uitgerold" },
-  ];
-
   return (
     <div className="flex flex-col space-y-4 md:space-y-0 md:flex-row md:items-center md:justify-between mb-6">
       <div>

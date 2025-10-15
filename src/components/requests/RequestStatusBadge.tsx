@@ -1,25 +1,30 @@
 
 import React from "react";
 import { Badge } from "@/components/ui/badge";
-import { RequestStatus } from "@/types/requests";
+import {
+  FeatureRequestStatus,
+  FeatureRequestStatusLiteral,
+  mapFeatureRequestStatus,
+} from "@/zustand/types/featureRequestT";
 
 interface RequestStatusBadgeProps {
-  status: RequestStatus;
+  status: FeatureRequestStatus;
 }
 
 export const RequestStatusBadge: React.FC<RequestStatusBadgeProps> = ({ status }) => {
-  const statusConfig: Record<RequestStatus, { label: string; variant: "default" | "outline" | "secondary" | "destructive" }> = {
-    idea: { label: "Idee", variant: "outline" },
-    planned: { label: "Gepland", variant: "secondary" },
-    in_progress: { label: "In ontwikkeling", variant: "default" },
-    beta: { label: "Beta", variant: "secondary" },
-    rolled_out: { label: "Uitgerold", variant: "default" },
-  };
+  const literalStatus = status as FeatureRequestStatusLiteral;
+  const config = mapFeatureRequestStatus[literalStatus];
 
-  const config = statusConfig[status];
+  if (!config) {
+    return (
+      <Badge variant="outline" className="capitalize">
+        {status || "Onbekend"}
+      </Badge>
+    );
+  }
 
   return (
-    <Badge variant={config.variant}>
+    <Badge variant={config.variant} className="capitalize">
       {config.label}
     </Badge>
   );
