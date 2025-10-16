@@ -14,8 +14,8 @@ interface RequestCardProps {
   onSelect: (requestId: string) => void;
 }
 
-export const RequestCard: React.FC<RequestCardProps> = ({ 
-  request, 
+export const RequestCard: React.FC<RequestCardProps> = ({
+  request,
   onReact,
   onSelect,
 }) => {
@@ -42,10 +42,10 @@ export const RequestCard: React.FC<RequestCardProps> = ({
       <CardFooter className="flex justify-between">
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-1">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-8 px-2" 
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2"
               onClick={(e) => handleReaction(e, "like")}
             >
               <ThumbsUp className="h-4 w-4 mr-1" />
@@ -53,20 +53,20 @@ export const RequestCard: React.FC<RequestCardProps> = ({
             </Button>
           </div>
           <div className="flex items-center space-x-1">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-8 px-2" 
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 px-2"
               onClick={(e) => handleReaction(e, "dislike")}
             >
               <ThumbsDown className="h-4 w-4 mr-1" />
               <span>{request.dislikes}</span>
             </Button>
           </div>
-        </div>
-        <div className="flex items-center">
-          <MessageSquare className="h-4 w-4 mr-1" />
-          <span className="text-sm">{request.comments}</span>
+          <div className="flex items-center">
+            <MessageSquare className="h-4 w-4 mr-1" />
+            <span className="text-sm">{request.comments}</span>
+          </div>
         </div>
       </CardFooter>
     </Card>

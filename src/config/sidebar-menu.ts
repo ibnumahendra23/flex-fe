@@ -77,6 +77,7 @@ export const adminMenu: NavItem[] = [
   { name: "Kennisbank", href: "/knowledge-base", icon: Book },
   { name: "Partners", href: "/partners-overview", icon: Briefcase },
   { name: "Support", href: "/support-overview", icon: HeadphonesIcon },
+  { name: "Feature Requests", href: "/feature-requests", icon: MessageSquare },
   // { name: "Community", href: "/admin/community", icon: MessageSquare },
   // { name: "Facturatie", href: "/billing", icon: Receipt },
   // { name: "Financiën", href: "/finance", icon: Calculator },

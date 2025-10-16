@@ -1,4 +1,4 @@
-import { Controller, Control, FieldValues, Path } from 'react-hook-form';
+import { Controller, Control, FieldValues, Path, RegisterOptions, FieldErrors } from 'react-hook-form';
 import { WithContext as ReactTags, KEYS } from 'react-tag-input';
 
 import type { ReactTagsWrapperProps, Tag } from 'react-tag-input';
@@ -6,8 +6,14 @@ import { Label } from './label';
 
 type InputTagsProps<T extends FieldValues> = ReactTagsWrapperProps & {
     id?: string;
-    name: Path<T>;
-    control: Control<T>;
+    // name: Path<T>;
+    // control: Control<T>;
+    rules?: {
+        control: Control<T>,
+        name: Path<T>,
+        options?: RegisterOptions<T>,
+        errors: FieldErrors<T>
+    }
     label?: string;
     placeholder?: string;
     suggestions?: Tag[];
@@ -17,8 +23,7 @@ type InputTagsProps<T extends FieldValues> = ReactTagsWrapperProps & {
 
 export function InputTags<T extends FieldValues>({
     id,
-    name,
-    control,
+    rules,
     label,
     placeholder = 'Type and press tab to add a tag',
     suggestions = [],
@@ -34,8 +39,8 @@ export function InputTags<T extends FieldValues>({
                 </Label>
             }
             <Controller
-                name={name}
-                control={control}
+                name={rules!.name}
+                control={rules!.control}
                 render={({ field }) => {
                     const handleDelete = (i: number) => {
                         const newTags = field.value.filter((_: Tag, index: number) => index !== i);
@@ -66,9 +71,9 @@ export function InputTags<T extends FieldValues>({
                                 handleDrag={handleDrag}
                                 inputFieldPosition="bottom"
                                 classNames={{
-                                    tags: 'tagsClass',
+                                    tags: 'tagsClass bg-white border-none flex flex-col-reverse p-0',
                                     tagInput: 'tagInputClass',
-                                    tagInputField: 'tagInputFieldClass',
+                                    tagInputField: 'tagInputFieldClass w-full rounded-md border border-input bg-background h-[40px] px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
                                     selected: 'selectedClass',
                                     tag: 'tagClass',
                                     remove: 'removeClass',
@@ -85,6 +90,11 @@ export function InputTags<T extends FieldValues>({
                     );
                 }}
             />
+            {rules?.errors && rules.errors[rules.name] && (
+                <div className="text-red-500 text-sm mt-1">
+                    {rules.errors[rules.name]?.message as string}
+                </div>
+            )}
         </div>
     );
 };

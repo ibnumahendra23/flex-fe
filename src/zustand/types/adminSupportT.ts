@@ -12,6 +12,10 @@ export type AdminSupportTicketRes = {
     priority: AdminSupportPriority;
     company: CompanyRes;
     lead: LeadRes;
+    user: {
+        id: string;
+        name: string;
+    }
     status: AdminSupportStatus;
     tags?: string[];
     created_at: string;
@@ -24,7 +28,7 @@ export type AdminSupportTicketReq = {
     message: string;
     category: AdminSupportCategory;
     priority: AdminSupportPriority;
-    tags?: string[];
+    tags?: string[] | { text: string }[];
 };
 
 export type AdminSupportTicketUpdateReq = Partial<AdminSupportTicketReq> & {
@@ -37,7 +41,8 @@ export type AdminSupportMessageRes = {
     message: string;
     created_at: string;
     updated_at: string;
-    sender: AdminSupportSender;
+    user: AdminSupportSender;
+    is_me: boolean;
 };
 
 export type AdminSupportMessageReq = {

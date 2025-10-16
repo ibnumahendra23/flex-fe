@@ -13,6 +13,7 @@ import { AdminSupportTicketReq, AdminSupportCategory, AdminSupportPriority } fro
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { InputTags } from "@/components/ui/input-tags";
 
 const categoryOptions: { label: string; value: AdminSupportCategory }[] = [
     { label: "Technisch", value: "technical" },
@@ -24,9 +25,8 @@ const categoryOptions: { label: string; value: AdminSupportCategory }[] = [
 
 const priorityOptions: { label: string; value: AdminSupportPriority }[] = [
     { label: "Laag", value: "low" },
-    { label: "Normaal", value: "medium" },
+    { label: "Normaal", value: "middle" },
     { label: "Hoog", value: "high" },
-    { label: "Urgent", value: "urgent" },
 ];
 
 interface SupportTicketDialogProps {
@@ -103,7 +103,7 @@ export function SupportTicketDialog({ open, onOpenChange, onSubmit, isSubmitting
                             }}
                         />
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
+                            <div className="space-y-1">
                                 <label className="text-sm font-medium text-muted-foreground">Categorie</label>
                                 <Select
                                     value={methods.watch("category")}
@@ -121,7 +121,7 @@ export function SupportTicketDialog({ open, onOpenChange, onSubmit, isSubmitting
                                     </SelectContent>
                                 </Select>
                             </div>
-                            <div>
+                            <div className="space-y-1">
                                 <label className="text-sm font-medium text-muted-foreground">Prioriteit</label>
                                 <Select
                                     value={methods.watch("priority")}
@@ -140,6 +140,14 @@ export function SupportTicketDialog({ open, onOpenChange, onSubmit, isSubmitting
                                 </Select>
                             </div>
                         </div>
+                        <InputTags
+                            rules={{
+                                control: methods.control,
+                                name: "tags",
+                                errors: methods.formState.errors,
+                            }}
+                            label="Tags"
+                        />
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                                 Annuleren

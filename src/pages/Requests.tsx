@@ -36,7 +36,10 @@ export default function Requests() {
   const reactFeatureRequestZ = useReactFeatureRequest();
   const createFeatureRequestCommentZ = useCreateFeatureRequestComment();
 
-  const requests = getFeatureRequestsZ.data?.result.data ?? [];
+  const requests = useMemo(
+    () => getFeatureRequestsZ.data?.result.data ?? [],
+    [getFeatureRequestsZ.data]
+  );
 
   const filteredRequests = useMemo(() => {
     return requests
@@ -89,6 +92,7 @@ export default function Requests() {
   const handleAddComment = async (requestId: string, payload: FeatureRequestCommentReq) => {
     try {
       await createFeatureRequestCommentZ.mutateAsync({ id: requestId, payload });
+      featureRequestCommentsZ.refetch();
     } catch (error) {
       console.error("Error adding comment:", error);
     }

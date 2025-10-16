@@ -92,7 +92,7 @@ const Support = () => {
       appendIfExists(formData, "message", values.message);
       appendIfExists(formData, "category", values.category);
       appendIfExists(formData, "priority", values.priority);
-      values.tags?.forEach((tag) => appendIfExists(formData, "tags[]", tag));
+      values.tags?.forEach((tag) => appendIfExists(formData, "tags[]", typeof tag === "string" ? tag : tag.text));
       await createSupportZ.mutateAsync(formData);
       setShowCreateDialog(false);
     } catch (error) {

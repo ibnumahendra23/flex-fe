@@ -62,12 +62,7 @@ export function AdminSupportManagement() {
     {
       accessorKey: "lead",
       header: "Lead",
-      cell: (info) => (
-        <div className="flex flex-col">
-          <span className="font-medium">{info.row.original.lead?.name || "Onbekende lead"}</span>
-          <span className="text-xs text-muted-foreground">{info.row.original.lead?.email || "Geen domein"}  </span>
-        </div>
-      )
+      cell: (info) => <span className="font-medium">{info.row.original.user?.name || "Onbekende lead"}</span>
     },
     {
       accessorKey: "status",

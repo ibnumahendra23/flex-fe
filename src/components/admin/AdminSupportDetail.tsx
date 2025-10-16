@@ -94,7 +94,7 @@ export const AdminSupportDetail = () => {
       <Layout>
         <Button
           variant="outline"
-          onClick={() => navigate("/admin/support")}
+          onClick={() => navigate("/support-overview")}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Terug naar overzicht
@@ -109,7 +109,7 @@ export const AdminSupportDetail = () => {
               </p>
               <Button
                 className="mt-4"
-                onClick={() => navigate("/support")}
+                onClick={() => navigate("/support-overview")}
               >
                 Terug naar support
               </Button>
@@ -187,18 +187,18 @@ export const AdminSupportDetail = () => {
       <div className="flex items-center justify-between mb-6">
         <Button
           variant="outline"
-          onClick={() => navigate("/admin/support")}
+          onClick={() => navigate("/support-overview")}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Terug naar overzicht
         </Button>
-        <Button
+        {/* <Button
           variant="outline"
           onClick={() => navigate(`/support/${id}/edit`)}
         >
           <Edit2 className="mr-2 h-4 w-4" />
           Bewerken
-        </Button>
+        </Button> */}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -221,22 +221,21 @@ export const AdminSupportDetail = () => {
                 {messages && messages.map((message) => (
                   <div
                     key={message.id}
-                    // className={`flex gap-4 ${message.isInternal ? 'bg-secondary/20 p-4 rounded-lg' : ''}`}
-                    className="flex gap-4"
+                    className={`flex gap-4 ${message.is_me ? 'bg-secondary/20 p-4 rounded-lg' : ''}`}
                   >
                     <Avatar className="h-10 w-10">
-                      <AvatarImage src={message.sender.avatar} />
+                      <AvatarImage src={message.user.avatar} />
                       <AvatarFallback>
-                        {message.sender.name.charAt(0)}
+                        {message.user.name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
                       <div className="flex flex-col-reverse sm:flex-row items-baseline justify-between">
                         <div className="font-medium flex items-center gap-2">
-                          {message.sender.name}
-                          {/* {message.isInternal && (
+                          {message.user.name}
+                          {message.is_me && (
                             <Badge variant="outline">Interne notitie</Badge>
-                          )} */}
+                          )}
                         </div>
                         <span className="text-sm text-muted-foreground">
                           {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
@@ -298,7 +297,7 @@ export const AdminSupportDetail = () => {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
-                    <User className="h-4 w-4" /> Klant
+                    <User className="h-4 w-4" /> Bedrijf
                   </h3>
                   <p className="mt-1">{ticket.company.name}</p>
                   <p className="text-sm text-muted-foreground">{ticket.company.email}</p>
@@ -315,21 +314,15 @@ export const AdminSupportDetail = () => {
                   <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
                     <MessageCircle className="h-4 w-4" /> Categorie
                   </h3>
-                  <p className="mt-1 capitalize">{ticket.category.replace('-', ' ')}</p>
+                  <p className="mt-1">{ticket.category.replace('-', ' ')}</p>
                 </div>
 
-                {ticket.lead && (
+                {ticket.user && (
                   <div>
                     <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
                       <User2Icon className="h-4 w-4" /> Toegewezen aan
                     </h3>
-                    <div className="mt-1 flex items-center gap-2">
-                      <Avatar className="h-6 w-6">
-                        <AvatarImage src={ticket.lead.name} />
-                        <AvatarFallback>{ticket.lead.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <span>{ticket.lead.name}</span>
-                    </div>
+                    <p className="mt-1">{ticket.user.name}</p>
                   </div>
                 )}
 

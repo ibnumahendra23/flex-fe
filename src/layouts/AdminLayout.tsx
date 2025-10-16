@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Menu } from "lucide-react";
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Sidebar } from '@/components/layout/Sidebar';
+import QuickActions from '@/components/layout/QuickActions';
 
 const AdminLayout: React.FC = () => {
     const isMobile = useIsMobile();
@@ -31,8 +32,8 @@ const AdminLayout: React.FC = () => {
                     <Sidebar />
                 </div>
             )}
-
             <div className={`flex-1 min-h-screen flex flex-col ${!isMobile ? 'ml-[200px]' : ''} max-w-full overflow-x-hidden`}>
+                <QuickActions />
                 <main className="flex-1 overflow-y-auto overflow-x-hidden">
                     <Outlet />
                 </main>

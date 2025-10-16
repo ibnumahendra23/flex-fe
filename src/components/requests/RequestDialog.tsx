@@ -29,7 +29,7 @@ import {
   featureRequestStatusOptions,
 } from "@/zustand/types/featureRequestT";
 import { FormProvider, useForm } from "react-hook-form";
-import { cn } from "@/utils/format";
+import { cn, formatIsoToDate } from "@/utils/format";
 
 interface RequestDialogProps {
   request?: FeatureRequestRes | null;
@@ -94,11 +94,10 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
             <RequestStatusBadge status={request.status} />
           </div>
           <DialogDescription>
-            Ingediend door {request.created_by || "Onbekende gebruiker"} •{" "}
-            {formatDistanceToNow(new Date(request.created_at), {
-              addSuffix: true,
-              locale: nl,
-            })}
+            <span>
+              Ingediend door {request.created_by || "Onbekende gebruiker"}
+            </span>
+            {formatIsoToDate(request.created_at)}{" "}
           </DialogDescription>
         </DialogHeader>
 
@@ -124,10 +123,6 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
               <ThumbsDown className="h-4 w-4 mr-2" />
               <span>{request.dislikes}</span>
             </Button>
-            <div className="flex items-center px-3 text-sm text-muted-foreground">
-              <MessageSquare className="h-4 w-4 mr-2" />
-              {commentCount}
-            </div>
           </div>
 
           {canUpdateStatus && (
@@ -162,22 +157,20 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
             {isLoadingComments ? (
               <p className="text-sm text-muted-foreground">Reacties laden...</p>
             ) : comments.length > 0 ? (
-              comments.map((comment, index) => {
-                const commentLabel = comments.length > 1 ? `Reactie #${index + 1}` : "Reactie";
-                return (
-                  <div key={comment.id} className="bg-muted p-3 rounded-md">
-                    <div className="flex justify-between items-center mb-1">
-                      <span className="font-medium text-sm">{commentLabel}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {format(new Date(comment.created_at), "d MMM yyyy HH:mm", {
-                          locale: nl,
-                        })}
-                      </span>
-                    </div>
-                    <p className="text-sm whitespace-pre-line">{comment.message}</p>
+              comments.map((comment, index) => (
+                <div key={comment.id} className="bg-muted p-3 rounded-md">
+                  <div className="flex justify-between items-center mb-1">
+                    <span className="font-medium text-sm">{comment.user.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {formatDistanceToNow(new Date(comment.created_at), {
+                        addSuffix: true,
+                        locale: nl,
+                      })}
+                    </span>
                   </div>
-                );
-              })
+                  <p className="text-sm whitespace-pre-line">{comment.comment}</p>
+                </div>
+              ))
             ) : (
               <p className="text-sm text-muted-foreground">
                 Nog geen reacties. Wees de eerste!

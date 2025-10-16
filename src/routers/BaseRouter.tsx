@@ -85,6 +85,8 @@ import EmployeeAdministratorLayout from '@/layouts/EmployeeAdministratorLayout';
 import EmployeeSalesLayout from '@/layouts/EmployeeSalesLayout';
 import EmployeeAdministratorDashboard from '@/pages/employee/EmployeeAdministratorDashboard';
 import EmployeeSalesDashboard from '@/pages/employee/EmployeeSalesDashboard';
+import { AdminFeatureRequestManagement } from '@/components/admin/AdminFeatureRequestManagement';
+import { AdminFeatureRequestDetail } from '@/components/admin/AdminFeatureRequestDetail';
 
 const baseRouter = createBrowserRouter([
     {
@@ -167,6 +169,8 @@ const baseRouter = createBrowserRouter([
                                     { path: "partners-overview", element: <AdminPartnersManagement />, handle: { title: "Admin Partners" } },
                                     { path: "support-overview", element: <AdminSupportManagement />, handle: { title: "Admin Support" } },
                                     { path: "support-overview/:id", element: <AdminSupportDetail />, handle: { title: "Admin Support" } },
+                                    { path: "feature-requests", element: <AdminFeatureRequestManagement />, handle: { title: "Admin Feature Requests" } },
+                                    { path: "feature-requests/:id", element: <AdminFeatureRequestDetail />, handle: { title: "Admin Feature Request Detail" } },
                                     // { index: true, element: <AdminDashboard />, handle: { title: "Admin Dashboard" } },
                                     // { path: "admin/community", element: <AdminCommunityManagement />, handle: { title: "Admin Community" } },
                                     // { path: "admin/community", element: <AdminCommunity />, handle: { title: "Admin Community" } },

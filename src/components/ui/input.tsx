@@ -52,7 +52,7 @@ const Input = React.forwardRef(<T extends FieldValues,>(
           ref={ref}
           className={cn(
             "min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-            icon && type !== "color" ? "pl-10" : "pl-4",
+            icon && type !== "color" ? "pl-10" : "",
             isPasswordType ? "pr-10" : "",
             type === "color" && "h-10 w-14 p-1",
             className

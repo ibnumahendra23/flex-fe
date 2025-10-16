@@ -195,22 +195,21 @@ export const SupportTicketDetail = () => {
                 {messages && messages.map((message) => (
                   <div
                     key={message.id}
-                    // className={`flex gap-4 ${message.isInternal ? 'bg-secondary/20 p-4 rounded-lg' : ''}`}
-                    className="flex gap-4"
+                    className={`flex gap-4 ${message.is_me ? 'bg-secondary/20 p-4 rounded-lg' : ''}`}
                   >
                     <Avatar className="h-10 w-10">
-                      <AvatarImage src={message.sender.avatar} />
+                      <AvatarImage src={message.user.avatar} />
                       <AvatarFallback>
-                        {message.sender.name.charAt(0)}
+                        {message.user.name.charAt(0)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
                       <div className="flex flex-col-reverse sm:flex-row items-baseline justify-between">
                         <div className="font-medium flex items-center gap-2">
-                          {message.sender.name}
-                          {/* {message.isInternal && (
-                                      <Badge variant="outline">Interne notitie</Badge>
-                                    )} */}
+                          {message.user.name}
+                          {message.is_me && (
+                            <Badge variant="outline">Interne notitie</Badge>
+                          )}
                         </div>
                         <span className="text-sm text-muted-foreground">
                           {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
@@ -261,64 +260,6 @@ export const SupportTicketDetail = () => {
               </form>
             </CardFooter>
           </Card>
-
-          {/* <Card>
-            <CardHeader>
-              <CardTitle>Conversatie</CardTitle>
-              <CardDescription>
-                Bekijk alle berichten binnen dit support ticket.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {messages.length === 0 ? (
-                <div className="text-center py-6 text-muted-foreground">
-                  Nog geen berichten in dit ticket.
-                </div>
-              ) : (
-                messages.map((message) => (
-                  <div key={message.id} className="flex gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={message.sender?.avatar} alt={message.sender?.name} />
-                      <AvatarFallback>
-                        {(message.sender?.name || "??").slice(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 space-y-1">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="font-medium">{message.sender?.name ?? "Onbekend"}</p>
-                        </div>
-                        <span className="text-xs text-muted-foreground">
-                          {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
-                        </span>
-                      </div>
-                      <p className="text-sm text-muted-foreground whitespace-pre-line">
-                        {message.message}
-                      </p>
-                    </div>
-                  </div>
-                ))
-              )}
-            </CardContent>
-            <CardFooter>
-              <form onSubmit={methods.handleSubmit(handleSendMessage)} className="w-full space-y-3">
-                <Textarea
-                  placeholder="Typ je bericht aan het support team…"
-                  rows={4}
-                  {...methods.register("message", { required: "Bericht is verplicht" })}
-                />
-                <div className="flex items-center justify-between">
-                  <p className="text-xs text-muted-foreground">
-                    Antwoord zo duidelijk mogelijk om sneller geholpen te worden.
-                  </p>
-                  <Button type="submit" disabled={createSupportMessageZ.isPending}>
-                    <Send className="mr-2 h-4 w-4" />
-                    {createSupportMessageZ.isPending ? "Versturen…" : "Verstuur bericht"}
-                  </Button>
-                </div>
-              </form>
-            </CardFooter>
-          </Card> */}
         </div>
 
         <div className="space-y-6">
@@ -330,7 +271,7 @@ export const SupportTicketDetail = () => {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
-                    <User className="h-4 w-4" /> Klant
+                    <User className="h-4 w-4" /> Bedrijf
                   </h3>
                   <p className="mt-1">{ticket.company.name}</p>
                   <p className="text-sm text-muted-foreground">{ticket.company.email}</p>
@@ -347,21 +288,15 @@ export const SupportTicketDetail = () => {
                   <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
                     <MessageCircle className="h-4 w-4" /> Categorie
                   </h3>
-                  <p className="mt-1 capitalize">{ticket.category.replace('-', ' ')}</p>
+                  <p className="mt-1">{ticket.category.replace('-', ' ')}</p>
                 </div>
 
-                {ticket.lead && (
+                {ticket.user && (
                   <div>
                     <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
                       <User2Icon className="h-4 w-4" /> Toegewezen aan
                     </h3>
-                    <div className="mt-1 flex items-center gap-2">
-                      <Avatar className="h-6 w-6">
-                        <AvatarImage src={ticket.lead.name} />
-                        <AvatarFallback>{ticket.lead.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <span>{ticket.lead.name}</span>
-                    </div>
+                    <p className="mt-1">{ticket.user.name}</p>
                   </div>
                 )}
 

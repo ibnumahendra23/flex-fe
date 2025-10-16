@@ -26,7 +26,12 @@ export type FeatureRequestCommentReq = {
 export type FeatureRequestCommentRes = {
     id: string;
     request_feature_id: string;
-    message: string;
+    comment: string;
+    user: {
+        id: string;
+        name: string;
+        email: string;
+    }
     created_at: string;
     updated_at: string;
 };
