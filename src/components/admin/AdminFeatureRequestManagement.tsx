@@ -9,8 +9,7 @@ import {
 import { AdminFeatureRequestRes } from "@/zustand/types/adminFeatureRequestT";
 import { Layout } from "@/components/layout/Layout";
 import { formatIsoToDate } from "@/utils/format";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { AdminFeatureRequestPriorityBadge, AdminFeatureRequestStatusBadge } from "./feature-requests/FeatureRequestBadges";
+import { AdminFeatureRequestStatusBadge } from "./feature-requests/FeatureRequestBadges";
 
 const statusFilterOptions = [
   { value: "pending", label: "In afwachting" },
@@ -29,7 +28,6 @@ const priorityFilterOptions = [
 export function AdminFeatureRequestManagement() {
   const navigate = useNavigate();
   const [params, setParams] = useState<ParamGlobal>({ ...defaultParams, per_page: 10 });
-  const [confirmState, setConfirmState] = useState<{ open: boolean; ids: string[] }>({ open: false, ids: [] });
 
   const getAdminFeatureRequestsZ = useGetAdminFeatureRequests(params);
   const deleteAdminFeatureRequestsZ = useDeleteAdminFeatureRequests();
@@ -49,10 +47,17 @@ export function AdminFeatureRequestManagement() {
       size: 140,
     },
     {
-      accessorKey: "priority",
-      header: "Prioriteit",
-      cell: (info) => <AdminFeatureRequestPriorityBadge priority={info.row.original.priority} />,
-      size: 140,
+      accessorKey: "likes",
+      header: "Likes",
+
+    },
+    {
+      accessorKey: "dislikes",
+      header: "Dislikes",
+    },
+    {
+      accessorKey: "comments",
+      header: "Reacties",
     },
     {
       accessorKey: "created_at",
@@ -62,7 +67,7 @@ export function AdminFeatureRequestManagement() {
     },
     {
       accessorKey: "updated_at",
-      header: "Laatst bijgewerkt",
+      header: "Laatste update",
       cell: (info) => formatIsoToDate(info.getValue<string>()),
       size: 150,
     },
@@ -77,21 +82,19 @@ export function AdminFeatureRequestManagement() {
     navigate(`/feature-requests/${row.id}`);
   }, [navigate]);
 
-  const handleDelete = useCallback((rows: AdminFeatureRequestRes[]) => {
-    const ids = rows.map((row) => row.id).filter(Boolean);
-    if (!ids.length) return;
-    setConfirmState({ open: true, ids });
+  const handleDelete = useCallback(async (rows: AdminFeatureRequestRes[]) => {
+    const ticketIds = rows.map(row => row.id).filter((id): id is string => typeof id === "string");
+    try {
+      await deleteAdminFeatureRequestsZ.mutateAsync({
+        ids: ticketIds,
+        force: false
+      });
+    } catch (error) {
+      throw new Error("Failed to delete feature request: " + error);
+    }
   }, []);
 
-  const onConfirmDelete = useCallback(async () => {
-    const ids = confirmState.ids;
-    if (!ids.length) return;
-    try {
-      await deleteAdminFeatureRequestsZ.mutateAsync({ ids });
-    } finally {
-      setConfirmState({ open: false, ids: [] });
-    }
-  }, [confirmState.ids, deleteAdminFeatureRequestsZ]);
+
 
   return (
     <Layout>
@@ -128,15 +131,7 @@ export function AdminFeatureRequestManagement() {
         }}
       />
 
-      <ConfirmDialog
-        open={confirmState.open}
-        onCancel={() => setConfirmState({ open: false, ids: [] })}
-        onConfirm={onConfirmDelete}
-        loading={deleteAdminFeatureRequestsZ.isPending}
-        title="Verwijder feature request(s)"
-        description="Weet je zeker dat je de geselecteerde feature request(s) wilt verwijderen? Deze actie kan niet ongedaan gemaakt worden."
-        isConfirm={false}
-      />
+
     </Layout>
   );
 }

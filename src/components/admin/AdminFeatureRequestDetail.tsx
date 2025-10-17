@@ -88,7 +88,7 @@ export function AdminFeatureRequestDetail() {
   const handleDelete = async () => {
     if (!id) return;
     try {
-      await deleteFeatureRequestZ.mutateAsync({ ids: [id] });
+      await deleteFeatureRequestZ.mutateAsync({ ids: [id], force: false });
       setDeleteDialog(false);
       navigate("/admin/feature-requests");
     } catch (error) {

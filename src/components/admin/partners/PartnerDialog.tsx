@@ -8,6 +8,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import { PartnerBenefit, PartnerReq } from "@/zustand/types/partnerT";
 import { Button } from "@/components/ui/button";
 import { Plus, X } from "lucide-react";
+import { be } from "date-fns/locale";
 
 const PartnerDialog: React.FC<{
     open: boolean;
@@ -158,14 +159,16 @@ const PartnerDialog: React.FC<{
                                             errors,
                                         }}
                                     />
-                                    <Button
-                                        type="button"
-                                        variant="ghost"
-                                        size="icon"
-                                        onClick={() => removeBenefit(index)}
-                                    >
-                                        <X className="h-4 w-4" />
-                                    </Button>
+                                    {benefitsFieldArray.fields.length > 1 && (
+                                        <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="icon"
+                                            onClick={() => removeBenefit(index)}
+                                        >
+                                            <X className="h-4 w-4" />
+                                        </Button>
+                                    )}
                                 </div>
                             ))
                         ) : (

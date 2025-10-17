@@ -25,8 +25,9 @@ export const updateAdminFeatureRequestService = async (id: string, payload: Form
     return data;
 };
 
-export const deleteAdminFeatureRequestsService = async ({ ids }: AdminFeatureRequestDeleteReq): Promise<ApiSuccess<null>> => {
+export const deleteAdminFeatureRequestsService = async (ids: string[], force: boolean): Promise<ApiSuccess<null>> => {
     const { data } = await mainApi.delete("/admin/request-feature", {
+        params: { force },
         data: { ids },
     });
     if (!data.success) throw data;

@@ -43,8 +43,8 @@ export const useUpdateAdminFeatureRequest = () => {
 
 export const useDeleteAdminFeatureRequests = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<null>, ApiError, AdminFeatureRequestDeleteReq>({
-        mutationFn: deleteAdminFeatureRequestsService,
+    return useMutation<ApiSuccess<null>, ApiError, { ids: string[]; force: boolean }>({
+        mutationFn: ({ ids, force }) => deleteAdminFeatureRequestsService(ids, force),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ADMIN_FEATURE_REQUESTS_KEY });
         },

@@ -312,98 +312,6 @@ export const AdminSupportDetail = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 order-2 lg:order-1">
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
-                <div>
-                  <CardTitle className="text-xl">{ticket.subject}</CardTitle>
-                  <CardDescription>{ticket.ticket_number}</CardDescription>
-                </div>
-                <div className="flex items-center gap-2">
-                  <SupportBadgeStatus status={ticket.status} />
-                  <SupportBadgePriority priority={ticket.priority} />
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div
-                ref={messageContainerRef}
-                className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2"
-              >
-                {hasMoreMessages && (
-                  <div className="flex justify-center py-2">
-                    <span className="text-xs text-muted-foreground">
-                      {isLoadingMore ? "Oudere berichten laden..." : "Scrol omhoog om oudere berichten te laden"}
-                    </span>
-                  </div>
-                )}
-                {messageList.map((message) => (
-                  <div key={message.id} className={`flex ${message.is_me ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`flex w-full max-w-3xl gap-3 ${message.is_me ? 'flex-row-reverse text-right' : ''}`}>
-                      <Avatar className="h-10 w-10 shrink-0">
-                        <AvatarImage src={message.user.avatar} />
-                        <AvatarFallback>{message.user.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <div className={`flex w-full max-w-xl flex-col gap-2 ${message.is_me ? 'items-end' : 'items-start'}`}>
-                        <div className={`flex items-center gap-2 text-sm font-semibold ${message.is_me ? 'flex-row-reverse' : ''}`}>
-                          <span>{message.user.name}</span>
-                          {message.is_me && <Badge variant="outline">Interne notitie</Badge>}
-                        </div>
-                        <div
-                          className={`relative rounded-2xl px-4 py-3 text-sm shadow-sm whitespace-pre-wrap ${
-                            message.is_me
-                              ? 'bg-primary text-primary-foreground rounded-br-sm'
-                              : 'bg-muted text-foreground border border-border/60 rounded-bl-sm'
-                          }`}
-                        >
-                          {message.message}
-                          <span className={`mt-2 block text-xs opacity-70 ${message.is_me ? 'text-right' : 'text-left'}`}>
-                            {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
-                          </span>
-                        </div>
-                        {/* {message.attachments && message.attachments.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {message.attachments.map((attachment, index) => (
-                              <Badge key={index} variant="secondary">
-                                {attachment}
-                              </Badge>
-                            ))}
-                          </div>
-                        )} */}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-            <CardFooter>
-              <form onSubmit={methods.handleSubmit(handleSendMessage)} className="w-full">
-                <div className="flex flex-col space-y-2">
-                  <Textarea
-                    placeholder="Typ hier je bericht..."
-                    className="min-h-32"
-                    rules={{
-                      register: methods.register,
-                      name: "message",
-                      options: {
-                        required: "Vul een bericht in",
-                      },
-                      errors: methods.formState.errors,
-                    }}
-                  />
-                  <div className="flex justify-end gap-2">
-                    <Button type="submit" disabled={!methods.watch("message")?.trim()}>
-                      <Send className="mr-2 h-4 w-4" />
-                      Versturen
-                    </Button>
-                  </div>
-                </div>
-              </form>
-            </CardFooter>
-          </Card>
-        </div>
-
         <div className="order-1 lg:order-2 space-y-6">
           <Card>
             <CardHeader>
@@ -567,6 +475,96 @@ export const AdminSupportDetail = () => {
                 </Dialog>
               </div>
             </CardContent>
+          </Card>
+        </div>
+        <div className="lg:col-span-2 order-2 lg:order-1">
+          <Card>
+            <CardHeader>
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+                <div>
+                  <CardTitle className="text-xl">{ticket.subject}</CardTitle>
+                  <CardDescription>{ticket.ticket_number}</CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <SupportBadgeStatus status={ticket.status} />
+                  <SupportBadgePriority priority={ticket.priority} />
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div
+                ref={messageContainerRef}
+                className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2"
+              >
+                {hasMoreMessages && (
+                  <div className="flex justify-center py-2">
+                    <span className="text-xs text-muted-foreground">
+                      {isLoadingMore ? "Oudere berichten laden..." : "Scrol omhoog om oudere berichten te laden"}
+                    </span>
+                  </div>
+                )}
+                {messageList.map((message) => (
+                  <div key={message.id} className={`flex ${message.is_me ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`flex w-full max-w-3xl gap-3 ${message.is_me ? 'flex-row-reverse text-right' : ''}`}>
+                      <Avatar className="h-10 w-10 shrink-0">
+                        <AvatarImage src={message.user.avatar} />
+                        <AvatarFallback>{message.user.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <div className={`flex w-full max-w-xl flex-col gap-2 ${message.is_me ? 'items-end' : 'items-start'}`}>
+                        <div className={`flex items-center gap-2 text-sm font-semibold ${message.is_me ? 'flex-row-reverse' : ''}`}>
+                          <span>{message.user.name}</span>
+                          {message.is_me && <Badge variant="outline">Interne notitie</Badge>}
+                        </div>
+                        <div
+                          className={`relative rounded-2xl px-4 py-3 text-sm shadow-sm whitespace-pre-wrap ${message.is_me
+                            ? 'bg-primary text-primary-foreground rounded-br-sm'
+                            : 'bg-muted text-foreground border border-border/60 rounded-bl-sm'
+                            }`}
+                        >
+                          {message.message}
+                          <span className={`mt-2 block text-xs opacity-70 ${message.is_me ? 'text-right' : 'text-left'}`}>
+                            {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
+                          </span>
+                        </div>
+                        {/* {message.attachments && message.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {message.attachments.map((attachment, index) => (
+                              <Badge key={index} variant="secondary">
+                                {attachment}
+                              </Badge>
+                            ))}
+                          </div>
+                        )} */}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+            <CardFooter>
+              <form onSubmit={methods.handleSubmit(handleSendMessage)} className="w-full">
+                <div className="flex flex-col space-y-2">
+                  <Textarea
+                    placeholder="Typ hier je bericht..."
+                    className="min-h-32"
+                    rules={{
+                      register: methods.register,
+                      name: "message",
+                      options: {
+                        required: "Vul een bericht in",
+                      },
+                      errors: methods.formState.errors,
+                    }}
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button type="submit" disabled={!methods.watch("message")?.trim()}>
+                      <Send className="mr-2 h-4 w-4" />
+                      Versturen
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </CardFooter>
           </Card>
         </div>
       </div>

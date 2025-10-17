@@ -1,14 +1,14 @@
 import { Badge } from "@/components/ui/badge";
 import { AdminFeatureRequestPriority, AdminFeatureRequestStatus } from "@/zustand/types/adminFeatureRequestT";
 
-const STATUS_LABELS: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" | "success" | "warning" }> = {
+const STATUS_LABELS: Record<AdminFeatureRequestStatus, { label: string; variant: "default" | "secondary" | "outline" | "destructive" | "success" | "warning" }> = {
   pending: { label: "In afwachting", variant: "secondary" },
   in_progress: { label: "In ontwikkeling", variant: "default" },
   completed: { label: "Afgerond", variant: "success" },
   rejected: { label: "Afgewezen", variant: "destructive" },
 };
 
-const PRIORITY_LABELS: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" | "warning" }> = {
+const PRIORITY_LABELS: Record<AdminFeatureRequestPriority, { label: string; variant: "default" | "secondary" | "outline" | "destructive" | "warning" }> = {
   low: { label: "Laag", variant: "outline" },
   medium: { label: "Normaal", variant: "secondary" },
   high: { label: "Hoog", variant: "warning" },
