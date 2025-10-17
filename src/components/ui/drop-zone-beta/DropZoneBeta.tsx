@@ -1,5 +1,5 @@
 // components/DropZoneBeta.tsx
-import { useDropzone } from "react-dropzone";
+import { Accept, useDropzone } from "react-dropzone";
 import { useEffect, useState } from "react";
 import { useFormContext, useController } from "react-hook-form";
 
@@ -8,9 +8,19 @@ type FileWithPreview = File & { preview: string };
 interface Props {
     name: string; // name in RHF
     defaultUrls?: string[];
+    accept?: Accept | undefined;
+    maxFiles?: number
+    maxSize?: number // in bytes
+
 }
 
-const DropZoneBeta = ({ name, defaultUrls = [] }: Props) => {
+const DropZoneBeta = ({
+    name,
+    defaultUrls = [],
+    accept = { "image/*": [], "video/*": [] },
+    maxFiles = 5,
+    maxSize = 2 * 1024 * 1024,
+}: Props) => {
     const { control, setValue } = useFormContext();
     const { field } = useController({ name, control });
     const [previews, setPreviews] = useState<(string | FileWithPreview)[]>([
@@ -18,7 +28,6 @@ const DropZoneBeta = ({ name, defaultUrls = [] }: Props) => {
     ]);
 
     const { getRootProps, getInputProps } = useDropzone({
-        accept: { "image/*": [] },
         onDrop: (acceptedFiles) => {
             const withPreview = acceptedFiles.map((file) =>
                 Object.assign(file, {
@@ -29,6 +38,10 @@ const DropZoneBeta = ({ name, defaultUrls = [] }: Props) => {
             setPreviews(updated);
             setValue(name, updated);
         },
+        accept,
+        maxFiles,
+        maxSize,
+        multiple: true,
     });
 
     const handleRemove = (item: string | File) => {

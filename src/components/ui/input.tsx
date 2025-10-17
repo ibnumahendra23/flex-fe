@@ -21,10 +21,11 @@ interface InputC<T extends FieldValues> extends React.ComponentProps<"input"> {
     errors: FieldErrors<T>
   }
   error?: FieldError
+  outerClassName?: string
 }
 
 const Input = React.forwardRef(<T extends FieldValues,>(
-  { className, type = "text", label, icon, rules, error, ...props }: InputC<T>,
+  { className, type = "text", label, icon, rules, error, outerClassName, ...props }: InputC<T>,
   ref: React.Ref<HTMLInputElement>
 ) => {
   const hasError = rules?.errors[rules.name]
@@ -34,7 +35,7 @@ const Input = React.forwardRef(<T extends FieldValues,>(
   const inputType = isPasswordType ? (showPassword ? "text" : "password") : type
 
   return (
-    <div className="relative space-y-1">
+    <div className={cn("relative space-y-1", outerClassName)}>
       {label && (
         <Label htmlFor={props.id} className="text-right">
           {label}

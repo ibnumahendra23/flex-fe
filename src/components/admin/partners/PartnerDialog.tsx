@@ -32,7 +32,7 @@ const PartnerDialog: React.FC<{
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-lg">
+            <DialogContent className="w-[90vw] sm:w-[500px]">
                 <DialogHeader>
                     <DialogTitle>{isEdit ? "Partner bijwerken" : "Nieuwe partner"}</DialogTitle>
                 </DialogHeader>
@@ -65,6 +65,7 @@ const PartnerDialog: React.FC<{
                                         value: /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[^\s]*)?$/i,
                                         message: "Voer een geldige url in",
                                     },
+                                    required: "Website is verplicht",
                                 },
                                 errors,
                             }}
@@ -147,6 +148,7 @@ const PartnerDialog: React.FC<{
                                     <Input
                                         placeholder="Voer een voordeel in"
                                         defaultValue={field.name}
+                                        outerClassName="w-full"
                                         rules={{
                                             register,
                                             name: `benefits.${index}.name` as const,

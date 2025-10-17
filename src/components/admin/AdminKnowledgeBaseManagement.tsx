@@ -101,7 +101,7 @@ export function AdminKnowledgeBaseManagement() {
       appendIfExists(formData, "status", data.status);
       appendIfExists(formData, "category_id", typeof data.category_id === "string" ? data.category_id : data.category_id?.value);
 
-      if (data.attachment && data.attachment instanceof File) {
+      if (data.attachment && data.attachment instanceof File && data.type !== mapFaqType.text.value) {
         appendIfExists(formData, "attachment", data.attachment);
       }
       await updateAdminFaqZ.mutateAsync({ id: editingEntry.id, formData });
@@ -113,7 +113,9 @@ export function AdminKnowledgeBaseManagement() {
       appendIfExists(formData, "status", data.status);
       appendIfExists(formData, "category_id", typeof data.category_id === "string" ? data.category_id : data.category_id?.value);
 
-      if (data.attachment && data.attachment instanceof File) {
+      console.log(data.attachment);
+
+      if (data.attachment && data.attachment instanceof File && data.type !== mapFaqType.text.value) {
         appendIfExists(formData, "attachment", data.attachment);
       }
       await createAdminFaqZ.mutateAsync(formData);

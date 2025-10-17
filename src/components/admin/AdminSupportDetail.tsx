@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,13 +32,14 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Layout } from "../layout/Layout";
 import { useGetAdminSupport, useGetAdminSupportMessages, useUpdateAdminSupport, useCreateAdminSupportMessage } from "@/zustand/hooks/useAdminSupport";
-import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
+import { defaultParams } from "@/zustand/types/apiT";
 import SupportBadgePriority from "./support/SupportBadgePriority";
 import SupportBadgeStatus from "./support/SupportBadgeStatus";
 import { useForm } from "react-hook-form";
-import { AdminSupportMessageReq, adminSupportPriorityOptions, mapAdminSupportStatus } from "@/zustand/types/adminSupportT";
+import { AdminSupportMessageReq, AdminSupportMessageRes, adminSupportPriorityOptions, mapAdminSupportStatus } from "@/zustand/types/adminSupportT";
 import { appendIfExists } from "@/utils/dataTransform";
 import { ConfirmDialog } from "../ui/confirm-dialog";
+import { getAdminSupportMessagesService } from "@/zustand/services/adminSupportService";
 
 
 export const AdminSupportDetail = () => {
@@ -51,7 +52,15 @@ export const AdminSupportDetail = () => {
     },
   });
 
-  const [paramsMessage, setParamsMessage] = useState<ParamGlobal>(defaultParams);
+  const baseParams = useMemo(() => ({ ...defaultParams, per_page: 20, page: 1 }), []);
+  const [messageList, setMessageList] = useState<AdminSupportMessageRes[]>([]);
+  const [hasMoreMessages, setHasMoreMessages] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [nextPage, setNextPage] = useState(2);
+  const messageContainerRef = useRef<HTMLDivElement>(null);
+  const scrollSnapshotRef = useRef<{ height: number; top: number } | null>(null);
+  const shouldAutoScrollRef = useRef(true);
+  const isFetchingMoreRef = useRef(false);
   const [modal, setModal] = useState({
     resolve: false,
     assign: false,
@@ -73,8 +82,7 @@ export const AdminSupportDetail = () => {
   const getAdminSupportZ = useGetAdminSupport(id || "");
   const ticket = getAdminSupportZ.data?.result;
 
-  const getAdminSupportMessagesZ = useGetAdminSupportMessages(id || "", paramsMessage);
-  const messages = getAdminSupportMessagesZ.data?.result.data || [];
+  const getAdminSupportMessagesZ = useGetAdminSupportMessages(id || "", baseParams);
 
   // Auto update ticket status to 'in_treatment' when admin views an 'open' ticket
   useEffect(() => {
@@ -87,7 +95,107 @@ export const AdminSupportDetail = () => {
         updateAdminSupportZ.mutate({ id: id || "", formData });
       }
     }
-  }, [getAdminSupportZ.isSuccess]);
+  }, [getAdminSupportZ.isSuccess, ticket, id, updateAdminSupportZ]);
+
+  useEffect(() => {
+    setMessageList([]);
+    setHasMoreMessages(false);
+    setIsLoadingMore(false);
+    setNextPage(2);
+    shouldAutoScrollRef.current = true;
+  }, [id]);
+
+  useEffect(() => {
+    const result = getAdminSupportMessagesZ.data?.result;
+    if (!result) return;
+    const incoming = result.data ?? [];
+    if (!incoming.length) {
+      setMessageList([]);
+      setHasMoreMessages(false);
+      return;
+    }
+    setMessageList(prev => {
+      const map = new Map<string, AdminSupportMessageRes>();
+      [...prev, ...incoming].forEach((msg) => map.set(msg.id, msg));
+      const sorted = Array.from(map.values()).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+      return sorted;
+    });
+    const currentPage = result.meta?.current_page ?? 1;
+    const lastPage = result.meta?.last_page ?? currentPage;
+    setHasMoreMessages(currentPage < lastPage);
+    setNextPage(prev => Math.max(prev, currentPage + 1));
+    shouldAutoScrollRef.current = true;
+  }, [getAdminSupportMessagesZ.data]);
+
+  useEffect(() => {
+    if (!scrollSnapshotRef.current || isLoadingMore) return;
+    const container = messageContainerRef.current;
+    if (!container) return;
+    const { height, top } = scrollSnapshotRef.current;
+    const newHeight = container.scrollHeight;
+    container.scrollTop = newHeight - (height - top);
+    scrollSnapshotRef.current = null;
+  }, [isLoadingMore, messageList]);
+
+  useEffect(() => {
+    if (!messageList.length) return;
+    if (isLoadingMore) return;
+    if (!shouldAutoScrollRef.current) return;
+    const container = messageContainerRef.current;
+    if (!container) return;
+    container.scrollTop = container.scrollHeight;
+  }, [messageList, isLoadingMore]);
+
+  useEffect(() => {
+    isFetchingMoreRef.current = isLoadingMore;
+  }, [isLoadingMore]);
+
+  const loadOlderMessages = useCallback(async () => {
+    if (!id || isLoadingMore || !hasMoreMessages) return;
+    const container = messageContainerRef.current;
+    if (container) {
+      scrollSnapshotRef.current = {
+        height: container.scrollHeight,
+        top: container.scrollTop,
+      };
+    }
+    shouldAutoScrollRef.current = false;
+    setIsLoadingMore(true);
+    try {
+      const response = await getAdminSupportMessagesService(id, { ...baseParams, page: nextPage });
+      const incoming = response.result?.data ?? [];
+      if (incoming.length) {
+        setMessageList(prev => {
+          const map = new Map<string, AdminSupportMessageRes>();
+          [...prev, ...incoming].forEach((msg) => map.set(msg.id, msg));
+          const sorted = Array.from(map.values()).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+          return sorted;
+        });
+      }
+      const currentPage = response.result?.meta?.current_page ?? nextPage;
+      const lastPage = response.result?.meta?.last_page ?? currentPage;
+      setHasMoreMessages(currentPage < lastPage);
+      setNextPage(prev => prev + 1);
+    } catch (error) {
+      console.error("Error loading admin support messages:", error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [id, isLoadingMore, hasMoreMessages, baseParams, nextPage]);
+
+  useEffect(() => {
+    const container = messageContainerRef.current;
+    if (!container) return;
+    const handleScroll = () => {
+      if (container.scrollTop <= 80 && hasMoreMessages && !isLoadingMore && !isFetchingMoreRef.current) {
+        void loadOlderMessages();
+      }
+      const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+      shouldAutoScrollRef.current = distanceFromBottom < 80;
+    };
+    container.addEventListener("scroll", handleScroll);
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [hasMoreMessages, isLoadingMore, loadOlderMessages]);
 
   if (!ticket) {
     return (
@@ -127,7 +235,9 @@ export const AdminSupportDetail = () => {
       const formData = new FormData();
       appendIfExists(formData, "message", data.message);
       await createAdminSupportMessageZ.mutateAsync({ id, formData });
+      await getAdminSupportMessagesZ.refetch();
       methods.reset();
+      shouldAutoScrollRef.current = true;
     } catch (error) {
       console.error("Error creating support message:", error);
     }
@@ -217,45 +327,51 @@ export const AdminSupportDetail = () => {
               </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-6">
-                {messages && messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`flex gap-4 ${message.is_me ? 'bg-secondary/20 p-4 rounded-lg' : ''}`}
-                  >
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={message.user.avatar} />
-                      <AvatarFallback>
-                        {message.user.name.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="flex flex-col-reverse sm:flex-row items-baseline justify-between">
-                        <div className="font-medium flex items-center gap-2">
-                          {message.user.name}
-                          {message.is_me && (
-                            <Badge variant="outline">Interne notitie</Badge>
-                          )}
+              <div
+                ref={messageContainerRef}
+                className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2"
+              >
+                {hasMoreMessages && (
+                  <div className="flex justify-center py-2">
+                    <span className="text-xs text-muted-foreground">
+                      {isLoadingMore ? "Oudere berichten laden..." : "Scrol omhoog om oudere berichten te laden"}
+                    </span>
+                  </div>
+                )}
+                {messageList.map((message) => (
+                  <div key={message.id} className={`flex ${message.is_me ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`flex w-full max-w-3xl gap-3 ${message.is_me ? 'flex-row-reverse text-right' : ''}`}>
+                      <Avatar className="h-10 w-10 shrink-0">
+                        <AvatarImage src={message.user.avatar} />
+                        <AvatarFallback>{message.user.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <div className={`flex w-full max-w-xl flex-col gap-2 ${message.is_me ? 'items-end' : 'items-start'}`}>
+                        <div className={`flex items-center gap-2 text-sm font-semibold ${message.is_me ? 'flex-row-reverse' : ''}`}>
+                          <span>{message.user.name}</span>
+                          {message.is_me && <Badge variant="outline">Interne notitie</Badge>}
                         </div>
-                        <span className="text-sm text-muted-foreground">
-                          {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
-                        </span>
-                      </div>
-                      <div className="text-sm whitespace-pre-wrap">
-                        {message.message}
-                      </div>
-                      {/* {message.attachments && message.attachments.length > 0 && (
-                        <div className="mt-2">
-                          <p className="text-sm font-medium">Bijlagen:</p>
-                          <div className="flex flex-wrap gap-2 mt-1">
+                        <div
+                          className={`relative rounded-2xl px-4 py-3 text-sm shadow-sm whitespace-pre-wrap ${
+                            message.is_me
+                              ? 'bg-primary text-primary-foreground rounded-br-sm'
+                              : 'bg-muted text-foreground border border-border/60 rounded-bl-sm'
+                          }`}
+                        >
+                          {message.message}
+                          <span className={`mt-2 block text-xs opacity-70 ${message.is_me ? 'text-right' : 'text-left'}`}>
+                            {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
+                          </span>
+                        </div>
+                        {/* {message.attachments && message.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
                             {message.attachments.map((attachment, index) => (
                               <Badge key={index} variant="secondary">
                                 {attachment}
                               </Badge>
                             ))}
                           </div>
-                        </div>
-                      )} */}
+                        )} */}
+                      </div>
                     </div>
                   </div>
                 ))}

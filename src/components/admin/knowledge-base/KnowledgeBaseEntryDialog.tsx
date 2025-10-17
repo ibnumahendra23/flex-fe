@@ -177,9 +177,13 @@ export function KnowledgeBaseEntryDialog({
             {methods.watch("type") !== mapFaqType.text.value && (
               <Dropzone
                 previewUrl={initialValues?.url ?? ""}
+                accept={methods.watch("type") === mapFaqType.image.value ? "image/*" : "video/*"}
                 rules={{
                   name: "attachment",
                   control: methods.control,
+                  options: {
+                    required: methods.watch("type") !== mapFaqType.text.value ? "Bijlage is verplicht" : false,
+                  },
                   errors: methods.formState.errors,
                 }}
                 label="Upload bijlage"
