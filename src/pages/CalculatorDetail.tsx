@@ -3,10 +3,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { mockCalculators } from "@/data/mockCalculators";
-// import {
-//   Calculator, CalculationMaterial, CalculationLabor,
-//   CalculationEquipment, CalculationMisc, RoofParams
-// } from "@/types/calculator";
+
 import {
   calculateSummary, formatCurrency, formatNumber,
   estimateMaterialNeeds, estimateLaborHours, createNewCalculator
@@ -27,19 +24,35 @@ import { CalculatorLabor } from "@/components/calculator/CalculatorLabor";
 import { CalculatorEquipment } from "@/components/calculator/CalculatorEquipment";
 import { CalculatorMiscellaneous } from "@/components/calculator/CalculatorMiscellaneous";
 import { CalculatorSummary } from "@/components/calculator/CalculatorSummary";
+import { useGetCalculator, useGetCalculatorTab } from "@/zustand/hooks/useCalculator";
+import { CalculatorReq, calculatorTabsMap } from "@/zustand/types/calculatorT";
+import { defaultParams } from "@/zustand/types/apiT";
 
+// TODO: FIX if backend ready
 const CalculatorDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [calculator, setCalculator] = useState<Calculator | null>(null);
+  const [calculator, setCalculator] = useState<CalculatorReq | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    // Find the calculator in the mock data or create a new one
-    if (id) {
+  const getCalculatorZ = useGetCalculator(id || "");
 
+  const getCalculatorTabs = useGetCalculatorTab(id || "", calculatorTabsMap.material_rates.value, defaultParams);
+
+
+  useEffect(() => {
+    if (getCalculatorZ.isLoading) {
+      setIsLoading(true);
+    } else {
       setIsLoading(false);
-    }, [id]);
+      if (getCalculatorZ.data?.result) {
+        setCalculator(getCalculatorZ.data.result);
+      } else {
+        setCalculator(null);
+      }
+    }
+  }, [getCalculatorZ.isLoading, getCalculatorZ.data]);
+
 
   const handleSave = () => {
     if (calculator) {

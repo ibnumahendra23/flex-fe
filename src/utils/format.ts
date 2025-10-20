@@ -151,3 +151,16 @@ export const formatDateToPayload = (date: string | Date): string => {
 
   return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 };
+
+
+export const formatMeter = (value: number | string | null | undefined): string => {
+  if (value == null || value === "") return "0,00 m²";
+  const numeric = typeof value === "string" ? parseFloat(value) : value;
+  if (isNaN(numeric)) return "0,00 m²";
+
+  return new Intl.NumberFormat("nl-NL", {
+    style: "decimal",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(numeric).replace(".", ",");
+}

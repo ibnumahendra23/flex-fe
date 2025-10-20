@@ -102,3 +102,10 @@ export const calculatorUnits: { value: CalculatorUnit; label: string }[] = [
     { value: 'uur', label: 'Uur' },
 ];
 
+
+export const calculatorTabsMap: Record<CalculatorTab, { label: string; icon: string, value: CalculatorTab }> = {
+    details: { label: 'Details', icon: 'info', value: 'details' },
+    materials: { label: 'Materialen', icon: 'box', value: 'materials' },
+    material_rates: { label: 'Materiaaluren', icon: 'clock', value: 'material_rates' },
+    others: { label: 'Overigen', icon: 'more-horizontal', value: 'others' },
+};

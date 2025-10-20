@@ -22,6 +22,7 @@ import { CalculatorReq, CalculatorRes, CalculatorTab, CalculatorUnit, calculator
 import { ParamGlobal } from "@/zustand/types/apiT";
 
 // ---- Local form types (aligned to calculatorT numerics) ---------------------
+// TODO: FIX if backend ready
 
 type RoofParamsForm = {
   roof_type: 'plat' | 'schuin' | 'anders';
