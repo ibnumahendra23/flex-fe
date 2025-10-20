@@ -5,11 +5,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Plus, Trash } from "lucide-react";
 import { formatEuro } from "@/utils/format";
+import { CalculatorMaterialRate } from "@/zustand/types/calculatorT";
+
+type EquipmentLike = CalculatorMaterialRate & {
+  name?: string;
+  rentalRate?: number;
+};
 
 interface CalculatorEquipmentProps {
-  equipment: CalculationEquipment[];
+  equipment: EquipmentLike[];
   onAddEquipment: () => void;
-  onUpdateEquipment: (equipment: CalculationEquipment) => void;
+  onUpdateEquipment: (item: CalculatorMaterialRate) => void;
   onDeleteEquipment: (id: string) => void;
 }
 
@@ -19,15 +25,43 @@ export const CalculatorEquipment: React.FC<CalculatorEquipmentProps> = ({
   onUpdateEquipment,
   onDeleteEquipment,
 }) => {
-  const calculateTotal = (equipment: CalculationEquipment): number => {
-    return equipment.rentalRate * equipment.days;
+  const calculateTotal = (item: EquipmentLike): number => {
+    const rate = item.price_per_day ?? item.rentalRate ?? 0;
+    const days = item.days ?? 0;
+    return Number(rate) * Number(days);
   };
 
-  const handleChange = (id: string, field: keyof CalculationEquipment, value: string | number) => {
-    const item = equipment.find(e => e.id === id);
-    if (item) {
-      onUpdateEquipment({ ...item, [field]: value });
+  const handleChange = (
+    id: string,
+    field: keyof CalculatorMaterialRate,
+    value: string | number
+  ) => {
+    const current = equipment.find((entry) => entry.id === id);
+    if (!current) return;
+
+    const next: CalculatorMaterialRate = {
+      id: current.id,
+      material: current.material ?? current.name ?? "",
+      price_per_day: current.price_per_day ?? current.rentalRate ?? 0,
+      days: current.days ?? 0,
+      total_price: current.total_price ?? calculateTotal(current),
+    };
+
+    if (field === "material") {
+      next.material = String(value);
     }
+
+    if (field === "price_per_day") {
+      next.price_per_day = Number(value) || 0;
+    }
+
+    if (field === "days") {
+      next.days = Number(value) || 0;
+    }
+
+    next.total_price = next.price_per_day * next.days;
+
+    onUpdateEquipment(next);
   };
 
   return (
@@ -60,8 +94,10 @@ export const CalculatorEquipment: React.FC<CalculatorEquipmentProps> = ({
                   <Label htmlFor={`equipment-name-${item.id}`}>Materieel</Label>
                   <Input
                     id={`equipment-name-${item.id}`}
-                    value={item.name}
-                    onChange={(e) => handleChange(item.id, 'name', e.target.value)}
+                    value={item.material ?? item.name ?? ""}
+                    onChange={(event) =>
+                      handleChange(item.id, "material", event.target.value)
+                    }
                     placeholder="Naam of omschrijving"
                   />
                 </div>
@@ -76,8 +112,14 @@ export const CalculatorEquipment: React.FC<CalculatorEquipmentProps> = ({
                       min="0"
                       step="0.01"
                       className="pl-7"
-                      value={item.rentalRate || ""}
-                      onChange={(e) => handleChange(item.id, 'rentalRate', parseFloat(e.target.value) || 0)}
+                      value={item.price_per_day ?? item.rentalRate ?? ""}
+                      onChange={(event) =>
+                        handleChange(
+                          item.id,
+                          "price_per_day",
+                          Number(event.target.value) || 0
+                        )
+                      }
                       placeholder="0.00"
                     />
                   </div>
@@ -90,8 +132,10 @@ export const CalculatorEquipment: React.FC<CalculatorEquipmentProps> = ({
                     type="number"
                     min="0"
                     step="0.5"
-                    value={item.days || ""}
-                    onChange={(e) => handleChange(item.id, 'days', parseFloat(e.target.value) || 0)}
+                    value={item.days ?? ""}
+                    onChange={(event) =>
+                      handleChange(item.id, "days", Number(event.target.value) || 0)
+                    }
                     placeholder="0"
                   />
                 </div>
