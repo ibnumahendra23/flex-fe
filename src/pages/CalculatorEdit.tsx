@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
 import { ArrowLeft, Plus, Save, Trash } from "lucide-react";
+import CurrencyInputCore from "react-currency-input-field";
 
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ import {
 import { CalculatorSummary } from "@/components/calculator/CalculatorSummary";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { appendIfExists } from "@/utils/dataTransform";
-import { formatDateToPayload, formatEuro } from "@/utils/format";
+import { formatDateToPayload, formatEuro, formatNormalizeCurrency } from "@/utils/format";
 import Paginate from "@/components/ui/paginate";
 import {
   useCreateCalculator,
@@ -605,57 +606,114 @@ const CalculatorEdit = () => {
                       )}
                     />
 
-                    <Input
-                      id="area"
-                      label="Oppervlakte (m²)"
-                      type="number"
-                      step="0.1"
-                      rules={{
-                        register: methods.register,
-                        name: "area",
-                        options: {
+                    <div className="space-y-1">
+                      <label htmlFor="area" className="text-sm font-medium text-muted-foreground">
+                        Oppervlakte (m²)
+                      </label>
+                      <Controller
+                        control={control}
+                        name="area"
+                        rules={{
                           required: "Oppervlakte is verplicht",
-                          valueAsNumber: true,
-                          min: { value: 0, message: "Oppervlakte moet groter of gelijk aan 0 zijn" },
-                        },
-                        errors: methods.formState.errors,
-                      }}
-                    />
+                          validate: (value) => {
+                            const numeric = formatNormalizeCurrency(value);
+                            if (numeric < 0) return "Oppervlakte moet groter of gelijk aan 0 zijn";
+                            return true;
+                          },
+                        }}
+                        render={({ field }) => (
+                          <CurrencyInputCore
+                            id="area"
+                            value={field.value ?? ""}
+                            onValueChange={(val) => field.onChange(val ?? "")}
+                            decimalsLimit={2}
+                            decimalSeparator=","
+                            groupSeparator="."
+                            suffix=" m²"
+                            allowNegativeValue={false}
+                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                          />
+                        )}
+                      />
+                      {methods.formState.errors.area && (
+                        <span className="text-red-500 text-sm">
+                          {methods.formState.errors.area.message as string}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input
-                      id="profit_margin"
-                      label="Winstmarge (%)"
-                      type="number"
-                      step="0.1"
-                      rules={{
-                        register: methods.register,
-                        name: "profit_margin",
-                        options: {
+                    <div className="space-y-1">
+                      <label htmlFor="profit_margin" className="text-sm font-medium text-muted-foreground">
+                        Winstmarge (%)
+                      </label>
+                      <Controller
+                        control={control}
+                        name="profit_margin"
+                        rules={{
                           required: "Marge is verplicht",
-                          valueAsNumber: true,
-                          min: { value: 0, message: "Marge moet minimaal 0 zijn" },
-                        },
-                        errors: methods.formState.errors,
-                      }}
-                    />
-                    <Input
-                      id="vat_amount"
-                      label="BTW (%)"
-                      type="number"
-                      step="0.1"
-                      rules={{
-                        register: methods.register,
-                        name: "vat_amount",
-                        options: {
+                          validate: (value) => {
+                            const numeric = formatNormalizeCurrency(value);
+                            if (numeric < 0) return "Marge moet minimaal 0 zijn";
+                            return true;
+                          },
+                        }}
+                        render={({ field }) => (
+                          <CurrencyInputCore
+                            id="profit_margin"
+                            value={field.value ?? ""}
+                            onValueChange={(val) => field.onChange(val ?? "")}
+                            suffix=" %"
+                            decimalsLimit={2}
+                            decimalSeparator=","
+                            groupSeparator="."
+                            allowNegativeValue={false}
+                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                          />
+                        )}
+                      />
+                      {methods.formState.errors.profit_margin && (
+                        <span className="text-red-500 text-sm">
+                          {methods.formState.errors.profit_margin.message as string}
+                        </span>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="vat_amount" className="text-sm font-medium text-muted-foreground">
+                        BTW (%)
+                      </label>
+                      <Controller
+                        control={control}
+                        name="vat_amount"
+                        rules={{
                           required: "BTW is verplicht",
-                          valueAsNumber: true,
-                          min: { value: 0, message: "BTW moet minimaal 0 zijn" },
-                        },
-                        errors: methods.formState.errors,
-                      }}
-                    />
+                          validate: (value) => {
+                            const numeric = formatNormalizeCurrency(value);
+                            if (numeric < 0) return "BTW moet minimaal 0 zijn";
+                            return true;
+                          },
+                        }}
+                        render={({ field }) => (
+                          <CurrencyInputCore
+                            id="vat_amount"
+                            value={field.value ?? ""}
+                            onValueChange={(val) => field.onChange(val ?? "")}
+                            suffix=" %"
+                            decimalsLimit={2}
+                            decimalSeparator=","
+                            groupSeparator="."
+                            allowNegativeValue={false}
+                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                          />
+                        )}
+                      />
+                      {methods.formState.errors.vat_amount && (
+                        <span className="text-red-500 text-sm">
+                          {methods.formState.errors.vat_amount.message as string}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </CardContent>
               </Card>
