@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { formatDistanceToNow } from "date-fns";
 import { nl } from "date-fns/locale";
 import { FeatureRequestReactionType, FeatureRequestRes } from "@/zustand/types/featureRequestT";
+import { cn } from "@/utils/format";
 
 interface RequestCardProps {
   request: FeatureRequestRes;
@@ -45,7 +46,7 @@ export const RequestCard: React.FC<RequestCardProps> = ({
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 px-2"
+              className={cn("h-8 px-2", request.is_like ? "text-blue-600" : "")}
               onClick={(e) => handleReaction(e, "like")}
             >
               <ThumbsUp className="h-4 w-4 mr-1" />
@@ -56,7 +57,7 @@ export const RequestCard: React.FC<RequestCardProps> = ({
             <Button
               variant="ghost"
               size="sm"
-              className="h-8 px-2"
+              className={cn("h-8 px-2", request.is_dislike ? "text-red-600" : "")}
               onClick={(e) => handleReaction(e, "dislike")}
             >
               <ThumbsDown className="h-4 w-4 mr-1" />

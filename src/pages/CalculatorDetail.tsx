@@ -23,8 +23,8 @@ import {
 } from "@/zustand/types/calculatorT";
 import { useGetCalculator, useGetCalculatorTab } from "@/zustand/hooks/useCalculator";
 import { ArrowLeft, Calculator as CalculatorIcon } from "lucide-react";
-import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { defaultParams } from "@/zustand/types/apiT";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
 
 const buildSummary = (
   materials: CalculatorMaterial[],
@@ -34,17 +34,18 @@ const buildSummary = (
   vatAmount: number,
   area: number,
 ): CalculatorSummaryMetrics => {
+
   const materialsCost = materials.reduce((total, item) => {
     const base = item.total_price ?? item.quantity * item.price_per_unit;
-    return total + (Number.isFinite(base) ? base : 0);
+    return Number(total) + Number(base);
   }, 0);
 
   const materialRatesCost = materialRates.reduce((total, item) => {
     const base = item.total_price ?? item.price_per_day * item.days;
-    return total + (Number.isFinite(base) ? base : 0);
+    return Number(total) + Number(base);
   }, 0);
 
-  const othersCost = others.reduce((total, item) => total + (Number.isFinite(item.costs) ? item.costs : 0), 0);
+  const othersCost = others.reduce((total, item) => Number(total) + Number(item.costs), 0);
 
   const subtotal = materialsCost + materialRatesCost + othersCost;
   const marginAmount = subtotal * (profitMargin / 100);
@@ -180,6 +181,8 @@ const CalculatorDetail = () => {
     () => materialsTabZ.data?.result.data ?? calculator?.materials ?? [],
     [materialsTabZ.data?.result.data, calculator?.materials]
   );
+
+
   const materialRates = useMemo(
     () => materialRatesTabZ.data?.result.data ?? calculator?.material_rates ?? [],
     [materialRatesTabZ.data?.result.data, calculator?.material_rates]
@@ -201,6 +204,7 @@ const CalculatorDetail = () => {
       ),
     [materials, materialRates, others, calculator?.profit_margin, calculator?.vat_amount, calculator?.area]
   );
+
 
   if (getCalculatorZ.isLoading) {
     return (
@@ -230,7 +234,7 @@ const CalculatorDetail = () => {
     <Layout>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="icon" onClick={() => navigate("/calculator") }>
+          <Button variant="outline" size="icon" onClick={() => navigate("/calculator")}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div className="flex items-center gap-3">

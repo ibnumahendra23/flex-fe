@@ -110,6 +110,7 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
             <Button
               variant="outline"
               size="sm"
+              className={cn("h-8 px-2", request.is_like ? "text-blue-600" : "")}
               onClick={() => onReact(request.id, "like")}
             >
               <ThumbsUp className="h-4 w-4 mr-2" />
@@ -118,6 +119,7 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
             <Button
               variant="outline"
               size="sm"
+              className={cn("h-8 px-2", request.is_dislike ? "text-red-600" : "")}
               onClick={() => onReact(request.id, "dislike")}
             >
               <ThumbsDown className="h-4 w-4 mr-2" />
@@ -180,7 +182,7 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
         </div>
 
         <FormProvider {...methods}>
-          <form className="mt-4 space-y-2" onSubmit={handleAddComment}>
+          <form className="mt-16 space-y-2" onSubmit={handleAddComment}>
             <Textarea
               placeholder="Schrijf een reactie..."
               {...methods.register("comment", { required: "Reactie is verplicht" })}

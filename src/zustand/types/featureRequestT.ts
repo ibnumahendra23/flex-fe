@@ -12,6 +12,8 @@ export type FeatureRequestRes = {
     description: string;
     status: FeatureRequestStatus;
     created_by?: string | null;
+    is_like: boolean;
+    is_dislike: boolean;
     likes: number;
     dislikes: number;
     comments: number;
