@@ -801,22 +801,46 @@ const CalculatorEdit = () => {
                                 errors: methods.formState.errors,
                               }}
                             />
-                            <Input
-                              id={`materials-${field.id}-price`}
-                              label="Prijs per eenheid (€)"
-                              type="number"
-                              step="0.01"
-                              rules={{
-                                register: methods.register,
-                                name: `materials.${index}.price_per_unit`,
-                                options: {
-                                  required: "Prijs per eenheid is verplicht",
-                                  valueAsNumber: true,
-                                  min: { value: 0, message: "Prijs moet minimaal 0 zijn" },
-                                },
-                                errors: methods.formState.errors,
-                              }}
-                            />
+                            {(() => {
+                              const priceInputId = `materials-${field.id}-price`;
+                              return (
+                                <div className="space-y-1">
+                                  <label className="text-sm font-medium text-muted-foreground" htmlFor={priceInputId}>
+                                    Prijs per eenheid
+                                  </label>
+                                  <Controller
+                                    control={control}
+                                    name={`materials.${index}.price_per_unit`}
+                                    rules={{
+                                      required: "Prijs per eenheid is verplicht",
+                                      validate: (value) => {
+                                        const numeric = formatNormalizeCurrency(value);
+                                        if (numeric < 0) return "Prijs moet minimaal 0 zijn";
+                                        return true;
+                                      },
+                                    }}
+                                    render={({ field }) => (
+                                      <CurrencyInputCore
+                                        id={priceInputId}
+                                        value={field.value ?? ""}
+                                        onValueChange={(val) => field.onChange(val ?? "")}
+                                        prefix="€ "
+                                        decimalsLimit={2}
+                                        decimalSeparator="," 
+                                        groupSeparator="."
+                                        allowNegativeValue={false}
+                                        className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                      />
+                                    )}
+                                  />
+                                  {methods.formState.errors.materials?.[index]?.price_per_unit && (
+                                    <span className="text-red-500 text-sm">
+                                      {methods.formState.errors.materials?.[index]?.price_per_unit?.message as string}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })()}
                             <div className="flex items-end justify-between">
                               <div>
                                 <p className="text-sm text-muted-foreground">Totaal</p>
@@ -889,22 +913,46 @@ const CalculatorEdit = () => {
                           />
 
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <Input
-                              id={`material_rates-${field.id}-price`}
-                              label="Tarief per dag (€)"
-                              type="number"
-                              step="0.01"
-                              rules={{
-                                register: methods.register,
-                                name: `material_rates.${index}.price_per_day`,
-                                options: {
-                                  required: "Tarief is verplicht",
-                                  valueAsNumber: true,
-                                  min: { value: 0, message: "Tarief moet minimaal 0 zijn" },
-                                },
-                                errors: methods.formState.errors,
-                              }}
-                            />
+                            {(() => {
+                              const priceId = `material_rates-${field.id}-price`;
+                              return (
+                                <div className="space-y-1">
+                                  <label className="text-sm font-medium text-muted-foreground" htmlFor={priceId}>
+                                    Tarief per dag
+                                  </label>
+                                  <Controller
+                                    control={control}
+                                    name={`material_rates.${index}.price_per_day`}
+                                    rules={{
+                                      required: "Tarief is verplicht",
+                                      validate: (value) => {
+                                        const numeric = formatNormalizeCurrency(value);
+                                        if (numeric < 0) return "Tarief moet minimaal 0 zijn";
+                                        return true;
+                                      },
+                                    }}
+                                    render={({ field }) => (
+                                      <CurrencyInputCore
+                                        id={priceId}
+                                        value={field.value ?? ""}
+                                        onValueChange={(val) => field.onChange(val ?? "")}
+                                        prefix="€ "
+                                        decimalsLimit={2}
+                                        decimalSeparator="," 
+                                        groupSeparator="."
+                                        allowNegativeValue={false}
+                                        className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                      />
+                                    )}
+                                  />
+                                  {methods.formState.errors.material_rates?.[index]?.price_per_day && (
+                                    <span className="text-red-500 text-sm">
+                                      {methods.formState.errors.material_rates?.[index]?.price_per_day?.message as string}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })()}
                             <Input
                               id={`material_rates-${field.id}-days`}
                               label="Aantal dagen"
@@ -988,22 +1036,46 @@ const CalculatorEdit = () => {
                                 errors: methods.formState.errors,
                               }}
                             />
-                            <Input
-                              id={`others-${field.id}-costs`}
-                              label="Kosten (€)"
-                              type="number"
-                              step="0.01"
-                              rules={{
-                                register: methods.register,
-                                name: `others.${index}.costs`,
-                                options: {
-                                  required: "Kosten zijn verplicht",
-                                  valueAsNumber: true,
-                                  min: { value: 0, message: "Kosten moeten minimaal 0 zijn" },
-                                },
-                                errors: methods.formState.errors,
-                              }}
-                            />
+                            {(() => {
+                              const costId = `others-${field.id}-costs`;
+                              return (
+                                <div className="space-y-1">
+                                  <label className="text-sm font-medium text-muted-foreground" htmlFor={costId}>
+                                    Kosten
+                                  </label>
+                                  <Controller
+                                    control={control}
+                                    name={`others.${index}.costs`}
+                                    rules={{
+                                      required: "Kosten zijn verplicht",
+                                      validate: (value) => {
+                                        const numeric = formatNormalizeCurrency(value);
+                                        if (numeric < 0) return "Kosten moeten minimaal 0 zijn";
+                                        return true;
+                                      },
+                                    }}
+                                    render={({ field }) => (
+                                      <CurrencyInputCore
+                                        id={costId}
+                                        value={field.value ?? ""}
+                                        onValueChange={(val) => field.onChange(val ?? "")}
+                                        prefix="€ "
+                                        decimalsLimit={2}
+                                        decimalSeparator="," 
+                                        groupSeparator="."
+                                        allowNegativeValue={false}
+                                        className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                      />
+                                    )}
+                                  />
+                                  {methods.formState.errors.others?.[index]?.costs && (
+                                    <span className="text-red-500 text-sm">
+                                      {methods.formState.errors.others?.[index]?.costs?.message as string}
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })()}
                           </div>
                           <div className="flex justify-end">
                             <Button
