@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
@@ -227,9 +227,9 @@ const CalculatorEdit = () => {
   const [activeTab, setActiveTab] = useState<CalculatorTab>("details");
   const [tabParams, setTabParams] = useState<Record<CalculatorTab, ParamGlobal>>({
     details: { ...defaultParams },
-    materials: { ...defaultParams },
-    material_rates: { ...defaultParams },
-    others: { ...defaultParams },
+    materials: { ...defaultParams, per_page: 100 },
+    material_rates: { ...defaultParams, per_page: 100 },
+    others: { ...defaultParams, per_page: 100 },
   });
 
   const methods = useForm<CalculatorFormValues>({
@@ -264,36 +264,63 @@ const CalculatorEdit = () => {
   const createCalculatorZ = useCreateCalculator();
   const updateCalculatorZ = useUpdateCalculator();
 
+  const initialisedRef = useRef(false);
+
+  useEffect(() => {
+    initialisedRef.current = false;
+  }, [id]);
+
   useEffect(() => {
     if (!isEditing) return;
+    if (initialisedRef.current) return;
     if (!getCalculatorZ.isSuccess || !getCalculatorZ.data?.result) return;
+    if (materialsTabZ.isLoading || materialRatesTabZ.isLoading || othersTabZ.isLoading) return;
 
-    const data = getCalculatorZ.data.result;
+    const base = getCalculatorZ.data.result;
+    const materialsSource = materialsTabZ.isSuccess ? materialsTabZ.data?.result.data ?? [] : base.materials ?? [];
+    const materialRatesSource = materialRatesTabZ.isSuccess ? materialRatesTabZ.data?.result.data ?? [] : base.material_rates ?? [];
+    const othersSource = othersTabZ.isSuccess ? othersTabZ.data?.result.data ?? [] : base.others ?? [];
 
     methods.reset({
-      title: data.title ?? "",
-      description: data.description ?? "",
-      date: data.date ?? "",
-      type: data.type ?? "roof",
-      complexity: data.complexity ?? "average",
-      area: toNumber(data.area),
-      vat_amount: toNumber(data.vat_amount),
-      profit_margin: toNumber(data.profit_margin),
-      total_amount: toNumber(data.total_amount),
+      title: base.title ?? "",
+      description: base.description ?? "",
+      date: base.date ?? "",
+      type: base.type ?? "roof",
+      complexity: base.complexity ?? "average",
+      area: toNumber(base.area),
+      vat_amount: toNumber(base.vat_amount),
+      profit_margin: toNumber(base.profit_margin),
+      total_amount: toNumber(base.total_amount),
       materials:
-        data.materials?.length > 0
-          ? data.materials.map(normalizeMaterial)
+        materialsSource.length > 0
+          ? materialsSource.map(normalizeMaterial)
           : [createEmptyMaterial()],
       material_rates:
-        data.material_rates?.length > 0
-          ? data.material_rates.map(normalizeMaterialRate)
+        materialRatesSource.length > 0
+          ? materialRatesSource.map(normalizeMaterialRate)
           : [createEmptyMaterialRate()],
       others:
-        data.others?.length > 0
-          ? data.others.map(normalizeOther)
+        othersSource.length > 0
+          ? othersSource.map(normalizeOther)
           : [createEmptyOther()],
     });
-  }, [getCalculatorZ.isSuccess, getCalculatorZ.data, isEditing, methods]);
+
+    initialisedRef.current = true;
+  }, [
+    isEditing,
+    getCalculatorZ.isSuccess,
+    getCalculatorZ.data,
+    materialsTabZ.isLoading,
+    materialsTabZ.isSuccess,
+    materialsTabZ.data,
+    materialRatesTabZ.isLoading,
+    materialRatesTabZ.isSuccess,
+    materialRatesTabZ.data,
+    othersTabZ.isLoading,
+    othersTabZ.isSuccess,
+    othersTabZ.data,
+    methods,
+  ]);
 
   const watchedValues = methods.watch();
   const summary = useMemo(
@@ -308,30 +335,53 @@ const CalculatorEdit = () => {
   const othersPageParam = tabParams.others.page ?? 1;
   const othersPerPageParam = tabParams.others.per_page ?? 10;
 
-  const materialsMeta = useMemo(
-    () =>
-      buildMeta(materialsFieldArray.fields.length, {
-        page: materialsPageParam,
-        per_page: materialsPerPageParam,
-      }),
-    [materialsFieldArray.fields.length, materialsPageParam, materialsPerPageParam]
-  );
-  const materialRatesMeta = useMemo(
-    () =>
-      buildMeta(materialRatesFieldArray.fields.length, {
-        page: materialRatesPageParam,
-        per_page: materialRatesPerPageParam,
-      }),
-    [materialRatesFieldArray.fields.length, materialRatesPageParam, materialRatesPerPageParam]
-  );
-  const othersMeta = useMemo(
-    () =>
-      buildMeta(othersFieldArray.fields.length, {
-        page: othersPageParam,
-        per_page: othersPerPageParam,
-      }),
-    [othersFieldArray.fields.length, othersPageParam, othersPerPageParam]
-  );
+  const materialsMeta = useMemo(() => {
+    if (isEditing && materialsTabZ.data?.result.meta) {
+      return materialsTabZ.data.result.meta;
+    }
+    return buildMeta(materialsFieldArray.fields.length, {
+      page: materialsPageParam,
+      per_page: materialsPerPageParam,
+    });
+  }, [
+    isEditing,
+    materialsTabZ.data?.result.meta,
+    materialsFieldArray.fields.length,
+    materialsPageParam,
+    materialsPerPageParam,
+  ]);
+
+  const materialRatesMeta = useMemo(() => {
+    if (isEditing && materialRatesTabZ.data?.result.meta) {
+      return materialRatesTabZ.data.result.meta;
+    }
+    return buildMeta(materialRatesFieldArray.fields.length, {
+      page: materialRatesPageParam,
+      per_page: materialRatesPerPageParam,
+    });
+  }, [
+    isEditing,
+    materialRatesTabZ.data?.result.meta,
+    materialRatesFieldArray.fields.length,
+    materialRatesPageParam,
+    materialRatesPerPageParam,
+  ]);
+
+  const othersMeta = useMemo(() => {
+    if (isEditing && othersTabZ.data?.result.meta) {
+      return othersTabZ.data.result.meta;
+    }
+    return buildMeta(othersFieldArray.fields.length, {
+      page: othersPageParam,
+      per_page: othersPerPageParam,
+    });
+  }, [
+    isEditing,
+    othersTabZ.data?.result.meta,
+    othersFieldArray.fields.length,
+    othersPageParam,
+    othersPerPageParam,
+  ]);
   const materialStart = (materialsMeta.current_page - 1) * materialsMeta.per_page;
   const materialRateStart = (materialRatesMeta.current_page - 1) * materialRatesMeta.per_page;
   const otherStart = (othersMeta.current_page - 1) * othersMeta.per_page;
@@ -452,8 +502,6 @@ const CalculatorEdit = () => {
       }
     }
   });
-
-  console.log(methods.formState.errors);
 
   return (
     <FormProvider {...methods}>
