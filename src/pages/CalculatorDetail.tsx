@@ -3,10 +3,10 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { mockCalculators } from "@/data/mockCalculators";
-import {
-  Calculator, CalculationMaterial, CalculationLabor,
-  CalculationEquipment, CalculationMisc, RoofParams
-} from "@/types/calculator";
+// import {
+//   Calculator, CalculationMaterial, CalculationLabor,
+//   CalculationEquipment, CalculationMisc, RoofParams
+// } from "@/types/calculator";
 import {
   calculateSummary, formatCurrency, formatNumber,
   estimateMaterialNeeds, estimateLaborHours, createNewCalculator
@@ -37,18 +37,9 @@ const CalculatorDetail = () => {
   useEffect(() => {
     // Find the calculator in the mock data or create a new one
     if (id) {
-      const found = mockCalculators.find(calc => calc.id === id);
-      if (found) {
-        setCalculator({ ...found });
-      } else {
-        // Create a new calculator if not found
-        const newCalculator = createNewCalculator();
-        newCalculator.id = id;
-        setCalculator(newCalculator);
-      }
-    }
-    setIsLoading(false);
-  }, [id]);
+
+      setIsLoading(false);
+    }, [id]);
 
   const handleSave = () => {
     if (calculator) {

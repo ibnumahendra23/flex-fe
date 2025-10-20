@@ -21,6 +21,7 @@ import { CalculatorRes } from "@/zustand/types/calculatorT";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { useDeleteCalculator, useGetCalculators } from "@/zustand/hooks/useCalculator";
 import { CalculatorHeader } from "@/components/calculator/CalculatorHeader";
+import { cn, formatIsoToDate } from "@/utils/format";
 
 const CalculatorPage = () => {
   const navigate = useNavigate();
@@ -128,14 +129,6 @@ const CalculatorPage = () => {
     setParams((prev) => ({ ...prev, search: filters.search, page: 1 }));
   };
 
-  const formatDate = (dateString: string) => {
-    try {
-      return format(new Date(dateString), "dd-MM-yyyy HH:mm");
-    } catch {
-      return dateString;
-    }
-  };
-
   return (
     <Layout>
       <CalculatorHeader onCreate={handleCreateNew} />
@@ -170,7 +163,11 @@ const CalculatorPage = () => {
         </Button>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div className={
+        cn(
+          "rounded-lg shadow overflow-hidden",
+          view === "table" ? "bg-white" : ""
+        )}>
         <div className="overflow-x-auto">
           {view === "table" ? (
             <Table>
@@ -178,7 +175,7 @@ const CalculatorPage = () => {
                 <TableRow>
                   <TableHead>Naam</TableHead>
                   <TableHead className="hidden md:table-cell">Beschrijving</TableHead>
-                  <TableHead className="hidden sm:table-cell">Datum</TableHead>
+                  <TableHead className="hidden sm:table-cell">Aangemaakt op</TableHead>
                   <TableHead className="hidden lg:table-cell">Oppervlakte</TableHead>
                   <TableHead className="text-right">Totaalbedrag</TableHead>
                   <TableHead className="text-right">Acties</TableHead>
@@ -203,7 +200,7 @@ const CalculatorPage = () => {
                         {calc.description}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        {formatDate(calc.updated_at)}
+                        {formatIsoToDate(calc.created_at)}
                       </TableCell>
                       <TableCell className="hidden lg:table-cell">
                         {calc.area} m²
