@@ -8,7 +8,7 @@ import {
   getCalculatorTabService,
 } from "@/zustand/services/calculatorService";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { CalculatorRes, CalculatorTab, CalculatorTabRes } from "@/zustand/types/calculatorT";
+import { CalculatorRes, CalculatorTab, CalculatorTabRes, CalculatorTabResponseMap } from "@/zustand/types/calculatorT";
 
 const CALCULATORS_KEY = ["calculators"] as const;
 
@@ -56,9 +56,14 @@ export const useDeleteCalculator = () => {
   });
 };
 
-export const useGetCalculatorTab = (id: string, tab: CalculatorTab, params: ParamGlobal) =>
-  useQuery<ApiSuccessPaginated<CalculatorTabRes>, ApiError>({
+export const useGetCalculatorTab = <TTab extends CalculatorTab>(
+  id: string | undefined,
+  tab: TTab,
+  params: ParamGlobal,
+  options?: { enabled?: boolean }
+) =>
+  useQuery<ApiSuccessPaginated<CalculatorTabResponseMap[TTab]>, ApiError>({
     queryKey: [...CALCULATORS_KEY, id, tab, params],
-    queryFn: () => getCalculatorTabService(id, tab, params),
-    enabled: !!id,
+    queryFn: () => getCalculatorTabService(id as string, tab, params),
+    enabled: Boolean(id) && (options?.enabled ?? true),
   });

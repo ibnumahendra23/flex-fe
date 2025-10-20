@@ -1,11 +1,10 @@
 
 import React from "react";
-import { CalculationMisc } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCurrency } from "@/utils/calculatorUtils";
 import { Plus, Trash } from "lucide-react";
+import { formatEuro } from "@/utils/format";
 
 interface CalculatorMiscellaneousProps {
   miscellaneous: CalculationMisc[];
@@ -31,9 +30,9 @@ export const CalculatorMiscellaneous: React.FC<CalculatorMiscellaneousProps> = (
     <div className="bg-white rounded-lg shadow">
       <div className="p-4 border-b flex justify-between items-center">
         <h2 className="text-lg font-semibold">Overige Kosten</h2>
-        <Button 
-          variant="default" 
-          size="sm" 
+        <Button
+          variant="default"
+          size="sm"
           onClick={onAddMisc}
         >
           <Plus className="h-4 w-4 mr-1" />
@@ -104,7 +103,7 @@ export const CalculatorMiscellaneous: React.FC<CalculatorMiscellaneousProps> = (
           <div className="flex justify-between items-center">
             <span className="font-semibold">Totaal overige kosten:</span>
             <span className="font-semibold text-lg">
-              {formatCurrency(
+              {formatEuro(
                 miscellaneous.reduce((total, item) => total + item.cost, 0)
               )}
             </span>

@@ -1,11 +1,11 @@
 import React from "react";
-import { formatCurrency } from "@/utils/calculatorUtils";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Edit, Trash, Home } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { CalculatorRes } from "@/zustand/types/calculatorT";
+import { formatEuro } from "@/utils/format";
 
 interface CalculatorCardViewProps {
   calculators: CalculatorRes[];
@@ -77,7 +77,7 @@ export const CalculatorCardView: React.FC<CalculatorCardViewProps> = ({
 
               <div className="pt-4 border-t">
                 <div className="text-2xl font-semibold text-roof-700">
-                  {formatCurrency(calc.total_amount ?? 0)}
+                  {formatEuro(calc.total_amount ?? 0)}
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">Totaal berekend bedrag</p>
               </div>

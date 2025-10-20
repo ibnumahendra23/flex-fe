@@ -4,19 +4,19 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { mockCalculators } from "@/data/mockCalculators";
 
-import {
-  calculateSummary, formatCurrency, formatNumber,
-  estimateMaterialNeeds, estimateLaborHours, createNewCalculator
-} from "@/utils/calculatorUtils";
+// import {
+//   calculateSummary, formatCurrency, formatNumber,
+//   estimateMaterialNeeds, estimateLaborHours, createNewCalculator
+// } from "@/utils/calculatorUtils";
 import {
   Calculator as CalculatorIcon, Save, ArrowLeft,
   Plus, Trash, RotateCcw, FileText
 } from "lucide-react";
 import { v4 as uuidv4 } from "uuid";
+import { Label } from "@/components/ui/label";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CalculatorDetails } from "@/components/calculator/CalculatorDetails";
 import { CalculatorMaterials } from "@/components/calculator/CalculatorMaterials";
@@ -37,8 +37,9 @@ const CalculatorDetail = () => {
 
   const getCalculatorZ = useGetCalculator(id || "");
 
-  const getCalculatorTabs = useGetCalculatorTab(id || "", calculatorTabsMap.material_rates.value, defaultParams);
-
+  const getCalculatorTabsMaterial = useGetCalculatorTab(id || "", calculatorTabsMap.material_rates.value, defaultParams);
+  const getCalculatorTabsOther = useGetCalculatorTab(id || "", calculatorTabsMap.others.value, defaultParams);
+  const getCalculatorTabsMaterials = useGetCalculatorTab(id || "", calculatorTabsMap.materials.value, defaultParams);
 
   useEffect(() => {
     if (getCalculatorZ.isLoading) {
@@ -194,7 +195,7 @@ const CalculatorDetail = () => {
     if (calculator) {
       setCalculator({
         ...calculator,
-        equipment: calculator.equipment.filter(equipment => equipment.id !== id)
+        equipment: c  alculator.equipment.filter(equipment => equipment.id !== id)
       });
     }
   };

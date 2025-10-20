@@ -1,10 +1,8 @@
 
 import React from "react";
-import { CalculationMaterial } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCurrency } from "@/utils/calculatorUtils";
 import { Plus, Trash, Calculator } from "lucide-react";
 import {
   Select,
@@ -13,11 +11,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { formatEuro } from "@/utils/format";
+import { CalculatorMaterial } from "@/zustand/types/calculatorT";
 
 interface CalculatorMaterialsProps {
-  materials: CalculationMaterial[];
+  materials: CalculatorMaterial[];
   onAddMaterial: () => void;
-  onUpdateMaterial: (material: CalculationMaterial) => void;
+  onUpdateMaterial: (material: CalculatorMaterial) => void;
   onDeleteMaterial: (id: string) => void;
   onEstimateMaterials: () => void;
 }
@@ -29,11 +29,11 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
   onDeleteMaterial,
   onEstimateMaterials,
 }) => {
-  const calculateTotal = (material: CalculationMaterial): number => {
-    return material.unitPrice * material.quantity;
+  const calculateTotal = (material: CalculatorMaterial): number => {
+    return material.price_per_unit * material.quantity;
   };
 
-  const handleChange = (id: string, field: keyof CalculationMaterial, value: string | number) => {
+  const handleChange = (id: string, field: keyof CalculatorMaterial, value: string | number) => {
     const material = materials.find(m => m.id === id);
     if (material) {
       onUpdateMaterial({ ...material, [field]: value });
@@ -45,17 +45,17 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
       <div className="p-4 border-b flex justify-between items-center">
         <h2 className="text-lg font-semibold">Materialen</h2>
         <div className="flex gap-2">
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <Button
+            variant="outline"
+            size="sm"
             onClick={onEstimateMaterials}
           >
             <Calculator className="h-4 w-4 mr-1" />
             Materialen schatten
           </Button>
-          <Button 
-            variant="default" 
-            size="sm" 
+          <Button
+            variant="default"
+            size="sm"
             onClick={onAddMaterial}
           >
             <Plus className="h-4 w-4 mr-1" />
@@ -80,8 +80,8 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
                   <Label htmlFor={`material-name-${material.id}`}>Materiaal</Label>
                   <Input
                     id={`material-name-${material.id}`}
-                    value={material.name}
-                    onChange={(e) => handleChange(material.id, 'name', e.target.value)}
+                    value={material.material}
+                    onChange={(e) => handleChange(material.id, 'material', e.target.value)}
                     placeholder="Naam materiaal"
                   />
                 </div>
@@ -90,7 +90,7 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
                   <Label htmlFor={`material-unit-${material.id}`}>Eenheid</Label>
                   <Select
                     value={material.unit}
-                    onValueChange={(value: 'm²' | 'm' | 'stuk' | 'liter' | 'kg' | 'uur') => 
+                    onValueChange={(value: 'm²' | 'm' | 'stuk' | 'liter' | 'kg' | 'uur') =>
                       handleChange(material.id, 'unit', value)
                     }
                   >
@@ -118,8 +118,8 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
                       min="0"
                       step="0.01"
                       className="pl-7"
-                      value={material.unitPrice || ""}
-                      onChange={(e) => handleChange(material.id, 'unitPrice', parseFloat(e.target.value) || 0)}
+                      value={material.price_per_unit || ""}
+                      onChange={(e) => handleChange(material.id, 'price_per_unit', parseFloat(e.target.value) || 0)}
                       placeholder="0.00"
                     />
                   </div>
@@ -141,7 +141,7 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
                 <div className="md:col-span-1 flex flex-col">
                   <Label>Totaal</Label>
                   <div className="flex-1 flex items-center font-medium">
-                    {formatCurrency(calculateTotal(material))}
+                    {formatEuro(calculateTotal(material))}
                   </div>
                 </div>
 
@@ -169,7 +169,7 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
           <div className="flex justify-between items-center">
             <span className="font-semibold">Totaal materialen:</span>
             <span className="font-semibold text-lg">
-              {formatCurrency(
+              {formatEuro(
                 materials.reduce((total, material) => total + calculateTotal(material), 0)
               )}
             </span>

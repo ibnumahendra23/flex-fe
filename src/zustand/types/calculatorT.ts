@@ -58,20 +58,14 @@ export type CalculatorOther = {
 
 export type CalculatorTab = "details" | "materials" | "material_rates" | "others";
 
-export type CalculatorTabRes = {
-    id: string;
-    title: string;
-    description: string;
-    date: string;
-    type: string;
-    complexity: string;
-    area: number;
-    vat_amount: number;
-    profit_margin: number;
-    total_amount: number;
-    created_at: string;
-    updated_at: string;
-}
+export type CalculatorTabResponseMap = {
+    details: CalculatorRes;
+    materials: CalculatorMaterial;
+    material_rates: CalculatorMaterialRate;
+    others: CalculatorOther;
+};
+
+export type CalculatorTabRes = CalculatorTabResponseMap[CalculatorTab];
 
 export type CalculatorType = "all" | "roof" | "plat" | "wall" | "floor";
 
@@ -108,4 +102,16 @@ export const calculatorTabsMap: Record<CalculatorTab, { label: string; icon: str
     materials: { label: 'Materialen', icon: 'box', value: 'materials' },
     material_rates: { label: 'Materiaaluren', icon: 'clock', value: 'material_rates' },
     others: { label: 'Overigen', icon: 'more-horizontal', value: 'others' },
+};
+
+export type CalculatorSummaryMetrics = {
+    materialsCost: number;
+    materialRatesCost: number;
+    othersCost: number;
+    subtotal: number;
+    marginAmount: number;
+    subtotalWithMargin: number;
+    taxAmount: number;
+    total: number;
+    pricePerSquareMeter: number;
 };

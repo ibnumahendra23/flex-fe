@@ -1,11 +1,10 @@
 
 import React from "react";
-import { CalculationEquipment } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCurrency } from "@/utils/calculatorUtils";
 import { Plus, Trash } from "lucide-react";
+import { formatEuro } from "@/utils/format";
 
 interface CalculatorEquipmentProps {
   equipment: CalculationEquipment[];
@@ -35,9 +34,9 @@ export const CalculatorEquipment: React.FC<CalculatorEquipmentProps> = ({
     <div className="bg-white rounded-lg shadow">
       <div className="p-4 border-b flex justify-between items-center">
         <h2 className="text-lg font-semibold">Materieel</h2>
-        <Button 
-          variant="default" 
-          size="sm" 
+        <Button
+          variant="default"
+          size="sm"
           onClick={onAddEquipment}
         >
           <Plus className="h-4 w-4 mr-1" />
@@ -100,7 +99,7 @@ export const CalculatorEquipment: React.FC<CalculatorEquipmentProps> = ({
                 <div className="md:col-span-1 flex flex-col">
                   <Label>Totaal</Label>
                   <div className="flex-1 flex items-center font-medium">
-                    {formatCurrency(calculateTotal(item))}
+                    {formatEuro(calculateTotal(item))}
                   </div>
                 </div>
 
@@ -128,7 +127,7 @@ export const CalculatorEquipment: React.FC<CalculatorEquipmentProps> = ({
           <div className="flex justify-between items-center">
             <span className="font-semibold">Totaal materieel:</span>
             <span className="font-semibold text-lg">
-              {formatCurrency(
+              {formatEuro(
                 equipment.reduce((total, item) => total + calculateTotal(item), 0)
               )}
             </span>

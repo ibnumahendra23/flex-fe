@@ -1,10 +1,8 @@
 
 import React from "react";
-import { CalculationLabor } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCurrency } from "@/utils/calculatorUtils";
 import { Plus, Trash, Calculator } from "lucide-react";
 
 interface CalculatorLaborProps {
@@ -38,17 +36,17 @@ export const CalculatorLabor: React.FC<CalculatorLaborProps> = ({
       <div className="p-4 border-b flex justify-between items-center">
         <h2 className="text-lg font-semibold">Arbeid</h2>
         <div className="flex gap-2">
-          <Button 
-            variant="outline" 
-            size="sm" 
+          <Button
+            variant="outline"
+            size="sm"
             onClick={onEstimateLabor}
           >
             <Calculator className="h-4 w-4 mr-1" />
             Arbeidsuren schatten
           </Button>
-          <Button 
-            variant="default" 
-            size="sm" 
+          <Button
+            variant="default"
+            size="sm"
             onClick={onAddLabor}
           >
             <Plus className="h-4 w-4 mr-1" />

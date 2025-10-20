@@ -5,7 +5,7 @@ import {
     ApiSuccessPaginated,
     ParamGlobal
 } from "../types/apiT";
-import { CalculatorRes, CalculatorTab, CalculatorTabRes } from "../types/calculatorT";
+import { CalculatorRes, CalculatorTab, CalculatorTabResponseMap } from "../types/calculatorT";
 
 
 // Calculator Services
@@ -44,7 +44,7 @@ export const deleteCalculatorService = async (ids: string[], force: boolean): Pr
     return data;
 }
 
-export const getCalculatorTabService = async (id: string, tab: CalculatorTab, params: ParamGlobal): Promise<ApiSuccessPaginated<CalculatorTabRes>> => {
+export const getCalculatorTabService = async <TTab extends CalculatorTab>(id: string, tab: TTab, params: ParamGlobal): Promise<ApiSuccessPaginated<CalculatorTabResponseMap[TTab]>> => {
     const { data } = await mainApi.get(`/calculator/${id}/tabs`, {
         params: { tab, ...params }
     });
