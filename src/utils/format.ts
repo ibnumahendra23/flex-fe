@@ -101,12 +101,36 @@ export const formatBytes = (bytes: number, decimals = 2) => {
 };
 
 export const formatNormalizeCurrency = (value: unknown): number => {
-  if (typeof value === "string") {
-    const cleaned = value.replace(",", ".").replace(/[^0-9.-]+/g, "");
-    const parsed = parseFloat(cleaned);
-    return isNaN(parsed) ? 0 : parsed;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : 0;
   }
-  return typeof value === "number" ? value : 0;
+
+  if (typeof value !== "string") {
+    return 0;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) return 0;
+
+  // Remove spaces and non-breaking spaces
+  let normalized = trimmed.replace(/\s+/g, "");
+
+  if (normalized.includes(",")) {
+    // nl-NL format: remove thousands (.) and convert comma to dot
+    normalized = normalized.replace(/\./g, "");
+    normalized = normalized.replace(",", ".");
+  } else {
+    const dotCount = (normalized.match(/\./g) ?? []).length;
+    if (dotCount > 1) {
+      normalized = normalized.replace(/\./g, "");
+    }
+  }
+
+  // Strip out any remaining non numeric characters except minus and dot.
+  normalized = normalized.replace(/[^0-9.-]/g, "");
+
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
 };
 
 export const formatCurrencyToString = (value: number): string => {

@@ -85,14 +85,7 @@ const defaultCalculatorValues: CalculatorFormValues = {
 };
 
 const toNumber = (value: unknown): number => {
-  if (typeof value === "number") {
-    return Number.isNaN(value) ? 0 : value;
-  }
-  if (typeof value === "string" && value.trim() !== "") {
-    const parsed = Number(value);
-    return Number.isNaN(parsed) ? 0 : parsed;
-  }
-  return 0;
+  return formatNormalizeCurrency(value);
 };
 
 const normalizeMaterial = (item: CalculatorMaterial): CalculatorMaterial => ({
@@ -503,6 +496,8 @@ const CalculatorEdit = () => {
     }
   });
 
+  console.log(methods.formState.errors);
+
   return (
     <FormProvider {...methods}>
       <form onSubmit={handleSubmit}>
@@ -662,55 +657,35 @@ const CalculatorEdit = () => {
                           <label htmlFor="area" className="text-sm font-medium text-muted-foreground">
                             Oppervlakte (m²)
                           </label>
-                          {/* <Controller
-                        control={control}
-                        name="area"
-                        rules={{
-                          required: "Oppervlakte is verplicht",
-                          validate: (value) => {
-                            const numeric = formatNormalizeCurrency(value);
-                            if (numeric < 0) return "Oppervlakte moet groter of gelijk aan 0 zijn";
-                            return true;
-                          },
-                        }}
-                        render={({ field }) => (
-                          <CurrencyInputCore
-                            id="area"
-                            value={field.value ?? ""}
-                            onValueChange={(val) => field.onChange(val ?? "")}
-                            decimalsLimit={2}
-                            decimalSeparator=","
-                            groupSeparator="."
-                            suffix=" m²"
-                            allowNegativeValue={false}
-                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-                          />
-                        )}
-                      />
-                      {methods.formState.errors.area && (
-                        <span className="text-red-500 text-sm">
-                          {methods.formState.errors.area.message as string}
-                        </span>
-                      )} */}
-
-                          <Input
-                            id="area"
-                            type="number"
-                            placeholder="Voer oppervlakte in"
+                          <Controller
+                            control={control}
+                            name="area"
                             rules={{
-                              register: methods.register,
-                              name: "area",
-                              options: {
-                                required: "Oppervlakte is verplicht",
-                                // validate: (value: string) => {
-                                //   const numeric = formatNormalizeCurrency(value);
-                                //   if (numeric < 0) return "Oppervlakte moet groter of gelijk aan 0 zijn";
-                                //   return true;
-                                // },
+                              required: "Oppervlakte is verplicht",
+                              validate: (value) => {
+                                const numeric = formatNormalizeCurrency(value);
+                                if (numeric < 0) return "Oppervlakte moet groter of gelijk aan 0 zijn";
+                                return true;
                               },
-                              errors: methods.formState.errors,
                             }}
+                            render={({ field }) => (
+                              <CurrencyInputCore
+                                id="area"
+                                value={field.value ?? ""}
+                                onValueChange={(val) => field.onChange(val ?? "")}
+                                decimalsLimit={2}
+                                decimalSeparator=","
+                                groupSeparator="."
+                                allowNegativeValue={false}
+                                className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                              />
+                            )}
                           />
+                          {methods.formState.errors.area && (
+                            <span className="text-red-500 text-sm">
+                              {methods.formState.errors.area.message as string}
+                            </span>
+                          )}
                         </div>
                       </div>
 
