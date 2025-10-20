@@ -144,46 +144,41 @@ const CalculatorPage = () => {
         </Button>
       </div>
 
-      <div className={
-        cn(
-          "rounded-lg shadow overflow-hidden",
-          view === "table" ? "bg-white" : ""
-        )}>
-        <div className="overflow-x-auto">
-          {view === "table" ? (
-            <TableTanstack
-              columns={columns}
-              data={calculators}
-              meta={meta}
-              isLoading={getCalculatorsZ.isLoading}
-              isLoadingAction={deleteCalculatorZ.isPending}
-              params={params}
-              onParamsChange={handleParamsChange}
-              onShow={handleShow}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              onDropdown={[
-                {
-                  label: "Verwijderen",
-                  icon: Trash,
-                  onClick: (row) => void handleDelete([row]),
-                },
-              ]}
-              filterOptions={{
-                type: {
-                  label: "Type",
-                  type: FilterType.SELECT,
-                  options: statusFilterOptions,
-                },
-              }}
-            />
-          ) : (
-            <CalculatorCardView
-              calculators={calculators}
-              onDelete={handleDeleteSingle}
-            />
-          )}
-        </div>
+
+      <div className="overflow-x-auto">
+        {view === "table" ? (
+          <TableTanstack
+            columns={columns}
+            data={calculators}
+            meta={meta}
+            isLoading={getCalculatorsZ.isLoading}
+            isLoadingAction={deleteCalculatorZ.isPending}
+            params={params}
+            onParamsChange={handleParamsChange}
+            onShow={handleShow}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onDropdown={[
+              {
+                label: "Verwijderen",
+                icon: Trash,
+                onClick: (row) => void handleDelete([row]),
+              },
+            ]}
+            filterOptions={{
+              type: {
+                label: "Type",
+                type: FilterType.SELECT,
+                options: statusFilterOptions,
+              },
+            }}
+          />
+        ) : (
+          <CalculatorCardView
+            calculators={calculators}
+            onDelete={handleDeleteSingle}
+          />
+        )}
       </div>
     </Layout>
   );

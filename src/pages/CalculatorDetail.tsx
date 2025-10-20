@@ -16,51 +16,42 @@ import {
   CalculatorMaterial,
   CalculatorMaterialRate,
   CalculatorOther,
-  CalculatorRes,
   CalculatorSummaryMetrics,
   calculatorComplexities,
+  calculatorTabsMap,
   calculatorTypes,
 } from "@/zustand/types/calculatorT";
-import { useGetCalculator } from "@/zustand/hooks/useCalculator";
+import { useGetCalculator, useGetCalculatorTab } from "@/zustand/hooks/useCalculator";
 import { ArrowLeft, Calculator as CalculatorIcon } from "lucide-react";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { defaultParams } from "@/zustand/types/apiT";
 
-const buildSummary = (calculator?: CalculatorRes | null): CalculatorSummaryMetrics => {
-  if (!calculator) {
-    return {
-      materialsCost: 0,
-      materialRatesCost: 0,
-      othersCost: 0,
-      subtotal: 0,
-      marginAmount: 0,
-      subtotalWithMargin: 0,
-      taxAmount: 0,
-      total: 0,
-      pricePerSquareMeter: 0,
-    };
-  }
-
-  const materialsCost = (calculator.materials ?? []).reduce((total, item) => {
+const buildSummary = (
+  materials: CalculatorMaterial[],
+  materialRates: CalculatorMaterialRate[],
+  others: CalculatorOther[],
+  profitMargin: number,
+  vatAmount: number,
+  area: number,
+): CalculatorSummaryMetrics => {
+  const materialsCost = materials.reduce((total, item) => {
     const base = item.total_price ?? item.quantity * item.price_per_unit;
     return total + (Number.isFinite(base) ? base : 0);
   }, 0);
 
-  const materialRatesCost = (calculator.material_rates ?? []).reduce((total, item) => {
+  const materialRatesCost = materialRates.reduce((total, item) => {
     const base = item.total_price ?? item.price_per_day * item.days;
     return total + (Number.isFinite(base) ? base : 0);
   }, 0);
 
-  const othersCost = (calculator.others ?? []).reduce((total, item) => {
-    return total + (Number.isFinite(item.costs) ? item.costs : 0);
-  }, 0);
+  const othersCost = others.reduce((total, item) => total + (Number.isFinite(item.costs) ? item.costs : 0), 0);
 
   const subtotal = materialsCost + materialRatesCost + othersCost;
-  const marginAmount = subtotal * (calculator.profit_margin / 100);
+  const marginAmount = subtotal * (profitMargin / 100);
   const subtotalWithMargin = subtotal + marginAmount;
-  const taxAmount = subtotalWithMargin * (calculator.vat_amount / 100);
+  const taxAmount = subtotalWithMargin * (vatAmount / 100);
   const total = subtotalWithMargin + taxAmount;
-  const pricePerSquareMeter =
-    calculator.area > 0 ? total / calculator.area : 0;
+  const pricePerSquareMeter = area > 0 ? total / area : 0;
 
   return {
     materialsCost,
@@ -178,10 +169,38 @@ const renderOthers = (others: CalculatorOther[]) => (
 const CalculatorDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+
   const getCalculatorZ = useGetCalculator(id ?? "");
+  const materialsTabZ = useGetCalculatorTab(id, "materials", defaultParams, { enabled: Boolean(id) });
+  const materialRatesTabZ = useGetCalculatorTab(id, "material_rates", defaultParams, { enabled: Boolean(id) });
+  const othersTabZ = useGetCalculatorTab(id, "others", defaultParams, { enabled: Boolean(id) });
 
   const calculator = getCalculatorZ.data?.result ?? null;
-  const summary = useMemo(() => buildSummary(calculator), [calculator]);
+  const materials = useMemo(
+    () => materialsTabZ.data?.result.data ?? calculator?.materials ?? [],
+    [materialsTabZ.data?.result.data, calculator?.materials]
+  );
+  const materialRates = useMemo(
+    () => materialRatesTabZ.data?.result.data ?? calculator?.material_rates ?? [],
+    [materialRatesTabZ.data?.result.data, calculator?.material_rates]
+  );
+  const others = useMemo(
+    () => othersTabZ.data?.result.data ?? calculator?.others ?? [],
+    [othersTabZ.data?.result.data, calculator?.others]
+  );
+
+  const summary = useMemo(
+    () =>
+      buildSummary(
+        materials,
+        materialRates,
+        others,
+        calculator?.profit_margin ?? 0,
+        calculator?.vat_amount ?? 0,
+        calculator?.area ?? 0,
+      ),
+    [materials, materialRates, others, calculator?.profit_margin, calculator?.vat_amount, calculator?.area]
+  );
 
   if (getCalculatorZ.isLoading) {
     return (
@@ -211,7 +230,7 @@ const CalculatorDetail = () => {
     <Layout>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="icon" onClick={() => navigate("/calculator")}>
+          <Button variant="outline" size="icon" onClick={() => navigate("/calculator") }>
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div className="flex items-center gap-3">
@@ -276,7 +295,7 @@ const CalculatorDetail = () => {
                   <CardTitle>Materialen</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {renderMaterials(calculator.materials ?? [])}
+                  {renderMaterials(materials)}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -287,7 +306,7 @@ const CalculatorDetail = () => {
                   <CardTitle>Materiaaluren</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {renderMaterialRates(calculator.material_rates ?? [])}
+                  {renderMaterialRates(materialRates)}
                 </CardContent>
               </Card>
             </TabsContent>
@@ -298,7 +317,7 @@ const CalculatorDetail = () => {
                   <CardTitle>Overige kosten</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {renderOthers(calculator.others ?? [])}
+                  {renderOthers(others)}
                 </CardContent>
               </Card>
             </TabsContent>

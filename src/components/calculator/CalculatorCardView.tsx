@@ -88,7 +88,7 @@ export const CalculatorCardView: React.FC<CalculatorCardViewProps> = ({
                 asChild
                 variant="ghost"
                 size="sm"
-                className="text-muted-foreground hover:text-roof-600"
+                className="text-muted-foreground"
               >
                 <Link to={`/calculator/${calc.id}`}>
                   <Edit className="h-4 w-4" />
@@ -96,9 +96,9 @@ export const CalculatorCardView: React.FC<CalculatorCardViewProps> = ({
                 </Link>
               </Button>
               <Button
-                variant="ghost"
+                variant="destructive"
                 size="sm"
-                className="text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground text-white"
                 onClick={() => onDelete(calc.id)}
               >
                 <Trash className="h-4 w-4" />

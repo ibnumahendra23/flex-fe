@@ -496,8 +496,6 @@ const CalculatorEdit = () => {
     }
   });
 
-  console.log(methods.formState.errors);
-
   return (
     <FormProvider {...methods}>
       <form onSubmit={handleSubmit}>
