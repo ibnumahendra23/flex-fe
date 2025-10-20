@@ -49,7 +49,7 @@ type CalculatorFormValues = CalculatorReq;
 const createEmptyMaterial = (): CalculatorMaterial => ({
   id: uuidv4(),
   material: "",
-  unit: "stuk",
+  unit: "pcs",
   quantity: 0,
   price_per_unit: 0,
   total_price: 0,
@@ -453,6 +453,8 @@ const CalculatorEdit = () => {
     }
   });
 
+  console.log(methods.formState.errors);
+
   return (
     <FormProvider {...methods}>
       <form onSubmit={handleSubmit}>
@@ -488,129 +490,131 @@ const CalculatorEdit = () => {
             </Button>
           </div>
 
-          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as CalculatorTab)}>
-            <TabsList className="w-full mb-4">
-              {Object.values(calculatorTabsMap).map((tab) => (
-                <TabsTrigger key={tab.value} value={tab.value} className="flex-1">
-                  {tab.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="space-y-6">
+              <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as CalculatorTab)}>
+                <TabsList className="w-full mb-4">
+                  {Object.values(calculatorTabsMap).map((tab) => (
+                    <TabsTrigger key={tab.value} value={tab.value} className="flex-1">
+                      {tab.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
 
-            <TabsContent value="details" className="mt-0 space-y-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Algemene gegevens</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input
-                      id="title"
-                      label="Naam berekening"
-                      placeholder="Naam berekening"
-                      rules={{
-                        register: methods.register,
-                        name: "title",
-                        options: { required: "Naam is verplicht" },
-                        errors: methods.formState.errors,
-                      }}
-                    />
-                    <Input
-                      id="date"
-                      label="Datum"
-                      type="date"
-                      rules={{
-                        register: methods.register,
-                        name: "date",
-                        options: { required: "Datum is verplicht" },
-                        errors: methods.formState.errors,
-                      }}
-                    />
-                  </div>
+                <TabsContent value="details" className="mt-0 space-y-4">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle>Algemene gegevens</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <Input
+                          id="title"
+                          label="Naam berekening"
+                          placeholder="Naam berekening"
+                          rules={{
+                            register: methods.register,
+                            name: "title",
+                            options: { required: "Naam is verplicht" },
+                            errors: methods.formState.errors,
+                          }}
+                        />
+                        <Input
+                          id="date"
+                          label="Datum"
+                          type="date"
+                          rules={{
+                            register: methods.register,
+                            name: "date",
+                            options: { required: "Datum is verplicht" },
+                            errors: methods.formState.errors,
+                          }}
+                        />
+                      </div>
 
-                  <Textarea
-                    id="description"
-                    label="Beschrijving"
-                    placeholder="Beschrijf de berekening"
-                    rows={4}
-                    rules={{
-                      register: methods.register,
-                      name: "description",
-                      options: { required: "Beschrijving is verplicht" },
-                      errors: methods.formState.errors,
-                    }}
-                  />
+                      <Textarea
+                        id="description"
+                        label="Beschrijving"
+                        placeholder="Beschrijf de berekening"
+                        rows={4}
+                        rules={{
+                          register: methods.register,
+                          name: "description",
+                          options: { required: "Beschrijving is verplicht" },
+                          errors: methods.formState.errors,
+                        }}
+                      />
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <Controller
-                      control={control}
-                      name="type"
-                      rules={{ required: "Type is verplicht" }}
-                      render={({ field }) => (
-                        <div className="space-y-1">
-                          <label className="text-sm font-medium text-muted-foreground">Type</label>
-                          <Select
-                            value={field.value}
-                            onValueChange={(val) => field.onChange(val as CalculatorType)}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Kies type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {calculatorTypes
-                                .filter((opt) => opt.value !== "all")
-                                .map((opt) => (
-                                  <SelectItem key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                  </SelectItem>
-                                ))}
-                            </SelectContent>
-                          </Select>
-                          {methods.formState.errors.type && (
-                            <span className="text-red-500 text-sm">
-                              {methods.formState.errors.type.message}
-                            </span>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <Controller
+                          control={control}
+                          name="type"
+                          rules={{ required: "Type is verplicht" }}
+                          render={({ field }) => (
+                            <div className="space-y-1">
+                              <label className="text-sm font-medium text-muted-foreground">Type</label>
+                              <Select
+                                value={field.value}
+                                onValueChange={(val) => field.onChange(val as CalculatorType)}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Kies type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {calculatorTypes
+                                    .filter((opt) => opt.value !== "all")
+                                    .map((opt) => (
+                                      <SelectItem key={opt.value} value={opt.value}>
+                                        {opt.label}
+                                      </SelectItem>
+                                    ))}
+                                </SelectContent>
+                              </Select>
+                              {methods.formState.errors.type && (
+                                <span className="text-red-500 text-sm">
+                                  {methods.formState.errors.type.message}
+                                </span>
+                              )}
+                            </div>
                           )}
-                        </div>
-                      )}
-                    />
+                        />
 
-                    <Controller
-                      control={control}
-                      name="complexity"
-                      rules={{ required: "Complexiteit is verplicht" }}
-                      render={({ field }) => (
-                        <div className="space-y-1">
-                          <label className="text-sm font-medium text-muted-foreground">Complexiteit</label>
-                          <Select
-                            value={field.value}
-                            onValueChange={(val) => field.onChange(val as typeof field.value)}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Kies complexiteit" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {calculatorComplexities.map((opt) => (
-                                <SelectItem key={opt.value} value={opt.value}>
-                                  {opt.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          {methods.formState.errors.complexity && (
-                            <span className="text-red-500 text-sm">
-                              {methods.formState.errors.complexity.message}
-                            </span>
+                        <Controller
+                          control={control}
+                          name="complexity"
+                          rules={{ required: "Complexiteit is verplicht" }}
+                          render={({ field }) => (
+                            <div className="space-y-1">
+                              <label className="text-sm font-medium text-muted-foreground">Complexiteit</label>
+                              <Select
+                                value={field.value}
+                                onValueChange={(val) => field.onChange(val as typeof field.value)}
+                              >
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Kies complexiteit" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {calculatorComplexities.map((opt) => (
+                                    <SelectItem key={opt.value} value={opt.value}>
+                                      {opt.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              {methods.formState.errors.complexity && (
+                                <span className="text-red-500 text-sm">
+                                  {methods.formState.errors.complexity.message}
+                                </span>
+                              )}
+                            </div>
                           )}
-                        </div>
-                      )}
-                    />
+                        />
 
-                    <div className="space-y-1">
-                      <label htmlFor="area" className="text-sm font-medium text-muted-foreground">
-                        Oppervlakte (m²)
-                      </label>
-                      <Controller
+                        <div className="space-y-1">
+                          <label htmlFor="area" className="text-sm font-medium text-muted-foreground">
+                            Oppervlakte (m²)
+                          </label>
+                          {/* <Controller
                         control={control}
                         name="area"
                         rules={{
@@ -639,470 +643,493 @@ const CalculatorEdit = () => {
                         <span className="text-red-500 text-sm">
                           {methods.formState.errors.area.message as string}
                         </span>
-                      )}
-                    </div>
-                  </div>
+                      )} */}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <label htmlFor="profit_margin" className="text-sm font-medium text-muted-foreground">
-                        Winstmarge (%)
-                      </label>
-                      <Controller
-                        control={control}
-                        name="profit_margin"
-                        rules={{
-                          required: "Marge is verplicht",
-                          validate: (value) => {
-                            const numeric = formatNormalizeCurrency(value);
-                            if (numeric < 0) return "Marge moet minimaal 0 zijn";
-                            return true;
-                          },
-                        }}
-                        render={({ field }) => (
-                          <CurrencyInputCore
-                            id="profit_margin"
-                            value={field.value ?? ""}
-                            onValueChange={(val) => field.onChange(val ?? "")}
-                            suffix=" %"
-                            decimalsLimit={2}
-                            decimalSeparator=","
-                            groupSeparator="."
-                            allowNegativeValue={false}
-                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-                          />
-                        )}
-                      />
-                      {methods.formState.errors.profit_margin && (
-                        <span className="text-red-500 text-sm">
-                          {methods.formState.errors.profit_margin.message as string}
-                        </span>
-                      )}
-                    </div>
-                    <div className="space-y-1">
-                      <label htmlFor="vat_amount" className="text-sm font-medium text-muted-foreground">
-                        BTW (%)
-                      </label>
-                      <Controller
-                        control={control}
-                        name="vat_amount"
-                        rules={{
-                          required: "BTW is verplicht",
-                          validate: (value) => {
-                            const numeric = formatNormalizeCurrency(value);
-                            if (numeric < 0) return "BTW moet minimaal 0 zijn";
-                            return true;
-                          },
-                        }}
-                        render={({ field }) => (
-                          <CurrencyInputCore
-                            id="vat_amount"
-                            value={field.value ?? ""}
-                            onValueChange={(val) => field.onChange(val ?? "")}
-                            suffix=" %"
-                            decimalsLimit={2}
-                            decimalSeparator=","
-                            groupSeparator="."
-                            allowNegativeValue={false}
-                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-                          />
-                        )}
-                      />
-                      {methods.formState.errors.vat_amount && (
-                        <span className="text-red-500 text-sm">
-                          {methods.formState.errors.vat_amount.message as string}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <CalculatorSummary summary={summary} roofArea={toNumber(watchedValues.area)} />
-            </TabsContent>
-
-            <TabsContent value="materials" className="mt-0 space-y-4">
-              <div className="flex justify-between items-center">
-                <h2 className="text-lg font-semibold">Materialen</h2>
-                <Button type="button" size="sm" onClick={() => materialsFieldArray.append(createEmptyMaterial())}>
-                  <Plus className="h-4 w-4 mr-1" />
-                  Materiaal toevoegen
-                </Button>
-              </div>
-              {isEditing && materialsTabZ.isFetching && (
-                <p className="text-sm text-muted-foreground">Materialen aan het ophalen…</p>
-              )}
-
-              <div className="space-y-4">
-                {materialsFieldArray.fields
-                  .slice(materialStart, materialStart + materialsMeta.per_page)
-                  .map((field, offset) => {
-                    const index = materialStart + offset;
-                    const quantity = toNumber(methods.watch(`materials.${index}.quantity`));
-                    const pricePerUnit = toNumber(methods.watch(`materials.${index}.price_per_unit`));
-                    const total = quantity * pricePerUnit;
-
-                    return (
-                      <Card key={field.id}>
-                        <CardContent className="p-4 space-y-4">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Input
-                              id={`materials-${field.id}-material`}
-                              label="Materiaal"
-                              placeholder="Naam materiaal"
-                              rules={{
-                                register: methods.register,
-                                name: `materials.${index}.material`,
-                                options: { required: "Materiaal is verplicht" },
-                                errors: methods.formState.errors,
-                              }}
-                            />
-
-                            <Controller
-                              control={control}
-                              name={`materials.${index}.unit`}
-                              render={({ field }) => (
-                                <div className="space-y-1">
-                                  <label className="text-sm font-medium text-muted-foreground">Eenheid</label>
-                                  <Select
-                                    value={field.value}
-                                    onValueChange={(val) => field.onChange(val)}
-                                  >
-                                    <SelectTrigger>
-                                      <SelectValue placeholder="Kies eenheid" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      {calculatorUnits.map((opt) => (
-                                        <SelectItem key={opt.value} value={opt.value}>
-                                          {opt.label}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-                              )}
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <Input
-                              id={`materials-${field.id}-quantity`}
-                              label="Hoeveelheid"
-                              type="number"
-                              step="0.01"
-                              rules={{
-                                register: methods.register,
-                                name: `materials.${index}.quantity`,
-                                options: {
-                                  required: "Hoeveelheid is verplicht",
-                                  valueAsNumber: true,
-                                  min: { value: 0, message: "Hoeveelheid moet minimaal 0 zijn" },
-                                },
-                                errors: methods.formState.errors,
-                              }}
-                            />
-                            {(() => {
-                              const priceInputId = `materials-${field.id}-price`;
-                              return (
-                                <div className="space-y-1">
-                                  <label className="text-sm font-medium text-muted-foreground" htmlFor={priceInputId}>
-                                    Prijs per eenheid
-                                  </label>
-                                  <Controller
-                                    control={control}
-                                    name={`materials.${index}.price_per_unit`}
-                                    rules={{
-                                      required: "Prijs per eenheid is verplicht",
-                                      validate: (value) => {
-                                        const numeric = formatNormalizeCurrency(value);
-                                        if (numeric < 0) return "Prijs moet minimaal 0 zijn";
-                                        return true;
-                                      },
-                                    }}
-                                    render={({ field }) => (
-                                      <CurrencyInputCore
-                                        id={priceInputId}
-                                        value={field.value ?? ""}
-                                        onValueChange={(val) => field.onChange(val ?? "")}
-                                        prefix="€ "
-                                        decimalsLimit={2}
-                                        decimalSeparator="," 
-                                        groupSeparator="."
-                                        allowNegativeValue={false}
-                                        className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-                                      />
-                                    )}
-                                  />
-                                  {methods.formState.errors.materials?.[index]?.price_per_unit && (
-                                    <span className="text-red-500 text-sm">
-                                      {methods.formState.errors.materials?.[index]?.price_per_unit?.message as string}
-                                    </span>
-                                  )}
-                                </div>
-                              );
-                            })()}
-                            <div className="flex items-end justify-between">
-                              <div>
-                                <p className="text-sm text-muted-foreground">Totaal</p>
-                                <p className="font-semibold">{formatEuro(total)}</p>
-                              </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => materialsFieldArray.remove(index)}
-                                disabled={materialsFieldArray.fields.length === 1}
-                                title="Verwijderen"
-                              >
-                                <Trash className="h-4 w-4 text-red-500" />
-                              </Button>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-              </div>
-
-              {isEditing && (
-                <Paginate
-                  {...materialsMeta}
-                  onParamsChange={(changed) => handleParamsChange("materials", changed)}
-                />
-              )}
-            </TabsContent>
-
-            <TabsContent value="material_rates" className="mt-0 space-y-4">
-              <div className="flex justify-between items-center">
-                <h2 className="text-lg font-semibold">Materiaaluren</h2>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => materialRatesFieldArray.append(createEmptyMaterialRate())}
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Regel toevoegen
-                </Button>
-              </div>
-              {isEditing && materialRatesTabZ.isFetching && (
-                <p className="text-sm text-muted-foreground">Materiaaluren aan het ophalen…</p>
-              )}
-
-              <div className="space-y-4">
-                {materialRatesFieldArray.fields
-                  .slice(materialRateStart, materialRateStart + materialRatesMeta.per_page)
-                  .map((field, offset) => {
-                    const index = materialRateStart + offset;
-                    const pricePerDay = toNumber(methods.watch(`material_rates.${index}.price_per_day`));
-                    const days = toNumber(methods.watch(`material_rates.${index}.days`));
-                    const total = pricePerDay * days;
-
-                    return (
-                      <Card key={field.id}>
-                        <CardContent className="p-4 space-y-4">
                           <Input
-                            id={`material_rates-${field.id}-material`}
-                            label="Omschrijving"
-                            placeholder="Bijv. Dakdekker"
+                            id="area"
+                            type="number"
+                            placeholder="Voer oppervlakte in"
                             rules={{
                               register: methods.register,
-                              name: `material_rates.${index}.material`,
-                              options: { required: "Omschrijving is verplicht" },
+                              name: "area",
+                              options: {
+                                required: "Oppervlakte is verplicht",
+                                // validate: (value: string) => {
+                                //   const numeric = formatNormalizeCurrency(value);
+                                //   if (numeric < 0) return "Oppervlakte moet groter of gelijk aan 0 zijn";
+                                //   return true;
+                                // },
+                              },
                               errors: methods.formState.errors,
                             }}
                           />
+                        </div>
+                      </div>
 
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            {(() => {
-                              const priceId = `material_rates-${field.id}-price`;
-                              return (
-                                <div className="space-y-1">
-                                  <label className="text-sm font-medium text-muted-foreground" htmlFor={priceId}>
-                                    Tarief per dag
-                                  </label>
-                                  <Controller
-                                    control={control}
-                                    name={`material_rates.${index}.price_per_day`}
-                                    rules={{
-                                      required: "Tarief is verplicht",
-                                      validate: (value) => {
-                                        const numeric = formatNormalizeCurrency(value);
-                                        if (numeric < 0) return "Tarief moet minimaal 0 zijn";
-                                        return true;
-                                      },
-                                    }}
-                                    render={({ field }) => (
-                                      <CurrencyInputCore
-                                        id={priceId}
-                                        value={field.value ?? ""}
-                                        onValueChange={(val) => field.onChange(val ?? "")}
-                                        prefix="€ "
-                                        decimalsLimit={2}
-                                        decimalSeparator="," 
-                                        groupSeparator="."
-                                        allowNegativeValue={false}
-                                        className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-                                      />
-                                    )}
-                                  />
-                                  {methods.formState.errors.material_rates?.[index]?.price_per_day && (
-                                    <span className="text-red-500 text-sm">
-                                      {methods.formState.errors.material_rates?.[index]?.price_per_day?.message as string}
-                                    </span>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                          <label htmlFor="profit_margin" className="text-sm font-medium text-muted-foreground">
+                            Winstmarge (%)
+                          </label>
+                          <Controller
+                            control={control}
+                            name="profit_margin"
+                            rules={{
+                              required: "Marge is verplicht",
+                              validate: (value) => {
+                                const numeric = formatNormalizeCurrency(value);
+                                if (numeric < 0) return "Marge moet minimaal 0 zijn";
+                                return true;
+                              },
+                            }}
+                            render={({ field }) => (
+                              <CurrencyInputCore
+                                id="profit_margin"
+                                value={field.value ?? ""}
+                                onValueChange={(val) => field.onChange(val ?? "")}
+                                suffix=" %"
+                                decimalsLimit={2}
+                                decimalSeparator=","
+                                groupSeparator="."
+                                allowNegativeValue={false}
+                                className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                              />
+                            )}
+                          />
+                          {methods.formState.errors.profit_margin && (
+                            <span className="text-red-500 text-sm">
+                              {methods.formState.errors.profit_margin.message as string}
+                            </span>
+                          )}
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor="vat_amount" className="text-sm font-medium text-muted-foreground">
+                            BTW (%)
+                          </label>
+                          <Controller
+                            control={control}
+                            name="vat_amount"
+                            rules={{
+                              required: "BTW is verplicht",
+                              validate: (value) => {
+                                const numeric = formatNormalizeCurrency(value);
+                                if (numeric < 0) return "BTW moet minimaal 0 zijn";
+                                return true;
+                              },
+                            }}
+                            render={({ field }) => (
+                              <CurrencyInputCore
+                                id="vat_amount"
+                                value={field.value ?? ""}
+                                onValueChange={(val) => field.onChange(val ?? "")}
+                                suffix=" %"
+                                decimalsLimit={2}
+                                decimalSeparator=","
+                                groupSeparator="."
+                                allowNegativeValue={false}
+                                className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                              />
+                            )}
+                          />
+                          {methods.formState.errors.vat_amount && (
+                            <span className="text-red-500 text-sm">
+                              {methods.formState.errors.vat_amount.message as string}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="materials" className="mt-0 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h2 className="text-lg font-semibold">Materialen</h2>
+                    <Button type="button" size="sm" onClick={() => materialsFieldArray.append(createEmptyMaterial())}>
+                      <Plus className="h-4 w-4 mr-1" />
+                      Materiaal toevoegen
+                    </Button>
+                  </div>
+                  {isEditing && materialsTabZ.isFetching && (
+                    <p className="text-sm text-muted-foreground">Materialen aan het ophalen…</p>
+                  )}
+
+                  <div className="space-y-4">
+                    {materialsFieldArray.fields
+                      .slice(materialStart, materialStart + materialsMeta.per_page)
+                      .map((field, offset) => {
+                        const index = materialStart + offset;
+                        const quantity = toNumber(methods.watch(`materials.${index}.quantity`));
+                        const pricePerUnit = toNumber(methods.watch(`materials.${index}.price_per_unit`));
+                        const total = quantity * pricePerUnit;
+
+                        return (
+                          <Card key={field.id}>
+                            <CardContent className="p-4 space-y-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <Input
+                                  id={`materials-${field.id}-material`}
+                                  label="Materiaal"
+                                  placeholder="Naam materiaal"
+                                  rules={{
+                                    register: methods.register,
+                                    name: `materials.${index}.material`,
+                                    options: { required: "Materiaal is verplicht" },
+                                    errors: methods.formState.errors,
+                                  }}
+                                />
+
+                                <Controller
+                                  control={control}
+                                  name={`materials.${index}.unit`}
+                                  render={({ field }) => (
+                                    <div className="space-y-1">
+                                      <label className="text-sm font-medium text-muted-foreground">Eenheid</label>
+                                      <Select
+                                        value={field.value}
+                                        onValueChange={(val) => field.onChange(val)}
+                                      >
+                                        <SelectTrigger>
+                                          <SelectValue placeholder="Kies eenheid" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                          {calculatorUnits.map((opt) => (
+                                            <SelectItem key={opt.value} value={opt.value}>
+                                              {opt.label}
+                                            </SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    </div>
                                   )}
-                                </div>
-                              );
-                            })()}
-                            <Input
-                              id={`material_rates-${field.id}-days`}
-                              label="Aantal dagen"
-                              type="number"
-                              step="0.5"
-                              rules={{
-                                register: methods.register,
-                                name: `material_rates.${index}.days`,
-                                options: {
-                                  required: "Aantal dagen is verplicht",
-                                  valueAsNumber: true,
-                                  min: { value: 0, message: "Aantal dagen moet minimaal 0 zijn" },
-                                },
-                                errors: methods.formState.errors,
-                              }}
-                            />
-                            <div className="flex items-end justify-between">
-                              <div>
-                                <p className="text-sm text-muted-foreground">Totaal</p>
-                                <p className="font-semibold">{formatEuro(total)}</p>
+                                />
                               </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => materialRatesFieldArray.remove(index)}
-                                disabled={materialRatesFieldArray.fields.length === 1}
-                                title="Verwijderen"
-                              >
-                                <Trash className="h-4 w-4 text-red-500" />
-                              </Button>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-              </div>
 
-              {isEditing && (
-                <Paginate
-                  {...materialRatesMeta}
-                  onParamsChange={(changed) => handleParamsChange("material_rates", changed)}
-                />
-              )}
-            </TabsContent>
-
-            <TabsContent value="others" className="mt-0 space-y-4">
-              <div className="flex justify-between items-center">
-                <h2 className="text-lg font-semibold">Overige kosten</h2>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => othersFieldArray.append(createEmptyOther())}
-                >
-                  <Plus className="h-4 w-4 mr-1" />
-                  Kostenpost toevoegen
-                </Button>
-              </div>
-              {isEditing && othersTabZ.isFetching && (
-                <p className="text-sm text-muted-foreground">Overige kosten aan het ophalen…</p>
-              )}
-
-              <div className="space-y-4">
-                {othersFieldArray.fields
-                  .slice(otherStart, otherStart + othersMeta.per_page)
-                  .map((field, offset) => {
-                    const index = otherStart + offset;
-                    return (
-                      <Card key={field.id}>
-                        <CardContent className="p-4 space-y-4">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <Input
-                              id={`others-${field.id}-description`}
-                              label="Omschrijving"
-                              placeholder="Bijv. Transportkosten"
-                              rules={{
-                                register: methods.register,
-                                name: `others.${index}.description`,
-                                options: { required: "Omschrijving is verplicht" },
-                                errors: methods.formState.errors,
-                              }}
-                            />
-                            {(() => {
-                              const costId = `others-${field.id}-costs`;
-                              return (
-                                <div className="space-y-1">
-                                  <label className="text-sm font-medium text-muted-foreground" htmlFor={costId}>
-                                    Kosten
-                                  </label>
-                                  <Controller
-                                    control={control}
-                                    name={`others.${index}.costs`}
-                                    rules={{
-                                      required: "Kosten zijn verplicht",
-                                      validate: (value) => {
-                                        const numeric = formatNormalizeCurrency(value);
-                                        if (numeric < 0) return "Kosten moeten minimaal 0 zijn";
-                                        return true;
-                                      },
-                                    }}
-                                    render={({ field }) => (
-                                      <CurrencyInputCore
-                                        id={costId}
-                                        value={field.value ?? ""}
-                                        onValueChange={(val) => field.onChange(val ?? "")}
-                                        prefix="€ "
-                                        decimalsLimit={2}
-                                        decimalSeparator="," 
-                                        groupSeparator="."
-                                        allowNegativeValue={false}
-                                        className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <Input
+                                  id={`materials-${field.id}-quantity`}
+                                  label="Hoeveelheid"
+                                  type="number"
+                                  step="0.01"
+                                  rules={{
+                                    register: methods.register,
+                                    name: `materials.${index}.quantity`,
+                                    options: {
+                                      required: "Hoeveelheid is verplicht",
+                                      valueAsNumber: true,
+                                      min: { value: 0, message: "Hoeveelheid moet minimaal 0 zijn" },
+                                    },
+                                    errors: methods.formState.errors,
+                                  }}
+                                />
+                                {(() => {
+                                  const priceInputId = `materials-${field.id}-price`;
+                                  return (
+                                    <div className="space-y-1">
+                                      <label className="text-sm font-medium text-muted-foreground" htmlFor={priceInputId}>
+                                        Prijs per eenheid
+                                      </label>
+                                      <Controller
+                                        control={control}
+                                        name={`materials.${index}.price_per_unit`}
+                                        rules={{
+                                          required: "Prijs per eenheid is verplicht",
+                                          validate: (value) => {
+                                            const numeric = formatNormalizeCurrency(value);
+                                            if (numeric < 0) return "Prijs moet minimaal 0 zijn";
+                                            return true;
+                                          },
+                                        }}
+                                        render={({ field }) => (
+                                          <CurrencyInputCore
+                                            id={priceInputId}
+                                            value={field.value ?? ""}
+                                            onValueChange={(val) => field.onChange(val ?? "")}
+                                            prefix="€ "
+                                            decimalsLimit={2}
+                                            decimalSeparator=","
+                                            groupSeparator="."
+                                            allowNegativeValue={false}
+                                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                          />
+                                        )}
                                       />
-                                    )}
-                                  />
-                                  {methods.formState.errors.others?.[index]?.costs && (
-                                    <span className="text-red-500 text-sm">
-                                      {methods.formState.errors.others?.[index]?.costs?.message as string}
-                                    </span>
-                                  )}
+                                      {methods.formState.errors.materials?.[index]?.price_per_unit && (
+                                        <span className="text-red-500 text-sm">
+                                          {methods.formState.errors.materials?.[index]?.price_per_unit?.message as string}
+                                        </span>
+                                      )}
+                                    </div>
+                                  );
+                                })()}
+                                <div className="flex items-end justify-between">
+                                  <div>
+                                    <p className="text-sm text-muted-foreground">Totaal</p>
+                                    <p className="font-semibold">{formatEuro(total)}</p>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => materialsFieldArray.remove(index)}
+                                    disabled={materialsFieldArray.fields.length === 1}
+                                    title="Verwijderen"
+                                  >
+                                    <Trash className="h-4 w-4 text-red-500" />
+                                  </Button>
                                 </div>
-                              );
-                            })()}
-                          </div>
-                          <div className="flex justify-end">
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => othersFieldArray.remove(index)}
-                              disabled={othersFieldArray.fields.length === 1}
-                              title="Verwijderen"
-                            >
-                              <Trash className="h-4 w-4 text-red-500" />
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    );
-                  })}
-              </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                  </div>
 
-              {isEditing && (
-                <Paginate
-                  {...othersMeta}
-                  onParamsChange={(changed) => handleParamsChange("others", changed)}
-                />
-              )}
-            </TabsContent>
-          </Tabs>
+                  {isEditing && (
+                    <Paginate
+                      {...materialsMeta}
+                      onParamsChange={(changed) => handleParamsChange("materials", changed)}
+                    />
+                  )}
+                </TabsContent>
+
+                <TabsContent value="material_rates" className="mt-0 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h2 className="text-lg font-semibold">Materiaaluren</h2>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => materialRatesFieldArray.append(createEmptyMaterialRate())}
+                    >
+                      <Plus className="h-4 w-4 mr-1" />
+                      Regel toevoegen
+                    </Button>
+                  </div>
+                  {isEditing && materialRatesTabZ.isFetching && (
+                    <p className="text-sm text-muted-foreground">Materiaaluren aan het ophalen…</p>
+                  )}
+
+                  <div className="space-y-4">
+                    {materialRatesFieldArray.fields
+                      .slice(materialRateStart, materialRateStart + materialRatesMeta.per_page)
+                      .map((field, offset) => {
+                        const index = materialRateStart + offset;
+                        const pricePerDay = toNumber(methods.watch(`material_rates.${index}.price_per_day`));
+                        const days = toNumber(methods.watch(`material_rates.${index}.days`));
+                        const total = pricePerDay * days;
+
+                        return (
+                          <Card key={field.id}>
+                            <CardContent className="p-4 space-y-4">
+                              <Input
+                                id={`material_rates-${field.id}-material`}
+                                label="Omschrijving"
+                                placeholder="Bijv. Dakdekker"
+                                rules={{
+                                  register: methods.register,
+                                  name: `material_rates.${index}.material`,
+                                  options: { required: "Omschrijving is verplicht" },
+                                  errors: methods.formState.errors,
+                                }}
+                              />
+
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {(() => {
+                                  const priceId = `material_rates-${field.id}-price`;
+                                  return (
+                                    <div className="space-y-1">
+                                      <label className="text-sm font-medium text-muted-foreground" htmlFor={priceId}>
+                                        Tarief per dag
+                                      </label>
+                                      <Controller
+                                        control={control}
+                                        name={`material_rates.${index}.price_per_day`}
+                                        rules={{
+                                          required: "Tarief is verplicht",
+                                          validate: (value) => {
+                                            const numeric = formatNormalizeCurrency(value);
+                                            if (numeric < 0) return "Tarief moet minimaal 0 zijn";
+                                            return true;
+                                          },
+                                        }}
+                                        render={({ field }) => (
+                                          <CurrencyInputCore
+                                            id={priceId}
+                                            value={field.value ?? ""}
+                                            onValueChange={(val) => field.onChange(val ?? "")}
+                                            prefix="€ "
+                                            decimalsLimit={2}
+                                            decimalSeparator=","
+                                            groupSeparator="."
+                                            allowNegativeValue={false}
+                                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                          />
+                                        )}
+                                      />
+                                      {methods.formState.errors.material_rates?.[index]?.price_per_day && (
+                                        <span className="text-red-500 text-sm">
+                                          {methods.formState.errors.material_rates?.[index]?.price_per_day?.message as string}
+                                        </span>
+                                      )}
+                                    </div>
+                                  );
+                                })()}
+                                <Input
+                                  id={`material_rates-${field.id}-days`}
+                                  label="Aantal dagen"
+                                  type="number"
+                                  step="0.5"
+                                  rules={{
+                                    register: methods.register,
+                                    name: `material_rates.${index}.days`,
+                                    options: {
+                                      required: "Aantal dagen is verplicht",
+                                      valueAsNumber: true,
+                                      min: { value: 0, message: "Aantal dagen moet minimaal 0 zijn" },
+                                    },
+                                    errors: methods.formState.errors,
+                                  }}
+                                />
+                                <div className="flex items-end justify-between">
+                                  <div>
+                                    <p className="text-sm text-muted-foreground">Totaal</p>
+                                    <p className="font-semibold">{formatEuro(total)}</p>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    onClick={() => materialRatesFieldArray.remove(index)}
+                                    disabled={materialRatesFieldArray.fields.length === 1}
+                                    title="Verwijderen"
+                                  >
+                                    <Trash className="h-4 w-4 text-red-500" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                  </div>
+
+                  {isEditing && (
+                    <Paginate
+                      {...materialRatesMeta}
+                      onParamsChange={(changed) => handleParamsChange("material_rates", changed)}
+                    />
+                  )}
+                </TabsContent>
+
+                <TabsContent value="others" className="mt-0 space-y-4">
+                  <div className="flex justify-between items-center">
+                    <h2 className="text-lg font-semibold">Overige kosten</h2>
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => othersFieldArray.append(createEmptyOther())}
+                    >
+                      <Plus className="h-4 w-4 mr-1" />
+                      Kostenpost toevoegen
+                    </Button>
+                  </div>
+                  {isEditing && othersTabZ.isFetching && (
+                    <p className="text-sm text-muted-foreground">Overige kosten aan het ophalen…</p>
+                  )}
+
+                  <div className="space-y-4">
+                    {othersFieldArray.fields
+                      .slice(otherStart, otherStart + othersMeta.per_page)
+                      .map((field, offset) => {
+                        const index = otherStart + offset;
+                        return (
+                          <Card key={field.id}>
+                            <CardContent className="p-4 space-y-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <Input
+                                  id={`others-${field.id}-description`}
+                                  label="Omschrijving"
+                                  placeholder="Bijv. Transportkosten"
+                                  rules={{
+                                    register: methods.register,
+                                    name: `others.${index}.description`,
+                                    options: { required: "Omschrijving is verplicht" },
+                                    errors: methods.formState.errors,
+                                  }}
+                                />
+                                {(() => {
+                                  const costId = `others-${field.id}-costs`;
+                                  return (
+                                    <div className="space-y-1">
+                                      <label className="text-sm font-medium text-muted-foreground" htmlFor={costId}>
+                                        Kosten
+                                      </label>
+                                      <Controller
+                                        control={control}
+                                        name={`others.${index}.costs`}
+                                        rules={{
+                                          required: "Kosten zijn verplicht",
+                                          validate: (value) => {
+                                            const numeric = formatNormalizeCurrency(value);
+                                            if (numeric < 0) return "Kosten moeten minimaal 0 zijn";
+                                            return true;
+                                          },
+                                        }}
+                                        render={({ field }) => (
+                                          <CurrencyInputCore
+                                            id={costId}
+                                            value={field.value ?? ""}
+                                            onValueChange={(val) => field.onChange(val ?? "")}
+                                            prefix="€ "
+                                            decimalsLimit={2}
+                                            decimalSeparator=","
+                                            groupSeparator="."
+                                            allowNegativeValue={false}
+                                            className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                                          />
+                                        )}
+                                      />
+                                      {methods.formState.errors.others?.[index]?.costs && (
+                                        <span className="text-red-500 text-sm">
+                                          {methods.formState.errors.others?.[index]?.costs?.message as string}
+                                        </span>
+                                      )}
+                                    </div>
+                                  );
+                                })()}
+                              </div>
+                              <div className="flex justify-end">
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => othersFieldArray.remove(index)}
+                                  disabled={othersFieldArray.fields.length === 1}
+                                  title="Verwijderen"
+                                >
+                                  <Trash className="h-4 w-4 text-red-500" />
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                  </div>
+
+                  {isEditing && (
+                    <Paginate
+                      {...othersMeta}
+                      onParamsChange={(changed) => handleParamsChange("others", changed)}
+                    />
+                  )}
+                </TabsContent>
+              </Tabs>
+            </div>
+
+            <div className="space-y-4 lg:sticky lg:top-24 h-fit">
+              <CalculatorSummary summary={summary} roofArea={toNumber(watchedValues.area)} />
+            </div>
+          </div>
         </Layout>
       </form>
     </FormProvider>
