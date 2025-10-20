@@ -6,7 +6,7 @@ import { LeadDetailActions } from "@/components/leads/components/LeadActions";
 import { useGetLead, useGetLeadSummary, useGetLeadRecentActivities, useGetLeadRecentQuotations } from "@/zustand/hooks/useLead";
 import { Layout } from "@/components/layout/Layout";
 
-const Leads = () => {
+const LeadDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const getLeadZ = useGetLead(id ?? "");
@@ -76,4 +76,4 @@ const Leads = () => {
 }
 
 
-export default Leads;
+export default LeadDetails;
