@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { LoginPath } from '@/zustand/types/authT';
+import Cookies from "js-cookie";
 
 type Handle = {
     title?: string | (() => string);
@@ -16,7 +17,8 @@ type Handle = {
 const AuthLayout: React.FC = () => {
     usePageTitle();
     const { t } = useTranslation();
-    const { token, acc } = useAuthStore();
+    const { acc } = useAuthStore();
+    const token = Cookies.get(import.meta.env.VITE_TOKEN_NAME);
 
     const matches = useMatches();
     const currentHandle = matches.find((match) => match.handle)?.handle as Handle;

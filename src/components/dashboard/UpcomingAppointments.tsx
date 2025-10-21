@@ -50,28 +50,29 @@ export const UpcomingAppointments: React.FC<UpcomingAppointmentsProps> = ({
     if (!appointments) return [];
     if (appointments.length === 0) return [];
 
-    return appointments.flatMap((entry) =>
-      entry.slot_date.flatMap((slot) =>
-        slot.slot_times.flatMap((slotTime) =>
-          slotTime.appointments.map((appointment) => ({
-            id: appointment.id,
-            date: slot.date,
-            startTime: slotTime.time?.start_time ?? "",
-            endTime: slotTime.time?.end_time ?? "",
-            title: appointment.title,
-            description: appointment.description,
-            teamName: entry.team?.name ?? entry.team_name ?? "Onbekend team",
-          }))
-        )
-      )
-    ).sort((a, b) => {
-      const dateA = toDate(a.date, a.startTime);
-      const dateB = toDate(b.date, b.startTime);
-      if (!dateA && !dateB) return 0;
-      if (!dateA) return 1;
-      if (!dateB) return -1;
-      return dateA.getTime() - dateB.getTime();
-    });
+    // return appointments.flatMap((entry) =>
+    //   entry.slot_date.flatMap((slot) =>
+    //     slot.slot_times.flatMap((slotTime) =>
+    //       slotTime?.appointments?.map((appointment) => ({
+    //         id: appointment.id,
+    //         date: slot.date,
+    //         startTime: slotTime.time?.start_time ?? "",
+    //         endTime: slotTime.time?.end_time ?? "",
+    //         title: appointment.title,
+    //         description: appointment.description,
+    //         teamName: entry.team?.name ?? entry.team_name ?? "Onbekend team",
+    //       }))
+    //     )
+    //   )
+    // ).sort((a, b) => {
+    //   const dateA = toDate(a.date, a.startTime);
+    //   const dateB = toDate(b.date, b.startTime);
+    //   if (!dateA && !dateB) return 0;
+    //   if (!dateA) return 1;
+    //   if (!dateB) return -1;
+    //   return dateA.getTime() - dateB.getTime();
+    // });
+    return [];
   }, [appointments]);
 
   const renderContent = () => {

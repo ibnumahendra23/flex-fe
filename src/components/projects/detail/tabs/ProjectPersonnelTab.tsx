@@ -34,18 +34,35 @@ export const ProjectPersonnelTab: React.FC = () => {
   const createProjectEmployeeZ = useCreateProjectEmployee(id || "");
 
   const columns = useMemo<CustomColumnDef<ProjectEmployeeRes>[]>(() => [
-    { accessorKey: "name", header: "Name", cell: info => info.getValue() },
-    { accessorKey: "email", header: "Email", cell: info => info.getValue() },
-    { accessorKey: "phone", header: "Phone", cell: info => info.getValue() },
+    {
+      accessorKey: "name",
+      header: "Naam",
+      cell: ({ row }) => (
+        <div className="flex flex-col">
+          <span className="font-medium">{row.original.name}</span>
+          <span className="text-xs text-muted-foreground">{row.original.email}</span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "phone",
+      header: "Telefoon",
+      cell: ({ row }) => row.original.phone ?? "-",
+    },
+    {
+      accessorKey: "role",
+      header: "Rol",
+      cell: ({ row }) => row.original.role ?? "-",
+    },
     {
       accessorKey: "day_rate",
       header: "Dag tarief",
-      cell: info => formatEuro(info.getValue() as string),
+      cell: ({ row }) => formatEuro(row.original.day_rate),
     },
     {
-      accessorKey: "number_of_days",
-      header: "Aantal dagen",
-      cell: info => info.getValue() as string,
+      accessorKey: "workdays",
+      header: "Werkdagen",
+      cell: ({ row }) => row.original.workdays?.length ?? 0,
     },
   ], []);
 

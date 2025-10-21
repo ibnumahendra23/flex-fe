@@ -1,0 +1,3347 @@
+{
+	"info": {
+		"_postman_id": "e706cdb1-8de0-44ff-9542-0910b220cff8",
+		"name": "Exx",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "45573726",
+		"_collection_link": "https://ibnu-team.postman.co/workspace/Flexavi~3682c930-dc44-4746-b9e6-478555e06cf2/collection/30344128-e706cdb1-8de0-44ff-9542-0910b220cff8?action=share&source=collection_link&creator=45573726"
+	},
+	"item": [
+		{
+			"name": "Project",
+			"item": [
+				{
+					"name": "List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								},
+								{
+									"key": "search",
+									"value": "odit",
+									"disabled": true
+								},
+								{
+									"key": "sorts[due_date]",
+									"value": "asc",
+									"disabled": true
+								},
+								{
+									"key": "filters[budget][0]",
+									"value": "400",
+									"disabled": true
+								},
+								{
+									"key": "filters[budget][1]",
+									"value": "430",
+									"disabled": true
+								},
+								{
+									"key": "filters[status]",
+									"value": "active",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Sells",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/:id/lists/sells?type=invoice",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								":id",
+								"lists",
+								"sells"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								},
+								{
+									"key": "type",
+									"value": "invoice",
+									"description": "quote, invoice, agreement"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01995881-4137-72dd-9e08-4ee6f87c4740"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Store",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "name",
+									"value": "project android",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "ini deskripsinya",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "active",
+									"description": "active, completed, onhold, cancelled",
+									"type": "text"
+								},
+								{
+									"key": "start_date",
+									"value": "2025-07-21",
+									"type": "text"
+								},
+								{
+									"key": "end_date",
+									"value": "2025-07-25",
+									"type": "text"
+								},
+								{
+									"key": "budget",
+									"value": "12000000",
+									"type": "text"
+								},
+								{
+									"key": "address[street]",
+									"value": "Vermeerplantsoen",
+									"type": "text"
+								},
+								{
+									"key": "address[postal_code]",
+									"value": "5151WP",
+									"type": "text"
+								},
+								{
+									"key": "address[house_number]",
+									"value": "55",
+									"type": "text"
+								},
+								{
+									"key": "address[house_number_addition]",
+									"value": "",
+									"type": "text"
+								},
+								{
+									"key": "address[city]",
+									"value": "Heusden",
+									"type": "text"
+								},
+								{
+									"key": "address[province]",
+									"value": "Noord-Brabant",
+									"type": "text"
+								},
+								{
+									"key": "leads[]",
+									"value": "01983264-b9ff-7029-9986-449a29f84b56",
+									"type": "text"
+								},
+								{
+									"key": "leads[]",
+									"value": "01983264-ba0c-714d-b87c-372964f7a5e7",
+									"type": "text"
+								},
+								{
+									"key": "quotes[]",
+									"value": "01983286-5559-72c9-94ce-56a050ce77da",
+									"type": "text"
+								},
+								{
+									"key": "agreements[]",
+									"value": "01983288-a008-701b-b2ff-ff31ed58ee31",
+									"type": "text"
+								},
+								{
+									"key": "invoices[]",
+									"value": "01983289-47a6-7273-b208-c13ffc01b23c",
+									"type": "text"
+								},
+								{
+									"key": "staffs[]",
+									"value": "01983264-b5db-73b1-b9de-b2b1bb580d55",
+									"type": "text"
+								},
+								{
+									"key": "materials[0][description]",
+									"value": "akrilik",
+									"type": "text"
+								},
+								{
+									"key": "materials[0][amount]",
+									"value": "25000",
+									"type": "text"
+								},
+								{
+									"key": "transports[0][description]",
+									"value": "bus",
+									"type": "text"
+								},
+								{
+									"key": "transports[0][amount]",
+									"value": "1500000",
+									"type": "text"
+								},
+								{
+									"key": "photos[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/a.jpeg",
+									"disabled": true
+								},
+								{
+									"key": "photos[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/b.jpeg",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Project",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "_method",
+									"value": "put",
+									"type": "text"
+								},
+								{
+									"key": "name",
+									"value": "project android edit",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "description",
+									"value": "ini deskripsinya",
+									"description": "active, completed, onhold, cancelled",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "status",
+									"value": "active",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "start_date",
+									"value": "2025-07-21",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "end_date",
+									"value": "2025-07-25",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "budget",
+									"value": "15000",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01982dcc-7ab0-70b9-a23b-5beb9b3feb50"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "create note",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "assign_to",
+									"value": "019818bd-e58e-729f-a22e-13c8c44b5ec2",
+									"description": "id employee",
+									"type": "text"
+								},
+								{
+									"key": "notes",
+									"value": "kerja rodi ya terbaru",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/notes",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"notes"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01981dbd-ec81-7226-9019-8269292f62c4"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "list note",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/notes",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"notes"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197f4e9-7c74-710f-80d2-dbbcc7859224"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Note",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"0198097d-7eb3-70a7-b5a2-75f6addaa005\",\n        \"0198097d-7ec4-7197-a36d-8b368ad8363f\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/notes",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"notes"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Task List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/tasks",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"tasks"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197f9ed-96dc-70d4-a922-e122a57aea59"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Task Create",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "assign_to",
+									"value": "xxxx",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "deskripsi tasknya",
+									"type": "text"
+								},
+								{
+									"key": "start_date",
+									"value": "2025-08-08",
+									"type": "text"
+								},
+								{
+									"key": "end_date",
+									"value": "2025-08-20",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "open",
+									"description": "'open', 'in_progress', 'completed', cancelled",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/tasks",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"tasks"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197f9ed-96dc-70d4-a922-e122a57aea59"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Task Update",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "_method",
+									"value": "patch",
+									"type": "text"
+								},
+								{
+									"key": "id",
+									"value": "0197fa2a-3a5a-720e-913e-6c6656528ed2",
+									"type": "text"
+								},
+								{
+									"key": "created_by",
+									"value": "editan",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "assign_to",
+									"value": "xxxx",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "deskripsi tasknya editan lagi",
+									"type": "text"
+								},
+								{
+									"key": "expiration_date",
+									"value": "2025-08-08",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "awrawr",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/update/:id/tasks",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"update",
+								":id",
+								"tasks"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197f9ed-96dc-70d4-a922-e122a57aea59"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Task Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"0197fa2a-3a5a-720e-913e-6c6656528ed2\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/tasks",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"tasks"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197f9ed-96dc-70d4-a922-e122a57aea59"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "List Summary",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list-summary",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list-summary"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Summary",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/detail-summary/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"detail-summary",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Detail Overview",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/overview/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"overview",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"0197f4e9-7c74-710f-80d2-dbbcc7859224\",\n        \"0197f4e7-9965-71ee-aab2-d0309d962ded\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects"
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "User List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/users",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"users"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "User List",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/projects/list/:id/users",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"projects",
+										"list",
+										":id",
+										"users"
+									],
+									"query": [
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "id",
+											"value": "01983d0f-1db1-73a7-97f6-c6bbe2bef2b0"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.10"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Tue, 29 Jul 2025 14:01:13 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.project.index_project_user\",\n    \"result\": {\n        \"data\": [\n            {\n                \"id\": \"01985181-70bf-7176-8dac-d4568c27dfec\",\n                \"name\": \"Mr. Anibal Willms\",\n                \"email\": \"company4@gmail.com\",\n                \"phone\": \"+31 618756946\",\n                \"role\": \"sales\",\n                \"day_rate\": \"85000.00\",\n                \"workdays\": [\n                    {\n                        \"id\": 0,\n                        \"company_user_id\": \"d88d317e-0aa2-3641-aede-76c1cc7e6bae\",\n                        \"work_day_id\": \"01983d0f-320d-73dc-87fd-72aa68b097e5\",\n                        \"created_at\": \"2025-07-24T15:31:02.000000Z\",\n                        \"updated_at\": \"2025-07-24T15:31:02.000000Z\"\n                    }\n                ],\n                \"created_at\": \"2025-07-28T14:48:14.000000Z\",\n                \"updated_at\": \"2025-07-28T14:48:14.000000Z\"\n            }\n        ],\n        \"meta\": {\n            \"current_page\": 1,\n            \"first_page_url\": \"http://127.0.0.1:8000/api/projects/list/01983d0f-1db1-73a7-97f6-c6bbe2bef2b0/users?page=1\",\n            \"from\": 1,\n            \"last_page\": 1,\n            \"last_page_url\": \"http://127.0.0.1:8000/api/projects/list/01983d0f-1db1-73a7-97f6-c6bbe2bef2b0/users?page=1\",\n            \"next_page_url\": null,\n            \"path\": \"http://127.0.0.1:8000/api/projects/list/01983d0f-1db1-73a7-97f6-c6bbe2bef2b0/users\",\n            \"per_page\": 10,\n            \"prev_page_url\": null,\n            \"to\": 1,\n            \"total\": 1\n        },\n        \"links\": {\n            \"first\": \"http://127.0.0.1:8000/api/projects/list/01983d0f-1db1-73a7-97f6-c6bbe2bef2b0/users?page=1\",\n            \"last\": \"http://127.0.0.1:8000/api/projects/list/01983d0f-1db1-73a7-97f6-c6bbe2bef2b0/users?page=1\",\n            \"prev\": null,\n            \"next\": null\n        }\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "User Store",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "staffs[]",
+									"value": "01982dcb-0010-7035-84ef-50acb3d02d45",
+									"type": "text"
+								},
+								{
+									"key": "staffs[]",
+									"value": "01982dcb-084b-70fb-8a1e-ffc59c20e597",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/users",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"users"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01982ddd-f87e-7259-8cd2-90a666c32204",
+									"description": "id project"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "User Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"0198097d-7eb3-70a7-b5a2-75f6addaa005\",\n        \"0198097d-7ec4-7197-a36d-8b368ad8363f\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/users",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"users"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Photo List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/photos",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"photos"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Photo Store",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "photos[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/a.jpeg"
+								},
+								{
+									"key": "photos[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/b.jpeg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/photos",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"photos"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Photo Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"0197fa7b-aa7d-725d-a81d-5d1443e0c8f7\",\n        \"0197fa7b-ab16-70a9-8aa6-425c76194458\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/photos",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"photos"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Document List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/documents?type=agreement",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"documents"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								},
+								{
+									"key": "type",
+									"value": "agreement",
+									"description": "quote, agreement, invoice"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "019856b8-62d4-710f-a9b6-f637023ce07b"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Document Store",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "documents[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/a.jpeg",
+									"disabled": true
+								},
+								{
+									"key": "documents[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/b.jpeg",
+									"disabled": true
+								},
+								{
+									"key": "type",
+									"value": "quote",
+									"description": "enum quote, agreement, invoice",
+									"type": "text"
+								},
+								{
+									"key": "type_id[]",
+									"value": "019856ba-c7d7-72ef-9fe4-7f2a417d9e55",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"documents"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "019856b8-62d4-710f-a9b6-f637023ce07b"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Document Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"019809bf-cd25-73fa-bae9-2e8bd844d51d\",\n        \"019809bf-cdc0-7279-873e-6f533aff7e40\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"documents"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Profit Calculation wip",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/profit-calculation/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"profit-calculation",
+								":id"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								},
+								{
+									"key": "type",
+									"value": "quote",
+									"description": "quote, agreement, invoice",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Appointment List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/appointments",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"appointments"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Appointment Store",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "appointments[]",
+									"value": "0198328c-a9ba-73b5-9d31-5d6bf541bd9c",
+									"type": "text"
+								},
+								{
+									"key": "appointments[]",
+									"value": "40eb756f-e0db-3696-965f-e1d0e5193efc",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/appointments",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"appointments"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a",
+									"description": "project id"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Appointment Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"01980ef8-dee4-72f7-adcd-69669b2bf9af\",\n        \"01980ef8-defa-70d5-88c9-ed979a43fffe\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/appointments",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"appointments"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "0197fa7b-a7a3-739d-941f-76897649b4ec"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Cost List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/costs",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"costs"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cost Store",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "costs[]",
+									"value": "01983289-fd40-71ff-b3e1-cfb00a33c01b",
+									"type": "text"
+								},
+								{
+									"key": "costs[]",
+									"value": "40eb756f-e0db-3696-965f-e1d0e5193efc",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/costs",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"costs"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a",
+									"description": "project id"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cost Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"0198327a-52a6-7127-9f23-925d7ef8c80e\",\n        \"0198327a-52cb-700d-a068-0f5e46674304\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/costs",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"costs"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983274-995b-7160-9bc0-f5d298dec413"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Lead List",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/projects/list/:id/leads",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"list",
+								":id",
+								"leads"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Lead Delete",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [\n        \"01983290-1c6c-7044-8549-095837abbe02\",\n        \"01983290-1c75-7285-a5c2-4552a338c036\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/destroy/:id/leads",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"destroy",
+								":id",
+								"leads"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a"
+								}
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "Success Show Quote",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Accept",
+										"value": "application/json",
+										"type": "text"
+									},
+									{
+										"key": "Content-Type",
+										"value": "application/json",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{BASE_URL}}/quotes/:quote",
+									"host": [
+										"{{BASE_URL}}"
+									],
+									"path": [
+										"quotes",
+										":quote"
+									],
+									"query": [
+										{
+											"key": "page",
+											"value": "1",
+											"disabled": true
+										},
+										{
+											"key": "per_page",
+											"value": "10",
+											"disabled": true
+										},
+										{
+											"key": "search",
+											"value": "b",
+											"disabled": true
+										},
+										{
+											"key": "sorts",
+											"value": "desc",
+											"disabled": true
+										}
+									],
+									"variable": [
+										{
+											"key": "quote",
+											"value": "01978df6-5dec-7156-b743-e74c7231824c"
+										}
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Host",
+									"value": "127.0.0.1:8000"
+								},
+								{
+									"key": "Connection",
+									"value": "close"
+								},
+								{
+									"key": "X-Powered-By",
+									"value": "PHP/8.4.7"
+								},
+								{
+									"key": "Cache-Control",
+									"value": "no-cache, private"
+								},
+								{
+									"key": "Date",
+									"value": "Fri, 20 Jun 2025 15:58:00 GMT"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Permissions-Policy",
+									"value": "accelerometer=(self), ambient-light-sensor=(self), attribution-reporting=*, autoplay=(self), bluetooth=(self), browsing-topics=*, camera=(self), compute-pressure=(self), cross-origin-isolated=(self), display-capture=(self), document-domain=*, encrypted-media=(self), fullscreen=(self), gamepad=(self), geolocation=(self), gyroscope=(self), hid=(self), identity-credentials-get=(self), idle-detection=(self), local-fonts=(self), magnetometer=(self), microphone=(self), midi=(self), otp-credentials=(self), payment=(self), picture-in-picture=*, publickey-credentials-create=(self), publickey-credentials-get=(self), screen-wake-lock=(self), serial=(self), speaker-selection=(self), storage-access=*, usb=(self), web-share=(self), window-management=(self), xr-spatial-tracking=(self)"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "X-Download-Options",
+									"value": "noopen"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "sameorigin"
+								},
+								{
+									"key": "X-Permitted-Cross-Domain-Policies",
+									"value": "none"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "no-referrer"
+								},
+								{
+									"key": "Cross-Origin-Embedder-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "unsafe-none"
+								},
+								{
+									"key": "Cross-Origin-Resource-Policy",
+									"value": "cross-origin"
+								},
+								{
+									"key": "Access-Control-Allow-Origin",
+									"value": "http://localhost:3000"
+								},
+								{
+									"key": "Access-Control-Allow-Credentials",
+									"value": "true"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"success\": true,\n    \"code\": 200,\n    \"message\": \"module.quote.show\",\n    \"result\": {\n        \"id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n        \"number\": \"QT-2025-0004\",\n        \"company_id\": \"b3d4ffc1-aa23-406e-8767-8c934d9fa2a9\",\n        \"lead_id\": null,\n        \"quote_number\": \"QT-2025-0004\",\n        \"title\": \"ini title b\",\n        \"description\": \"ini deskripsi\",\n        \"address\": {\n            \"id\": \"01978df6-5e5e-71e8-8082-be4448567c95\",\n            \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n            \"street\": \"Jl. Mawar No. 1234\",\n            \"postal_code\": \"12348\",\n            \"house_number\": \"12\",\n            \"house_number_addition\": \"B\",\n            \"city\": \"Pemalang\",\n            \"province\": \"Jawqa Tengah\",\n            \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n            \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n        },\n        \"planned_start_date\": \"2025-06-19\",\n        \"subtotal\": \"24000.00\",\n        \"tax_rate\": \"0.00\",\n        \"tax_amount\": \"0.00\",\n        \"discount_amount\": \"5000.00\",\n        \"total_amount\": \"19000.00\",\n        \"status\": {\n            \"value\": \"sent\",\n            \"label\": \"Sent\"\n        },\n        \"valid_until\": \"2025-07-20\",\n        \"issue_date\": \"2025-06-20\",\n        \"terms_conditions\": null,\n        \"notes\": \"ini note\",\n        \"sent_at\": null,\n        \"accepted_at\": null,\n        \"rejected_at\": null,\n        \"revised_at\": null,\n        \"is_expired\": false,\n        \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n        \"updated_at\": \"2025-06-20T15:30:23.000000Z\",\n        \"lead\": null,\n        \"items\": [\n            {\n                \"id\": \"01978df6-5e72-72fc-a35b-70f309e64803\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"xxx\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:22.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:22.000000Z\"\n            },\n            {\n                \"id\": \"01978df6-5eb4-73b4-a1fa-4eac0aa616d2\",\n                \"quote_id\": \"01978df6-5dec-7156-b743-e74c7231824c\",\n                \"description\": \"xxxx\",\n                \"detailed_description\": null,\n                \"quantity\": 1,\n                \"unit\": \"aaa\",\n                \"unit_price\": \"12000.00\",\n                \"vat_rate\": \"0.00\",\n                \"vat_amount\": \"0.00\",\n                \"total\": \"12000.00\",\n                \"created_at\": \"2025-06-20T15:30:23.000000Z\",\n                \"updated_at\": \"2025-06-20T15:30:23.000000Z\"\n            }\n        ]\n    },\n    \"errors\": null\n}"
+						}
+					]
+				},
+				{
+					"name": "Lead Store",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "leads[]",
+									"value": "01983264-be7f-7359-b1a1-9b4b52233db3",
+									"type": "text"
+								},
+								{
+									"key": "leads[]",
+									"value": "01983264-be89-719f-bb76-30c59ec4f3f7",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/projects/create/:id/leads",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"projects",
+								"create",
+								":id",
+								"leads"
+							],
+							"query": [
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983290-1c47-73d4-a7df-da2f2b1d261a",
+									"description": "project id"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

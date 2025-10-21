@@ -24,35 +24,44 @@ import {
 import { useGetCalculator, useGetCalculatorTab } from "@/zustand/hooks/useCalculator";
 import { ArrowLeft, Calculator as CalculatorIcon } from "lucide-react";
 import { defaultParams } from "@/zustand/types/apiT";
-import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { formatEuro, formatIsoToDate, formatNormalizeCurrency } from "@/utils/format";
+
+const toNumber = (value: unknown): number => formatNormalizeCurrency(value);
 
 const buildSummary = (
   materials: CalculatorMaterial[],
   materialRates: CalculatorMaterialRate[],
   others: CalculatorOther[],
-  profitMargin: number,
-  vatAmount: number,
-  area: number,
+  profitMargin: unknown,
+  vatAmount: unknown,
+  area: unknown,
 ): CalculatorSummaryMetrics => {
 
   const materialsCost = materials.reduce((total, item) => {
-    const base = item.total_price ?? item.quantity * item.price_per_unit;
-    return Number(total) + Number(base);
+    const quantity = toNumber(item.quantity);
+    const unitPrice = toNumber(item.price_per_unit);
+    const totalPrice = toNumber(item.total_price);
+    const base = totalPrice || quantity * unitPrice;
+    return total + base;
   }, 0);
 
   const materialRatesCost = materialRates.reduce((total, item) => {
-    const base = item.total_price ?? item.price_per_day * item.days;
-    return Number(total) + Number(base);
+    const pricePerDay = toNumber(item.price_per_day);
+    const days = toNumber(item.days);
+    const totalPrice = toNumber(item.total_price);
+    const base = totalPrice || pricePerDay * days;
+    return total + base;
   }, 0);
 
-  const othersCost = others.reduce((total, item) => Number(total) + Number(item.costs), 0);
+  const othersCost = others.reduce((total, item) => total + toNumber(item.costs), 0);
 
   const subtotal = materialsCost + materialRatesCost + othersCost;
-  const marginAmount = subtotal * (profitMargin / 100);
+  const marginAmount = subtotal * (toNumber(profitMargin) / 100);
   const subtotalWithMargin = subtotal + marginAmount;
-  const taxAmount = subtotalWithMargin * (vatAmount / 100);
+  const taxAmount = subtotalWithMargin * (toNumber(vatAmount) / 100);
+  const areaValue = toNumber(area);
   const total = subtotalWithMargin + taxAmount;
-  const pricePerSquareMeter = area > 0 ? total / area : 0;
+  const pricePerSquareMeter = areaValue > 0 ? total / areaValue : 0;
 
   return {
     materialsCost,

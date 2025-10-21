@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyRes, CompanyRoleRes } from "../types/companyT";
+import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyReq, CompanyRes, CompanyRoleRes } from "../types/companyT";
 import { TeamMemberReq, TeamReq, TeamRes } from "../types/teamT";
 import { EmployeeInvitationRes, EmployeeReq, EmployeeRes, EmployeeWorkdaysRes } from "../types/employeeT";
 import { AgendaSettingReq, AgendaSettingRes, AgendaSettingColorReq, AgendaSettingColorRes } from "../types/agendaT";
@@ -57,6 +57,8 @@ import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { UseFormReturn } from "react-hook-form";
 import { MailRes } from "../types/mailT";
 import { SignatureRes } from "../types/signatureT";
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../stores/authStore";
 
 // ------ Company ------ \\
 export const useShowMyCompany = () => {
@@ -66,9 +68,19 @@ export const useShowMyCompany = () => {
     });
 };
 
-export const useCreateMyCompany = () => {
+export const useCreateMyCompany = (methods: UseFormReturn<CompanyReq, ApiError, CompanyReq>) => {
+    const navigate = useNavigate();
+    const { setAcc } = useAuthStore();
+
     return useMutation<ApiSuccess<CompanyRes>, ApiError, FormData>({
         mutationFn: createMyCompanyService,
+        onSuccess: () => {
+            const path = setAcc('2');
+            navigate(path, { replace: true });
+        },
+        onError: (error) => {
+            mapApiErrorsToForm(error?.errors, methods.setError);
+        }
     });
 };
 

@@ -5,11 +5,12 @@ import Cookies from "js-cookie";
 import { persist, createJSONStorage } from 'zustand/middleware'
 
 type AuthStore = {
-    token: string | null;
-    isAuthenticated: boolean;
+    // token: string | null;
+    // isAuthenticated: boolean;
     acc: AccCode | null;
     setLogin: (res: ApiSuccess<LoginRes>) => string;
     setLogout: () => void;
+    setAcc: (acc: AccCode) => string;
 };
 
 type RegisterStore = {
@@ -58,28 +59,36 @@ const tokenName = import.meta.env.VITE_TOKEN_NAME;
 export const useAuthStore = create<AuthStore>()(
     persist(
         (set, get) => ({
-            token: Cookies.get(tokenName) || null,
-            isAuthenticated: !!Cookies.get(tokenName),
+            // token: null,
+            // isAuthenticated: false,
             acc: null,
             setLogin: (res) => {
-                const r = res.result;
-                const path = LoginPath[r.acc] ?? '/';
-
-                Cookies.set(tokenName, r.token, {
-                    expires: new Date(r.expires_at),
+                const { token, expires_at, acc } = res.result;
+                const path = LoginPath[acc] ?? '/';
+                Cookies.set(tokenName, token, {
+                    expires: new Date(expires_at),
                     secure: true,
                     sameSite: 'strict',
                 });
 
-                set({ token: r.token, isAuthenticated: true, acc: r.acc }); // <- will be persisted by middleware
+                set({
+                    acc: acc
+                });
                 return path;
             },
             setLogout: () => {
                 Cookies.remove(tokenName);
-                set({ token: null, isAuthenticated: false, acc: null });
-                // Comment: persisted `acc` will also be updated to null automatically
+                set({
+                    acc: null
+                });
             },
-            setAcc: (acc: AccCode) => set({ acc }),
+            setAcc: (acc: AccCode) => {
+                const path = LoginPath[acc] ?? '/';
+                set({
+                    acc
+                });
+                return path;
+            },
         }),
         {
             name: 'auth-store', // key in localStorage

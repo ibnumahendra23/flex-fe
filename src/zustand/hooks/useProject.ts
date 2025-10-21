@@ -4,6 +4,7 @@ import {
     ProjectOverviewRes,
     ProjectRes,
     ProjectSummaryRes,
+    ProjectListSummaryRes,
     ProjectTaskRes,
     ProjectTaskReq,
     ProjectNoteRes,
@@ -20,6 +21,8 @@ import {
     ProjectCostRes,
     ProjectCostReq,
     ProjectAppointmentReq,
+    ProjectSellRes,
+    ProjectSellType
 } from "../types/projectT";
 import {
     createProjectService,
@@ -29,6 +32,7 @@ import {
     updateProjectService,
     getProjectOverviewService,
     getProjectSummaryService,
+    getProjectListSummaryService,
     getProjectTasksService,
     createProjectTaskService,
     updateProjectTaskService,
@@ -56,6 +60,7 @@ import {
     createProjectLeadService,
     deleteProjectLeadsService,
     getProjectProfitService,
+    getProjectSellsService
 } from "../services/projectService";
 import { useNavigate } from "react-router-dom";
 
@@ -126,10 +131,17 @@ export const useGetProjectSummary = (id: string) => {
     });
 };
 
+export const useGetProjectListSummary = () => {
+    return useQuery<ApiSuccess<ProjectListSummaryRes>, ApiError>({
+        queryKey: ['projectListSummary'],
+        queryFn: () => getProjectListSummaryService(),
+    });
+};
+
 // Project Tasks Hooks
 export const useGetProjectTasks = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<ProjectTaskRes>, ApiError>({
-        queryKey: ['projectTasks', id],
+        queryKey: ['projectTasks', id, params],
         queryFn: () => getProjectTasksService(id, params),
         enabled: !!id,
     });
@@ -169,7 +181,7 @@ export const useDeleteProjectTasks = (id: string) => {
 // Project Notes Hooks
 export const useGetProjectNotes = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<ProjectNoteRes>, ApiError>({
-        queryKey: ['projectNotes', id],
+        queryKey: ['projectNotes', id, params],
         queryFn: () => getProjectNotesService(id, params),
         enabled: !!id,
     });
@@ -270,7 +282,7 @@ export const useDeleteProjectDocuments = (id: string) => {
 // Project Photos Hooks
 export const useGetProjectPhotos = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<ProjectPhotoRes>, ApiError>({
-        queryKey: ['projectPhotos', id],
+        queryKey: ['projectPhotos', id, params],
         queryFn: () => getProjectPhotosService(id, params),
         enabled: !!id,
     });
@@ -299,7 +311,7 @@ export const useDeleteProjectPhotos = (id: string) => {
 // Project Appointments Hooks
 export const useGetProjectAppointments = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<ProjectAppointmentRes>, ApiError>({
-        queryKey: ['projectAppointments', id],
+        queryKey: ['projectAppointments', id, params],
         queryFn: () => getProjectAppointmentsService(id, params),
         enabled: !!id,
     });
@@ -328,7 +340,7 @@ export const useDeleteProjectAppointments = (id: string) => {
 // Project Costs Hooks
 export const useGetProjectCosts = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<ProjectCostRes>, ApiError>({
-        queryKey: ['projectCosts', id],
+        queryKey: ['projectCosts', id, params],
         queryFn: () => getProjectCostsService(id, params),
         enabled: !!id,
     });
@@ -357,7 +369,7 @@ export const useDeleteProjectCosts = (id: string) => {
 // Project Leads Hooks
 export const useGetProjectLeads = (id: string, params: ParamGlobal) => {
     return useQuery<ApiSuccessPaginated<ProjectLeadRes>, ApiError>({
-        queryKey: ['projectLeads', id],
+        queryKey: ['projectLeads', id, params],
         queryFn: () => getProjectLeadsService(id, params),
         enabled: !!id,
     });
@@ -390,5 +402,13 @@ export const useGetProjectProfit = (id: string) => {
         queryFn: () => getProjectProfitService(id),
         enabled: !!id,
     });
-}
+};
 
+// Project Sells Hooks (Quotes, Invoices, Agreements)
+export const useGetProjectSells = (id: string, params: ParamGlobal, type: ProjectSellType) => {
+    return useQuery<ApiSuccessPaginated<ProjectSellRes>, ApiError>({
+        queryKey: ['projectSells', id, type, params],
+        queryFn: () => getProjectSellsService(id, params, type),
+        enabled: !!id && !!type,
+    });
+};

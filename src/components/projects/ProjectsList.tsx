@@ -1,19 +1,15 @@
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState } from "react";
 import { ProjectsHeader } from "./ProjectsHeader";
 import { Layout } from "../layout/Layout";
 
 import { ProjectsTable } from "./ProjectsTable";
-import { ProjectsCardView } from "./ProjectsCardView";
-import { ProjectsFilters } from "./ProjectsFilters";
-import { ProjectsPagination } from "./ProjectsPagination";
 import { ProjectsKPIs } from "./ProjectsKPIs";
 import { ProjectWizard } from "./wizard/ProjectWizard";
-import { useDeleteProject, useGetProjects } from "@/zustand/hooks/useProject";
+import { useDeleteProject, useGetProjectListSummary, useGetProjects } from "@/zustand/hooks/useProject";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { ProjectRes } from "@/zustand/types/projectT";
 import { useNavigate } from "react-router-dom";
-import { create } from "domain";
 
 
 
@@ -32,7 +28,11 @@ export const ProjectsList: React.FC = () => {
   })
 
   const getProjectsZ = useGetProjects(params);
+  const getProjectListSummaryZ = useGetProjectListSummary();
   const deleteProjectZ = useDeleteProject();
+
+  const projects = getProjectsZ.data?.result.data ?? [];
+  const projectSummary = getProjectListSummaryZ.data?.result ?? null;
 
   const handleCreate = () => {
     setModal({ ...modal, create: true });
@@ -66,7 +66,11 @@ export const ProjectsList: React.FC = () => {
         onViewChange={handleViewChange}
       />
 
-      {/* <ProjectsKPIs projects={projects} /> */}
+      <ProjectsKPIs
+        projects={projects}
+        summary={projectSummary}
+        isLoading={getProjectListSummaryZ.isLoading}
+      />
 
       {/* <ProjectsFilters
         filters={filters}
