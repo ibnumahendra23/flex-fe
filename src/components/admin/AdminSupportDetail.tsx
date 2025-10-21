@@ -95,7 +95,7 @@ export const AdminSupportDetail = () => {
         updateAdminSupportZ.mutate({ id: id || "", formData });
       }
     }
-  }, [getAdminSupportZ.isSuccess, ticket, id, updateAdminSupportZ]);
+  }, [getAdminSupportZ.isSuccess]);
 
   useEffect(() => {
     setMessageList([]);
