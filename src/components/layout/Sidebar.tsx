@@ -10,17 +10,19 @@ import { useProfileStore } from "@/zustand/stores/profileStore";
 export const Sidebar: React.FC = () => {
   const location = useLocation();
   const { profile } = useProfileStore();
-  const role = profile?.role;
+  const acc = profile?.acc;
 
   const items = useMemo(() => {
-    if (!role) return [];
+    if (!acc) return [];
+
     const permission = {
       has_verified_email: profile?.has_verified_email || false,
+      has_payment_method: profile?.has_payment_method || false,
     };
 
-    const base = resolveMenuByRole(role);
-    return filterMenuByContext(base, role, permission);
-  }, [profile, role]);
+    const base = resolveMenuByRole(acc);
+    return filterMenuByContext(base, acc, permission);
+  }, [profile, acc]);
 
 
   return (

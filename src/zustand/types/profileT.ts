@@ -1,3 +1,4 @@
+import { AccCode } from "./authT";
 import { RoleRes } from "./roleT";
 
 export type ProfileReq = {
@@ -16,6 +17,7 @@ export type ProfileRes = {
     address: ProfileAddressRes;
     status_subscription: StatusSubscriptionType;
     role: RoleRes;
+    acc: AccCode;
     created_at: string;
     updated_at: string;
 }

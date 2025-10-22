@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from 'react-i18next';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -19,6 +19,7 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import { useProfileStore } from '@/zustand/stores/profileStore';
 
 const CompanyLayout: React.FC = () => {
+    const navigate = useNavigate();
     usePageTitle();
 
     const { profile } = useProfileStore();
@@ -72,6 +73,10 @@ const CompanyLayout: React.FC = () => {
         requestEmailVerificationMyProfileZ.mutateAsync()
     }
 
+    const handleNavigateToSettingPaymentMethod = () => {
+        navigate('/settings');
+    };
+
     return (
         <div className="flex min-h-screen max-w-full overflow-x-hidden">
             {isMobile ? (
@@ -121,26 +126,26 @@ const CompanyLayout: React.FC = () => {
                     </div>
                 )}
 
-                {/* {profile?.has_payment_method === false && (
+                {!profile?.has_payment_method && (
                     <div className="flex items-center gap-[14px] bg-indigo-400 px-4 md:px-6 py-2">
                         <CreditCardIcon className="h-6 w-6 text-white" />
                         <div className='flex flex-col'>
                             <h6 className="text-[14px] font-medium text-white">
-                                {t('banner.paymentMethod.title')}
+                                Betaalmethode niet ingesteld
                             </h6>
                             <div className='flex items-center gap-1'>
                                 <span className="text-[12px] font-normal text-white">
-                                    {t("banner.paymentMethod.description")}
+                                    Stel een betaalmethode in om ononderbroken service te garanderen.
                                 </span>
-                                <span onClick={handleOpenSubscription} className="text-[12px] font-normal text-white cursor-pointer hover:underline">
-                                    {t("banner.paymentMethod.cta")}
+                                <span onClick={handleNavigateToSettingPaymentMethod} className="text-[12px] font-normal text-white cursor-pointer hover:underline">
+                                    Klik hier om in te stellen.
                                 </span>
                             </div>
                         </div>
-                        <SubscriptionTrialActivateDialog open={modal.subscription} onOpenChange={() => setModal((modal) => ({ ...modal, subscription: false }))} onNext={handleOpenPaymentMethod} />
-                        <PaymentMethodCardDialog open={modal.paymentMethod} onOpenChange={() => setModal((modal) => ({ ...modal, paymentMethod: false }))} onBack={handleOpenSubscription} />
+                        {/* <SubscriptionTrialActivateDialog open={modal.subscription} onOpenChange={() => setModal((modal) => ({ ...modal, subscription: false }))} onNext={handleOpenPaymentMethod} />
+                        <PaymentMethodCardDialog open={modal.paymentMethod} onOpenChange={() => setModal((modal) => ({ ...modal, paymentMethod: false }))} onBack={handleOpenSubscription} /> */}
                     </div>
-                )} */}
+                )}
                 <QuickActions />
                 <main className="flex-1 overflow-y-auto overflow-x-hidden">
                     <Outlet />

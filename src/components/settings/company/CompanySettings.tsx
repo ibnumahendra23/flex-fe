@@ -114,8 +114,8 @@ export const CompanySettings: React.FC = () => {
               Beheer je bedrijfsinformatie die wordt weergegeven op offertes en facturen
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
               <Dropzone
                 previewUrl={watch('logo_url')}
                 rules={{
@@ -129,7 +129,7 @@ export const CompanySettings: React.FC = () => {
                 dropText="Sleep hierheen of klik om te uploaden."
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Input
                 label={t('companyCreate.label.name')}
                 placeholder={t('companyCreate.placeholder.name')}
@@ -208,18 +208,13 @@ export const CompanySettings: React.FC = () => {
           </CardContent>
 
           <CardHeader>
-            <div className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Contact & Locatie</CardTitle>
-                <CardDescription>
-                  Contact- en adresgegevens van je bedrijf
-                </CardDescription>
-              </div>
-            </div>
+            <CardTitle>Contact & Locatie</CardTitle>
+            <CardDescription>
+              Contact- en adresgegevens van je bedrijf
+            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <CardContent className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Input
                 label={t('companyCreate.label.email')}
                 placeholder={t('companyCreate.placeholder.email')}
@@ -268,15 +263,10 @@ export const CompanySettings: React.FC = () => {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-2">
-            <Ban className="h-5 w-5 text-muted-foreground" />
-            <div>
-              <CardTitle>{t("settings.payment.title")}</CardTitle>
-              <CardDescription>
-                {t("settings.payment.description")}
-              </CardDescription>
-            </div>
-          </div>
+          <CardTitle>{t("settings.payment.title")}</CardTitle>
+          <CardDescription>
+            {t("settings.payment.description")}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <StripeWrapper />

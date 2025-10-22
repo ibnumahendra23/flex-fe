@@ -25,4 +25,5 @@ export const mapRoleType: Record<RoleType, { label: string; value: RoleType }> =
 
 export type RolePermissions = {
     has_verified_email: boolean;
+    has_payment_method: boolean;
 };

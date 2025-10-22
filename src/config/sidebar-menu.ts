@@ -16,8 +16,6 @@ import {
   MessageSquare,
 } from "lucide-react";
 
-
-
 export const companyMenu: NavItem[] = [
   {
     name: "Dashboard",
@@ -28,21 +26,21 @@ export const companyMenu: NavItem[] = [
     name: "Leads",
     href: "/leads",
     icon: Users,
-    allow: (ctx) => ctx.has_verified_email
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
 
   {
     name: "Pijplijn",
     href: "/pipeline",
     icon: Package,
-    allow: (ctx) => ctx.has_verified_email
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
 
   {
     name: "Planning",
     href: "#",
     icon: Calendar,
-    allow: (ctx) => ctx.has_verified_email,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
       { name: "Agenda", href: "/appointments" },
       { name: "Dag planning", href: "/employee/planning" },
@@ -53,7 +51,7 @@ export const companyMenu: NavItem[] = [
     name: "Verkoop",
     href: "#",
     icon: Receipt,
-    allow: (ctx) => ctx.has_verified_email,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
       { name: "Offertes", href: "/quotes" },
       { name: "Werkovereenkomsten", href: "/work-agreements" },
@@ -66,7 +64,7 @@ export const companyMenu: NavItem[] = [
     name: "Projecten",
     href: "#",
     icon: Briefcase,
-    allow: (ctx) => ctx.has_verified_email,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
       { name: "Projecten", href: "/projects" },
       { name: "Calculator", href: "/calculator" },
@@ -105,10 +103,65 @@ export const adminMenu: NavItem[] = [
   // { name: "Instellingen", href: "/settings", icon: Settings },
 ];
 
-export const employeeMenu: NavItem[] = [
-  { name: "Dashboard", href: "/", icon: Home },
-  { name: "Mijn Planning", href: "/planning", icon: Calendar },
-  { name: "Mijn Taken", href: "/tasks", icon: Briefcase },
-  { name: "Mijn Werkuren", href: "/work-hours", icon: Users },
+export const employeeSalesMenu: NavItem[] = [
+  {
+    name: "Dashboard",
+    href: "/",
+    icon: Home,
+  },
+  {
+    name: "Leads",
+    href: "/leads",
+    icon: Users,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
+  },
+  {
+    name: "Pijplijn",
+    href: "/pipeline",
+    icon: Package,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
+  },
+  {
+    name: "Planning",
+    href: "#",
+    icon: Calendar,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+    children: [
+      { name: "Agenda", href: "/appointments" },
+    ],
+  },
+  {
+    name: "Verkoop",
+    href: "#",
+    icon: Receipt,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+    children: [
+      { name: "Offertes", href: "/quotes" },
+      { name: "Werkovereenkomsten", href: "/work-agreements" },
+      { name: "Facturen", href: "/invoices" },
+      { name: "Kosten", href: "/expenses" },
+      { name: "Producten", href: "/products" },
+    ],
+  },
   { name: "Instellingen", href: "/settings", icon: Settings },
 ];
+
+export const employeeAdministratorMenu: NavItem[] = [
+  {
+    name: "Dashboard",
+    href: "/",
+    icon: Home,
+  },
+  {
+    name: "Planning",
+    href: "#",
+    icon: Calendar,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+    children: [
+      { name: "Agenda", href: "/appointments" },
+      { name: "Dag planning", href: "/employee/planning" },
+      { name: "Werknemers", href: "/employees" },
+    ],
+  },
+  { name: "Instellingen", href: "/settings", icon: Settings },
+];  

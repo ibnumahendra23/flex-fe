@@ -1,3 +1,10 @@
+export enum AccEnum {
+    Admin = '1',
+    CompanyUserWithCompany = '2',
+    CompanyUserWithoutCompany = '3',
+    EmployeeAdministrator = '4',
+    EmployeeSales = '5',
+}
 export type AccCode = '1' | '2' | '3' | '4' | '5';
 
 export type LoginReq = {
