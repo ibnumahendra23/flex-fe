@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyReq, CompanyRes, CompanyRoleRes } from "../types/companyT";
+import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyReq, CompanyRes, CompanyRolePermissionRes, CompanyRoleRes } from "../types/companyT";
 import { TeamMemberReq, TeamReq, TeamRes } from "../types/teamT";
 import { EmployeeInvitationRes, EmployeeReq, EmployeeRes, EmployeeWorkdaysRes } from "../types/employeeT";
 import { AgendaSettingReq, AgendaSettingRes, AgendaSettingColorReq, AgendaSettingColorRes } from "../types/agendaT";
@@ -34,6 +34,11 @@ import {
     resendInviteEmployeeService,
     cancelInvitedEmployeeService,
     getCompanyRolesService,
+    createCompanyRoleService,
+    deleteCompanyRoleService,
+    updateCompanyRoleService,
+    getCompanyRolePermissionsService,
+    updateCompanyRolePermissionsService,
     getMyEmployeeService,
     getMyEmployeesService,
     deleteMyEmployeeService,
@@ -235,6 +240,40 @@ export const useGetCompanyRoles = (params: ParamGlobal) => {
         retryOnMount: false,
     });
 };
+
+export const useCreateCompanyRole = () => {
+    return useMutation<ApiSuccess<CompanyRoleRes>, ApiError, FormData>({
+        mutationFn: createCompanyRoleService,
+    });
+};
+
+export const useUpdateCompanyRole = () => {
+    return useMutation<ApiSuccess<CompanyRoleRes>, ApiError, { id: string; formData: FormData }>({
+        mutationFn: ({ id, formData }) => updateCompanyRoleService(id, formData),
+    });
+};
+
+export const useDeleteCompanyRole = () => {
+    return useMutation<ApiSuccess<CompanyRoleRes>, ApiError, { ids: string[]; force: boolean }>({
+        mutationFn: ({ ids, force }) => deleteCompanyRoleService(ids, force),
+    });
+};
+
+export const useGetCompanyRolePermissions = () => {
+    return useQuery<ApiSuccess<CompanyRolePermissionRes>, ApiError>({
+        queryKey: ['company-role-permissions'],
+        queryFn: () => getCompanyRolePermissionsService(),
+        retry: false,
+        retryOnMount: false,
+    });
+}
+
+export const useUpdateCompanyRolePermissions = () => {
+    return useMutation<ApiSuccess<CompanyRolePermissionRes>, ApiError, FormData>({
+        mutationFn: updateCompanyRolePermissionsService,
+    });
+};
+
 
 // Company Work Days
 export const useGetMyWorkDays = (params: ParamGlobal) => {

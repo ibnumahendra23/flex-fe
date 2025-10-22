@@ -48,6 +48,23 @@ export type CompanyRoleRes = {
     updated_at: string;
 };
 
+export type CompanyRolePermissionRes = {
+    id: string;
+    company_user_role_id: string;
+    permission_id: string;
+    created_at: string;
+    updated_at: string;
+    permission: EmployeePermission[];
+}
+
+export type EmployeePermission = {
+    id: string;
+    name: string;
+    description: string;
+    created_at: string;
+    updated_at: string;
+}
+
 export type CompanyEmployeeReq = {
     name?: string;
     email?: string;

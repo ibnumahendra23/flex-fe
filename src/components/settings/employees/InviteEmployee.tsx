@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { FormProvider, UseFormReturn } from "react-hook-form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { EmployeeReq, EmployeeRole, EmployeeRoleMap } from "@/zustand/types/employeeT";
+import { EmployeeReq, EmployeeRoleMap } from "@/zustand/types/employeeT";
 import { UserIcon, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import PhoneNumber from "@/components/ui/phone-number";
@@ -53,13 +53,6 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
   const watchStart = methods.watch("start_time");
   const watchEnd = methods.watch("end_time");
 
-  const handleRoleName = (role: EmployeeRole) => {
-    if (EmployeeRoleMap[role]) {
-      return t(`settings.employee.role.${EmployeeRoleMap[role].value}`);
-    }
-    return role;
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -71,7 +64,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
         </DialogHeader>
 
         <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-3">
             <Input
               label={t("settings.teamMember.label.name")}
               placeholder={t("settings.teamMember.placeholder.name")}
@@ -132,16 +125,16 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                       className="flex flex-col space-y-1"
                     >
                       {getCompanyRolesZ.isSuccess &&
-                        getCompanyRolesZ.data.result.data.map((role) => (
+                        getCompanyRolesZ.data.result.data.map((role) => role.name !== EmployeeRoleMap.owner.value && (
                           <FormItem
                             key={role.id}
-                            className="flex items-center space-x-3 space-y-0"
-                          >
+                            className="flex items-center space-x-3 space-y-0">
                             <FormControl>
                               <RadioGroupItem value={role.id} />
                             </FormControl>
                             <FormLabel className="text-[14px] !font-normal">
-                              {handleRoleName(role.name)}
+                              {EmployeeRoleMap[role.name].label}
+                              {/* {role.name} */}
                             </FormLabel>
                           </FormItem>
                         ))}

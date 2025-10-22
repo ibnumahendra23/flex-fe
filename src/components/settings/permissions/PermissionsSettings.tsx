@@ -6,9 +6,22 @@ import { v4 as uuidv4 } from "uuid";
 import { RoleList } from "./components/RoleList";
 import { PermissionsTable } from "./components/PermissionsTable";
 import { RoleDialog } from "./components/RoleDialog";
-import { Role, Module, Permission } from "./types";
+import {
+  useGetCompanyRolePermissions,
+  useCreateCompanyRole,
+  useUpdateCompanyRole,
+  useDeleteCompanyRole,
+  useUpdateCompanyRolePermissions
+} from "@/zustand/hooks/useSetting";
 
 export const PermissionsSettings: React.FC = () => {
+  const createCompanyRoleZ = useCreateCompanyRole();
+  const updateCompanyRoleZ = useUpdateCompanyRole();
+  const deleteCompanyRoleZ = useDeleteCompanyRole();
+
+  const getCompanyRolePermissionsZ = useGetCompanyRolePermissions();
+  const updateCompanyRolePermissionsZ = useUpdateCompanyRolePermissions();
+
   const [roles, setRoles] = useState<Role[]>([
     {
       id: "admin",
@@ -57,7 +70,7 @@ export const PermissionsSettings: React.FC = () => {
     },
   ]);
 
-  
+
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
@@ -85,7 +98,7 @@ export const PermissionsSettings: React.FC = () => {
         const updatedPermissions = currentPermissions.includes(permission)
           ? currentPermissions.filter(p => p !== permission)
           : [...currentPermissions, permission];
-        
+
         return {
           ...role,
           permissions: {
@@ -103,13 +116,13 @@ export const PermissionsSettings: React.FC = () => {
   const onSubmit = (values: { name: string; description: string }) => {
     if (editingRoleId) {
       // Update existing role
-      setRoles(roles.map(role => 
-        role.id === editingRoleId 
-          ? { ...role, name: values.name, description: values.description || "" } 
+      setRoles(roles.map(role =>
+        role.id === editingRoleId
+          ? { ...role, name: values.name, description: values.description || "" }
           : role
       ));
-      
-     
+
+
     } else {
       // Create new role
       const newRole: Role = {
@@ -127,11 +140,11 @@ export const PermissionsSettings: React.FC = () => {
           settings: [],
         },
       };
-      
+
       setRoles([...roles, newRole]);
-    
+
     }
-    
+
     setDialogOpen(false);
   };
 
@@ -154,17 +167,17 @@ export const PermissionsSettings: React.FC = () => {
               onAddRole={handleAddRole}
             />
           </div>
-          
+
           <div className="md:col-span-2">
             {selectedRole ? (
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">{selectedRole.name} Rechten</h3>
-                
+
                 <PermissionsTable
                   selectedRole={selectedRole}
                   onTogglePermission={togglePermission}
                 />
-                
+
                 {selectedRole.id === "admin" && (
                   <p className="text-sm text-muted-foreground italic">
                     De Administrator rol heeft altijd volledige rechten en kan niet worden aangepast.
@@ -184,14 +197,14 @@ export const PermissionsSettings: React.FC = () => {
             )}
           </div>
         </div>
-        
+
         <RoleDialog
           open={dialogOpen}
           onOpenChange={setDialogOpen}
           onSubmit={onSubmit}
           editingRoleId={editingRoleId}
           defaultValues={
-            editingRoleId 
+            editingRoleId
               ? roles.find(r => r.id === editingRoleId)
               : undefined
           }

@@ -70,7 +70,7 @@ export default function StripeWrapper() {
         <Elements
             stripe={stripePromise}
             options={{
-                clientSecret: customerSessionClientSecret!,
+                clientSecret: clientSecret,
             }}
         // options={elementsOptions}
         >
