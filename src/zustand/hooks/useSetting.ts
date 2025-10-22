@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
-import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyReq, CompanyRes, CompanyRolePermissionRes, CompanyRoleRes } from "../types/companyT";
+import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyReq, CompanyRes, CompanyRolePermissionRes, CompanyRolePermissionsRes, CompanyRoleRes } from "../types/companyT";
 import { TeamMemberReq, TeamReq, TeamRes } from "../types/teamT";
 import { EmployeeInvitationRes, EmployeeReq, EmployeeRes, EmployeeWorkdaysRes } from "../types/employeeT";
 import { AgendaSettingReq, AgendaSettingRes, AgendaSettingColorReq, AgendaSettingColorRes } from "../types/agendaT";
@@ -260,7 +260,7 @@ export const useDeleteCompanyRole = () => {
 };
 
 export const useGetCompanyRolePermissions = () => {
-    return useQuery<ApiSuccess<CompanyRolePermissionRes>, ApiError>({
+    return useQuery<ApiSuccess<CompanyRolePermissionsRes>, ApiError>({
         queryKey: ['company-role-permissions'],
         queryFn: () => getCompanyRolePermissionsService(),
         retry: false,

@@ -1,5 +1,5 @@
 import { AxiosCustomRequestConfig, mainApi } from "@/utils/axios";
-import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyRes, CompanyRolePermissionRes, CompanyRoleRes } from "../types/companyT";
+import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyRes, CompanyRolePermissionRes, CompanyRolePermissionsRes, CompanyRoleRes } from "../types/companyT";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
 import { TeamMemberReq, TeamReq, TeamRes } from "../types/teamT";
 import { IntentRes, PackageReq, PackageRes, PaymentReq, PaymentRes, TrialRes } from "../types/stripeT";
@@ -154,8 +154,8 @@ export const deleteCompanyRoleService = async (ids: string[], force: boolean): P
 };
 
 // Role Permissions
-export const getCompanyRolePermissionsService = async (): Promise<ApiSuccess<CompanyRolePermissionRes>> => {
-    const { data } = await mainApi.get(`/setting/company/roles/permissions`);
+export const getCompanyRolePermissionsService = async (): Promise<ApiSuccess<CompanyRolePermissionsRes>> => {
+    const { data } = await mainApi.get(`/setting/company/roles/permission`);
     if (!data.success) throw data;
     return data;
 }
