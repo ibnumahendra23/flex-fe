@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import {
-  useDeleteAdminSupport,
+  // useDeleteAdminSupport,
   useGetAdminSupports,
 } from "@/zustand/hooks/useAdminSupport";
 import { AdminSupportTicketRes, mapAdminSupportPriorities, mapAdminSupportStatus } from "@/zustand/types/adminSupportT";
@@ -19,7 +19,7 @@ export function AdminSupportManagement() {
   const [params, setParams] = useState<ParamGlobal>(defaultParams);
 
   const getAdminSupportsZ = useGetAdminSupports(params);
-  const deleteAdminSupportZ = useDeleteAdminSupport();
+  // const deleteAdminSupportZ = useDeleteAdminSupport();
 
   const data = getAdminSupportsZ.data?.result.data ?? [];
   const meta = getAdminSupportsZ.data?.result.meta;
@@ -109,7 +109,7 @@ export function AdminSupportManagement() {
     <Layout>
       <div className="flex-1">
         <h1 className="text-3xl font-bold tracking-tight">Support tickets</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-muted-foreground">
           Beheer en monitor alle support tickets en hun status.
         </p>
       </div>

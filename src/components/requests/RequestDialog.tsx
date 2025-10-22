@@ -25,11 +25,10 @@ import {
   FeatureRequestCommentRes,
   FeatureRequestReactionType,
   FeatureRequestRes,
-  FeatureRequestStatus,
-  featureRequestStatusOptions,
 } from "@/zustand/types/featureRequestT";
 import { FormProvider, useForm } from "react-hook-form";
 import { cn, formatIsoToDate } from "@/utils/format";
+import { AdminFeatureRequestStatus, mapFeatureRequestStatus } from "@/zustand/types/adminFeatureRequestT";
 
 interface RequestDialogProps {
   request?: FeatureRequestRes | null;
@@ -38,7 +37,7 @@ interface RequestDialogProps {
   onClose: () => void;
   onReact: (requestId: string, reaction: FeatureRequestReactionType) => void;
   onAddComment: (requestId: string, payload: FeatureRequestCommentReq) => Promise<void> | void;
-  onUpdateStatus: (requestId: string, status: FeatureRequestStatus) => Promise<void> | void;
+  onUpdateStatus: (requestId: string, status: AdminFeatureRequestStatus) => Promise<void> | void;
   canUpdateStatus?: boolean;
   isPostingComment?: boolean;
   isUpdatingStatus?: boolean;
@@ -79,7 +78,7 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
     methods.reset();
   });
 
-  const handleStatusChange = async (status: FeatureRequestStatus) => {
+  const handleStatusChange = async (status: AdminFeatureRequestStatus) => {
     await onUpdateStatus(request.id, status);
   };
 
@@ -132,13 +131,13 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
               <span className="text-sm text-muted-foreground">Status:</span>
               <Select
                 value={request.status}
-                onValueChange={(value) => handleStatusChange(value as FeatureRequestStatus)}
+                onValueChange={(value) => handleStatusChange(value as AdminFeatureRequestStatus)}
               >
                 <SelectTrigger className="w-[160px]" disabled={isUpdatingStatus}>
                   <SelectValue placeholder="Status wijzigen" />
                 </SelectTrigger>
                 <SelectContent>
-                  {featureRequestStatusOptions.map((option) => (
+                  {Object.values(mapFeatureRequestStatus).map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>
@@ -155,7 +154,7 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
           <h4 className="text-sm font-medium mb-2">
             Reacties ({commentCount})
           </h4>
-          <div className="space-y-4 max-h-[300px] overflow-y-auto">
+          <div className="space-y-2 min-h-[250px] max-h-[250px] overflow-y-auto">
             {isLoadingComments ? (
               <p className="text-sm text-muted-foreground">Reacties laden...</p>
             ) : comments.length > 0 ? (
@@ -182,7 +181,7 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
         </div>
 
         <FormProvider {...methods}>
-          <form className="mt-16 space-y-2" onSubmit={handleAddComment}>
+          <form className="mt-2 space-y-2" onSubmit={handleAddComment}>
             <Textarea
               placeholder="Schrijf een reactie..."
               {...methods.register("comment", { required: "Reactie is verplicht" })}

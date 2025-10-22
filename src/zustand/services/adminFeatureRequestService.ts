@@ -20,7 +20,7 @@ export const getAdminFeatureRequestService = async (id: string): Promise<ApiSucc
 };
 
 export const updateAdminFeatureRequestService = async (id: string, payload: FormData | AdminFeatureRequestUpdateReq): Promise<ApiSuccess<AdminFeatureRequestRes>> => {
-    const { data } = await mainApi.patch(`/admin/request-feature/${id}`, payload);
+    const { data } = await mainApi.post(`/admin/request-feature/${id}`, payload);
     if (!data.success) throw data;
     return data;
 };

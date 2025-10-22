@@ -1,10 +1,10 @@
 import React from "react";
 import { cn } from "@/utils/format";
-import { FeatureRequestStatus, featureRequestStatusOptions } from "@/zustand/types/featureRequestT";
+import { AdminFeatureRequestStatus, mapFeatureRequestStatus } from "@/zustand/types/adminFeatureRequestT";
 
 interface StatusFilterProps {
-  selectedStatus: FeatureRequestStatus | "all";
-  onStatusChange: (status: FeatureRequestStatus | "all") => void;
+  selectedStatus: AdminFeatureRequestStatus | "all";
+  onStatusChange: (status: AdminFeatureRequestStatus | "all") => void;
 }
 
 export const StatusFilter: React.FC<StatusFilterProps> = ({
@@ -13,11 +13,11 @@ export const StatusFilter: React.FC<StatusFilterProps> = ({
 }) => {
   const uniqueStatusOptions = Array.from(
     new Map(
-      featureRequestStatusOptions.map((option) => [option.value, option])
+      Object.values(mapFeatureRequestStatus).map((option) => [option.value, option])
     ).values()
   );
 
-  const statuses: Array<{ value: FeatureRequestStatus | "all"; label: string }> = [
+  const statuses: Array<{ value: AdminFeatureRequestStatus | "all"; label: string }> = [
     { value: "all", label: "Alle requests" },
     ...uniqueStatusOptions,
   ];

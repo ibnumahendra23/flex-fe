@@ -1,18 +1,14 @@
 
 import React from "react";
 import { Badge } from "@/components/ui/badge";
-import {
-  FeatureRequestStatus,
-  FeatureRequestStatusLiteral,
-  mapFeatureRequestStatus,
-} from "@/zustand/types/featureRequestT";
+import { AdminFeatureRequestStatus, mapFeatureRequestStatus } from "@/zustand/types/adminFeatureRequestT";
 
 interface RequestStatusBadgeProps {
-  status: FeatureRequestStatus;
+  status: AdminFeatureRequestStatus;
 }
 
 export const RequestStatusBadge: React.FC<RequestStatusBadgeProps> = ({ status }) => {
-  const literalStatus = status as FeatureRequestStatusLiteral;
+  const literalStatus = status as AdminFeatureRequestStatus;
   const config = mapFeatureRequestStatus[literalStatus];
 
   if (!config) {

@@ -87,8 +87,6 @@ export function AdminPackageManagement() {
 
   return (
     <Layout>
-      {/* <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-      </div> */}
       <div className="flex-1">
         <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
           Pakketten Beheer
@@ -112,17 +110,15 @@ export function AdminPackageManagement() {
         <TabsContent value="pricing" className="space-y-6">
           <FormProvider {...methods}>
             <form onSubmit={handleUpdateAdminPackage} className="space-y-6">
-              <div className="flex justify-end">
-                <Button type="submit" disabled={updateAdminPackagesZ.isPending}>
-                  <SaveAll className="mr-2 h-4 w-4" />
-                  {updateAdminPackagesZ.isPending ? 'Bezig met opslaan…' : 'Wijzigingen opslaan'}
-                </Button>
-              </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {methods?.getValues('packages')?.map((pkg, idx) => (
                   <PackageCard key={pkg.package_id} pkgIndex={idx} name={pkg.name} />
                 ))}
               </div>
+              <Button type="submit" disabled={updateAdminPackagesZ.isPending}>
+                <SaveAll className="mr-2 h-4 w-4" />
+                {updateAdminPackagesZ.isPending ? 'Bezig met opslaan…' : 'Wijzigingen opslaan'}
+              </Button>
             </form>
           </FormProvider>
         </TabsContent>

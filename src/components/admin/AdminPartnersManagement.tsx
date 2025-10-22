@@ -209,8 +209,8 @@ export function AdminPartnersManagement() {
     <Layout>
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div className="flex-1">
-          <h1 className="text-3xl font-bold tracking-tight">Partners beheer</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">Partners beheer</h1>
+          <p className="text-muted-foreground">
             Beheer partners, werk gegevens bij en houd het netwerk up-to-date.
           </p>
         </div>

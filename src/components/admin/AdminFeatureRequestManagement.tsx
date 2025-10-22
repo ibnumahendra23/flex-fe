@@ -101,7 +101,7 @@ export function AdminFeatureRequestManagement() {
       <div className="mb-6 flex flex-col gap-2">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Feature requests</h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-muted-foreground">
             Beheer alle aangevraagde features en volg hun voortgang.
           </p>
         </div>
