@@ -51,7 +51,8 @@ import {
     updateMailTemplatesService,
     getMySignatureService,
     updateMySignatureService,
-    removeMemberMyTeamService
+    removeMemberMyTeamService,
+    createMyCustomerSessionService
 } from "../services/settingService";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { UseFormReturn } from "react-hook-form";
@@ -59,6 +60,8 @@ import { MailRes } from "../types/mailT";
 import { SignatureRes } from "../types/signatureT";
 import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../stores/authStore";
+import { useProfileStore } from "../stores/profileStore";
+import { AccEnum } from "../types/authT";
 
 // ------ Company ------ \\
 export const useShowMyCompany = () => {
@@ -71,12 +74,14 @@ export const useShowMyCompany = () => {
 export const useCreateMyCompany = (methods: UseFormReturn<CompanyReq, ApiError, CompanyReq>) => {
     const navigate = useNavigate();
     const { setAcc } = useAuthStore();
+    const { updateProfile } = useProfileStore();
 
     return useMutation<ApiSuccess<CompanyRes>, ApiError, FormData>({
         mutationFn: createMyCompanyService,
         onSuccess: () => {
-            const path = setAcc('2');
-            navigate(path, { replace: true });
+            const acc = AccEnum.CompanyUserWithCompany
+            updateProfile({ acc });
+            navigate(setAcc(acc), { replace: true });
         },
         onError: (error) => {
             mapApiErrorsToForm(error?.errors, methods.setError);
@@ -263,13 +268,19 @@ export const useCreateMyIntent = () => {
     });
 }
 
+// ------ Customer Session ------ \\
+export const useCreateMyCustomerSession = () => {
+    return useMutation<ApiSuccess<IntentRes>, ApiError>({
+        mutationFn: createMyCustomerSessionService,
+    });
+}
+
 // ------ Trial ------ \\
 export const useCreateMyTrial = () => {
     return useMutation<ApiSuccess<TrialRes>, ApiError>({
         mutationFn: createMyTrialService,
     });
 }
-
 
 // ------ Agenda Settings ------ \\
 export const useGetMyAgendaSettings = (params: ParamGlobal) => {

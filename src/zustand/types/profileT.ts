@@ -1,3 +1,4 @@
+import { PaymentMethod, } from "@stripe/stripe-js";
 import { AccCode } from "./authT";
 import { RoleRes } from "./roleT";
 
@@ -14,6 +15,8 @@ export type ProfileRes = {
     phone: string;
     has_verified_email: boolean;
     has_payment_method: boolean;
+    default_payment_method: PaymentMethod;
+    payments_method: PaymentMethod[];
     address: ProfileAddressRes;
     status_subscription: StatusSubscriptionType;
     role: RoleRes;

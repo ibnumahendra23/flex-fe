@@ -1,5 +1,4 @@
 
-import React from "react";
 import { CompanySettings } from "../company/CompanySettings";
 import { DomainSettings } from "../company/DomainSettings";
 

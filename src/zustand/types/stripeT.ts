@@ -56,6 +56,7 @@ export type PaymentRes = {
 
 export type IntentRes = {
     client_secret: string;
+    customer_session_client_secret: string;
     id: string;
     object: string;
     amount: number;

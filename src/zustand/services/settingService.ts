@@ -157,6 +157,14 @@ export const createMyIntentService = async (): Promise<ApiSuccess<IntentRes>> =>
     return data;
 };
 
+
+// Customer Session 
+export const createMyCustomerSessionService = async (): Promise<ApiSuccess<IntentRes>> => {
+    const { data } = await mainApi.post("/setting/customer-session");
+    if (!data.success) throw data;
+    return data;
+}
+
 // Trial
 export const createMyTrialService = async (): Promise<ApiSuccess<TrialRes>> => {
     const { data } = await mainApi.post("/setting/trial");
