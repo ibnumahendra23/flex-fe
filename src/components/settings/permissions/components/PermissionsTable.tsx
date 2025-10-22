@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, Fragment } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -9,6 +9,7 @@ import {
   Package,
   Settings as SettingsIcon,
   Shield,
+  ChevronDown,
 } from "lucide-react";
 import { CompanyModuleType, CompanyPermissionType, CompanyRoleUi, PERMISSION_ACTIONS } from "@/zustand/types/companyT";
 
@@ -33,13 +34,19 @@ const capitalize = (value: string): string => {
   return value.charAt(0).toUpperCase() + value.slice(1);
 };
 
-const formatModuleLabel = (moduleKey: CompanyModuleType): string => {
-  return moduleKey
+const formatSegment = (segment: string): string =>
+  segment
+    .split(/[-_]/g)
+    .filter(Boolean)
+    .map((word) => capitalize(word))
+    .join(" ");
+
+const formatGroupLabel = (value: string): string =>
+  value
     .split(/[._]/g)
     .filter(Boolean)
-    .map((segment) => capitalize(segment.replace(/-/g, " ")))
+    .map((segment) => formatSegment(segment))
     .join(" / ");
-};
 
 const getModuleIcon = (moduleKey: CompanyModuleType): React.ReactNode => {
   const primary = moduleKey.split(/[._]/g)[0];
@@ -64,6 +71,26 @@ const getModuleIcon = (moduleKey: CompanyModuleType): React.ReactNode => {
   }
 };
 
+const splitModuleKey = (key: CompanyModuleType): string[] =>
+  key
+    .replace(/\//g, ".")
+    .split(".")
+    .filter(Boolean);
+
+const groupModules = (keys: CompanyModuleType[]) => {
+  const groups = new Map<string, CompanyModuleType[]>();
+  keys.forEach((key) => {
+    const parts = splitModuleKey(key);
+    const group = parts[0] ?? key;
+    if (!groups.has(group)) {
+      groups.set(group, []);
+    }
+    groups.get(group)!.push(key);
+  });
+
+  return Array.from(groups.entries()).map(([group, modules]) => [group, modules.sort()] as const);
+};
+
 export const PermissionsTable: React.FC<PermissionsTableProps> = ({
   selectedRole,
   onTogglePermission,
@@ -76,6 +103,19 @@ export const PermissionsTable: React.FC<PermissionsTableProps> = ({
     Object.keys(selectedRole.permissions).forEach((key) => keys.add(key));
     return Array.from(keys).sort();
   }, [availablePermissions, selectedRole.permissions]);
+
+  const grouped = useMemo(() => groupModules(moduleKeys), [moduleKeys]);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    grouped.forEach(([group]) => {
+      initial[group] = true;
+    });
+    return initial;
+  });
+
+  const toggleGroup = (group: string) => {
+    setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
+  };
 
   return (
     <Table>
@@ -95,39 +135,66 @@ export const PermissionsTable: React.FC<PermissionsTableProps> = ({
             </TableCell>
           </TableRow>
         ) : (
-          moduleKeys.map((moduleKey) => {
-            const availableForModule = availablePermissions[moduleKey] ?? PERMISSION_ACTIONS;
-            const modulePermissions = selectedRole.permissions[moduleKey] ?? [];
-
-            return (
-              <TableRow key={moduleKey}>
-                <TableCell className="font-medium">
-                  <div className="flex items-center gap-2">
-                    {getModuleIcon(moduleKey)}
-                    <span>{formatModuleLabel(moduleKey)}</span>
-                  </div>
+          grouped.map(([group, modules]) => (
+            <Fragment key={group}>
+              <TableRow className="bg-muted/40">
+                <TableCell className="font-semibold" colSpan={1 + actionOrder.length}>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between"
+                    onClick={() => toggleGroup(group)}
+                  >
+                    <span className="flex items-center gap-2">
+                      {getModuleIcon(group)}
+                      {formatGroupLabel(group)}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${openGroups[group] ? "rotate-180" : "rotate-0"}`}
+                    />
+                  </button>
                 </TableCell>
-                {actionOrder.map((action) => {
-                  const isAvailable = availableForModule.includes(action);
-                  const isChecked = modulePermissions.includes(action);
-                  const isDisabled = disabled || !isAvailable;
+              </TableRow>
+              {openGroups[group] &&
+                modules.map((moduleKey) => {
+                  const availableForModule = availablePermissions[moduleKey] ?? PERMISSION_ACTIONS;
+                  const modulePermissions = selectedRole.permissions[moduleKey] ?? [];
+                  const parts = splitModuleKey(moduleKey);
+                  const labelParts = parts.length > 1 ? parts.slice(1) : parts;
+                  const displayLabel =
+                    labelParts.length > 0
+                      ? labelParts.map((part) => formatGroupLabel(part)).join(" / ")
+                      : formatGroupLabel(parts[0] ?? moduleKey);
 
                   return (
-                    <TableCell key={action}>
-                      <Checkbox
-                        checked={isChecked}
-                        disabled={isDisabled}
-                        onCheckedChange={() => {
-                          if (isDisabled) return;
-                          onTogglePermission(moduleKey, action);
-                        }}
-                      />
-                    </TableCell>
+                    <TableRow key={moduleKey}>
+                      <TableCell className="font-medium pl-6">
+                        <div className="flex items-center gap-2">
+                          <span>{displayLabel}</span>
+                        </div>
+                      </TableCell>
+                      {actionOrder.map((action) => {
+                        const isAvailable = availableForModule.includes(action);
+                        const isChecked = modulePermissions.includes(action);
+                        const isDisabled = disabled || !isAvailable;
+
+                        return (
+                          <TableCell key={action}>
+                            <Checkbox
+                              checked={isChecked}
+                              disabled={isDisabled}
+                              onCheckedChange={() => {
+                                if (isDisabled) return;
+                                onTogglePermission(moduleKey, action);
+                              }}
+                            />
+                          </TableCell>
+                        );
+                      })}
+                    </TableRow>
                   );
                 })}
-              </TableRow>
-            );
-          })
+            </Fragment>
+          ))
         )}
       </TableBody>
     </Table>
