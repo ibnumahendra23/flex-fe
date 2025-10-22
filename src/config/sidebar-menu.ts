@@ -16,14 +16,33 @@ import {
   MessageSquare,
 } from "lucide-react";
 
+
+
 export const companyMenu: NavItem[] = [
-  { name: "Dashboard", href: "/", icon: Home },
-  { name: "Leads", href: "/leads", icon: Users },
-  { name: "Pijplijn", href: "/pipeline", icon: Package },
+  {
+    name: "Dashboard",
+    href: "/",
+    icon: Home,
+  },
+  {
+    name: "Leads",
+    href: "/leads",
+    icon: Users,
+    allow: (ctx) => ctx.has_verified_email
+  },
+
+  {
+    name: "Pijplijn",
+    href: "/pipeline",
+    icon: Package,
+    allow: (ctx) => ctx.has_verified_email
+  },
+
   {
     name: "Planning",
     href: "#",
     icon: Calendar,
+    allow: (ctx) => ctx.has_verified_email,
     children: [
       { name: "Agenda", href: "/appointments" },
       { name: "Dag planning", href: "/employee/planning" },
@@ -34,6 +53,7 @@ export const companyMenu: NavItem[] = [
     name: "Verkoop",
     href: "#",
     icon: Receipt,
+    allow: (ctx) => ctx.has_verified_email,
     children: [
       { name: "Offertes", href: "/quotes" },
       { name: "Werkovereenkomsten", href: "/work-agreements" },
@@ -46,6 +66,7 @@ export const companyMenu: NavItem[] = [
     name: "Projecten",
     href: "#",
     icon: Briefcase,
+    allow: (ctx) => ctx.has_verified_email,
     children: [
       { name: "Projecten", href: "/projects" },
       { name: "Calculator", href: "/calculator" },

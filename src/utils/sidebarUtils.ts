@@ -1,7 +1,7 @@
 
 import { adminMenu, companyMenu, employeeMenu } from "@/config/sidebar-menu";
 import { NavItem } from "@/zustand/types/navigationT";
-import { RoleContext, RoleRes } from "@/zustand/types/roleT";
+import { RoleRes, RolePermissions } from "@/zustand/types/roleT";
 
 export function resolveMenuByRole(role: RoleRes): NavItem[] {
     switch (role.name) {
@@ -13,12 +13,12 @@ export function resolveMenuByRole(role: RoleRes): NavItem[] {
 }
 
 // English: Deep filter children using the `allow` predicate if present
-export function filterMenuByContext(items: NavItem[], ctx: RoleContext): NavItem[] {
+export function filterMenuByContext(items: NavItem[], ctx: RoleRes, permission: RolePermissions): NavItem[] {
     return items
-        .filter((it) => (typeof it.allow === "function" ? it.allow(ctx) : true))
+        .filter((it) => (typeof it.allow === "function" ? it.allow(permission) : true))
         .map((it) => ({
             ...it,
-            children: it.children ? filterMenuByContext(it.children, ctx) : undefined,
+            children: it.children ? filterMenuByContext(it.children, ctx, permission) : undefined
         }))
         // English: after filtering children, if it becomes a section '#' with no children, remove it
         .filter((it) => !(it.href === "#" && (!it.children || it.children.length === 0)));

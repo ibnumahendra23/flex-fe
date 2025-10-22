@@ -2,9 +2,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { ApiError, ApiSuccess } from "@/zustand/types/apiT";
 import { requestEmailVerificationMyProfileService, showMyProfileService, updateMyProfileService, verifyEmailMyProfileService } from "../services/profileService";
 import { ProfileReq, ProfileRes } from "../types/profileT";
+import { useProfileStore } from "../stores/profileStore";
 
 export const useShowMyProfile = () => {
-    // const profile = 
     return useQuery<ApiSuccess<ProfileRes>, ApiError>({
         queryKey: ['my-profile'],
         queryFn: showMyProfileService,
@@ -24,7 +24,11 @@ export const useRequestEmailVerificationMyProfile = () => {
 };
 
 export const useVerifyEmailMyProfile = () => {
+    const { updateProfile } = useProfileStore();
     return useMutation<ApiSuccess<ProfileRes>, ApiError, string>({
         mutationFn: verifyEmailMyProfileService,
+        onSuccess: () => {
+            updateProfile({ has_verified_email: true });
+        }
     });
 };

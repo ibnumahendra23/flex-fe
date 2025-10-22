@@ -12,16 +12,16 @@ export const Sidebar: React.FC = () => {
   const { profile } = useProfileStore();
   const role = profile?.role;
 
-  // const items = useMemo(() => {
-  //   const base = resolveMenuByRole(role);
-  //   return filterMenuByContext(base, { role, permission });
-  // }, [role, permission]);
-
   const items = useMemo(() => {
     if (!role) return [];
+    const permission = {
+      has_verified_email: profile?.has_verified_email || false,
+    };
+
     const base = resolveMenuByRole(role);
-    return filterMenuByContext(base, { role });
-  }, [role]);
+    return filterMenuByContext(base, role, permission);
+  }, [profile, role]);
+
 
   return (
     <div className="h-full bg-sidebar flex flex-col text-sidebar-foreground">

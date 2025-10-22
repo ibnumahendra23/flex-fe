@@ -24,7 +24,5 @@ export const mapRoleType: Record<RoleType, { label: string; value: RoleType }> =
 };
 
 export type RolePermissions = {
-    canAccessAdmin?: boolean;
-    canManageUsers?: boolean;
-    canViewFinance?: boolean;
+    has_verified_email: boolean;
 };

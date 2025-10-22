@@ -20,6 +20,9 @@ import { useProfileStore } from '@/zustand/stores/profileStore';
 
 const CompanyLayout: React.FC = () => {
     usePageTitle();
+
+    const { profile } = useProfileStore();
+
     const requestEmailVerificationMyProfileZ = useRequestEmailVerificationMyProfile();
     const verifyEmailMyProfileZ = useVerifyEmailMyProfile();
     const isMobile = useIsMobile();
@@ -93,19 +96,19 @@ const CompanyLayout: React.FC = () => {
             )}
 
             <div className={`flex-1 min-h-screen flex flex-col ${!isMobile ? 'ml-[200px]' : ''} max-w-full overflow-x-hidden`}>
-                {/* {profile?.has_verified_email === false && (
+                {!profile?.has_verified_email && (
                     <div className="flex items-center gap-[14px] bg-orange-400 px-4 md:px-6 py-2">
                         <MailOpenIcon className="h-6 w-6 text-white" />
                         <div className='flex flex-col'>
                             <h6 className="text-[14px] font-medium text-white">
-                                {t('banner.emailNotVerified.title')}
+                                Email niet geverifieerd
                             </h6>
                             <div className='flex items-center gap-1'>
                                 <span className="text-[12px] font-normal text-white">
-                                    {t("banner.emailNotVerified.description")}
+                                    We hebben je een verificatie-e-mail gestuurd. Controleer je inbox.
                                 </span>
                                 <span onClick={handleOpenVerifyEmail} className="text-[12px] font-normal text-white cursor-pointer hover:underline">
-                                    {t("banner.emailNotVerified.cta")}
+                                    Klik hier om te verifiëren.
                                 </span>
                             </div>
                         </div>
@@ -118,7 +121,7 @@ const CompanyLayout: React.FC = () => {
                     </div>
                 )}
 
-                {profile?.has_payment_method === false && (
+                {/* {profile?.has_payment_method === false && (
                     <div className="flex items-center gap-[14px] bg-indigo-400 px-4 md:px-6 py-2">
                         <CreditCardIcon className="h-6 w-6 text-white" />
                         <div className='flex flex-col'>
