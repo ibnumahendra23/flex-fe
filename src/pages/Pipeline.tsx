@@ -7,17 +7,25 @@ import {
   useUpdatePipelineCard,
   useCreatePipelineCard,
   useDeletePipelineCard,
+  useGetPipelineCategories,
 } from "@/zustand/hooks/usePipeline";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Info, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PipelineCardFormDialog } from "@/components/pipeline/PipelineCardFormDialog";
-import { PipelineCardReq, PipelineCardRes } from "@/zustand/types/pipelineT";
+import { PipelineCardReq, PipelineCardRes, PipelineCategoryValue } from "@/zustand/types/pipelineT";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Select, SelectContent, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 
 const Pipeline = () => {
+  const [selectedCategory, setSelectedCategory] = useState<PipelineCategoryValue | "all">("all");
+
+  const categoriesQuery = useGetPipelineCategories();
+  const categories = categoriesQuery.data?.result ?? [];
+
+  const activeCategory = selectedCategory === "all" ? undefined : selectedCategory;
+
   const {
     items,
     handleItemMove,
@@ -25,7 +33,7 @@ const Pipeline = () => {
     cards,
     isLoading,
     isError,
-  } = usePipelineBoard();
+  } = usePipelineBoard(activeCategory);
 
   const updatePipelineCardZ = useUpdatePipelineCard();
   const createPipelineCardZ = useCreatePipelineCard();
@@ -95,29 +103,37 @@ const Pipeline = () => {
     }
   }
 
+  const handleCategoryChange = (value: string) => {
+    if (value === "all") {
+      setSelectedCategory("all");
+      return;
+    }
+    setSelectedCategory(value as PipelineCategoryValue);
+  };
+
   return (
     <>
       <Layout>
         <div className="flex flex-col gap-4">
-          <div className="flex justify-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <Button size="sm" onClick={() => setCardDialogState((prev) => ({ ...prev, open: true, card: null }))}>
               <Plus className="mr-2 h-4 w-4" />
               Nieuwe fase
             </Button>
 
-            {/* <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-[180px]">
+            <Select value={selectedCategory} onValueChange={handleCategoryChange}>
+              <SelectTrigger className="w-full sm:w-[220px]">
                 <SelectValue placeholder="Alle categorieën" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Alle categorieën</SelectItem>
-                {categories.map(category => (
-                  <SelectItem key={category} value={category}>
-                    {category.charAt(0).toUpperCase() + category.slice(1)}
+                {categories.map((category) => (
+                  <SelectItem key={category.value} value={category.value}>
+                    {category.label}
                   </SelectItem>
                 ))}
               </SelectContent>
-            </Select> */}
+            </Select>
           </div>
 
           {isError && (
@@ -159,18 +175,8 @@ const Pipeline = () => {
             setCardDialogState((prev) => ({ ...prev, open, card: open ? cardDialogState.card : null }))
           }
           initial={activeCard ?? undefined}
-          // onSubmit={async (values) => {
-          //   try {
-          //     if (activeCard) {
-          //       await updatePipelineCardZ.mutateAsync({ id: activeCard.id, payload: values });
-          //     } else {
-          //       await createPipelineCardZ.mutateAsync(values);
-          //     }
-          //     setCardDialogState((prev) => ({ ...prev, open: false, card: null }));
-          //   } catch (error) {
-          //     console.error("Pipeline card bewaren mislukt", error);
-          //   }
-          // }}
+          categories={categories}
+          defaultCategory={activeCategory}
           onSubmit={handleSubmitStage}
           isSubmitting={createPipelineCardZ.isPending || updatePipelineCardZ.isPending}
         />

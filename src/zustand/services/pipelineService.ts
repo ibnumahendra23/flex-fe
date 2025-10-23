@@ -1,6 +1,14 @@
 import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
-import { PipelineCardReq, PipelineCardRes, PipelineNoteReq, PipelineNoteRes, PipelineReq, PipelineRes } from "../types/pipelineT";
+import {
+  PipelineCardReq,
+  PipelineCardRes,
+  PipelineCategoryRes,
+  PipelineNoteReq,
+  PipelineNoteRes,
+  PipelineReq,
+  PipelineRes,
+} from "../types/pipelineT";
 
 export const getPipelineCardsService = async (params?: ParamGlobal): Promise<ApiSuccessPaginated<PipelineCardRes>> => {
   const { data } = await mainApi.get("/pipeline-cards", { params });
@@ -27,6 +35,12 @@ export const deletePipelineCardService = async (ids: string[]): Promise<ApiSucce
   const { data } = await mainApi.delete("/pipeline-cards", {
     data: { ids },
   });
+  if (!data.success) throw data;
+  return data;
+};
+
+export const getPipelineCategoriesService = async (): Promise<ApiSuccess<PipelineCategoryRes[]>> => {
+  const { data } = await mainApi.get("/pipelines/category");
   if (!data.success) throw data;
   return data;
 };
