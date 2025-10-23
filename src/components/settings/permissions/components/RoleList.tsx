@@ -35,19 +35,19 @@ export const RoleList: React.FC<RoleListProps> = ({
         {roles.map((role) => (
           <div
             key={role.id}
-            className={`p-3 border rounded-md cursor-pointer hover:bg-accent ${selectedRole?.id === role.id ? 'bg-accent text-white' : ''}`}
+            className={`p-3 border rounded-md cursor-pointer hover:bg-accent hover:text-white ${selectedRole?.id === role.id ? 'bg-accent text-white' : ''}`}
             onClick={() => onSelectRole(role)}
           >
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-[16px] capitalize">{role.name}</h4>
+                <h4 className="text-[16px] capitalize">{role.name} {role.id}</h4>
                 {role.description && (
                   <p className="text-[12px]">{role.description}</p>
                 )}
               </div>
               {role.name.toLowerCase() !== "admin" && (
                 <PencilIcon
-                  className="h-4 w-4 text-muted-foreground hover:text-accent-foreground  "
+                  className="h-4 w-4"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEditRole(role);

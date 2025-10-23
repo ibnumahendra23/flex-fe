@@ -46,7 +46,7 @@ const formatGroupLabel = (value: string): string =>
     .split(/[._]/g)
     .filter(Boolean)
     .map((segment) => formatSegment(segment))
-    .join(" / ");
+    .join(" ");
 
 const getModuleIcon = (moduleKey: CompanyModuleType): React.ReactNode => {
   const primary = moduleKey.split(/[._]/g)[0];
@@ -162,7 +162,7 @@ export const PermissionsTable: React.FC<PermissionsTableProps> = ({
                   const labelParts = parts.length > 1 ? parts.slice(1) : parts;
                   const displayLabel =
                     labelParts.length > 0
-                      ? labelParts.map((part) => formatGroupLabel(part)).join(" / ")
+                      ? labelParts.map((part) => formatGroupLabel(part)).join(" ")
                       : formatGroupLabel(parts[0] ?? moduleKey);
 
                   return (
@@ -178,7 +178,7 @@ export const PermissionsTable: React.FC<PermissionsTableProps> = ({
                         const isDisabled = disabled || !isAvailable;
 
                         return (
-                          <TableCell key={action}>
+                          <TableCell key={action} className="text-center">
                             <Checkbox
                               checked={isChecked}
                               disabled={isDisabled}

@@ -23,6 +23,7 @@ import {
   EmployeePermission,
   PERMISSION_ACTIONS,
 } from "@/zustand/types/companyT";
+import { appendIfExists } from "@/utils/dataTransform";
 
 type RoleItem = CompanyRoleRes & {
   uiPermissions: Record<CompanyModuleType, CompanyPermissionType[]>;
@@ -255,13 +256,13 @@ export const PermissionsSettings: React.FC = () => {
 
   const handleSubmitRole = (values: { name: string; description: string }) => {
     const formData = new FormData();
-    formData.append("name", values.name);
+    appendIfExists(formData, "name", values.name);
     if (values.description) {
-      formData.append("description", values.description);
+      appendIfExists(formData, "description", values.description);
     }
 
     if (editingRoleId) {
-      formData.append("_method", "put");
+      appendIfExists(formData, "_method", "put");
 
       updateCompanyRoleZ.mutate(
         { id: editingRoleId, formData },
@@ -291,76 +292,88 @@ export const PermissionsSettings: React.FC = () => {
     }
   };
 
-  const togglePermission = (moduleKey: CompanyModuleType, permission: CompanyPermissionType) => {
+  const togglePermission = async (moduleKey: CompanyModuleType, action: CompanyPermissionType) => {
     if (!selectedRole || isUpdatingPermissions) return;
 
+    const roleId = selectedRole.id;
     const optionsForModule = permissionMaps.byModule[moduleKey];
     if (!optionsForModule || optionsForModule.length === 0) return;
 
-    const currentPermissionIds = selectedRole.permissionIds;
-    const option = optionsForModule.find((item) => item.action === permission);
+    const option = optionsForModule.find((item) => item.action === action);
     if (!option) return;
 
-    const moduleOptionIds = new Set(optionsForModule.map((item) => item.id));
-    const hasPermission = currentPermissionIds.includes(option.id);
+    const currentIdsSet = new Set(selectedRole.permissionIds);
+    const toggledIds: string[] = [option.id];
+    const hasPermission = currentIdsSet.has(option.id);
 
-    let nextPermissionIds: string[];
-
-    if (hasPermission) {
-      nextPermissionIds = currentPermissionIds.filter((id) => id !== option.id);
-      if (permission === "read") {
-        nextPermissionIds = nextPermissionIds.filter((id) => !moduleOptionIds.has(id));
-      }
-    } else {
-      nextPermissionIds = [...currentPermissionIds, option.id];
-      if (permission !== "read") {
-        const readOption = optionsForModule.find((item) => item.action === "read");
-        if (readOption && !nextPermissionIds.includes(readOption.id)) {
-          nextPermissionIds.push(readOption.id);
-        }
+    if (!hasPermission && action !== "read") {
+      const readOption = optionsForModule.find((item) => item.action === "read");
+      if (readOption && !currentIdsSet.has(readOption.id)) {
+        toggledIds.push(readOption.id);
       }
     }
 
-    setRoles((prev) =>
-      prev.map((role) => {
-        if (role.id !== selectedRole.id) return role;
-
-        const currentActions = new Set(role.uiPermissions[moduleKey] ?? []);
-
-        if (hasPermission) {
-          if (permission === "read") {
-            currentActions.clear();
-          } else {
-            currentActions.delete(permission);
-          }
-        } else {
-          currentActions.add(permission);
-          if (permission !== "read") {
-            currentActions.add("read");
-          }
+    if (hasPermission && action === "read") {
+      optionsForModule.forEach((item) => {
+        if (item.id !== option.id && currentIdsSet.has(item.id)) {
+          toggledIds.push(item.id);
         }
+      });
+    }
 
-        const nextActions = sortPermissions(Array.from(currentActions) as CompanyPermissionType[]);
+    const uniqueToggleIds = ensureUnique(toggledIds);
 
-        return {
-          ...role,
-          uiPermissions: {
-            ...role.uiPermissions,
-            [moduleKey]: nextActions,
-          },
-          permissionIds: ensureUnique(nextPermissionIds),
-        };
-      })
+    const nextIdsSet = new Set(currentIdsSet);
+    uniqueToggleIds.forEach((id) => {
+      if (nextIdsSet.has(id)) {
+        nextIdsSet.delete(id);
+      } else {
+        nextIdsSet.add(id);
+      }
+    });
+
+    const moduleActions = new Set(selectedRole.uiPermissions[moduleKey] ?? []);
+    uniqueToggleIds.forEach((id) => {
+      const meta = permissionMaps.byId.get(id);
+      if (!meta) return;
+      if (moduleActions.has(meta.action)) {
+        moduleActions.delete(meta.action);
+      } else {
+        moduleActions.add(meta.action);
+      }
+    });
+
+    const nextModuleActions = sortPermissions(Array.from(moduleActions) as CompanyPermissionType[]);
+
+    setRoles((prev) =>
+      prev.map((role) =>
+        role.id === roleId
+          ? {
+            ...role,
+            uiPermissions: {
+              ...role.uiPermissions,
+              [moduleKey]: nextModuleActions,
+            },
+            permissionIds: ensureUnique(Array.from(nextIdsSet)),
+          }
+          : role
+      )
     );
 
-    const formData = new FormData();
-    formData.append("company_user_role_id", selectedRole.id);
-    formData.append("role_id", selectedRole.id);
-    ensureUnique(nextPermissionIds).forEach((id) => formData.append("permissions[]", id));
+    try {
+      for (const permissionId of uniqueToggleIds) {
+        const formData = new FormData();
+        appendIfExists(formData, "_method", "put");
+        appendIfExists(formData, "role_id", roleId);
+        appendIfExists(formData, "permission_id", permissionId);
+        await updateCompanyRolePermissionsZ.mutateAsync(formData);
+      }
+    } catch {
+      invalidatePermissions();
+      return;
+    }
 
-    updateCompanyRolePermissionsZ.mutate(formData, {
-      onSettled: invalidatePermissions,
-    });
+    invalidatePermissions();
   };
 
   const editingRole = editingRoleId ? roles.find((role) => role.id === editingRoleId) ?? null : null;
