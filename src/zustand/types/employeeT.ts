@@ -62,7 +62,7 @@ export enum EmployeeRoleEnum {
     Owner = "owner",
 };
 
-export const EmployeeRoleMap = {
+export const EmployeeRoleMap: Record<EmployeeRole, { label: string; value: EmployeeRole; variant: string }> = {
     sales: { label: "Sales", value: "sales", variant: "primary" },
     administrator: { label: "Administrator", value: "administrator", variant: "secondary" },
     owner: { label: "Owner", value: "owner", variant: "destructive" }

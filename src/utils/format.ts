@@ -188,3 +188,8 @@ export const formatMeter = (value: number | string | null | undefined): string =
     maximumFractionDigits: 2,
   }).format(numeric).replace(".", ",");
 }
+
+
+export const formatCapitalizeEachWord = (str: string): string => {
+  return str.replace(/\b\w/g, char => char.toUpperCase());
+}

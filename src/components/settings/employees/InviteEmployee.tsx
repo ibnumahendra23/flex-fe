@@ -29,6 +29,8 @@ import {
 } from "@/zustand/hooks/useSetting";
 import { ApiError } from "@/zustand/types/apiT";
 import { InputCurrency } from "@/components/ui/input-currency";
+import { formatCapitalizeEachWord } from "@/utils/format";
+import { Select, SelectTrigger, SelectLabel, SelectItem, SelectValue, SelectContent } from "@/components/ui/select";
 
 interface InviteEmployeeProps {
   open: boolean;
@@ -109,7 +111,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
               }}
             />
 
-            <FormField
+            {/* <FormField
               control={methods.control}
               name="company_user_role_id"
               rules={{
@@ -125,7 +127,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                       className="flex flex-col space-y-1"
                     >
                       {getCompanyRolesZ.isSuccess &&
-                        getCompanyRolesZ.data.result.data.map((role) => role.name !== EmployeeRoleMap.owner.value && (
+                        getCompanyRolesZ.data.result.data.map((role) =>
                           <FormItem
                             key={role.id}
                             className="flex items-center space-x-3 space-y-0">
@@ -133,15 +135,43 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                               <RadioGroupItem value={role.id} />
                             </FormControl>
                             <FormLabel className="text-[14px] !font-normal">
-                              {EmployeeRoleMap[role.name].label}
-                              {/* {role.name} */}
+                              {formatCapitalizeEachWord(role.name)}
                             </FormLabel>
                           </FormItem>
-                        ))}
+                        )}
                     </RadioGroup>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
+              )}
+            /> */}
+
+            <FormField
+              control={methods.control}
+              name="company_user_role_id"
+              rules={{
+                required: t("settings.teamMember.error.required.role"),
+              }}
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormItem>
+                    <FormLabel>Rol</FormLabel>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecteer een rol" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {getCompanyRolesZ.isSuccess &&
+                        getCompanyRolesZ.data.result.data.map((role) => (
+                          <SelectItem key={role.id} value={role.id}>
+                            {formatCapitalizeEachWord(role.name)}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                    <FormMessage />
+                  </FormItem>
+                </Select>
               )}
             />
 
@@ -157,7 +187,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("settings.teamMember.label.workingDays")}
+                    Dagen waarop de medewerker werkt
                   </FormLabel>
                   <div className="grid grid-cols-2 gap-2">
                     {getMyWorkDaysZ.isSuccess &&
@@ -201,13 +231,13 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                 },
                 errors: methods.formState.errors,
               }}
-              label={t("settings.teamMember.label.dayRate")}
+              label={"Dagtarief"}
               placeholder={t("settings.teamMember.placeholder.dayRate")}
               id="day_rate"
               type="text"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField
                 control={methods.control}
                 name="start_time"

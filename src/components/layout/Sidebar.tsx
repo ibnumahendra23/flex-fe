@@ -1,29 +1,14 @@
 
-import React, { useMemo } from "react";
+import React from "react";
 import { useLocation } from "react-router-dom";
 import { NavLink } from "./NavLink";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarFooter } from "./SidebarFooter";
-import { filterMenuByContext, resolveMenuByRole } from "@/utils/sidebarUtils";
-import { useProfileStore } from "@/zustand/stores/profileStore";
+import { useSidebarItems } from "@/hooks/useSidebarItems";
 
 export const Sidebar: React.FC = () => {
   const location = useLocation();
-  const { profile } = useProfileStore();
-  const acc = profile?.acc;
-
-  const items = useMemo(() => {
-    if (!acc) return [];
-
-    const permission = {
-      has_verified_email: profile?.has_verified_email || false,
-      has_payment_method: profile?.has_payment_method || false,
-    };
-
-    const base = resolveMenuByRole(acc);
-    return filterMenuByContext(base, acc, permission);
-  }, [profile, acc]);
-
+  const items = useSidebarItems();
 
   return (
     <div className="h-full bg-sidebar flex flex-col text-sidebar-foreground">
