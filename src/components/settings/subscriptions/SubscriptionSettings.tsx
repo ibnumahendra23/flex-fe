@@ -54,19 +54,19 @@ export const SubscriptionSettings = () => {
 
   const initializedRef = useRef(false);
 
-  useEffect(() => {
-    const activeItem = packages
-      .flatMap((pkg) => pkg.items as PackageItemWithStatus[])
-      .find((item) => item.is_active);
+  // useEffect(() => {
+  //   const activeItem = packages
+  //     .flatMap((pkg) => pkg.items as PackageItemWithStatus[])
+  //     .find((item) => item.is_active);
 
-    if (!initializedRef.current && activeItem) {
-      setActivePackageItemId(activeItem.id);
-      setPackageType(
-        activeItem.interval === "year" ? PackageTypeEnum.YEARLY : PackageTypeEnum.MONTHLY
-      );
-      initializedRef.current = true;
-    }
-  }, [packages]);
+  //   if (!initializedRef.current && activeItem) {
+  //     setActivePackageItemId(activeItem.id);
+  //     setPackageType(
+  //       activeItem.interval === "year" ? PackageTypeEnum.YEARLY : PackageTypeEnum.MONTHLY
+  //     );
+  //     initializedRef.current = true;
+  //   }
+  // }, [packages]);
 
   useEffect(() => {
     if (profile?.subscription) {
