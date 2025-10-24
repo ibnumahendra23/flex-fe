@@ -2,7 +2,7 @@ import { AxiosCustomRequestConfig, mainApi } from "@/utils/axios";
 import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyRes, CompanyRolePermissionRes, CompanyRolePermissionsRes, CompanyRoleRes } from "../types/companyT";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
 import { TeamMemberReq, TeamReq, TeamRes } from "../types/teamT";
-import { IntentRes, PackageReq, PackageRes, PaymentReq, PaymentRes, TrialRes } from "../types/stripeT";
+import { IntentRes, PackageRes, PaymentReq, PaymentRes, TrialRes } from "../types/stripeT";
 import { EmployeeInvitationRes, EmployeeReq, EmployeeRes, EmployeeWorkdaysRes } from "../types/employeeT";
 import { AgendaSettingReq, AgendaSettingRes, AgendaSettingColorReq, AgendaSettingColorRes } from "../types/agendaT";
 import { AttachmentRes, AttachmentType } from "../types/attachmentT";
@@ -161,7 +161,7 @@ export const getCompanyRolePermissionsService = async (): Promise<ApiSuccess<Com
 }
 
 export const updateCompanyRolePermissionsService = async (formData: FormData): Promise<ApiSuccess<CompanyRolePermissionRes>> => {
-    const { data } = await mainApi.post(`/setting/company/roles/permissions`, formData);
+    const { data } = await mainApi.post(`/setting/company/roles/permission`, formData);
     if (!data.success) throw data;
     return data;
 }
@@ -214,7 +214,7 @@ export const getMyPackagesServices = async (params: ParamGlobal): Promise<ApiSuc
 
 
 // Package
-export const updateMyPackageService = async (formData: PackageReq): Promise<ApiSuccess<PackageRes>> => {
+export const updateMyPackageService = async (formData: FormData): Promise<ApiSuccess<PackageRes>> => {
     const { data } = await mainApi.post("/setting/package", formData);
     if (!data.success) throw data;
     return data;

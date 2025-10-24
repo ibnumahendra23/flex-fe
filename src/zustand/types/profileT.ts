@@ -1,6 +1,7 @@
 import { PaymentMethod, } from "@stripe/stripe-js";
 import { AccCode } from "./authT";
 import { RoleRes } from "./roleT";
+import { SubscriptionRes } from "./subscriptionT";
 
 export type ProfileReq = {
     name: string;
@@ -19,6 +20,7 @@ export type ProfileRes = {
     payments_method: PaymentMethod[];
     address: ProfileAddressRes;
     status_subscription: StatusSubscriptionType;
+    subscription: SubscriptionRes | null;
     role: RoleRes;
     acc: AccCode;
     created_at: string;

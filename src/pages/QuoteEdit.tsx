@@ -29,7 +29,8 @@ const defaultQuotationData: QuotationReq = {
   title: "",
   description: "",
   notes: "",
-  planned_start_date: "",
+  planned_start_date: new Date().toISOString().split("T")[0],
+  expiration_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
   status: Object.keys(quotationStatusMap)[0] as keyof typeof quotationStatusMap,
   address: {
     street: "",
@@ -75,6 +76,7 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean, appointmentId: s
   appendIfExists(formData, "description", data.description);
   appendIfExists(formData, "notes", data.notes);
   appendIfExists(formData, "planned_start_date", formatDateToPayload(data.planned_start_date));
+  appendIfExists(formData, "expiration_date", formatDateToPayload(data.expiration_date));
   appendIfExists(formData, "status", data.status);
   appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 

@@ -40,14 +40,14 @@ export const RoleList: React.FC<RoleListProps> = ({
           >
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-[16px] capitalize">{role.name} {role.id}</h4>
+                <h4 className="text-[16px] capitalize">{role.name}</h4>
                 {role.description && (
                   <p className="text-[12px]">{role.description}</p>
                 )}
               </div>
               {role.name.toLowerCase() !== "admin" && (
                 <PencilIcon
-                  className="h-4 w-4"
+                  className="h-4 w-fit"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEditRole(role);

@@ -305,7 +305,7 @@ export const useGetMyPackages = (params: ParamGlobal) => {
 }
 
 export const useUpdateMyPackage = () => {
-    return useMutation<ApiSuccess<PackageRes>, ApiError, PackageReq>({
+    return useMutation<ApiSuccess<PackageRes>, ApiError, FormData>({
         mutationFn: updateMyPackageService,
     });
 }

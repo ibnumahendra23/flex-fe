@@ -72,10 +72,10 @@ export default function PaymentConfirm() {
                     <img
                         src={VectorPaymentMethodSuccess}
                         alt="Payment Method Success"
-                        className="w-96 h-auto mx-auto mb-4"
+                        className="w-1/2 h-auto mx-auto"
                     />
-                    <div className="text-center space-y-1">
-                        <p>Your payment method has been successfully confirmed!</p>
+                    <div className="text-center space-y-2">
+                        <h2 className="text-2xl font-semibold">Payment Method Updated Successfully!</h2>
                         <Button onClick={() => navigate('/')}>
                             Go to Dashboard
                         </Button>

@@ -77,8 +77,22 @@ export type PackageReq = {
 export type PackageRes = {
     id: string;
     name: string;
-    description: string;
-    price: number;
-    interval: string;
-    currency: string;
+    items: PackageItemRes[];
+    created_at: string;
+    updated_at: string;
 }
+
+export type PackageItemRes = {
+    id: string;
+    package_id: string;
+    stripe_price_id: string;
+    stripe_product_id: string;
+    unit_amount: number;
+    trial_period: number;
+    currency: string;
+    interval: "month" | "year";
+    discount_amount: number;
+    discount_valid_at: string | null;
+    created_at: string;
+    updated_at: string;
+}   

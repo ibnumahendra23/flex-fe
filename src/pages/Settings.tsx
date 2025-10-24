@@ -157,7 +157,7 @@ const Settings = () => {
   return (
     <Layout>
       <Tabs defaultValue={visibleTabs[0]?.value ?? "company"} orientation="vertical" className="flex min-h-full">
-        <div className="">
+        <div className="w-full">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Instellingen</h1>
             <p className="text-muted-foreground">
@@ -179,9 +179,9 @@ const Settings = () => {
                 })}
               </TabsList>
             </div>
-            <div className="flex-1 border-l bg-background ">
+            <div className="flex-1 bg-background ">
               {visibleTabs.map((tab) => (
-                <TabsContent key={tab.value} value={tab.value}>
+                <TabsContent key={tab.value} value={tab.value} className="mt-0">
                   {tab.component}
                 </TabsContent>
               ))}

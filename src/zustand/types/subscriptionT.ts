@@ -18,6 +18,7 @@ export type SubscriptionRes = {
     id: string;
     name: string;
     description: string | null;
+    stripe_price: string;
     items: SubscriptionItemRes[];
     created_at: string;
     updated_at: string;
