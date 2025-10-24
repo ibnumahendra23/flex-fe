@@ -17,7 +17,7 @@ const QuickActions = () => {
 
           <div className="flex items-center gap-1 md:gap-3">
             {/* <SearchBox /> */}
-            <LocalizationToggle isDashboard />
+            {/* <LocalizationToggle isDashboard /> */}
             <NotificationsPopover />
             <UserMenu />
 

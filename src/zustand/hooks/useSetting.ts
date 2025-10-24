@@ -26,6 +26,7 @@ import {
     deleteMyTeamService,
     updateMyTeamService,
     updateMyPaymentService,
+    getMyPackagesServices,
     updateMyPackageService,
     createMyTrialService,
     createMyIntentService,
@@ -294,7 +295,16 @@ export const useUpdateMyPayment = () => {
 }
 
 // ------ Package ------ \\
-export const useCreateMyPackage = () => {
+export const useGetMyPackages = (params: ParamGlobal) => {
+    return useQuery<ApiSuccessPaginated<PackageRes>, ApiError>({
+        queryKey: ['my-packages', params],
+        queryFn: () => getMyPackagesServices(params),
+        retry: false,
+        retryOnMount: false,
+    });
+}
+
+export const useUpdateMyPackage = () => {
     return useMutation<ApiSuccess<PackageRes>, ApiError, PackageReq>({
         mutationFn: updateMyPackageService,
     });

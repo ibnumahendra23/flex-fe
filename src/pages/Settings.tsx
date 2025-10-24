@@ -25,6 +25,7 @@ import { ReputationTabContent } from "@/components/settings/tabs/ReputationTabCo
 import { SignatureTabContent } from "@/components/settings/tabs/SignatureTabContent";
 import { SubscriptionTabContent } from "@/components/settings/tabs/SubscriptionTabContent";
 import { WorkAgreementsTabContent } from "@/components/settings/tabs/WorkAgreementsTabContent";
+import { Layout } from "@/components/layout/Layout";
 
 
 interface SettingTabsI {
@@ -154,39 +155,41 @@ const Settings = () => {
 
 
   return (
-    <Tabs defaultValue={visibleTabs[0]?.value ?? "company"} orientation="vertical" className="flex min-h-full">
-      <div className="container py-6">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Instellingen</h1>
-          <p className="text-muted-foreground">
-            Beheer je account- en applicatie-instellingen.
-          </p>
-        </div>
+    <Layout>
+      <Tabs defaultValue={visibleTabs[0]?.value ?? "company"} orientation="vertical" className="flex min-h-full">
+        <div className="">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Instellingen</h1>
+            <p className="text-muted-foreground">
+              Beheer je account- en applicatie-instellingen.
+            </p>
+          </div>
 
-        <div className="flex mt-6 min-h-[calc(100vh-10rem)]">
-          <div className="shrink-0">
-            <TabsList className="flex flex-col h-auto space-y-1 min-w-[200px] bg-muted p-2 rounded-l-md">
-              {visibleTabs.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <TabsTrigger key={tab.value} value={tab.value} className="w-full justify-start">
-                    <Icon className="h-4 w-4 mr-2" />
-                    {tab.label}
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-          </div>
-          <div className="flex-1 border-l bg-background ml-4 pl-6">
-            {visibleTabs.map((tab) => (
-              <TabsContent key={tab.value} value={tab.value}>
-                {tab.component}
-              </TabsContent>
-            ))}
+          <div className="flex flex-col sm:flex-row gap-4 mt-6 min-h-[calc(100vh-10rem)]">
+            <div className="shrink-0">
+              <TabsList className="flex flex-col h-auto space-y-1 min-w-[200px] bg-muted p-2 rounded-l-md">
+                {visibleTabs.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <TabsTrigger key={tab.value} value={tab.value} className="w-full justify-start">
+                      <Icon className="h-4 w-4 mr-2" />
+                      {tab.label}
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
+            </div>
+            <div className="flex-1 border-l bg-background ">
+              {visibleTabs.map((tab) => (
+                <TabsContent key={tab.value} value={tab.value}>
+                  {tab.component}
+                </TabsContent>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-    </Tabs>
+      </Tabs>
+    </Layout>
   );
 };
 

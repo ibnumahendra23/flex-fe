@@ -29,7 +29,7 @@ const AdminLayout: React.FC = () => {
                             <Menu className="h-5 w-5" aria-hidden="true" />
                         </button>
                     </SheetTrigger>
-                    <SheetContent side="left" className="p-0 w-full max-w-xs sm:max-w-sm overflow-y-auto border-r">
+                    <SheetContent side="left" className="p-0 w-full max-w-xs sm:max-w-sm overflow-y-auto !border-none">
                         <Sidebar />
                     </SheetContent>
                 </Sheet>
@@ -45,7 +45,7 @@ const AdminLayout: React.FC = () => {
             </div>
 
             <div className="flex min-h-screen pt-10 lg:pt-0 lg:pl-[248px]">
-                <aside className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-[248px] lg:border-r lg:bg-sidebar lg:overflow-y-auto">
+                <aside className="hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:w-[248px] lg:border-none lg:bg-sidebar lg:overflow-y-auto">
                     <Sidebar />
                 </aside>
 

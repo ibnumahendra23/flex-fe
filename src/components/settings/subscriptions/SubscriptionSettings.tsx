@@ -6,12 +6,15 @@ import { useState } from "react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { PackageTypeEnum, PackageTypeT } from "@/types/package";
 import { useGetSubscriptions } from "@/zustand/hooks/useSubscription";
+import { defaultParams } from "@/zustand/types/apiT";
+import { useGetMyPackages, useUpdateMyPackage } from "@/zustand/hooks/useSetting";
 
 
 
 export const SubscriptionSettings = () => {
   const [packageType, setPackageType] = useState<PackageTypeT>(PackageTypeEnum.MONTHLY);
-  const getSubscriptionsZ = useGetSubscriptions();
+  const getMyPackagesZ = useGetMyPackages(defaultParams);
+  const updateMyPackageZ = useUpdateMyPackage();
 
   // const [activePackage, setActivePackage] = useState<string | null>(null);
   // const [packageMonthly, setPackageMonthly] = useState<PackageItem[]>([]);

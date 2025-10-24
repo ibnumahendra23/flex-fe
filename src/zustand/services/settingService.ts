@@ -206,6 +206,13 @@ export const createMyTrialService = async (): Promise<ApiSuccess<TrialRes>> => {
     return data;
 }
 
+export const getMyPackagesServices = async (params: ParamGlobal): Promise<ApiSuccessPaginated<PackageRes>> => {
+    const { data } = await mainApi.get("/setting/package", { params });
+    if (!data.success) throw data;
+    return data;
+}
+
+
 // Package
 export const updateMyPackageService = async (formData: PackageReq): Promise<ApiSuccess<PackageRes>> => {
     const { data } = await mainApi.post("/setting/package", formData);
