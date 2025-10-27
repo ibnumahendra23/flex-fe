@@ -5,8 +5,8 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card";
-import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
-import { defaultParams } from "@/zustand/types/apiT";
+// import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
+// import { defaultParams } from "@/zustand/types/apiT";
 import { AttachmentRes, AttachmentType, PreviewFileType } from "@/zustand/types/attachmentT";
 import { ListUrlItem } from "../ui/drop-zone-alpha/DropZoneAlpha";
 import { useState } from "react";
@@ -18,8 +18,9 @@ interface AttachmentResDetailProps {
     type: AttachmentType;
 }
 
-export default function AttachmentResDetail({ attachments, type }: AttachmentResDetailProps) {
-    const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type });
+export default function AttachmentResDetail({ attachments }: AttachmentResDetailProps) {
+    // export default function AttachmentResDetail({ attachments, type }: AttachmentResDetailProps) {
+    // const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type });
     const [previewFile, setPreviewFile] = useState<PreviewFileType | null>(null);
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -40,7 +41,7 @@ export default function AttachmentResDetail({ attachments, type }: AttachmentRes
                 </CardDescription>
             </CardHeader>
             <CardContent>
-                {getMyAttachmentsZ.isSuccess && getMyAttachmentsZ.data.result.data.length > 0 && (
+                {/* {getMyAttachmentsZ.isSuccess && getMyAttachmentsZ.data.result.data.length > 0 && (
                     <ul className="space-y-2">
                         {getMyAttachmentsZ.data.result.data.map((file, key) => (
                             <li key={key}>
@@ -52,7 +53,7 @@ export default function AttachmentResDetail({ attachments, type }: AttachmentRes
                             </li>
                         ))}
                     </ul>
-                )}
+                )} */}
                 {attachments?.length ? (
                     <ul className="space-y-2">
                         {attachments.map((file) => (

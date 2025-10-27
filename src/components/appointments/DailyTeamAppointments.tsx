@@ -135,6 +135,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
   };
 
   const autoAssignAppointments = () => {
+    alert("autoAssignAppointments");
     // setTimeout(() => {
     //   // Use the optimizeUnassigned function to auto-assign
     //   const optimizedAppointments = optimizeRoutesUtil(localAppointments, teams, "unassigned");

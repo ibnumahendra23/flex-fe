@@ -95,13 +95,13 @@ const ExpenseEdit = () => {
         total_amount: Number(data.total_amount),
         status: data.status || undefined,
         type: data.type || "material",
-        tags: data.tags.map((tag) => {
+        tags: data.tags?.length > 0 ? data.tags.map((tag) => {
           return typeof tag === 'string' ? {
             id: tag,
             className: "",
             text: tag
           } : tag;
-        }),
+        }) : [],
       });
     }
   }, [getExpenseZ.isSuccess, getExpenseZ.data, methods]);

@@ -69,6 +69,12 @@ export const deleteAppointmentService = async (ids: string[], force: boolean): P
     return data;
 };
 
+// export const getAutoAssignAppointmentService = async (params: ParamGlobal): Promise<ApiSuccess<[]>> => {
+//     const { data } = await mainApi.get(`/appointments/auto-assign/`, { params });
+//     if (!data.success) throw data;
+//     return data;
+// };
+
 // Appointment Task Services
 export const getAppointmentTasksService = async (taskId: string, params: ParamGlobal): Promise<ApiSuccessPaginated<AppointmentTaskRes>> => {
     const { data } = await mainApi.get(`/appointments/${taskId}/task`, { params });

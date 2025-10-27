@@ -33,7 +33,7 @@ const WorkAgreementDetail = () => {
   })
 
   const handleEdit = () => {
-    navigate(`/workagreements/edit/${id}`);
+    navigate(`/work-agreements/edit/${id}`);
   };
 
   const handleSendEmailModal = () => {

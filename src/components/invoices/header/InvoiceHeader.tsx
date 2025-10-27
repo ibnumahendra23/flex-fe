@@ -27,7 +27,7 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({ isEditing, loading
         </p>
       </div>
       <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-        <Button variant="outline" onClick={() => navigate("/workagreements")}>
+        <Button variant="outline" onClick={() => navigate("/invoices")}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           Terug
         </Button>
