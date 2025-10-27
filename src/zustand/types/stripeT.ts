@@ -77,6 +77,7 @@ export type PackageReq = {
 export type PackageRes = {
     id: string;
     name: string;
+    features: PackageFeatureRes[];
     items: PackageItemRes[];
     created_at: string;
     updated_at: string;
@@ -95,4 +96,12 @@ export type PackageItemRes = {
     discount_valid_at: string | null;
     created_at: string;
     updated_at: string;
-}   
+}
+
+export type PackageFeatureRes = {
+    id: string;
+    package_id: string;
+    name: string;
+    created_at: string;
+    updated_at: string;
+}

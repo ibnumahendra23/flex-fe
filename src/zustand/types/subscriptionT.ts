@@ -1,4 +1,3 @@
-import { PackageRes } from "./stripeT";
 
 export type SubscriptionItemRes = {
     id: string;

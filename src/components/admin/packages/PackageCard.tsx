@@ -3,8 +3,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { InputCurrency } from '@/components/ui/input-currency';
-import { useFormContext, useWatch } from 'react-hook-form';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
 import { AdminPackageForm } from '@/zustand/types/adminPackageT';
+import CurrencyInputCore from "react-currency-input-field";
 
 type Props = {
   pkgIndex: number;
@@ -66,7 +67,7 @@ export function PackageCard({ pkgIndex, name }: Props) {
                 }}
               />
 
-              <Input
+              {/* <Input
                 type="number"
                 label='Korting'
                 min={0}
@@ -79,7 +80,35 @@ export function PackageCard({ pkgIndex, name }: Props) {
                   },
                   errors,
                 }}
-              />
+              /> */}
+
+              <div className="relative space-y-1">
+                <Label htmlFor={path(itemIdx, 'discount_amount')}>Korting (%)</Label>
+                <Controller
+                  control={control}
+                  name={path(itemIdx, 'discount_amount')}
+                  rules={{
+                    required: "Korting bedrag is verplicht",
+                    validate: {
+                      range: value => {
+                        const numValue = parseFloat(value as string);
+                        return (numValue >= 0 && numValue <= 100) || "Korting percentage moet tussen 0 en 100 liggen";
+                      }
+                    }
+                  }}
+                  render={({ field }) => (
+                    <CurrencyInputCore
+                      value={field.value ?? ""}
+                      onValueChange={(value) => field.onChange(value)}
+                      decimalsLimit={2}
+                      decimalSeparator=","
+                      groupSeparator="."
+                      suffix={" %"}
+                      className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                    />
+                  )}
+                />
+              </div>
             </div>
 
             <Input
@@ -95,6 +124,34 @@ export function PackageCard({ pkgIndex, name }: Props) {
                 errors,
               }}
             />
+            {/* <Controller
+            control={control}
+            name="discount_amount"
+            rules={{
+              required: "Korting bedrag is verplicht",
+              validate: {
+                range: value => {
+                  const numValue = parseFloat(value as string);
+                  if (discountType === "percentage") {
+                    return (numValue >= 0 && numValue <= 100) || "Korting percentage moet tussen 0 en 100 liggen";
+                  }
+                  return numValue >= 0 || "Korting bedrag moet positief zijn";
+                }
+              }
+            }}
+            render={({ field }) => (
+              <CurrencyInputCore
+                value={field.value}
+                onValueChange={(value) => field.onChange(value)}
+                decimalsLimit={2}
+                decimalSeparator=","
+                groupSeparator="."
+                suffix={discountType === "percentage" ? " %" : ""}
+                prefix={discountType === "fixed" ? "€ " : ""}
+                className="w-full text-right border rounded px-3 py-2 focus-visible:outline-none"
+              />
+            )}
+          /> */}
           </div>
         ))}
       </CardContent>

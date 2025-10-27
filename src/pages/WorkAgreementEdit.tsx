@@ -52,7 +52,7 @@ const defaultWorkAgreement: WorkAgreementReq = {
   quotes: [],
   description_work: "",
   warranty: 0,
-  start_date: "",
+  start_date: new Date().toISOString().split("T")[0],
   general_term_conditions: "",
   items: [
     {

@@ -150,12 +150,12 @@ const AttachmentTabPanel: React.FC<AttachmentTabPanelProps> = ({
           control: formMethods.control as unknown as Control<FieldValues>,
           options: {
             required: t("settings.attachment.error.required.files"),
-            validate: {
-              maxFiles: (value) => {
-                const files = value as File[];
-                return files.length <= 5 || t("settings.attachment.error.maxFiles.files");
-              },
-            },
+            // validate: {
+            //   maxFiles: (value) => {
+            //     const files = value as File[];
+            //     return files.length <= 5 || t("settings.attachment.error.maxFiles.files");
+            //   },
+            // },
           },
           errors: formMethods.formState.errors as FieldErrors<FieldValues>,
         }}

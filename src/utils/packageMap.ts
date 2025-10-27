@@ -1,5 +1,6 @@
 import { AdminPackageForm, AdminPackageRes, AdminPackageUpdateReq } from "@/zustand/types/adminPackageT";
 import { format } from "date-fns";
+import { formatNormalizeCurrency } from "./format";
 
 export function mapApiToForm(data: AdminPackageRes[]): AdminPackageForm {
     return {
@@ -28,7 +29,7 @@ export function mapFormToUpdate(form: AdminPackageForm): AdminPackageUpdateReq {
             items: p.items.map((it) => ({
                 item_id: it.item_id,
                 data: {
-                    unit_amount: Number(it.data.unit_amount ?? 0),
+                    unit_amount: formatNormalizeCurrency(it.data.unit_amount ?? 0),
                     trial_period: Number(it.data.trial_period ?? 0),
                     discount_amount: Number(it.data.discount_amount ?? 0),
                     discount_valid_at: it.data.discount_valid_at,

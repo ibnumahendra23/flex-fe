@@ -278,7 +278,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
         } else {
             clearErrors?.(rules?.name as Path<T>);
         }
-    }, [clearErrors, fileRejections, trigger]);
+    }, [fileRejections, rules, maxFiles, maxSize]);
     // }, [fileRejections, rules, maxFiles, maxSize]);
 
     return (
@@ -356,6 +356,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
                     <p className="text-sm text-red-500">{String(error.message)}</p>
                 )
             )}
+
             {/* {helperText && !error && <p className="text-sm text-muted-foreground">{helperText}</p>} */}
 
             <FileViewer

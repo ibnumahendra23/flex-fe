@@ -87,6 +87,8 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
 
           <DropZoneAlpha
             label={"Upload bestanden"}
+            maxFiles={5}
+            maxSize={2 * 1024 * 1024}
             rules={{
               name: "documents",
               control: control as unknown as Control<FieldValues>,

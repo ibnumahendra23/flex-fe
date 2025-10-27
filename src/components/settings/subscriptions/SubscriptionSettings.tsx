@@ -52,7 +52,7 @@ export const SubscriptionSettings = () => {
       .filter((entry): entry is { pkg: PackageRes; item: PackageItemWithStatus } => Boolean(entry));
   }, [packages, selectedInterval]);
 
-  const initializedRef = useRef(false);
+  // const initializedRef = useRef(false);
 
   // useEffect(() => {
   //   const activeItem = packages
@@ -149,6 +149,15 @@ export const SubscriptionSettings = () => {
               isActive={activePackageItemId === item.id}
               onSelect={handleSelectPackage}
               disabled={isUpdating}
+              // isBestSeller={
+              //   item.interval === "month" &&
+              //   item.unit_amount ===
+              //     Math.min(
+              //       ...packageOptions
+              //         .filter(({ item }) => item.interval === "month")
+              //         .map(({ item }) => item.unit_amount)
+              //     )
+              // }
             />
           ))
         )}
@@ -185,9 +194,10 @@ type PackageColumnProps = {
   isActive: boolean;
   onSelect: (packageItemId: string) => void;
   disabled: boolean;
+  isBestSeller?: boolean;
 };
 
-const PackageColumn = ({ pkg, item, isActive, onSelect, disabled }: PackageColumnProps) => {
+const PackageColumn = ({ pkg, item, isActive, onSelect, disabled, isBestSeller }: PackageColumnProps) => {
   const priceLabel = `${formatPrice(item.unit_amount)}`;
   const discountLabel =
     item.discount_amount > 0 ? `${item.discount_amount}% korting` : "Geen korting";
@@ -197,63 +207,83 @@ const PackageColumn = ({ pkg, item, isActive, onSelect, disabled }: PackageColum
       : "Geen proefperiode beschikbaar";
 
   return (
-    <div className="flex flex-col">
-      <div
-        className={cn(
-          "flex flex-grow flex-col space-y-4 rounded-lg border px-4 py-8 shadow backdrop-blur transition",
-          isActive
-            ? "border-primary bg-primary shadow-primary/20"
-            : "border-white/15 bg-muted shadow-slate-900/20"
-        )}
-      >
-        <div className="space-y-1">
-          <h3 className={cn("text-lg font-semibold", isActive ? "text-white" : "text-primary")}>
-            {pkg.name}
-          </h3>
-          <p className="text-[24px] font-bold">
-            <span className={cn("text-xl font-semibold", isActive ? "text-white" : "text-primary")}>
-              {priceLabel}
-            </span>
-            <span className={cn("text-sm font-medium", isActive ? "text-indigo-100" : "text-muted-foreground")}>
-              / {intervalLabelMap[item.interval]}
-            </span>
-          </p>
+    <div
+      key={item.id}
+      className={cn(
+        "flex flex-grow flex-col space-y-4 rounded-lg px-4 py-8 border shadow backdrop-blur transition overflow-hidden",
+        isActive
+          ? "border-primary bg-primary shadow-primary/20"
+          : "border-white/15 bg-muted shadow-slate-900/20"
+      )}
+    >
+      {/* {isBestSeller && (
+        <div className="absolute right-0 top-0 text-center w-full bg-danger px-3 py-1 text-xs font-semibold text-white rotate-[32deg] translate-y-[1.5rem] translate-x-[5.5rem] shadow-lg">
+          Meest gekozen
         </div>
+      )} */}
 
-        <p className={cn("leading-relaxed text-sm", isActive ? "text-white" : "")}>
-          {trialLabel}
+        {item.discount_amount > 0 &&  (
+        <div className="absolute right-0 top-0 text-center w-full bg-danger px-3 py-1 text-xs font-semibold text-white rotate-[32deg] translate-y-[1.5rem] translate-x-[5.5rem] shadow-lg">
+          {discountLabel}
+        </div>
+      )}
+
+      <div className="flex flex-grow flex-col space-y-6">
+      <div className="space-y-1">
+        <h3 className={cn("text-lg font-semibold", isActive ? "text-white" : "text-primary")}>
+          {pkg.name}
+        </h3>
+        <p className="font-bold">
+          <span className={cn("text-[30px] font-semibold", isActive ? "text-white" : "text-primary")}>
+            {priceLabel}
+          </span>
+          <span className={cn("text-sm font-medium", isActive ? "text-indigo-100" : "text-muted-foreground")}>
+            / {intervalLabelMap[item.interval]}
+          </span>
         </p>
+      </div>
 
-        <ul className={cn("space-y-2 text-sm", isActive ? "text-indigo-100" : "")}>
-          <FeatureRow label="Valuta" />
-          <FeatureRow label="Prijs-ID" />
-          <FeatureRow label="Product-ID" />
-          {item.discount_valid_at && (
+      <p className={cn("leading-relaxed text-sm", isActive ? "text-white" : "")}>
+        {trialLabel}
+      </p>
+
+
+      <ul className={cn("space-y-1 text-[14px]", isActive ? "text-indigo-100" : "")}>
+        {pkg.features.map((feature, index) => (
+          <FeatureRow key={index} label={feature.name} />
+        ))}
+      </ul>
+    </div>
+      {/* {item.discount_valid_at && (
             <FeatureRow
               label={`Korting geldig tot (${item.discount_amount}% )`}
             />
-          )}
-        </ul>
+          )} */}
 
-        <Button
-          onClick={() => onSelect(item.id)}
-          disabled={isActive || disabled}
-          // variant={isActive ? "outline" : "default"}
-          className={cn(isActive ? "bg-white text-primary" : "")}
-        >
-          {disabled ? (
-            <span className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Bezig met verwerken...
-            </span>
-          ) : isActive ? (
-            "Huidig pakket"
-          ) : (
-            "Selecteer pakket"
-          )}
-        </Button>
-      </div>
-    </div>
+    {isActive ? (
+      <span className="text-center h-10 px-4 py-2 text-sm font-semibold text-white">
+        Huidig pakket
+      </span> 
+    ): (
+      <Button
+        onClick={() => onSelect(item.id)}
+        disabled={isActive || disabled}
+        // variant={isActive ? "outline" : "default"}
+        className={cn(isActive ? "bg-white text-primary" : "")}
+      >
+        {disabled ? (
+          <span className="flex items-center gap-2">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Bezig met verwerken...
+          </span>
+        ) : isActive ? (
+          "Huidig pakket"
+        ) : (
+          "Selecteer pakket"
+        )}
+      </Button>
+    )}
+    </div >
   );
 };
 
