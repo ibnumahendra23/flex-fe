@@ -30,6 +30,7 @@ import {
     getAppointmentsService,
     updateAppointmentNoteService,
     deleteAppointmentNoteService,
+    updateAutoAssignAppointmentService,
 } from "../services/appointmentService";
 import { useNavigate } from "react-router-dom";
 
@@ -38,12 +39,17 @@ type QueryOpts<TData> = Omit<
     "queryKey" | "queryFn"
 >;
 
-// export const useGetAppointmentAutoAssign = (params: ParamGlobal) => {
-//     return useQuery<ApiSuccess<[]>, ApiError>({
-//         queryKey: ['appointmentAutoAssign', params],
-//         queryFn: () => getAutoAssignAppointmentService(params),
-//     });
-// };
+export const useUpdateAppointmentAutoAssign = () => {
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
+    return useMutation<ApiSuccess<[]>, ApiError, { date: string, formData: FormData }>({
+        mutationFn: ({ formData }) => updateAutoAssignAppointmentService(formData),
+        onSuccess: (res, { date }) => {
+            queryClient.invalidateQueries({ queryKey: ['appointments'] });
+            navigate('/appointments/' + date);
+        },
+    });
+};
 
 export const useGetAssignedAppointments = (params: AppointmentParams) => {
     return useQuery<ApiSuccessPaginated<AssignedAppointmentRes>, ApiError>({

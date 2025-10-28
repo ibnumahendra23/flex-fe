@@ -5,7 +5,8 @@ import { UnassignedAppointments } from "./UnassignedAppointments";
 import { optimizeRoutes as optimizeRoutesUtil } from "./utils/route-optimization";
 import { AppointmentRes, AssignedAppointmentRes, UnclassifiedAppointmentRes } from "@/zustand/types/appointmentT";
 import { TeamRes } from "@/zustand/types/teamT";
-import { useUpdateAppointment } from "@/zustand/hooks/useAppointment";
+import { useUpdateAppointment, useUpdateAppointmentAutoAssign } from "@/zustand/hooks/useAppointment";
+import { appendIfExists } from "@/utils/dataTransform";
 
 interface DailyTeamAppointmentsProps {
   date: string;
@@ -30,6 +31,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
 }) => {
   const [optimizingRoute, setOptimizingRoute] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState<string | null>(null);
+  const updateAppointmentAutoAssignz = useUpdateAppointmentAutoAssign()
 
   const handleDragStart = (e: React.DragEvent, appointment: UnclassifiedAppointmentRes) => {
     e.dataTransfer.setData("appointmentId", appointment.id);
@@ -135,22 +137,10 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
   };
 
   const autoAssignAppointments = () => {
-    alert("autoAssignAppointments");
-    // setTimeout(() => {
-    //   // Use the optimizeUnassigned function to auto-assign
-    //   const optimizedAppointments = optimizeRoutesUtil(localAppointments, teams, "unassigned");
-
-    //   // Update local state
-    //   setLocalAppointments(optimizedAppointments);
-
-    //   // Update parent state by calling onAppointmentAssign for each changed assignment
-    //   optimizedAppointments.forEach(app => {
-    //     const original = appointments.find(a => a.id === app.id);
-    //     if (original && original.teamId !== app.teamId) {
-    //       onAppointmentAssign(app.id, app.teamId || "");
-    //     }
-    //   });
-    // }, 2000);
+    const formData = new FormData();
+    appendIfExists(formData, "_method", "put");
+    appendIfExists(formData, "date", date);
+    updateAppointmentAutoAssignz.mutate({ formData, date })
   };
 
   const teamAppointments = useMemo(() => {
