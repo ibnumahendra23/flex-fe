@@ -1,14 +1,14 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Shield, Plus } from "lucide-react";
-import { Role } from "../types";
+import { Shield, Plus, PencilIcon } from "lucide-react";
+import { CompanyRoleRes } from "@/zustand/types/companyT";
 
 interface RoleListProps {
-  roles: Role[];
-  selectedRole: Role | null;
-  onSelectRole: (role: Role) => void;
-  onEditRole: (role: Role) => void;
+  roles: CompanyRoleRes[];
+  selectedRole: CompanyRoleRes | null;
+  onSelectRole: (role: CompanyRoleRes) => void;
+  onEditRole: (role: CompanyRoleRes) => void;
   onAddRole: () => void;
 }
 
@@ -30,32 +30,29 @@ export const RoleList: React.FC<RoleListProps> = ({
           Rol toevoegen
         </Button>
       </div>
-      
+
       <div className="space-y-2">
         {roles.map((role) => (
-          <div 
+          <div
             key={role.id}
-            className={`p-3 border rounded-md cursor-pointer hover:bg-accent ${selectedRole?.id === role.id ? 'bg-accent' : ''}`}
+            className={`p-3 border rounded-md cursor-pointer hover:bg-accent hover:text-white ${selectedRole?.id === role.id ? 'bg-accent text-white' : ''}`}
             onClick={() => onSelectRole(role)}
           >
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-medium">{role.name}</h4>
+                <h4 className="text-[16px] capitalize">{role.name}</h4>
                 {role.description && (
-                  <p className="text-sm text-muted-foreground">{role.description}</p>
+                  <p className="text-[12px]">{role.description}</p>
                 )}
               </div>
-              {role.id !== "admin" && (
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+              {role.name.toLowerCase() !== "admin" && (
+                <PencilIcon
+                  className="h-4 w-fit"
                   onClick={(e) => {
                     e.stopPropagation();
                     onEditRole(role);
                   }}
-                >
-                  Bewerken
-                </Button>
+                />
               )}
             </div>
           </div>

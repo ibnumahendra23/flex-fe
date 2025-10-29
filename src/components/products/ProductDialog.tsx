@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { createProductCategoryService, getProductCategoriesService } from "@/zustand/services/productService";
 import { InputCurrency } from "../ui/input-currency";
 import { SelectSearchAsyncCreatable } from "../ui/react-select/select-search-async-creatable";
+import { defaultParams } from "@/zustand/types/apiT";
 
 interface ProductDialogProps {
   open: boolean;
@@ -42,13 +43,7 @@ export function ProductDialog({
   } = useFormContext<ProductReq>();
 
 
-  const [params, setParams] = useState({
-    page: 1,
-    per_page: 10,
-    search: "",
-    filters: {},
-    sorts: {},
-  });
+  const [params, setParams] = useState(defaultParams);
 
   const loadOptions = async (inputValue: string) => {
     const response = await getProductCategoriesService({

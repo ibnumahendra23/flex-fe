@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Mail, UserIcon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useCreateLead, useUpdateLead } from "@/zustand/hooks/useLead";
-import { LeadReq, LeadRes } from "@/zustand/types/leadT";
+import { LeadReq } from "@/zustand/types/leadT";
 
 interface CreateLeadFormProps {
   onCancel: () => void;
@@ -34,7 +34,7 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
   } = useFormContext<LeadReq>();
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
       <Input
         label={t('register.label.name')}
         placeholder={t('register.placeholder.name')}

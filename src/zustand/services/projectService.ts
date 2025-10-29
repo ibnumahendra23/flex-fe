@@ -4,6 +4,7 @@ import {
     ProjectOverviewRes,
     ProjectRes,
     ProjectSummaryRes,
+    ProjectListSummaryRes,
     ProjectTaskReq,
     ProjectTaskRes,
     ProjectNoteReq,
@@ -19,9 +20,10 @@ import {
     ProjectCostReq,
     ProjectCostRes,
     ProjectLeadReq,
-    ProjectLeadRes
+    ProjectLeadRes,
+    ProjectSellRes,
+    ProjectSellType
 } from "../types/projectT";
-import { AttachmentType } from "../types/attachmentT";
 
 // Project Service Functions
 export const getProjectsService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<ProjectRes>> => {
@@ -71,6 +73,12 @@ export const getProjectSummaryService = async (id: string): Promise<ApiSuccess<P
     return data;
 };
 
+export const getProjectListSummaryService = async (): Promise<ApiSuccess<ProjectListSummaryRes>> => {
+    const { data } = await mainApi.get(`/projects/list-summary`);
+    if (!data.success) throw data;
+    return data;
+};
+
 // Project Tasks
 export const getProjectTasksService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<ProjectTaskRes>> => {
     const { data } = await mainApi.get(`/projects/list/${id}/tasks`, { params });
@@ -79,13 +87,32 @@ export const getProjectTasksService = async (id: string, params: ParamGlobal): P
 }
 
 export const createProjectTaskService = async (id: string, formData: ProjectTaskReq): Promise<ApiSuccess<ProjectTaskRes>> => {
-    const { data } = await mainApi.post(`/projects/create/${id}/tasks`, formData);
+    const payload = new FormData();
+    const assignTo = typeof formData.assign_to === "string" ? formData.assign_to : formData.assign_to?.value;
+    if (assignTo) payload.append("assign_to", assignTo);
+    if (formData.description) payload.append("description", formData.description);
+    if (formData.start_date) payload.append("start_date", formData.start_date);
+    if (formData.end_date) payload.append("end_date", formData.end_date);
+    if (formData.status) payload.append("status", formData.status);
+
+    const { data } = await mainApi.post(`/projects/create/${id}/tasks`, payload);
     if (!data.success) throw data;
     return data;
 }
 
 export const updateProjectTaskService = async ({ id, taskId, formData }: { id: string; taskId: string; formData: ProjectTaskReq }): Promise<ApiSuccess<ProjectTaskRes>> => {
-    const { data } = await mainApi.post(`/projects/update/${id}/tasks/${taskId}`, formData);
+    const payload = new FormData();
+    payload.append("_method", "patch");
+    payload.append("id", taskId);
+
+    const assignTo = typeof formData.assign_to === "string" ? formData.assign_to : formData.assign_to?.value;
+    if (assignTo) payload.append("assign_to", assignTo);
+    if (formData.description) payload.append("description", formData.description);
+    if (formData.start_date) payload.append("start_date", formData.start_date);
+    if (formData.end_date) payload.append("end_date", formData.end_date);
+    if (formData.status) payload.append("status", formData.status);
+
+    const { data } = await mainApi.post(`/projects/update/${id}/tasks`, payload);
     if (!data.success) throw data;
     return data;
 }
@@ -105,13 +132,26 @@ export const getProjectNotesService = async (id: string, params: ParamGlobal): P
 }
 
 export const createProjectNoteService = async (id: string, formData: ProjectNoteReq): Promise<ApiSuccess<ProjectNoteRes>> => {
-    const { data } = await mainApi.post(`/projects/create/${id}/notes`, formData);
+    const payload = new FormData();
+    const assignTo = typeof formData.assign_to === "string" ? formData.assign_to : formData.assign_to?.value;
+    if (assignTo) payload.append("assign_to", assignTo);
+    if (formData.notes) payload.append("notes", formData.notes);
+
+    const { data } = await mainApi.post(`/projects/create/${id}/notes`, payload);
     if (!data.success) throw data;
     return data;
 }
 
 export const updateProjectNoteService = async ({ id, noteId, formData }: { id: string; noteId: string; formData: ProjectNoteReq }): Promise<ApiSuccess<ProjectNoteRes>> => {
-    const { data } = await mainApi.post(`/projects/update/${id}/notes/${noteId}`, formData);
+    const payload = new FormData();
+    payload.append("_method", "patch");
+    payload.append("id", noteId);
+
+    const assignTo = typeof formData.assign_to === "string" ? formData.assign_to : formData.assign_to?.value;
+    if (assignTo) payload.append("assign_to", assignTo);
+    if (formData.notes) payload.append("notes", formData.notes);
+
+    const { data } = await mainApi.post(`/projects/update/${id}/notes/${noteId}`, payload);
     if (!data.success) throw data;
     return data;
 }
@@ -132,7 +172,13 @@ export const getProjectEmployeesService = async (id: string, params: ParamGlobal
 }
 
 export const createProjectEmployeeService = async (id: string, formData: ProjectEmployeeReq): Promise<ApiSuccess<ProjectEmployeeRes>> => {
-    const { data } = await mainApi.post(`/projects/create/${id}/users`, formData);
+    const payload = new FormData();
+    formData.staffs
+        .map((staff) => (typeof staff === "string" ? staff : staff.value))
+        .filter(Boolean)
+        .forEach((staff) => payload.append("staffs[]", staff));
+
+    const { data } = await mainApi.post(`/projects/create/${id}/users`, payload);
     if (!data.success) throw data;
     return data;
 }
@@ -202,7 +248,13 @@ export const getProjectAppointmentsService = async (id: string, params: ParamGlo
 }
 
 export const createProjectAppointmentService = async (id: string, formData: ProjectAppointmentReq): Promise<ApiSuccess<ProjectAppointmentRes>> => {
-    const { data } = await mainApi.post(`/projects/create/${id}/appointments`, formData);
+    const payload = new FormData();
+    formData.appointments
+        .map((appointment) => (typeof appointment === "string" ? appointment : appointment.value))
+        .filter(Boolean)
+        .forEach((appointment) => payload.append("appointments[]", appointment));
+
+    const { data } = await mainApi.post(`/projects/create/${id}/appointments`, payload);
     if (!data.success) throw data;
     return data;
 }
@@ -223,7 +275,13 @@ export const getProjectCostsService = async (id: string, params: ParamGlobal): P
 }
 
 export const createProjectCostService = async (id: string, formData: ProjectCostReq): Promise<ApiSuccess<ProjectCostRes>> => {
-    const { data } = await mainApi.post(`/projects/create/${id}/costs`, formData);
+    const payload = new FormData();
+    formData.costs
+        .map((cost) => (typeof cost === "string" ? cost : cost.value))
+        .filter(Boolean)
+        .forEach((cost) => payload.append("costs[]", cost));
+
+    const { data } = await mainApi.post(`/projects/create/${id}/costs`, payload);
     if (!data.success) throw data;
     return data;
 }
@@ -243,7 +301,13 @@ export const getProjectLeadsService = async (id: string, params: ParamGlobal): P
     return data;
 }
 export const createProjectLeadService = async (id: string, formData: ProjectLeadReq): Promise<ApiSuccess<ProjectLeadRes>> => {
-    const { data } = await mainApi.post(`/projects/create/${id}/leads`, formData);
+    const payload = new FormData();
+    formData.leads
+        .map((lead) => (typeof lead === "string" ? lead : lead.value))
+        .filter(Boolean)
+        .forEach((lead) => payload.append("leads[]", lead));
+
+    const { data } = await mainApi.post(`/projects/create/${id}/leads`, payload);
     if (!data.success) throw data;
     return data;
 }
@@ -252,6 +316,13 @@ export const deleteProjectLeadsService = async ({ id, leadIds }: { id: string; l
     const { data } = await mainApi.delete(`/projects/destroy/${id}/leads`, {
         data: { ids: leadIds }
     });
+    if (!data.success) throw data;
+    return data;
+};
+
+// Project Sells (Quotes, Invoices, Agreements)
+export const getProjectSellsService = async (id: string, params: ParamGlobal, type: ProjectSellType): Promise<ApiSuccessPaginated<ProjectSellRes>> => {
+    const { data } = await mainApi.get(`/projects/${id}/lists/sells`, { params: { ...params, type } });
     if (!data.success) throw data;
     return data;
 };

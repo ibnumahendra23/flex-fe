@@ -11,13 +11,15 @@ import { UploadCloud } from "lucide-react"
 import { Label } from "@/components/ui/label"
 
 import DropzoneInner from "./DropzoneInner"
-import { DropzoneInputProps, DropzoneProps, DropzoneRootProps } from "react-dropzone"
+import { Accept } from "react-dropzone"
 
 
 interface DropProps<T extends FieldValues> {
     id?: string
     label?: string
-    accept?: string
+    accept?: string | Accept
+    maxFiles?: number
+    maxSize?: number
     multiple?: boolean
     text?: string
     dropText?: string
@@ -39,7 +41,8 @@ interface DropProps<T extends FieldValues> {
 export function Dropzone<T extends FieldValues>({
     id,
     label,
-    accept = "image/*",
+    // accept = "image/*",
+    accept = { "image/*": [] },
     multiple = false,
     text,
     dropText,
@@ -90,14 +93,15 @@ export function Dropzone<T extends FieldValues>({
                     onDrop={onDrop}
                     isCircle={isCircle}
                     onChange={onChange ?? (() => { })}
+                    errorMessage={rules?.errors?.[rules.name]?.message as string}
                     {...props}
                 />
             )}
-            {rules?.errors?.[rules.name] && (
+            {/* {rules?.errors?.[rules.name] && (
                 <div className="text-red-500 text-sm mt-1">
                     {rules.errors[rules.name]?.message as string}
                 </div>
-            )}
+            )} */}
         </div>
     )
 }

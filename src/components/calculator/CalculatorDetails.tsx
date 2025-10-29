@@ -1,6 +1,4 @@
-
 import React from "react";
-import { RoofParams } from "@/types/calculator";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
@@ -10,10 +8,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  CalculatorComplexity,
+  CalculatorType,
+  calculatorComplexities,
+  calculatorTypes,
+} from "@/zustand/types/calculatorT";
+
+export type CalculatorRoofParams = {
+  roofType: CalculatorType | "anders";
+  roofArea: number;
+  roofPitch?: number;
+  complexity: CalculatorComplexity;
+};
 
 interface CalculatorDetailsProps {
-  roofParams: RoofParams;
-  onRoofParamsChange: (params: Partial<RoofParams>) => void;
+  roofParams: CalculatorRoofParams;
+  onRoofParamsChange: (params: Partial<CalculatorRoofParams>) => void;
   marginPercentage: number;
   onMarginChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   taxRate: number;
@@ -37,7 +48,7 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
           <Label htmlFor="roofType">Type dak</Label>
           <Select
             value={roofParams.roofType}
-            onValueChange={(value: 'plat' | 'schuin' | 'anders') =>
+            onValueChange={(value: CalculatorType | "anders") =>
               onRoofParamsChange({ roofType: value })
             }
           >
@@ -45,8 +56,13 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
               <SelectValue placeholder="Selecteer daktype" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="plat">Plat dak</SelectItem>
-              <SelectItem value="schuin">Schuin dak</SelectItem>
+              {calculatorTypes
+                .filter(({ value }) => value !== "all")
+                .map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
+                  </SelectItem>
+                ))}
               <SelectItem value="anders">Anders</SelectItem>
             </SelectContent>
           </Select>
@@ -64,7 +80,7 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
           }
         />
 
-        {roofParams.roofType === 'schuin' && (
+        {roofParams.roofType === "roof" && (
           <Input
             label="Dakhelling (graden)"
             id="roofPitch"
@@ -82,17 +98,19 @@ export const CalculatorDetails: React.FC<CalculatorDetailsProps> = ({
           <Label htmlFor="complexity">Complexiteit</Label>
           <Select
             value={roofParams.complexity}
-            onValueChange={(value: 'eenvoudig' | 'gemiddeld' | 'complex') =>
-              onRoofParamsChange({ complexity: value })
+            onValueChange={(value) =>
+              onRoofParamsChange({ complexity: value as CalculatorComplexity })
             }
           >
             <SelectTrigger id="complexity">
               <SelectValue placeholder="Selecteer complexiteit" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="eenvoudig">Eenvoudig</SelectItem>
-              <SelectItem value="gemiddeld">Gemiddeld</SelectItem>
-              <SelectItem value="complex">Complex</SelectItem>
+              {calculatorComplexities.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>

@@ -25,9 +25,15 @@ export default function QuoteResDetail({ quote }: QuoteResDetailProps) {
                     <p className="text-muted-foreground">Status</p>
                     {quote.status && <QuoteStatusBadge status={quote.status} />}
                 </div>
-                <div className="col-span-12 sm:col-span-6">
-                    <p className="text-muted-foreground">Geplande startdatum</p>
-                    <p className="font-medium">{formatIsoToDate(quote.planned_start_date) ?? "-"}</p>
+                <div className="grid grid-cols-12 col-span-12 gap-4">
+                    <div className="col-span-12 sm:col-span-6">
+                        <p className="text-muted-foreground">Geplande startdatum</p>
+                        <p className="font-medium">{formatIsoToDate(quote.planned_start_date) ?? "-"}</p>
+                    </div>
+                    <div className="col-span-12 sm:col-span-6">
+                        <p className="text-muted-foreground">Vervaldatum</p>
+                        <p className="font-medium">{formatIsoToDate(quote.expiration_date) ?? "-"}</p>
+                    </div>
                 </div>
                 <div className="col-span-12 sm:col-span-6">
                     <p className="text-muted-foreground">Omschrijving</p>

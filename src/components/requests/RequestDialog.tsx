@@ -1,5 +1,4 @@
-
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,8 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RequestStatusBadge } from "./RequestStatusBadge";
-import { Request, RequestStatus } from "@/types/requests";
-import { ThumbsUp, ThumbsDown, MessageSquare, Check } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MessageSquare } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 import { nl } from "date-fns/locale";
 import {
@@ -22,44 +20,69 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import {
+  FeatureRequestCommentReq,
+  FeatureRequestCommentRes,
+  FeatureRequestReactionType,
+  FeatureRequestRes,
+} from "@/zustand/types/featureRequestT";
+import { FormProvider, useForm } from "react-hook-form";
+import { cn, formatIsoToDate } from "@/utils/format";
+import { AdminFeatureRequestStatus, mapFeatureRequestStatus } from "@/zustand/types/adminFeatureRequestT";
 
 interface RequestDialogProps {
-  request: Request | null;
+  request?: FeatureRequestRes | null;
+  comments: FeatureRequestCommentRes[];
   isOpen: boolean;
   onClose: () => void;
-  onVote: (requestId: string, isUpvote: boolean) => void;
-  onAddComment: (requestId: string, content: string) => void;
-  onUpdateStatus: (requestId: string, status: RequestStatus) => void;
-  isAdmin: boolean;
+  onReact: (requestId: string, reaction: FeatureRequestReactionType) => void;
+  onAddComment: (requestId: string, payload: FeatureRequestCommentReq) => Promise<void> | void;
+  onUpdateStatus: (requestId: string, status: AdminFeatureRequestStatus) => Promise<void> | void;
+  canUpdateStatus?: boolean;
+  isPostingComment?: boolean;
+  isUpdatingStatus?: boolean;
+  isLoadingComments?: boolean;
 }
 
 export const RequestDialog: React.FC<RequestDialogProps> = ({
   request,
+  comments,
   isOpen,
   onClose,
-  onVote,
+  onReact,
   onAddComment,
   onUpdateStatus,
-  isAdmin,
+  canUpdateStatus = false,
+  isPostingComment = false,
+  isUpdatingStatus = false,
+  isLoadingComments = false,
 }) => {
-  const [comment, setComment] = useState("");
+  const methods = useForm<FeatureRequestCommentReq>({
+    defaultValues: {
+      comment: "",
+    },
+  });
+
+  useEffect(() => {
+    if (!isOpen) {
+      methods.reset({
+        comment: "",
+      });
+    }
+  }, [isOpen, methods]);
 
   if (!request) return null;
 
-  const handleAddComment = () => {
-    if (comment.trim()) {
-      onAddComment(request.id, comment);
-      setComment("");
-    }
+  const handleAddComment = methods.handleSubmit(async (values) => {
+    await onAddComment(request.id, values);
+    methods.reset();
+  });
+
+  const handleStatusChange = async (status: AdminFeatureRequestStatus) => {
+    await onUpdateStatus(request.id, status);
   };
 
-  const statusOptions = [
-    { value: "idea", label: "Idee" },
-    { value: "planned", label: "Gepland" },
-    { value: "in_progress", label: "In ontwikkeling" },
-    { value: "beta", label: "Beta" },
-    { value: "rolled_out", label: "Uitgerold" },
-  ];
+  const commentCount = comments.length || request.comments;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -70,11 +93,10 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
             <RequestStatusBadge status={request.status} />
           </div>
           <DialogDescription>
-            Ingediend door {request.userName} •{" "}
-            {formatDistanceToNow(new Date(request.createdAt), {
-              addSuffix: true,
-              locale: nl,
-            })}
+            <span>
+              Ingediend door {request.created_by || "Onbekende gebruiker"}
+            </span>
+            {formatIsoToDate(request.created_at)}{" "}
           </DialogDescription>
         </DialogHeader>
 
@@ -87,35 +109,35 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onVote(request.id, true)}
+              className={cn("h-8 px-2", request.is_like ? "text-blue-600" : "")}
+              onClick={() => onReact(request.id, "like")}
             >
               <ThumbsUp className="h-4 w-4 mr-2" />
-              <span>{request.upvotes}</span>
+              <span>{request.likes}</span>
             </Button>
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onVote(request.id, false)}
+              className={cn("h-8 px-2", request.is_dislike ? "text-red-600" : "")}
+              onClick={() => onReact(request.id, "dislike")}
             >
               <ThumbsDown className="h-4 w-4 mr-2" />
-              <span>{request.downvotes}</span>
+              <span>{request.dislikes}</span>
             </Button>
           </div>
 
-          {isAdmin && (
+          {canUpdateStatus && (
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Status:</span>
               <Select
                 value={request.status}
-                onValueChange={(value) =>
-                  onUpdateStatus(request.id, value as RequestStatus)
-                }
+                onValueChange={(value) => handleStatusChange(value as AdminFeatureRequestStatus)}
               >
-                <SelectTrigger className="w-[160px]">
+                <SelectTrigger className="w-[160px]" disabled={isUpdatingStatus}>
                   <SelectValue placeholder="Status wijzigen" />
                 </SelectTrigger>
                 <SelectContent>
-                  {statusOptions.map((option) => (
+                  {Object.values(mapFeatureRequestStatus).map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>
@@ -130,21 +152,24 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
 
         <div className="mt-2">
           <h4 className="text-sm font-medium mb-2">
-            Reacties ({request.comments.length})
+            Reacties ({commentCount})
           </h4>
-          <div className="space-y-4 max-h-[300px] overflow-y-auto">
-            {request.comments.length > 0 ? (
-              request.comments.map((comment) => (
+          <div className="space-y-2 min-h-[250px] max-h-[250px] overflow-y-auto">
+            {isLoadingComments ? (
+              <p className="text-sm text-muted-foreground">Reacties laden...</p>
+            ) : comments.length > 0 ? (
+              comments.map((comment, index) => (
                 <div key={comment.id} className="bg-muted p-3 rounded-md">
                   <div className="flex justify-between items-center mb-1">
-                    <span className="font-medium text-sm">{comment.userName}</span>
+                    <span className="font-medium text-sm">{comment.user.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {format(new Date(comment.createdAt), "d MMM yyyy HH:mm", {
+                      {formatDistanceToNow(new Date(comment.created_at), {
+                        addSuffix: true,
                         locale: nl,
                       })}
                     </span>
                   </div>
-                  <p className="text-sm">{comment.content}</p>
+                  <p className="text-sm whitespace-pre-line">{comment.comment}</p>
                 </div>
               ))
             ) : (
@@ -155,17 +180,21 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
           </div>
         </div>
 
-        <div className="mt-4">
-          <Textarea
-            placeholder="Schrijf een reactie..."
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            className="min-h-[80px]"
-          />
-          <Button className="mt-2" onClick={handleAddComment}>
-            Reactie plaatsen
-          </Button>
-        </div>
+        <FormProvider {...methods}>
+          <form className="mt-2 space-y-2" onSubmit={handleAddComment}>
+            <Textarea
+              placeholder="Schrijf een reactie..."
+              {...methods.register("comment", { required: "Reactie is verplicht" })}
+              className={cn("min-h-[80px]", methods.formState.errors.comment && "border-destructive")}
+            />
+            {methods.formState.errors.comment && (
+              <p className="text-sm text-destructive">{methods.formState.errors.comment.message}</p>
+            )}
+            <Button type="submit" disabled={isPostingComment}>
+              {isPostingComment ? "Reactie plaatsen..." : "Reactie plaatsen"}
+            </Button>
+          </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   );

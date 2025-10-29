@@ -1,0 +1,21 @@
+import { filterMenuByContext, resolveMenuByRole } from "@/utils/sidebarUtils";
+import { useProfileStore } from "@/zustand/stores/profileStore";
+import { useMemo } from "react";
+
+export const useSidebarItems = () => {
+    const { profile } = useProfileStore();
+    const acc = profile?.acc;
+
+    return useMemo(() => {
+        if (!acc) return [];
+
+        const permission = {
+            has_verified_email: profile?.has_verified_email || false,
+            has_payment_method: profile?.has_payment_method || false,
+        };
+
+        const base = resolveMenuByRole(acc);
+        return filterMenuByContext(base, acc, permission);
+    }, [profile, acc]);
+};
+

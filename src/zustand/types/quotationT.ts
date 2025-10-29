@@ -10,6 +10,7 @@ export type QuotationReq = {
     description: string;
     notes: string;
     planned_start_date: string;
+    expiration_date: string;
     status: string;
     address: AddressReq;
     items: QuotationItemReq[];
@@ -28,6 +29,7 @@ export type QuotationRes = {
     description: string;
     notes: string;
     planned_start_date: string;
+    expiration_date: string;
     status: QuotationStatus;
     address: AddressRes;
     items: QuotationItemRes[];

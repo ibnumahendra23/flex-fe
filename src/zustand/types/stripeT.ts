@@ -56,6 +56,7 @@ export type PaymentRes = {
 
 export type IntentRes = {
     client_secret: string;
+    customer_session_client_secret: string;
     id: string;
     object: string;
     amount: number;
@@ -76,8 +77,31 @@ export type PackageReq = {
 export type PackageRes = {
     id: string;
     name: string;
-    description: string;
-    price: number;
-    interval: string;
+    features: PackageFeatureRes[];
+    items: PackageItemRes[];
+    created_at: string;
+    updated_at: string;
+}
+
+export type PackageItemRes = {
+    id: string;
+    package_id: string;
+    stripe_price_id: string;
+    stripe_product_id: string;
+    unit_amount: number;
+    trial_period: number;
     currency: string;
+    interval: "month" | "year";
+    discount_amount: number;
+    discount_valid_at: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export type PackageFeatureRes = {
+    id: string;
+    package_id: string;
+    name: string;
+    created_at: string;
+    updated_at: string;
 }

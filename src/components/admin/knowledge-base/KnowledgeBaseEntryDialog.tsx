@@ -1,182 +1,207 @@
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { FormProvider, useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Button } from "@/components/ui/button";
-import { KnowledgeBaseEntry, KnowledgeBaseCategory, KnowledgeBaseEntryType } from "@/types/knowledge-base";
+import { appendIfExists } from "@/utils/dataTransform";
+import { AdminFaqReq, AdminFaqRes, AdminFaqType, mapFaqStatus, mapFaqType } from "@/zustand/types/adminFaqT";
 import { Switch } from "@/components/ui/switch";
+import { SelectSearchAsyncCreatable } from "@/components/ui/react-select/select-search-async-creatable";
+import { getAdminFaqCategoriesService } from "@/zustand/services/adminFaqService";
+import { defaultParams } from "@/zustand/types/apiT";
+import { SelectSearchAsync } from "@/components/ui/react-select/select-search-async";
+import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
+
+
+interface Option {
+  value: string;
+  label: string;
+}
 
 interface KnowledgeBaseEntryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (entryData: Omit<KnowledgeBaseEntry, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  entry?: KnowledgeBaseEntry;
-  categories: KnowledgeBaseCategory[];
+  onSubmit: (formData: AdminFaqReq, isUpdate: boolean) => Promise<void> | void;
+  entryId?: string;
+  isSubmitting?: boolean;
+  initialValues?: AdminFaqRes;
+}
+
+const defaultValues: AdminFaqReq = {
+  question: "",
+  answer: "",
+  status: "published",
+  type: "text",
+  category_id: ""
 }
 
 export function KnowledgeBaseEntryDialog({
   open,
   onOpenChange,
-  onSave,
-  entry,
-  categories
+  onSubmit,
+  entryId,
+  isSubmitting,
+  initialValues,
 }: KnowledgeBaseEntryDialogProps) {
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [type, setType] = useState<KnowledgeBaseEntryType>("text");
-  const [mediaUrl, setMediaUrl] = useState("");
-  const [categoryId, setCategoryId] = useState<string | undefined>(undefined);
-  const [published, setPublished] = useState(false);
+  const [defaultOptions, setDefaultOptions] = useState<Option[]>([]);
+  const [params, setParams] = useState(defaultParams);
+
+  const methods = useForm<AdminFaqReq>({
+    defaultValues: defaultValues
+  });
 
   useEffect(() => {
-    if (entry) {
-      setQuestion(entry.question);
-      setAnswer(entry.answer);
-      setType(entry.type);
-      setMediaUrl(entry.mediaUrl || "");
-      setCategoryId(entry.categoryId);
-      setPublished(entry.published);
-    } else {
-      // Reset form when creating a new entry
-      setQuestion("");
-      setAnswer("");
-      setType("text");
-      setMediaUrl("");
-      setCategoryId(undefined);
-      setPublished(false);
+    if (!open) {
+      methods.reset(defaultValues);
+    } else if (initialValues) {
+      methods.reset({
+        ...initialValues,
+        category_id: {
+          value: initialValues.category?.id,
+          label: initialValues.category?.name
+        },
+        // attachment: initialValues.url ?? ""
+      });
     }
-  }, [entry]);
+  }, [open, methods, initialValues]);
 
-  const handleSave = () => {
-    if (!question || !answer) {
-      return;
-    }
+  const handleSubmit = methods.handleSubmit(async (values) => {
+    await onSubmit(values, Boolean(entryId));
+  });
 
-    const entryData: Omit<KnowledgeBaseEntry, 'id' | 'createdAt' | 'updatedAt'> = {
-      question,
-      answer,
-      type,
-      mediaUrl: isMediaType(type) ? mediaUrl : undefined,
-      categoryId,
-      published
-    };
-    
-    onSave(entryData);
-    onOpenChange(false);
+  const loadOptions = async (inputValue: string) => {
+    const response = await getAdminFaqCategoriesService({
+      ...params,
+      search: inputValue,
+    });
+
+    return response.result.data.map((item) => ({
+      value: item.id,
+      label: item.name
+    }));
   };
 
-  const isMediaType = (type: KnowledgeBaseEntryType) => 
-    type === "image" || type === "video";
+  useEffect(() => {
+    if (open) {
+      loadOptions("").then(setDefaultOptions);
+    }
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[525px]">
+      <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
-          <DialogTitle>{entry ? "Bewerk FAQ" : "Nieuwe FAQ"}</DialogTitle>
+          <DialogTitle>{entryId ? "FAQ bewerken" : "Nieuwe FAQ"}</DialogTitle>
           <DialogDescription>
-            Maak of bewerk een veelgestelde vraag.
+            Vul de informatie van de kennisbank in.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="question" className="text-right">
-              Vraag
-            </Label>
+        <FormProvider {...methods}>
+          <form onSubmit={handleSubmit} className="space-y-4">
             <Input
-              id="question"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              className="col-span-3"
+              label="Vraag"
+              placeholder="Bijv. Hoe maak ik een offerte?"
+              rules={{
+                register: methods.register,
+                name: "question",
+                options: {
+                  required: "Vraag is verplicht",
+                },
+                errors: methods.formState.errors,
+              }}
             />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="answer" className="text-right">
-              Antwoord
-            </Label>
             <Textarea
-              id="answer"
-              value={answer}
-              onChange={(e) => setAnswer(e.target.value)}
-              className="col-span-3"
+              label="Antwoord"
+              placeholder="Beschrijf het antwoord"
+              rows={4}
+              rules={{
+                register: methods.register,
+                name: "answer",
+                options: {
+                  required: "Antwoord is verplicht",
+                },
+                errors: methods.formState.errors,
+              }}
             />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="type" className="text-right">
-              Type
-            </Label>
-            <Select value={type} onValueChange={(value) => setType(value as KnowledgeBaseEntryType)}>
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Selecteer een type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="text">Tekst</SelectItem>
-                <SelectItem value="image">Afbeelding</SelectItem>
-                <SelectItem value="video">Video</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {isMediaType(type) && (
-            <div className="grid grid-cols-4 items-center gap-4">
-              <Label htmlFor="mediaUrl" className="text-right">
-                Media URL
-              </Label>
-              <Input
-                id="mediaUrl"
-                value={mediaUrl}
-                onChange={(e) => setMediaUrl(e.target.value)}
-                className="col-span-3"
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-muted-foreground">Type</label>
+                <Select
+                  value={methods.watch("type")}
+                  onValueChange={(value: AdminFaqType) => methods.setValue("type", value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecteer type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.values(mapFaqType).map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <SelectSearchAsync
+                id="category"
+                label="Categorie"
+                loadOptions={loadOptions}
+                defaultOptions={defaultOptions}
+                rules={{
+                  name: "category_id",
+                  control: methods.control,
+                  options: { required: "Categorie is verplicht" },
+                  errors: methods.formState.errors
+                }}
               />
             </div>
-          )}
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="categoryId" className="text-right">
-              Categorie
-            </Label>
-            <Select
-              value={categoryId || ""}
-              onValueChange={(value) => setCategoryId(value === "" ? undefined : value)}
-            >
-              <SelectTrigger className="col-span-3">
-                <SelectValue placeholder="Selecteer een categorie" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Geen categorie</SelectItem>
-                {categories.map(category => (
-                  <SelectItem key={category.id} value={category.id}>
-                    {category.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="published" className="text-right">
-              Gepubliceerd
-            </Label>
-            <div className="col-span-3 flex items-center">
+            <div className="flex items-center justify-between rounded border p-3">
+              <div>
+                <p className="text-sm font-medium">Gepubliceerd</p>
+                <p className="text-xs text-muted-foreground">Maak zichtbaar voor klanten</p>
+              </div>
               <Switch
-                id="published"
-                checked={published}
-                onCheckedChange={(checked) => setPublished(checked)}
+                checked={methods.watch("status") === mapFaqStatus.published.value}
+                onCheckedChange={(value) => methods.setValue("status", value ? mapFaqStatus.published.value : mapFaqStatus.concept.value)}
               />
             </div>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
-            Annuleren
-          </Button>
-          <Button type="submit" onClick={handleSave}>Opslaan</Button>
-        </DialogFooter>
+            {methods.watch("type") !== mapFaqType.text.value && (
+              <Dropzone
+                previewUrl={initialValues?.url ?? ""}
+                accept={methods.watch("type") === mapFaqType.image.value ? "image/*" : "video/*"}
+                rules={{
+                  name: "attachment",
+                  control: methods.control,
+                  options: {
+                    required: methods.watch("type") !== mapFaqType.text.value ? "Bijlage is verplicht" : false,
+                  },
+                  errors: methods.formState.errors,
+                }}
+                label="Upload bijlage"
+                multiple={false}
+                text="Upload een afbeelding"
+                dropText="Sleep hierheen of klik om te uploaden."
+              />
+            )}
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Annuleren
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                Opslaan
+              </Button>
+            </DialogFooter>
+          </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   );

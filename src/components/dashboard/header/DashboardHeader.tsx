@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
 import { nl } from "date-fns/locale";
-import { CalendarIcon } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface DashboardHeaderProps {
@@ -19,16 +18,16 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   lastUpdated,
 }) => {
   const isMobile = useIsMobile();
-  
+
   return (
-    <div className="flex flex-col space-y-4 lg:space-y-0 lg:flex-row lg:justify-between">
-      <div>
-        <h1 className="text-xl md:text-2xl font-bold">Dashboard overzicht</h1>
-        <p className="text-xs md:text-sm text-muted-foreground mt-1">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex-1">
+        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">Dashboard overzicht</h1>
+        <p className="text-muted-foreground">
           Laatste update: {format(lastUpdated, "d MMM yyyy, HH:mm", { locale: nl })}
         </p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
         {!isMobile && (
           <>
             <Button variant="outline" className="h-9 text-sm">

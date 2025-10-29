@@ -1,31 +1,34 @@
 
-import React, { useState } from 'react';
-import { Layout } from '@/components/layout/Layout';
-import { AdminStats } from '@/components/admin/AdminStats';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { AdminHeader } from '@/components/admin/AdminHeader';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Layout } from "@/components/layout/Layout";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AdminHeader } from "@/components/admin/AdminHeader";
 import {
-  BarChart3, Users, CreditCard, Package,
-  Handshake, HeadphonesIcon, MessageSquare, Book
-} from 'lucide-react';
-import { PackageManagement } from '@/components/admin/PackageManagement';
-import { PartnersManagement } from '@/components/admin/PartnersManagement';
-import { MembersManagement } from '@/components/admin/MembersManagement';
-import { SupportManagement } from '@/components/admin/SupportManagement';
-import { SubscriptionOverview } from '@/components/admin/SubscriptionOverview';
-import { CommunityManagement } from '@/components/admin/CommunityManagement';
-import { RevenueChart } from '@/components/dashboard/RevenueChart';
-import { KnowledgeBaseManagement } from '@/components/admin/KnowledgeBaseManagement';
-import { ShopifyStyleDashboard } from '@/components/dashboard/ShopifyStyleDashboard';
+  BarChart3,
+  Book,
+  CreditCard,
+  Handshake,
+  HeadphonesIcon,
+  MessageSquare,
+  Package,
+  Users,
+} from "lucide-react";
+import { AdminPackageManagement } from "@/components/admin/AdminPackageManagement";
+import { AdminPartnersManagement } from "@/components/admin/AdminPartnersManagement";
+import { AdminMembersManagement } from "@/components/admin/AdminMembersManagement";
+import { AdminSupportManagement } from "@/components/admin/AdminSupportManagement";
+import { AdminSubscriptionOverview } from "@/components/admin/AdminSubscriptionOverview";
+import { AdminCommunityManagement } from "@/components/admin/AdminCommunityManagement";
+import { AdminKnowledgeBaseManagement } from "@/components/admin/AdminKnowledgeBaseManagement";
+import AdminOverview from "@/components/admin/AdminOverview";
+
 
 export default function AdminDashboard() {
-  const [timeRange, setTimeRange] = useState("year");
-
   return (
-    <div className="container mx-auto py-6 px-4">
-      <AdminHeader title="Admin Dashboard" />
+    <Layout>
+      <AdminHeader
+        title="Admin Dashboard"
+        description="Overzicht van alle belangrijke statistieken en gegevens."
+      />
 
       <div className="flex mt-6 min-h-[calc(100vh-10rem)]">
         <Tabs defaultValue="overview" orientation="vertical" className="flex min-h-full w-full">
@@ -67,68 +70,40 @@ export default function AdminDashboard() {
           </div>
 
           <div className="flex-1 border-l bg-background ml-4 pl-6 w-full">
-
             <TabsContent value="overview" className="mt-0 w-full">
-              <div className="mb-6">
-                <AdminStats />
-              </div>
-
-              <Card className="mb-6">
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <CardTitle>Omzet Overzicht</CardTitle>
-                  <Select
-                    value={timeRange}
-                    onValueChange={(value) => setTimeRange(value)}
-                  >
-                    <SelectTrigger className="w-[180px]">
-                      <SelectValue placeholder="Selecteer periode" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="week">Deze week</SelectItem>
-                      <SelectItem value="month">Deze maand</SelectItem>
-                      <SelectItem value="quarter">Dit kwartaal</SelectItem>
-                      <SelectItem value="year">Dit jaar</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </CardHeader>
-                <CardContent>
-                  <RevenueChart timeRange={timeRange} />
-                </CardContent>
-              </Card>
-
-              {/* <ShopifyStyleDashboard timeRange={timeRange} /> */}
+              <AdminOverview />
             </TabsContent>
 
             <TabsContent value="members" className="mt-0 w-full">
-              <MembersManagement />
+              <AdminMembersManagement />
             </TabsContent>
 
             <TabsContent value="subscriptions" className="mt-0 w-full">
-              <SubscriptionOverview />
+              <AdminSubscriptionOverview />
             </TabsContent>
 
             <TabsContent value="packages" className="mt-0 w-full">
-              <PackageManagement />
+              <AdminPackageManagement />
             </TabsContent>
 
             <TabsContent value="knowledge-base" className="mt-0 w-full">
-              <KnowledgeBaseManagement />
+              <AdminKnowledgeBaseManagement />
             </TabsContent>
 
             <TabsContent value="partners" className="mt-0 w-full">
-              <PartnersManagement />
+              <AdminPartnersManagement />
             </TabsContent>
 
             <TabsContent value="community" className="mt-0 w-full">
-              <CommunityManagement />
+              <AdminCommunityManagement />
             </TabsContent>
 
             <TabsContent value="support" className="mt-0 w-full">
-              <SupportManagement />
+              <AdminSupportManagement />
             </TabsContent>
           </div>
         </Tabs>
       </div>
-    </div>
+    </Layout>
   );
 }

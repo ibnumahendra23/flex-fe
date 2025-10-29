@@ -544,165 +544,163 @@ export default function EmployeePlanningPage() {
   /** Render */
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <EmployeePlanningHeader
-          selectedTeam={selectedTeam}
-          setSelectedTeam={setSelectedTeam}
-          loadOptions={loadTeams}
-        />
+      <EmployeePlanningHeader
+        selectedTeam={selectedTeam}
+        setSelectedTeam={setSelectedTeam}
+        loadOptions={loadTeams}
+      />
 
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
-          <TabsList>
-            <TabsTrigger value="appointments">Appointments</TabsTrigger>
-            <TabsTrigger value="tasks">Tasks</TabsTrigger>
-          </TabsList>
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)}>
+        <TabsList>
+          <TabsTrigger value="appointments">Appointments</TabsTrigger>
+          <TabsTrigger value="tasks">Tasks</TabsTrigger>
+        </TabsList>
 
-          {/* Tab 1: Team Appointments */}
-          <TabsContent value="appointments" className="mt-4">
-            <TableTanstack
-              columns={columnsAppointments}
-              data={appointments}
-              meta={appointmentsMeta}
-              isLoading={getAppointmentsTeamZ.isLoading}
-              params={paramsAppointments}
-              onParamsChange={handleParamsChangeAppointments}
-              onEdit={handleUpdateAppointmentTeamModal}
-              onDelete={handleDeleteAppointmentTeam}
-              onArchive={handleArchive}
-              onDropdown={[
-                // { label: "Process appointment", icon: Info, onClick: handleShowAppointmentTeamModal },
-                // { label: "Upload quotation", icon: Upload, onClick: handleUploadQuote },
-                // { label: "Upload invoice", icon: Upload, onClick: handleUploadInvoice },
-                // { label: "Upload work order", icon: Upload, onClick: handleUploadAgreement },
-                { label: "Create quotation", icon: FileText, onClick: handleCreateQuote },
-                { label: "Create invoice", icon: FileText, onClick: handleCreateInvoice },
-                { label: "Create work order", icon: FileText, onClick: handleCreateAgreement },
-                { label: "Reschedule", icon: CalendarPlus, onClick: handleReschedule },
-              ]}
-              permission={{
-                edit: (appointment) => appointment.status === appointmentStatusMap.scheduled.value || appointment.status === appointmentStatusMap.rescheduled.value,
-                dropdownItemVisible: (label, a) => {
-                  if (label === "Reschedule") {
-                    return a.status === appointmentStatusMap.scheduled.value || a.status === appointmentStatusMap.rescheduled.value;
-                  }
+        {/* Tab 1: Team Appointments */}
+        <TabsContent value="appointments" className="mt-4">
+          <TableTanstack
+            columns={columnsAppointments}
+            data={appointments}
+            meta={appointmentsMeta}
+            isLoading={getAppointmentsTeamZ.isLoading}
+            params={paramsAppointments}
+            onParamsChange={handleParamsChangeAppointments}
+            onEdit={handleUpdateAppointmentTeamModal}
+            onDelete={handleDeleteAppointmentTeam}
+            onArchive={handleArchive}
+            onDropdown={[
+              // { label: "Process appointment", icon: Info, onClick: handleShowAppointmentTeamModal },
+              // { label: "Upload quotation", icon: Upload, onClick: handleUploadQuote },
+              // { label: "Upload invoice", icon: Upload, onClick: handleUploadInvoice },
+              // { label: "Upload work order", icon: Upload, onClick: handleUploadAgreement },
+              { label: "Create quotation", icon: FileText, onClick: handleCreateQuote },
+              { label: "Create invoice", icon: FileText, onClick: handleCreateInvoice },
+              { label: "Create work order", icon: FileText, onClick: handleCreateAgreement },
+              { label: "Reschedule", icon: CalendarPlus, onClick: handleReschedule },
+            ]}
+            permission={{
+              edit: (appointment) => appointment.status === appointmentStatusMap.scheduled.value || appointment.status === appointmentStatusMap.rescheduled.value,
+              dropdownItemVisible: (label, a) => {
+                if (label === "Reschedule") {
+                  return a.status === appointmentStatusMap.scheduled.value || a.status === appointmentStatusMap.rescheduled.value;
+                }
 
-                  // create quotation, invoice, and work order visible if status is completed
-                  if (["Create quotation", "Create invoice", "Create work order"].includes(label))
-                    return a.status === appointmentStatusMap.completed.value;
+                // create quotation, invoice, and work order visible if status is completed
+                if (["Create quotation", "Create invoice", "Create work order"].includes(label))
+                  return a.status === appointmentStatusMap.completed.value;
 
-                  return true;
-                },
-              }}
-              filterOptions={{
-                status: { label: "Status", type: FilterType.SELECT, options: statusFilterOptions },
-                date: { placeholder: "Date", type: FilterType.DATE },
-              }}
-              customHeader={
-                <Button onClick={handleCreateAppointmentTeamModal} className="w-full sm:w-auto">
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  Nieuwe Afspraak
-                </Button>
-              }
-            />
-          </TabsContent>
-
-          {/* Tab 2: Team Tasks */}
-          <TabsContent value="tasks" className="mt-4">
-            <TableTanstack<AppointmentTaskRes>
-              columns={columnsTasks}
-              data={tasks}
-              meta={tasksMeta}
-              isLoading={getAppointmentTasksZ.isLoading}
-              params={paramsTasks}
-              onParamsChange={handleParamsChangeTasks}
-              onEdit={handleEditAppointmentTaskModal}
-              onDelete={handleDeleteAppointmentTasks}
-              filterOptions={{
-                status: { label: "Status", type: FilterType.SELECT, options: taskStatusFilterOptions },
-                date: { placeholder: "Date", type: FilterType.DATE },
-              }}
-              customHeader={
-                <Button onClick={handleCreateAppointmentTaskModal} className="w-full sm:w-auto">
-                  <PlusCircle className="mr-2 h-4 w-4" />
-                  Nieuwe Taak
-                </Button>
-              }
-            />
-          </TabsContent>
-        </Tabs>
-
-        {/* Detail Dialog */}
-        <EmployeePlanningDetailDialog
-          open={modal.detail}
-          onOpenChange={(prev) => setModal((m) => ({ ...m, detail: prev }))}
-          appointment={detailAppointment as AppointmentTeamRes}
-          handleOpenModalStatus={handleUpdateAppointmentStatusTeamModal}
-          handleDeleteNote={handleDeleteNote}
-          handleEditNote={handleEditNote}
-        />
-
-        {/* Status Confirmations */}
-        <ConfirmDialog
-          open={modal.completed}
-          title="Confirm Completion"
-          description="Are you sure you want to mark this appointment as completed?"
-          onCancel={() => setModal((prev) => ({ ...prev, completed: false }))}
-          onConfirm={() => handleUpdateAppointmentStatus("completed")}
-          isConfirm
-        />
-
-        <ConfirmDialog
-          open={modal.canceled}
-          title="Confirm Cancellation"
-          description="Are you sure you want to cancel this appointment?"
-          onCancel={() => setModal((prev) => ({ ...prev, canceled: false }))}
-          onConfirm={() => handleUpdateAppointmentStatus("canceled")}
-          isConfirm
-        />
-
-        {/* Note delete and update Confirm */}
-        <ConfirmDialog
-          open={modal.deleteNote}
-          title="Confirm Deletion"
-          description="Are you sure you want to delete this note?"
-          onCancel={() => setModal((prev) => ({ ...prev, deleteNote: false }))}
-          onConfirm={() => handleDestroyNote(selectedNote)}
-        />
-
-        {/* Create / Update Modals */}
-        <FormProvider {...methodsTeam}>
-          <AppointmentActions
-            isOpen={modal.create}
-            onOpenChange={(prev) => setModal((m) => ({ ...m, create: prev }))}
-            onSubmit={handleCreateAppointmentTeam}
-            isLoading={createAppointmentTeamZ.isPending}
+                return true;
+              },
+            }}
+            filterOptions={{
+              status: { label: "Status", type: FilterType.SELECT, options: statusFilterOptions },
+              date: { placeholder: "Date", type: FilterType.DATE },
+            }}
+            customHeader={
+              <Button onClick={handleCreateAppointmentTeamModal} className="w-full sm:w-auto">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Nieuwe Afspraak
+              </Button>
+            }
           />
-        </FormProvider>
+        </TabsContent>
 
-        <FormProvider {...methodsUpdateTeam}>
-          <AppointmentUpdateActions
-            isOpen={modal.edit}
-            onOpenChange={(prev) => setModal((m) => ({ ...m, edit: prev }))}
-            onSubmit={handleUpdateAppointmentTeam}
-            isLoading={updateAppointmentZ.isPending}
-            isReschedule={isRescheduled}
+        {/* Tab 2: Team Tasks */}
+        <TabsContent value="tasks" className="mt-4">
+          <TableTanstack<AppointmentTaskRes>
+            columns={columnsTasks}
+            data={tasks}
+            meta={tasksMeta}
+            isLoading={getAppointmentTasksZ.isLoading}
+            params={paramsTasks}
+            onParamsChange={handleParamsChangeTasks}
+            onEdit={handleEditAppointmentTaskModal}
+            onDelete={handleDeleteAppointmentTasks}
+            filterOptions={{
+              status: { label: "Status", type: FilterType.SELECT, options: taskStatusFilterOptions },
+              date: { placeholder: "Date", type: FilterType.DATE },
+            }}
+            customHeader={
+              <Button onClick={handleCreateAppointmentTaskModal} className="w-full sm:w-auto">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Nieuwe Taak
+              </Button>
+            }
           />
-        </FormProvider>
+        </TabsContent>
+      </Tabs>
 
-        <FormProvider {...methodsTask}>
-          <TaskDialog
-            open={modal.taskCreate}
-            onOpenChange={(prev) => setModal((m) => ({ ...m, taskCreate: prev }))}
-            handleStore={methodsTask.handleSubmit(handleCreateAppointmentTask)}
-          />
+      {/* Detail Dialog */}
+      <EmployeePlanningDetailDialog
+        open={modal.detail}
+        onOpenChange={(prev) => setModal((m) => ({ ...m, detail: prev }))}
+        appointment={detailAppointment as AppointmentTeamRes}
+        handleOpenModalStatus={handleUpdateAppointmentStatusTeamModal}
+        handleDeleteNote={handleDeleteNote}
+        handleEditNote={handleEditNote}
+      />
 
-          <TaskDialog
-            open={modal.taskEdit}
-            onOpenChange={(prev) => setModal((m) => ({ ...m, taskEdit: prev }))}
-            handleStore={methodsTask.handleSubmit(handleUpdateAppointmentTask)}
-          />
-        </FormProvider>
-      </div>
+      {/* Status Confirmations */}
+      <ConfirmDialog
+        open={modal.completed}
+        title="Confirm Completion"
+        description="Are you sure you want to mark this appointment as completed?"
+        onCancel={() => setModal((prev) => ({ ...prev, completed: false }))}
+        onConfirm={() => handleUpdateAppointmentStatus("completed")}
+        isConfirm
+      />
+
+      <ConfirmDialog
+        open={modal.canceled}
+        title="Confirm Cancellation"
+        description="Are you sure you want to cancel this appointment?"
+        onCancel={() => setModal((prev) => ({ ...prev, canceled: false }))}
+        onConfirm={() => handleUpdateAppointmentStatus("canceled")}
+        isConfirm
+      />
+
+      {/* Note delete and update Confirm */}
+      <ConfirmDialog
+        open={modal.deleteNote}
+        title="Confirm Deletion"
+        description="Are you sure you want to delete this note?"
+        onCancel={() => setModal((prev) => ({ ...prev, deleteNote: false }))}
+        onConfirm={() => handleDestroyNote(selectedNote)}
+      />
+
+      {/* Create / Update Modals */}
+      <FormProvider {...methodsTeam}>
+        <AppointmentActions
+          isOpen={modal.create}
+          onOpenChange={(prev) => setModal((m) => ({ ...m, create: prev }))}
+          onSubmit={handleCreateAppointmentTeam}
+          isLoading={createAppointmentTeamZ.isPending}
+        />
+      </FormProvider>
+
+      <FormProvider {...methodsUpdateTeam}>
+        <AppointmentUpdateActions
+          isOpen={modal.edit}
+          onOpenChange={(prev) => setModal((m) => ({ ...m, edit: prev }))}
+          onSubmit={handleUpdateAppointmentTeam}
+          isLoading={updateAppointmentZ.isPending}
+          isReschedule={isRescheduled}
+        />
+      </FormProvider>
+
+      <FormProvider {...methodsTask}>
+        <TaskDialog
+          open={modal.taskCreate}
+          onOpenChange={(prev) => setModal((m) => ({ ...m, taskCreate: prev }))}
+          handleStore={methodsTask.handleSubmit(handleCreateAppointmentTask)}
+        />
+
+        <TaskDialog
+          open={modal.taskEdit}
+          onOpenChange={(prev) => setModal((m) => ({ ...m, taskEdit: prev }))}
+          handleStore={methodsTask.handleSubmit(handleUpdateAppointmentTask)}
+        />
+      </FormProvider>
     </Layout>
   );
 }

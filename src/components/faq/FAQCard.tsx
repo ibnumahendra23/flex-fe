@@ -1,61 +1,44 @@
 
-import React from "react";
-import { KnowledgeBaseEntry } from "@/types/knowledge-base";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Image, Video } from "lucide-react";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
+import { FaqRes } from "@/zustand/types/faqT";
+import { formatIsoToDate } from "@/utils/format";
 
 interface FAQCardProps {
-  entry: KnowledgeBaseEntry;
-  onClick: (entry: KnowledgeBaseEntry) => void;
+  entry: FaqRes;
+  onClick: (entry: FaqRes) => void;
 }
 
 export function FAQCard({ entry, onClick }: FAQCardProps) {
-  const renderTypeIcon = () => {
-    switch (entry.type) {
-      case 'text':
-        return <FileText className="h-4 w-4" />;
-      case 'image':
-        return <Image className="h-4 w-4" />;
-      case 'video':
-        return <Video className="h-4 w-4" />;
-      default:
-        return null;
-    }
-  };
-
   return (
-    <Card 
+    <Card
       className="hover:shadow-md transition-all cursor-pointer h-full flex flex-col"
       onClick={() => onClick(entry)}
     >
       <CardHeader>
-        <div className="flex items-center gap-2 mb-2">
-          {renderTypeIcon()}
-          <Badge variant="outline" className="capitalize">
-            {entry.type}
-          </Badge>
-        </div>
-        <CardTitle className="line-clamp-2">{entry.question}</CardTitle>
-        <CardDescription className="line-clamp-3">
+        <CardTitle className="line-clamp-2 text-[20px]">{entry.question}</CardTitle>
+        <CardDescription className="line-clamp-3 text-[14px]">
           {entry.answer}
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow">
-        {entry.type === 'image' && entry.mediaUrl && (
+        {entry.type === 'image' && entry.url && (
           <div className="mt-2 rounded-md overflow-hidden bg-muted flex items-center justify-center h-40">
-            <img 
-              src={entry.mediaUrl} 
-              alt={entry.question} 
-              className="max-h-full max-w-full object-cover" 
+            <img
+              src={entry.url}
+              alt={entry.question}
+              className="max-h-full max-w-full object-cover"
             />
           </div>
         )}
       </CardContent>
       <CardFooter className="text-xs text-muted-foreground">
-        Bijgewerkt op {format(new Date(entry.updatedAt), 'd MMMM yyyy', { locale: nl })}
+        <div className="flex justify-between w-full items-center">
+          {formatIsoToDate(entry.created_at)}
+          <Badge variant="outline" className="capitalize">
+            {entry.category?.name}
+          </Badge>
+        </div>
       </CardFooter>
     </Card>
   );

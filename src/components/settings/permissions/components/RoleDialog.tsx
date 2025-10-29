@@ -1,23 +1,19 @@
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-
-const roleSchema = z.object({
-  name: z.string().min(1, "Rol naam is verplicht"),
-  description: z.string().optional(),
-});
+import { Textarea } from "@/components/ui/textarea";
+import { CompanyRoleReq } from "@/zustand/types/companyT";
 
 interface RoleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSubmit: (values: z.infer<typeof roleSchema>) => void;
+  onSubmit: (data: CompanyRoleReq) => void;
   editingRoleId: string | null;
+  isSubmitting?: boolean;
   defaultValues?: {
     name: string;
     description: string;
@@ -29,15 +25,22 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({
   onOpenChange,
   onSubmit,
   editingRoleId,
+  isSubmitting = false,
   defaultValues = {
     name: "",
     description: "",
   },
 }) => {
-  const form = useForm({
-    resolver: zodResolver(roleSchema),
+
+  const form = useForm<CompanyRoleReq>({
     defaultValues,
   });
+
+  useEffect(() => {
+    if (open) {
+      form.reset(defaultValues);
+    }
+  }, [defaultValues, form, open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -50,39 +53,38 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({
             {editingRoleId ? "Bewerk de geselecteerde rol" : "Voeg een nieuwe rol toe met aangepaste rechten"}
           </DialogDescription>
         </DialogHeader>
-        
+
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rol naam</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Bijv. Manager, Verkoper, Monteur" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+            <Input
+              label="Rol naam"
+              placeholder="Bijv. Manager, Verkoper, Monteur"
+              disabled={isSubmitting}
+              rules={{
+                register: form.register,
+                name: "name",
+                options: {
+                  required: "Rol naam is verplicht",
+                },
+                errors: form.formState.errors,
+              }}
             />
-            
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Beschrijving (optioneel)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Beschrijf de rol en verantwoordelijkheden" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+            <Textarea
+              label="Beschrijving"
+              placeholder="Beschrijf de rol en verantwoordelijkheden"
+              disabled={isSubmitting}
+              rules={{
+                register: form.register,
+                name: "description",
+                options: {
+                  required: "Beschrijving is verplicht",
+                },
+                errors: form.formState.errors,
+              }}
             />
-            
+
             <DialogFooter>
-              <Button type="submit">
+              <Button type="submit" disabled={isSubmitting}>
                 {editingRoleId ? "Rol bijwerken" : "Rol toevoegen"}
               </Button>
             </DialogFooter>

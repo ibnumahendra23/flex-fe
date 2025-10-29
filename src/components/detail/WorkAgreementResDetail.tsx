@@ -27,7 +27,7 @@ export default function WorkAgreementResDetail({ workAgreement }: WorkAgreementR
                     {workAgreement.status && <WorkAgreementStatusBadge status={workAgreement.status} />}
                 </div>
                 <div className="col-span-12 sm:col-span-6">
-                    <p className="text-muted-foreground">Offerte nummer</p>
+                    <p className="text-muted-foreground">Werkovereenkomst nummer</p>
                     {workAgreement.quotes[0] ? (
                         <Link
                             to={`/quotes/${workAgreement.quotes[0].id}`}

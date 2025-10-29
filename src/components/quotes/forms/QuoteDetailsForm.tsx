@@ -15,20 +15,34 @@ export const QuoteDetailsForm: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <Input
-        id="plannedStartDate"
-        label="Geplande startdatum"
-        type="date"
-        rules={{
-          register,
-          name: "planned_start_date",
-          options: {
-            required: t('quotation.error.required.plannedStartDate'),
-          },
-          errors,
-        }}
-      />
-
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Input
+          id="plannedStartDate"
+          label="Geplande startdatum"
+          type="date"
+          rules={{
+            register,
+            name: "planned_start_date",
+            options: {
+              required: t('quotation.error.required.plannedStartDate'),
+            },
+            errors,
+          }}
+        />
+        <Input
+          id="expirationDate"
+          label="Vervaldatum"
+          type="date"
+          rules={{
+            register,
+            name: "expiration_date",
+            options: {
+              required: t('quotation.error.required.expirationDate'),
+            },
+            errors,
+          }}
+        />
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Textarea
           id="description"

@@ -17,10 +17,9 @@ import { Control, FieldValues, FormProvider, useForm } from "react-hook-form";
 import { QuotationReq, quotationStatusMap } from "@/zustand/types/quotationT";
 import { useCreateQuotation, useGetQuotation, useUpdateQuotation } from "@/zustand/hooks/useQuotation";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
-import { appendAddress, appendAttachments, appendIfExists, appendItems, appendLeads } from "@/utils/dataTransform";
+import { appendAddress, appendAttachments, appendIfExists, appendItems } from "@/utils/dataTransform";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import { useTranslation } from "react-i18next";
 import { formatDateToPayload } from "@/utils/format";
 import { defaultParams } from "@/zustand/types/apiT";
 import { useGetLead } from "@/zustand/hooks/useLead";
@@ -30,7 +29,8 @@ const defaultQuotationData: QuotationReq = {
   title: "",
   description: "",
   notes: "",
-  planned_start_date: "",
+  planned_start_date: new Date().toISOString().split("T")[0],
+  expiration_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
   status: Object.keys(quotationStatusMap)[0] as keyof typeof quotationStatusMap,
   address: {
     street: "",
@@ -76,10 +76,10 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean, appointmentId: s
   appendIfExists(formData, "description", data.description);
   appendIfExists(formData, "notes", data.notes);
   appendIfExists(formData, "planned_start_date", formatDateToPayload(data.planned_start_date));
+  appendIfExists(formData, "expiration_date", formatDateToPayload(data.expiration_date));
   appendIfExists(formData, "status", data.status);
   appendIfExists(formData, "leads[]", typeof data.leads === "string" ? data.leads : data.leads.value);
 
-  // appendLeads(formData, data.leads);
   appendAddress(formData, data.address);
   appendAttachments(formData, data.attachments);
   appendItems(formData, data);
@@ -88,14 +88,13 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean, appointmentId: s
 }
 
 const QuoteEdit = () => {
-  const { t } = useTranslation();
   const { id } = useParams<{ id: string; }>();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
   const leadId = searchParams.get("lead");
 
   const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type: "quotation" });
-
+  const getLeadZ = useGetLead(leadId ?? "");
   const createQuotationZ = useCreateQuotation();
   const updateQuotationZ = useUpdateQuotation();
   const getQuotationZ = useGetQuotation(id || "");
@@ -159,8 +158,6 @@ const QuoteEdit = () => {
     }
   }, [getQuotationZ.isSuccess, getQuotationZ.data, methods]);
 
-
-  const getLeadZ = useGetLead(leadId ?? "");
   useEffect(() => {
     if (leadId) {
       const lead = getLeadZ.data?.result;
@@ -180,75 +177,73 @@ const QuoteEdit = () => {
   }, [leadId, methods]);
 
   return (
-    <Layout>
-      <FormProvider {...methods}>
-        <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
-          <div className="px-[24px] py-6 space-y-6">
-            <QuoteHeader
-              isEditing={!!id}
-              loadingSubmit={createQuotationZ.isPending || updateQuotationZ.isPending}
-              quotationNumber={getQuotationZ.isSuccess ? getQuotationZ.data.result.quote_number : ""}
-            />
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
+        <Layout>
+          <QuoteHeader
+            isEditing={!!id}
+            loadingSubmit={createQuotationZ.isPending || updateQuotationZ.isPending}
+            quotationNumber={getQuotationZ.isSuccess ? getQuotationZ.data.result.quote_number : ""}
+          />
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <CustomerCard className="lg:col-span-5" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <CustomerCard className="lg:col-span-5" />
 
-              <Card className="lg:col-span-7">
-                <CardHeader>
-                  <CardTitle>Offerte details</CardTitle>
-                  <CardDescription>Vul de details van de offerte in</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <QuoteDetailsForm />
-                </CardContent>
-              </Card>
+            <Card className="lg:col-span-7">
+              <CardHeader>
+                <CardTitle>Offerte details</CardTitle>
+                <CardDescription>Vul de details van de offerte in</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <QuoteDetailsForm />
+              </CardContent>
+            </Card>
 
-              <Card className="lg:col-span-12">
-                <CardHeader>
-                  <CardTitle>Offerteregels</CardTitle>
-                  <CardDescription>Voeg producten en diensten toe aan de offerte</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <LineItemsList />
-                  <QuoteSummary />
-                </CardContent>
-              </Card>
+            <Card className="lg:col-span-12">
+              <CardHeader>
+                <CardTitle>Offerteregels</CardTitle>
+                <CardDescription>Voeg producten en diensten toe aan de offerte</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <LineItemsList />
+                <QuoteSummary />
+              </CardContent>
+            </Card>
 
-              <Card className="lg:col-span-12">
-                <CardHeader>
-                  <CardTitle>Offerte bijlagen</CardTitle>
-                  <CardDescription>Upload hier bestanden die relevant zijn voor de offerte, zoals contracten of aanvullende documenten.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <DropZoneAlpha
-                    label={"Upload bestanden"}
-                    multiple={true}
-                    accept={{
-                      "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-                      "application/pdf": [".pdf"],
-                      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
-                      "application/vnd.ms-excel": [".xls", ".xlsx"],
-                      "text/plain": [".txt"],
-                    }}
-                    maxFiles={5}
-                    maxSize={2 * 1024 * 1024}
-                    rules={{
-                      name: "attachments",
-                      control: methods.control as unknown as Control<FieldValues>,
-                      options: {
-                      },
-                      errors: methods.formState.errors as FieldValues,
-                    }}
-                    listUploaded={getMyAttachmentsZ}
-                    type={"agreement"}
-                  />
-                </CardContent>
-              </Card>
-            </div>
+            <Card className="lg:col-span-12">
+              <CardHeader>
+                <CardTitle>Offerte bijlagen</CardTitle>
+                <CardDescription>Upload hier bestanden die relevant zijn voor de offerte, zoals contracten of aanvullende documenten.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <DropZoneAlpha
+                  label={"Upload bestanden"}
+                  multiple={true}
+                  accept={{
+                    "image/*": [".jpg", ".jpeg", ".png", ".webp"],
+                    "application/pdf": [".pdf"],
+                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+                    "application/vnd.ms-excel": [".xls", ".xlsx"],
+                    "text/plain": [".txt"],
+                  }}
+                  maxFiles={5}
+                  maxSize={2 * 1024 * 1024}
+                  rules={{
+                    name: "attachments",
+                    control: methods.control as unknown as Control<FieldValues>,
+                    options: {
+                    },
+                    errors: methods.formState.errors as FieldValues,
+                  }}
+                  listUploaded={getMyAttachmentsZ}
+                  type={"agreement"}
+                />
+              </CardContent>
+            </Card>
           </div>
-        </form>
-      </FormProvider>
-    </Layout>
+        </Layout>
+      </form>
+    </FormProvider>
   );
 };
 

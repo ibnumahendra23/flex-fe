@@ -7,17 +7,17 @@ import {
   RowSelectionState,
   Table as ReactTable,
 } from "@tanstack/react-table";
-import { ChevronLeftIcon, ChevronRightIcon, EllipsisVerticalIcon, MoveRightIcon, PencilIcon } from "lucide-react";
+import { EllipsisVerticalIcon, MoveRightIcon, PencilIcon } from "lucide-react";
 import { Checkbox } from "./checkbox";
 import { Button } from "./button";
 import { toastCreate } from "./toast/toast-create";
 import { Input } from "./input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useDebounce } from "use-debounce";
 import { FilterOptionsMap, Meta, ParamGlobal } from "@/zustand/types/apiT";
 import { TableTanstackFilter } from "./table-tanstack-filter";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import Paginate from "./paginate";
+import { cn } from "@/utils/format";
 
 
 type RowPermission<TData> = {
@@ -47,6 +47,7 @@ type DataTableProps<TData> = {
   onDropdown?: { label: string; icon: React.ComponentType<React.SVGProps<SVGSVGElement>>; onClick: (rows: TData) => void }[];
   customHeader?: React.ReactNode;
   permission?: RowPermission<TData>;
+  containerSearchClassName?: string;
 };
 
 type CustomColumnMeta = {
@@ -130,6 +131,7 @@ export default function TableTanstack<TData>({
   onDropdown,
   customHeader,
   permission = {},
+  containerSearchClassName,
 }: DataTableProps<TData>) {
   const safeMeta = meta ?? defaultMeta;
   const { per_page, search = "", filters = {}, sorts = {} } = params;
@@ -339,13 +341,16 @@ export default function TableTanstack<TData>({
   //   return pages;
   // };
 
-  const pageSize = [5, 10, 20, 50];
+  // const pageSize = [5, 10, 20, 50];
 
   return (
     <div className="rounded-md border bg-white p-4">
       <div className="flex flex-col sm:flex-row sm:items-center mb-4 gap-2">
         {/* Search */}
-        <div className="w-full sm:w-2/6">
+        <div
+          className={cn("w-full sm:w-2/6", containerSearchClassName)}
+        // className="w-full sm:w-2/6"
+        >
           <Input
             type="text"
             placeholder="Search…"

@@ -95,30 +95,28 @@ const ExpenseEdit = () => {
         total_amount: Number(data.total_amount),
         status: data.status || undefined,
         type: data.type || "material",
-        tags: data.tags.map((tag) => {
+        tags: data.tags?.length > 0 ? data.tags.map((tag) => {
           return typeof tag === 'string' ? {
             id: tag,
             className: "",
             text: tag
           } : tag;
-        }),
+        }) : [],
       });
     }
   }, [getExpenseZ.isSuccess, getExpenseZ.data, methods]);
 
   return (
-    <Layout>
-      <FormProvider {...methods}>
-        <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
-          <div className="px-[24px] py-6 space-y-6">
-            <ExpenseHeader
-              isEditing={false} isReadOnly={false}
-            />
-            <ExpenseForm />
-          </div>
-        </form>
-      </FormProvider>
-    </Layout>
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
+        <Layout>
+          <ExpenseHeader
+            isEditing={false} isReadOnly={false}
+          />
+          <ExpenseForm />
+        </Layout>
+      </form>
+    </FormProvider>
   );
 };
 

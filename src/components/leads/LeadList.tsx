@@ -179,27 +179,25 @@ export const LeadList: React.FC = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <LeadActions onCreateClick={handleCreate} />
-        <LeadTable
-          params={params}
-          setParams={setParams}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-          onShow={handleShow}
-          getLeadsZ={getLeadsZ}
-        />
+      <LeadActions onCreateClick={handleCreate} />
+      <LeadTable
+        params={params}
+        setParams={setParams}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+        onShow={handleShow}
+        getLeadsZ={getLeadsZ}
+      />
 
-        <FormProvider {...methods}>
-          <CreateLeadDialog
-            isOpen={isDialogOpen}
-            onOpenChange={setIsDialogOpen}
-            onSubmit={leadId ? handleUpdate : handleStore}
-            leadId={leadId}
-            isLoading={leadId ? getLeadZ.isLoading : false}
-          />
-        </FormProvider>
-      </div>
+      <FormProvider {...methods}>
+        <CreateLeadDialog
+          isOpen={isDialogOpen}
+          onOpenChange={setIsDialogOpen}
+          onSubmit={leadId ? handleUpdate : handleStore}
+          leadId={leadId}
+          isLoading={leadId ? getLeadZ.isLoading : false}
+        />
+      </FormProvider>
     </Layout>
   );
 };

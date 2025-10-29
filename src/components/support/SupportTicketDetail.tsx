@@ -1,58 +1,187 @@
-
-import React, { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { useSupportTickets } from "@/hooks/useSupportTickets";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { 
+import {
   Card,
   CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardDescription,
-  CardFooter
 } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { 
-  ArrowLeft, 
-  Send, 
-  User,
-  Calendar, 
-  Tag,
-  MessageCircle,
+import {
   AlertCircle,
-  Edit2,
+  ArrowLeft,
+  Calendar,
   CheckCircle,
-  UserPlus,
-  AlertTriangle,
-  XCircle
+  MessageCircle,
+  Send,
+  Tag,
+  User,
+  User2Icon,
+  XCircle,
 } from "lucide-react";
-import { formatDateTime } from "@/utils/format";
-import { SupportTicket } from "@/types";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Layout } from "@/components/layout/Layout";
+import { useForm } from "react-hook-form";
+import { defaultParams } from "@/zustand/types/apiT";
+import { SupportMessageReq, SupportMessageRes, SupportStatus, supportPriorityOptions } from "@/zustand/types/supportT";
+import { useCreateSupportMessage, useGetSupport, useGetSupportMessages, useUpdateSupport } from "@/zustand/hooks/useSupport";
+import { appendIfExists } from "@/utils/dataTransform";
+import SupportBadgePriority from "@/components/admin/support/SupportBadgePriority";
+import SupportBadgeStatus from "@/components/admin/support/SupportBadgeStatus";
+import { formatIsoToDate, formatRelativeDate } from "@/utils/format";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { getSupportMessagesService } from "@/zustand/services/supportService";
 
 export const SupportTicketDetail = () => {
-  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { getTicket, addMessage, updateTicketStatus, updateTicketPriority, assignTicket } = useSupportTickets();
-  const [newMessage, setNewMessage] = useState("");
-  const [showAssignDialog, setShowAssignDialog] = useState(false);
+  const { id } = useParams<{ id: string }>();
+
+  const methods = useForm<SupportMessageReq>({
+    defaultValues: {
+      message: "",
+    },
+  });
+
+  const baseParams = useMemo(() => ({ ...defaultParams, per_page: 20, page: 1 }), []);
+  const [messageList, setMessageList] = useState<SupportMessageRes[]>([]);
+  const [hasMoreMessages, setHasMoreMessages] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [nextPage, setNextPage] = useState(2);
   const [showPriorityDialog, setShowPriorityDialog] = useState(false);
   const [selectedPriority, setSelectedPriority] = useState("");
-  const [selectedStaff, setSelectedStaff] = useState("");
-  
-  const ticket = getTicket(id || "");
-  
+  const [showCloseDialog, setShowCloseDialog] = useState(false);
+  const [showResolveDialog, setShowResolveDialog] = useState(false);
+  const messageContainerRef = useRef<HTMLDivElement>(null);
+  const scrollSnapshotRef = useRef<{ height: number; top: number } | null>(null);
+  const shouldAutoScrollRef = useRef(true);
+  const isFetchingMoreRef = useRef(false);
+
+  const createSupportMessageZ = useCreateSupportMessage();
+  const updateSupportZ = useUpdateSupport();
+
+  const getSupportZ = useGetSupport(id || "");
+  const ticket = getSupportZ.data?.result;
+
+  const getSupportMessagesZ = useGetSupportMessages(id || "", baseParams);
+
+  useEffect(() => {
+    if (ticket) {
+      setSelectedPriority(ticket.priority);
+    }
+  }, [ticket]);
+
+  useEffect(() => {
+    setMessageList([]);
+    setHasMoreMessages(false);
+    setIsLoadingMore(false);
+    setNextPage(2);
+    shouldAutoScrollRef.current = true;
+  }, [id]);
+
+  useEffect(() => {
+    const result = getSupportMessagesZ.data?.result;
+    if (!result) return;
+    const incoming = result.data ?? [];
+    if (!incoming.length) {
+      setMessageList([]);
+      setHasMoreMessages(false);
+      return;
+    }
+    setMessageList(prev => {
+      const map = new Map<string, SupportMessageRes>();
+      [...prev, ...incoming].forEach((msg) => map.set(msg.id, msg));
+      const sorted = Array.from(map.values()).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+      return sorted;
+    });
+    const currentPage = result.meta?.current_page ?? 1;
+    const lastPage = result.meta?.last_page ?? currentPage;
+    setHasMoreMessages(currentPage < lastPage);
+    setNextPage(prev => Math.max(prev, currentPage + 1));
+    shouldAutoScrollRef.current = true;
+  }, [getSupportMessagesZ.data]);
+
+  useEffect(() => {
+    if (!scrollSnapshotRef.current || isLoadingMore) return;
+    const container = messageContainerRef.current;
+    if (!container) return;
+    const { height, top } = scrollSnapshotRef.current;
+    const newHeight = container.scrollHeight;
+    container.scrollTop = newHeight - (height - top);
+    scrollSnapshotRef.current = null;
+  }, [isLoadingMore, messageList]);
+
+  useEffect(() => {
+    if (!messageList.length) return;
+    if (isLoadingMore) return;
+    if (!shouldAutoScrollRef.current) return;
+    const container = messageContainerRef.current;
+    if (!container) return;
+    container.scrollTop = container.scrollHeight;
+  }, [messageList, isLoadingMore]);
+
+  useEffect(() => {
+    isFetchingMoreRef.current = isLoadingMore;
+  }, [isLoadingMore]);
+
+  const loadOlderMessages = useCallback(async () => {
+    if (!id || isLoadingMore || !hasMoreMessages) return;
+    const container = messageContainerRef.current;
+    if (container) {
+      scrollSnapshotRef.current = {
+        height: container.scrollHeight,
+        top: container.scrollTop,
+      };
+    }
+    shouldAutoScrollRef.current = false;
+    setIsLoadingMore(true);
+    try {
+      const response = await getSupportMessagesService(id, { ...baseParams, page: nextPage });
+      const incoming = response.result?.data ?? [];
+      if (incoming.length) {
+        setMessageList(prev => {
+          const map = new Map<string, SupportMessageRes>();
+          [...prev, ...incoming].forEach((msg) => map.set(msg.id, msg));
+          const sorted = Array.from(map.values()).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+          return sorted;
+        });
+      }
+      const currentPage = response.result?.meta?.current_page ?? nextPage;
+      const lastPage = response.result?.meta?.last_page ?? currentPage;
+      setHasMoreMessages(currentPage < lastPage);
+      setNextPage(prev => prev + 1);
+    } catch (error) {
+      console.error("Error loading older messages:", error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [id, isLoadingMore, hasMoreMessages, baseParams, nextPage]);
+
+  useEffect(() => {
+    const container = messageContainerRef.current;
+    if (!container) return;
+    const handleScroll = () => {
+      if (container.scrollTop <= 80 && hasMoreMessages && !isLoadingMore && !isFetchingMoreRef.current) {
+        void loadOlderMessages();
+      }
+      const distanceFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+      shouldAutoScrollRef.current = distanceFromBottom < 80;
+    };
+    container.addEventListener("scroll", handleScroll);
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [hasMoreMessages, isLoadingMore, loadOlderMessages]);
+
   if (!ticket) {
     return (
-      <div className="container mx-auto p-6">
-        <Button 
-          variant="outline" 
+      <Layout>
+        <Button
+          variant="outline"
           onClick={() => navigate("/support")}
-          className="mb-4"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Terug naar overzicht
@@ -65,8 +194,8 @@ export const SupportTicketDetail = () => {
               <p className="text-muted-foreground">
                 Het opgevraagde support ticket bestaat niet of is verwijderd.
               </p>
-              <Button 
-                className="mt-4" 
+              <Button
+                className="mt-4"
                 onClick={() => navigate("/support")}
               >
                 Terug naar support
@@ -74,196 +203,91 @@ export const SupportTicketDetail = () => {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </Layout>
     );
   }
-  
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim()) return;
-    
-    addMessage(ticket.id, {
-      content: newMessage,
-      createdAt: new Date().toISOString(),
-      createdBy: {
-        id: "staff-1",
-        name: "Jessica van der Berg",
-        email: "jessica@solarinstall.nl",
-        avatar: "/avatars/jessica.jpg",
-        role: "staff"
-      }
-    });
-    
-    setNewMessage("");
-  };
-  
-  const handleMarkAsResolved = () => {
-    updateTicketStatus(ticket.id, "resolved");
-    
-  };
-  
-  const handleAssignTicket = () => {
-    if (!selectedStaff) return;
-    
-    const staffInfo = {
-      "staff-1": "Henk Visser",
-      "staff-2": "Jessica van der Berg",
-      "staff-3": "Pieter Janssen",
-      "staff-4": "Eva Willemsen"
-    };
-    
-    assignTicket(
-      ticket.id, 
-      selectedStaff, 
-      staffInfo[selectedStaff as keyof typeof staffInfo]
-    );
-    
-    setShowAssignDialog(false);
-  };
-  
-  const handleUpdatePriority = () => {
-    if (!selectedPriority) return;
-    
-    updateTicketPriority(ticket.id, selectedPriority as any);
-    setShowPriorityDialog(false);
-    
-  };
-  
-  const handleCloseTicket = () => {
-    if (confirm("Weet u zeker dat u deze ticket wilt sluiten?")) {
-      updateTicketStatus(ticket.id, "closed");
-      
+
+  const handleSendMessage = async (data: SupportMessageReq) => {
+    if (!id) return;
+
+    try {
+      const formData = new FormData();
+      appendIfExists(formData, "message", data.message);
+      await createSupportMessageZ.mutateAsync({ id, payload: formData });
+      await getSupportMessagesZ.refetch();
+      methods.reset();
+      shouldAutoScrollRef.current = true;
+    } catch (error) {
+      console.error("Error creating support message:", error);
     }
   };
-  
-  const getStatusBadge = (status: string) => {
-    const statusConfig = {
-      'open': { variant: 'default' as const, label: 'Open' },
-      'in-progress': { variant: 'secondary' as const, label: 'In behandeling' },
-      'waiting-for-customer': { variant: 'warning' as const, label: 'Wacht op klant' },
-      'waiting-for-staff': { variant: 'warning' as const, label: 'Wacht op medewerker' },
-      'resolved': { variant: 'success' as const, label: 'Opgelost' },
-      'closed': { variant: 'outline' as const, label: 'Gesloten' },
-    };
-    
-    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig['open'];
-    return <Badge variant={config.variant}>{config.label}</Badge>;
+
+  const handleUpdatePriority = async () => {
+    if (!id || !selectedPriority) return;
+
+    try {
+      const formData = new FormData();
+      appendIfExists(formData, "_method", "PUT");
+      appendIfExists(formData, "priority", selectedPriority);
+      await updateSupportZ.mutateAsync({ id, payload: formData });
+      setShowPriorityDialog(false);
+    } catch (error) {
+      console.error("Error updating support priority:", error);
+    }
   };
-  
-  const getPriorityBadge = (priority: string) => {
-    const priorityConfig = {
-      'low': { variant: 'outline' as const, label: 'Laag' },
-      'medium': { variant: 'secondary' as const, label: 'Middel' },
-      'high': { variant: 'destructive' as const, label: 'Hoog' },
-      'urgent': { variant: 'destructive' as const, label: 'Urgent' },
-    };
-    
-    const config = priorityConfig[priority as keyof typeof priorityConfig] || priorityConfig['medium'];
-    return <Badge variant={config.variant}>{config.label}</Badge>;
+
+  const updateTicketStatus = async (status: SupportStatus) => {
+    if (!id) return;
+
+    try {
+      const formData = new FormData();
+      appendIfExists(formData, "_method", "PUT");
+      appendIfExists(formData, "status", status);
+      await updateSupportZ.mutateAsync({ id, payload: formData });
+    } catch (error) {
+      console.error("Error updating support status:", error);
+    }
   };
-  
+
   return (
-    <div className="container mx-auto p-6">
-      <div className="flex items-center justify-between mb-6">
-        <Button 
-          variant="outline" 
+    <Layout>
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+        <Button
+          variant="outline"
           onClick={() => navigate("/support")}
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
           Terug naar overzicht
         </Button>
-        <Button 
-          variant="outline"
-          onClick={() => navigate(`/support/${id}/edit`)}
-        >
-          <Edit2 className="mr-2 h-4 w-4" />
-          Bewerken
-        </Button>
-      </div>
-      
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-2">
-          <Card className="mb-6">
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                  <CardTitle className="text-xl">{ticket.title}</CardTitle>
-                  <CardDescription>#{ticket.id}</CardDescription>
-                </div>
-                <div className="flex items-center gap-2">
-                  {getStatusBadge(ticket.status)}
-                  {getPriorityBadge(ticket.priority)}
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                {ticket.messages.map((message) => (
-                  <div 
-                    key={message.id} 
-                    className={`flex gap-4 ${message.isInternal ? 'bg-secondary/20 p-4 rounded-lg' : ''}`}
-                  >
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={message.createdBy.avatar} />
-                      <AvatarFallback>
-                        {message.createdBy.name.charAt(0)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <div className="flex items-baseline justify-between">
-                        <div className="font-medium flex items-center gap-2">
-                          {message.createdBy.name}
-                          {message.isInternal && (
-                            <Badge variant="outline">Interne notitie</Badge>
-                          )}
-                        </div>
-                        <span className="text-sm text-muted-foreground">
-                          {formatDateTime(new Date(message.createdAt))}
-                        </span>
-                      </div>
-                      <div className="mt-2 text-sm whitespace-pre-wrap">
-                        {message.content}
-                      </div>
-                      {message.attachments && message.attachments.length > 0 && (
-                        <div className="mt-2">
-                          <p className="text-sm font-medium">Bijlagen:</p>
-                          <div className="flex flex-wrap gap-2 mt-1">
-                            {message.attachments.map((attachment, index) => (
-                              <Badge key={index} variant="secondary">
-                                {attachment}
-                              </Badge>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-            <CardFooter>
-              <form onSubmit={handleSubmit} className="w-full">
-                <div className="flex flex-col space-y-2">
-                  <Textarea
-                    placeholder="Typ hier je bericht..."
-                    value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
-                    className="min-h-32"
-                  />
-                  <div className="flex justify-end gap-2">
-                    <Button type="submit" disabled={!newMessage.trim()}>
-                      <Send className="mr-2 h-4 w-4" />
-                      Versturen
-                    </Button>
-                  </div>
-                </div>
-              </form>
-            </CardFooter>
-          </Card>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setShowPriorityDialog(true)}
+          >
+            Prioriteit wijzigen
+          </Button>
+          {/* <Button
+            variant="outline"
+            onClick={() => setShowResolveDialog(true)}
+            disabled={ticket.status === "dissolved"}
+          >
+            <CheckCircle className="mr-2 h-4 w-4" />
+            Markeer als opgelost
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setShowCloseDialog(true)}
+            disabled={ticket.status === "closed"}
+          >
+            <XCircle className="mr-2 h-4 w-4" />
+            Sluit ticket
+          </Button> */}
         </div>
-        
-        <div>
-          <Card className="mb-6">
+      </div>
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="space-y-6">
+          <Card>
             <CardHeader>
               <CardTitle className="text-lg">Ticket Informatie</CardTitle>
             </CardHeader>
@@ -271,44 +295,35 @@ export const SupportTicketDetail = () => {
               <div className="space-y-4">
                 <div>
                   <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
-                    <User className="h-4 w-4" /> Klant
+                    <User className="h-4 w-4" /> Bedrijf
                   </h3>
-                  <p className="mt-1">{ticket.customerName}</p>
-                  <p className="text-sm text-muted-foreground">{ticket.customerEmail}</p>
+                  <p className="mt-1">{ticket.company.name}</p>
+                  <p className="text-sm text-muted-foreground">{ticket.company.email}</p>
                 </div>
-                
+
                 <div>
                   <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
                     <Calendar className="h-4 w-4" /> Datum
                   </h3>
-                  <p className="mt-1">Aangemaakt: {formatDateTime(new Date(ticket.createdAt))}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Laatste update: {formatDateTime(new Date(ticket.updatedAt))}
-                  </p>
+                  <p className="mt-1">Aangemaakt: {formatIsoToDate(ticket.created_at)}</p>
                 </div>
-                
+
                 <div>
                   <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
                     <MessageCircle className="h-4 w-4" /> Categorie
                   </h3>
-                  <p className="mt-1 capitalize">{ticket.category.replace('-', ' ')}</p>
+                  <p className="mt-1">{ticket.category.replace('-', ' ')}</p>
                 </div>
-                
-                {ticket.assignedTo && (
+
+                {ticket.user && (
                   <div>
                     <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
-                      Toegewezen aan
+                      <User2Icon className="h-4 w-4" /> Toegewezen aan
                     </h3>
-                    <div className="mt-1 flex items-center gap-2">
-                      <Avatar className="h-6 w-6">
-                        <AvatarImage src={ticket.assignedTo.avatar} />
-                        <AvatarFallback>{ticket.assignedTo.name.charAt(0)}</AvatarFallback>
-                      </Avatar>
-                      <span>{ticket.assignedTo.name}</span>
-                    </div>
+                    <p className="mt-1">{ticket.user.name}</p>
                   </div>
                 )}
-                
+
                 {ticket.tags && ticket.tags.length > 0 && (
                   <div>
                     <h3 className="text-sm font-medium flex items-center gap-2 text-muted-foreground">
@@ -324,115 +339,156 @@ export const SupportTicketDetail = () => {
               </div>
             </CardContent>
           </Card>
-          
-          <Card>
+
+        </div>
+        <div className="xl:col-span-2 space-y-6">
+          <Card className="mb-6">
             <CardHeader>
-              <CardTitle className="text-lg">Acties</CardTitle>
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-2">
+                <div>
+                  <CardTitle className="text-xl">{ticket.subject}</CardTitle>
+                  <CardDescription>{ticket.ticket_number}</CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <SupportBadgeStatus status={ticket.status} />
+                  <SupportBadgePriority priority={ticket.priority} />
+                </div>
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
-                <Button 
-                  variant="outline" 
-                  className="w-full justify-start"
-                  onClick={handleMarkAsResolved}
-                  disabled={ticket.status === 'resolved' || ticket.status === 'closed'}
-                >
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  Markeren als opgelost
-                </Button>
-                
-                <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" className="w-full justify-start">
-                      <UserPlus className="h-4 w-4 mr-2" />
-                      Toewijzen aan medewerker
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                      <DialogTitle>Ticket toewijzen</DialogTitle>
-                    </DialogHeader>
-                    <div className="py-4">
-                      <Select 
-                        value={selectedStaff} 
-                        onValueChange={setSelectedStaff}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecteer medewerker" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="staff-1">Henk Visser</SelectItem>
-                          <SelectItem value="staff-2">Jessica van der Berg</SelectItem>
-                          <SelectItem value="staff-3">Pieter Janssen</SelectItem>
-                          <SelectItem value="staff-4">Eva Willemsen</SelectItem>
-                        </SelectContent>
-                      </Select>
+              <div
+                ref={messageContainerRef}
+                className="flex flex-col space-y-6 max-h-[60vh] overflow-y-auto pr-2"
+              >
+                {hasMoreMessages && (
+                  <div className="flex justify-center py-2">
+                    <span className="text-xs text-muted-foreground">
+                      {isLoadingMore ? "Oudere berichten laden..." : "Scrol omhoog om oudere berichten te laden"}
+                    </span>
+                  </div>
+                )}
+                {messageList.map((message) => (
+                  <div key={message.id} className={`flex ${message.is_me ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`flex w-full max-w-3xl gap-3 ${message.is_me ? 'flex-row-reverse text-right' : ''}`}>
+                      <Avatar className="h-10 w-10 shrink-0">
+                        <AvatarImage src={message.user.avatar} />
+                        <AvatarFallback>{message.user.name.charAt(0)}</AvatarFallback>
+                      </Avatar>
+                      <div className={`flex w-full max-w-xl flex-col gap-2 ${message.is_me ? 'items-end' : 'items-start'}`}>
+                        <div className={`flex items-center gap-2 text-sm font-semibold ${message.is_me ? 'flex-row-reverse' : ''}`}>
+                          <span>{message.user.name}</span>
+                          {message.is_me && <Badge variant="outline">Interne notitie</Badge>}
+                        </div>
+                        <div
+                          className={`relative rounded-2xl px-4 py-3 text-sm shadow-sm whitespace-pre-wrap ${message.is_me
+                              ? 'bg-primary text-primary-foreground rounded-br-sm'
+                              : 'bg-muted text-foreground border border-border/60 rounded-bl-sm'
+                            }`}
+                        >
+                          {message.message}
+                          <span className={`mt-2 block text-xs opacity-70 ${message.is_me ? 'text-right' : 'text-left'}`}>
+                            {formatIsoToDate(message.created_at, "dd/MM/yyyy HH:mm")}
+                          </span>
+                        </div>
+                        {/* {message.attachments && message.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {message.attachments.map((attachment, index) => (
+                              <Badge key={index} variant="secondary">
+                                {attachment}
+                              </Badge>
+                            ))}
+                          </div>
+                        )} */}
+                      </div>
                     </div>
-                    <DialogFooter>
-                      <Button 
-                        type="submit" 
-                        onClick={handleAssignTicket}
-                        disabled={!selectedStaff}
-                      >
-                        Toewijzen
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-                
-                <Dialog open={showPriorityDialog} onOpenChange={setShowPriorityDialog}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" className="w-full justify-start">
-                      <AlertTriangle className="h-4 w-4 mr-2" />
-                      Prioriteit wijzigen
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="sm:max-w-[425px]">
-                    <DialogHeader>
-                      <DialogTitle>Prioriteit wijzigen</DialogTitle>
-                    </DialogHeader>
-                    <div className="py-4">
-                      <Select 
-                        value={selectedPriority} 
-                        onValueChange={setSelectedPriority}
-                      >
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecteer prioriteit" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="low">Laag</SelectItem>
-                          <SelectItem value="medium">Gemiddeld</SelectItem>
-                          <SelectItem value="high">Hoog</SelectItem>
-                          <SelectItem value="urgent">Urgent</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <DialogFooter>
-                      <Button 
-                        type="submit" 
-                        onClick={handleUpdatePriority}
-                        disabled={!selectedPriority}
-                      >
-                        Bevestigen
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-                
-                <Button 
-                  variant="outline" 
-                  className="w-full justify-start"
-                  onClick={handleCloseTicket}
-                  disabled={ticket.status === 'closed'}
-                >
-                  <XCircle className="h-4 w-4 mr-2" />
-                  Sluiten
-                </Button>
+                  </div>
+                ))}
               </div>
             </CardContent>
+            <CardFooter>
+              <form onSubmit={methods.handleSubmit(handleSendMessage)} className="w-full">
+                <div className="flex flex-col space-y-2">
+                  <Textarea
+                    placeholder="Typ hier je bericht..."
+                    className="min-h-32"
+                    rules={{
+                      register: methods.register,
+                      name: "message",
+                      options: {
+                        required: "Vul een bericht in",
+                      },
+                      errors: methods.formState.errors,
+                    }}
+                  />
+                  <div className="flex justify-end gap-2">
+                    <Button type="submit" disabled={!methods.watch("message")?.trim()}>
+                      <Send className="mr-2 h-4 w-4" />
+                      Versturen
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            </CardFooter>
           </Card>
         </div>
+
+
       </div>
-    </div>
+
+      <Dialog open={showPriorityDialog} onOpenChange={setShowPriorityDialog}>
+        <DialogContent className="sm:max-w-[425px] space-y-4">
+          <DialogHeader>
+            <DialogTitle>Prioriteit wijzigen</DialogTitle>
+            <DialogDescription>
+              Wijzig de prioriteit van dit support ticket.
+            </DialogDescription>
+          </DialogHeader>
+          <Select value={selectedPriority} onValueChange={setSelectedPriority}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecteer prioriteit" />
+            </SelectTrigger>
+            <SelectContent>
+              {supportPriorityOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowPriorityDialog(false)}>
+              Annuleren
+            </Button>
+            <Button onClick={handleUpdatePriority} disabled={updateSupportZ.isPending}>
+              Opslaan
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={showResolveDialog}
+        onCancel={() => setShowResolveDialog(false)}
+        title="Markeer als opgelost"
+        description="Weet je zeker dat je dit ticket als opgelost wilt markeren?"
+        loading={updateSupportZ.isPending}
+        onConfirm={async () => {
+          await updateTicketStatus("dissolved");
+          setShowResolveDialog(false);
+        }}
+      />
+
+      <ConfirmDialog
+        open={showCloseDialog}
+        onCancel={() => setShowCloseDialog(false)}
+        title="Sluit ticket"
+        description="Na het sluiten van dit ticket kan je geen nieuwe berichten meer versturen."
+        loading={updateSupportZ.isPending}
+        onConfirm={async () => {
+          await updateTicketStatus("closed");
+          setShowCloseDialog(false);
+        }}
+      />
+    </Layout>
   );
 };

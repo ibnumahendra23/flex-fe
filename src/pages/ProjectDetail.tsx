@@ -4,9 +4,7 @@ import { ProjectDetailContent } from "@/components/projects/detail/ProjectDetail
 const ProjectDetail = () => {
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <ProjectDetailContent />
-      </div>
+      <ProjectDetailContent />
     </Layout>
   );
 };

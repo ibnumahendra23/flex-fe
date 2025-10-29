@@ -51,7 +51,7 @@ export const ProjectDocumentUploadDialog: React.FC<ProjectDocumentUploadDialogPr
                             type={defaultType as AttachmentType}
                             multiple
                             maxFiles={5}
-                            maxSize={5 * 1024 * 1024}
+                            maxSize={2 * 1024 * 1024}
                             accept={{
                                 "image/*": [".jpg", ".jpeg", ".png", ".webp"],
                                 "application/pdf": [".pdf"],

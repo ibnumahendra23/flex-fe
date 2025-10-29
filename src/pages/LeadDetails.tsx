@@ -6,7 +6,7 @@ import { LeadDetailActions } from "@/components/leads/components/LeadActions";
 import { useGetLead, useGetLeadSummary, useGetLeadRecentActivities, useGetLeadRecentQuotations } from "@/zustand/hooks/useLead";
 import { Layout } from "@/components/layout/Layout";
 
-const Leads = () => {
+const LeadDetails = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const getLeadZ = useGetLead(id ?? "");
@@ -54,28 +54,26 @@ const Leads = () => {
 
     return (
       <Layout>
-        <div className="px-[24px] py-6 space-y-6">
-          <div className="flex items-center space-x-4">
-            <Button variant="ghost" onClick={() => navigate("/leads")}>
-              <ChevronLeft className="mr-2 h-4 w-4" />
-              Terug naar leads
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleRedirectPortal}
-            >
-              <ExternalLink className="mr-2 h-4 w-4" />
-              Bekijk klant portaal
-            </Button>
-          </div>
-
-          <LeadDetailActions />
-          <LeadData {...props} />
+        <div className="flex items-center space-x-4">
+          <Button variant="ghost" onClick={() => navigate("/leads")}>
+            <ChevronLeft className="mr-2 h-4 w-4" />
+            Terug naar leads
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleRedirectPortal}
+          >
+            <ExternalLink className="mr-2 h-4 w-4" />
+            Bekijk klant portaal
+          </Button>
         </div>
+
+        <LeadDetailActions />
+        <LeadData {...props} />
       </Layout>
     );
   };
 }
 
 
-export default Leads;
+export default LeadDetails;

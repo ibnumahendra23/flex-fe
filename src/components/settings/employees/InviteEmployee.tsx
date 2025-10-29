@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { FormProvider, UseFormReturn } from "react-hook-form";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
-import { EmployeeReq, EmployeeRole, EmployeeRoleMap } from "@/zustand/types/employeeT";
+import { EmployeeReq, EmployeeRoleMap } from "@/zustand/types/employeeT";
 import { UserIcon, Mail } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import PhoneNumber from "@/components/ui/phone-number";
@@ -29,6 +29,8 @@ import {
 } from "@/zustand/hooks/useSetting";
 import { ApiError } from "@/zustand/types/apiT";
 import { InputCurrency } from "@/components/ui/input-currency";
+import { formatCapitalizeEachWord } from "@/utils/format";
+import { Select, SelectTrigger, SelectLabel, SelectItem, SelectValue, SelectContent } from "@/components/ui/select";
 
 interface InviteEmployeeProps {
   open: boolean;
@@ -53,13 +55,6 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
   const watchStart = methods.watch("start_time");
   const watchEnd = methods.watch("end_time");
 
-  const handleRoleName = (role: EmployeeRole) => {
-    if (EmployeeRoleMap[role]) {
-      return t(`settings.employee.role.${EmployeeRoleMap[role].value}`);
-    }
-    return role;
-  };
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -71,7 +66,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
         </DialogHeader>
 
         <FormProvider {...methods}>
-          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-3">
             <Input
               label={t("settings.teamMember.label.name")}
               placeholder={t("settings.teamMember.placeholder.name")}
@@ -116,7 +111,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
               }}
             />
 
-            <FormField
+            {/* <FormField
               control={methods.control}
               name="company_user_role_id"
               rules={{
@@ -132,23 +127,51 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                       className="flex flex-col space-y-1"
                     >
                       {getCompanyRolesZ.isSuccess &&
-                        getCompanyRolesZ.data.result.data.map((role) => (
+                        getCompanyRolesZ.data.result.data.map((role) =>
                           <FormItem
                             key={role.id}
-                            className="flex items-center space-x-3 space-y-0"
-                          >
+                            className="flex items-center space-x-3 space-y-0">
                             <FormControl>
                               <RadioGroupItem value={role.id} />
                             </FormControl>
                             <FormLabel className="text-[14px] !font-normal">
-                              {handleRoleName(role.name)}
+                              {formatCapitalizeEachWord(role.name)}
                             </FormLabel>
                           </FormItem>
-                        ))}
+                        )}
                     </RadioGroup>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
+              )}
+            /> */}
+
+            <FormField
+              control={methods.control}
+              name="company_user_role_id"
+              rules={{
+                required: t("settings.teamMember.error.required.role"),
+              }}
+              render={({ field }) => (
+                <Select onValueChange={field.onChange} value={field.value}>
+                  <FormItem>
+                    <FormLabel>Rol</FormLabel>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecteer een rol" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {getCompanyRolesZ.isSuccess &&
+                        getCompanyRolesZ.data.result.data.map((role) => (
+                          <SelectItem key={role.id} value={role.id}>
+                            {formatCapitalizeEachWord(role.name)}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                    <FormMessage />
+                  </FormItem>
+                </Select>
               )}
             />
 
@@ -164,7 +187,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>
-                    {t("settings.teamMember.label.workingDays")}
+                    Dagen waarop de medewerker werkt
                   </FormLabel>
                   <div className="grid grid-cols-2 gap-2">
                     {getMyWorkDaysZ.isSuccess &&
@@ -208,13 +231,13 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                 },
                 errors: methods.formState.errors,
               }}
-              label={t("settings.teamMember.label.dayRate")}
+              label={"Dagtarief"}
               placeholder={t("settings.teamMember.placeholder.dayRate")}
               id="day_rate"
               type="text"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField
                 control={methods.control}
                 name="start_time"

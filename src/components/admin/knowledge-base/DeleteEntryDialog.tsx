@@ -1,5 +1,4 @@
 
-import React from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,13 +9,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { KnowledgeBaseEntry } from "@/types/knowledge-base";
+import { AdminFaqRes } from "@/zustand/types/adminFaqT";
 
 interface DeleteEntryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
-  entry: KnowledgeBaseEntry | null;
+  entry: AdminFaqRes | null;
 }
 
 export function DeleteEntryDialog({

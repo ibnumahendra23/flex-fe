@@ -29,9 +29,7 @@ export const EmployeeDialog: React.FC<EmployeeDialogProps> = ({
 }) => {
 
   const {
-    register,
     control,
-    watch,
     formState: { errors }
   } = useFormContext<ProjectEmployeeReq>();
 
@@ -60,7 +58,7 @@ export const EmployeeDialog: React.FC<EmployeeDialogProps> = ({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Nieuwe taak toevoegen</DialogTitle>
+          <DialogTitle>Personeel koppelen</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleStore}>
           <div className="space-y-4 py-4">
@@ -82,7 +80,7 @@ export const EmployeeDialog: React.FC<EmployeeDialogProps> = ({
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>Annuleren</Button>
-            <Button type="submit">Taak toevoegen</Button>
+            <Button type="submit">Opslaan</Button>
           </DialogFooter>
         </form>
       </DialogContent>

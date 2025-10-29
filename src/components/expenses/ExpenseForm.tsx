@@ -252,8 +252,11 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
 
             <InputTags
               label="Tags"
-              name="tags"
-              control={control}
+              rules={{
+                control,
+                name: "tags",
+                errors,
+              }}
             />
 
             {/* <DropZoneAlpha

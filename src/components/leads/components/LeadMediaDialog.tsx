@@ -74,7 +74,7 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
                     <SelectValue placeholder="Selecteer categorie" />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.values(LeadMediaCategoryMap).map((category) => (
+                    {Object.values(LeadMediaCategoryMap).filter(category => category.value !== LeadMediaCategoryMap.all.value).map(category => (
                       <SelectItem key={category.value} value={category.value}>
                         {category.label}
                       </SelectItem>
@@ -87,6 +87,8 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
 
           <DropZoneAlpha
             label={"Upload bestanden"}
+            maxFiles={5}
+            maxSize={2 * 1024 * 1024}
             rules={{
               name: "documents",
               control: control as unknown as Control<FieldValues>,

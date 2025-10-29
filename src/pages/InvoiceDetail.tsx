@@ -46,63 +46,61 @@ const InvoiceDetail = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <DetailHeader
-          title={`Factuur ${invoice?.invoice_number}`}
-          description={`Bewerkt op ${formatIsoToDate(invoice?.created_at)}`}
-          redirectBack={'/invoices'}
-          extraButtons={
-            <>
-              {invoice.status !== invoiceStatusMap.concept.value && (
-                <Button
-                  variant="outline"
-                  onClick={handleRedirectPortal}
-                >
-                  <ExternalLink className="mr-2 h-4 w-4" />
-                  Naar klantportaal
+      <DetailHeader
+        title={`Factuur ${invoice?.invoice_number}`}
+        description={`Bewerkt op ${formatIsoToDate(invoice?.created_at)}`}
+        redirectBack={'/invoices'}
+        extraButtons={
+          <>
+            {invoice.status !== invoiceStatusMap.concept.value && (
+              <Button
+                variant="outline"
+                onClick={handleRedirectPortal}
+              >
+                <ExternalLink className="mr-2 h-4 w-4" />
+                Naar klantportaal
+              </Button>
+            )}
+            {invoice.status === invoiceStatusMap.concept.value && (
+              <Button variant="outline" onClick={handleEdit}>
+                <Pencil className="mr-2 h-4 w-4" />
+                Bewerken
+              </Button>
+            )}
+            {(invoice.status === invoiceStatusMap.concept.value ||
+              invoice.status === invoiceStatusMap.sent.value) && (
+                <Button onClick={handleSendEmailModal}>
+                  <Share className="mr-2 h-4 w-4" />
+                  {invoice.status === invoiceStatusMap.concept.value
+                    ? "Verzenden"
+                    : "Opnieuw verzenden"}
                 </Button>
               )}
-              {invoice.status === invoiceStatusMap.concept.value && (
-                <Button variant="outline" onClick={handleEdit}>
-                  <Pencil className="mr-2 h-4 w-4" />
-                  Bewerken
-                </Button>
-              )}
-              {(invoice.status === invoiceStatusMap.concept.value ||
-                invoice.status === invoiceStatusMap.sent.value) && (
-                  <Button onClick={handleSendEmailModal}>
-                    <Share className="mr-2 h-4 w-4" />
-                    {invoice.status === invoiceStatusMap.concept.value
-                      ? "Verzenden"
-                      : "Opnieuw verzenden"}
-                  </Button>
-                )}
-            </>
-          }
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <LeadResDetail leads={invoice.leads} address={invoice.address} />
+        <InvoiceResDetail invoice={invoice} />
+      </div>
+
+      {/* Items table */}
+      <ItemResDetail
+        items={invoice.items}
+        summary={{
+          subtotal: invoice.subtotal,
+          discount_type: invoice.discount_type,
+          discount_amount: invoice.discount_amount
+        }}
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <AttachmentResDetail
+          attachments={invoice.attachments}
+          type={"invoice"}
         />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <LeadResDetail leads={invoice.leads} address={invoice.address} />
-          <InvoiceResDetail invoice={invoice} />
-        </div>
-
-        {/* Items table */}
-        <ItemResDetail
-          items={invoice.items}
-          summary={{
-            subtotal: invoice.subtotal,
-            discount_type: invoice.discount_type,
-            discount_amount: invoice.discount_amount
-          }}
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <AttachmentResDetail
-            attachments={invoice.attachments}
-            type={"invoice"}
-          />
-          <VisitResDetail id="" />
-        </div>
+        <VisitResDetail id="" />
       </div>
 
       <SendEmailDialog

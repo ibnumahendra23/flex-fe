@@ -1,16 +1,20 @@
 
 import React from "react";
-import { CalculationMisc } from "@/types/calculator";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCurrency } from "@/utils/calculatorUtils";
 import { Plus, Trash } from "lucide-react";
+import { formatEuro } from "@/utils/format";
+import { CalculatorOther } from "@/zustand/types/calculatorT";
+
+type MiscLike = CalculatorOther & {
+  cost?: number;
+};
 
 interface CalculatorMiscellaneousProps {
-  miscellaneous: CalculationMisc[];
+  miscellaneous: MiscLike[];
   onAddMisc: () => void;
-  onUpdateMisc: (misc: CalculationMisc) => void;
+  onUpdateMisc: (misc: CalculatorOther) => void;
   onDeleteMisc: (id: string) => void;
 }
 
@@ -20,20 +24,33 @@ export const CalculatorMiscellaneous: React.FC<CalculatorMiscellaneousProps> = (
   onUpdateMisc,
   onDeleteMisc,
 }) => {
-  const handleChange = (id: string, field: keyof CalculationMisc, value: string | number) => {
-    const item = miscellaneous.find(m => m.id === id);
-    if (item) {
-      onUpdateMisc({ ...item, [field]: value });
-    }
+  const handleChange = (
+    id: string,
+    field: keyof CalculatorOther,
+    value: string | number
+  ) => {
+    const item = miscellaneous.find((m) => m.id === id);
+    if (!item) return;
+
+    const next: CalculatorOther = {
+      id: item.id,
+      description: item.description ?? "",
+      costs: item.costs ?? item.cost ?? 0,
+    };
+
+    next.costs =
+      field === "costs" ? Number(value) || 0 : Number(next.costs ?? 0);
+
+    onUpdateMisc(next);
   };
 
   return (
     <div className="bg-white rounded-lg shadow">
       <div className="p-4 border-b flex justify-between items-center">
         <h2 className="text-lg font-semibold">Overige Kosten</h2>
-        <Button 
-          variant="default" 
-          size="sm" 
+        <Button
+          variant="default"
+          size="sm"
           onClick={onAddMisc}
         >
           <Plus className="h-4 w-4 mr-1" />
@@ -57,8 +74,10 @@ export const CalculatorMiscellaneous: React.FC<CalculatorMiscellaneousProps> = (
                   <Label htmlFor={`misc-desc-${item.id}`}>Omschrijving</Label>
                   <Input
                     id={`misc-desc-${item.id}`}
-                    value={item.description}
-                    onChange={(e) => handleChange(item.id, 'description', e.target.value)}
+                    value={item.description ?? ""}
+                    onChange={(event) =>
+                      handleChange(item.id, "description", event.target.value)
+                    }
                     placeholder="Omschrijving van de kostenpost"
                   />
                 </div>
@@ -73,8 +92,10 @@ export const CalculatorMiscellaneous: React.FC<CalculatorMiscellaneousProps> = (
                       min="0"
                       step="0.01"
                       className="pl-7"
-                      value={item.cost || ""}
-                      onChange={(e) => handleChange(item.id, 'cost', parseFloat(e.target.value) || 0)}
+                      value={item.costs ?? item.cost ?? ""}
+                      onChange={(event) =>
+                        handleChange(item.id, "costs", Number(event.target.value) || 0)
+                      }
                       placeholder="0.00"
                     />
                   </div>
@@ -104,8 +125,11 @@ export const CalculatorMiscellaneous: React.FC<CalculatorMiscellaneousProps> = (
           <div className="flex justify-between items-center">
             <span className="font-semibold">Totaal overige kosten:</span>
             <span className="font-semibold text-lg">
-              {formatCurrency(
-                miscellaneous.reduce((total, item) => total + item.cost, 0)
+              {formatEuro(
+                miscellaneous.reduce(
+                  (total, item) => total + Number(item.costs ?? item.cost ?? 0),
+                  0
+                )
               )}
             </span>
           </div>

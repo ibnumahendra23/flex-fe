@@ -8,6 +8,7 @@ import {
   deletePipelineNoteService,
   deletePipelineService,
   getPipelineCardsService,
+  getPipelineCategoriesService,
   getPipelineNotesService,
   getPipelinesService,
   updatePipelineCardService,
@@ -17,6 +18,7 @@ import {
 import {
   PipelineCardReq,
   PipelineCardRes,
+  PipelineCategoryValue,
   PipelineNoteReq,
   PipelineNoteRes,
   PipelineReq,
@@ -26,6 +28,7 @@ import { ParamGlobal } from "@/zustand/types/apiT";
 
 const PIPELINE_CARDS_KEY = ["pipeline", "cards"] as const;
 const PIPELINES_KEY = ["pipeline", "items"] as const;
+const PIPELINE_CATEGORIES_KEY = ["pipeline", "categories"] as const;
 
 export const useGetPipelineCards = (params?: ParamGlobal) => {
   return useQuery({
@@ -33,6 +36,12 @@ export const useGetPipelineCards = (params?: ParamGlobal) => {
     queryFn: () => getPipelineCardsService(params),
   });
 }
+
+export const useGetPipelineCategories = () =>
+  useQuery({
+    queryKey: PIPELINE_CATEGORIES_KEY,
+    queryFn: () => getPipelineCategoriesService(),
+  });
 
 export const useCreatePipelineCard = () => {
   const queryClient = useQueryClient();
@@ -158,11 +167,19 @@ export const useDeletePipelineNote = () => {
   });
 };
 
-export const usePipelineBoard = () => {
+export const usePipelineBoard = (category?: PipelineCategoryValue) => {
   const pipelineCardsQuery = useGetPipelineCards({ per_page: 100 });
-  const cards = useMemo(
+  const allCards = useMemo(
     () => pipelineCardsQuery.data?.result?.data ?? [],
     [pipelineCardsQuery.data?.result?.data]
+  );
+
+  const cards = useMemo(
+    () => {
+      if (!category) return allCards;
+      return allCards.filter((card) => card.category === category);
+    },
+    [allCards, category]
   );
 
   const pipelineCardIds = useMemo(() => cards.map((card) => card.id), [cards]);

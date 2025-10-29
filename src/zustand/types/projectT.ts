@@ -1,4 +1,5 @@
 import { AddressReq, AddressRes } from "./addressT";
+import { AppointmentTeamRes } from "./appointmentT";
 import { LeadRes } from "./leadT";
 
 export interface ProjectReq {
@@ -144,6 +145,16 @@ export type ProjectSummaryRes = {
     profit: number;
 }
 
+export interface ProjectListSummaryRes {
+    total_projects?: number;
+    active_projects?: number;
+    completed_projects?: number;
+    onhold_projects?: number;
+    cancelled_projects?: number;
+    total_budget?: number;
+    total_profit?: number;
+}
+
 export type ProjectTaskReq = {
     assign_to: string | { value: string; label: string };
     description: string;
@@ -186,11 +197,18 @@ export type ProjectTaskRes = {
 }
 
 
-export type ProjectTaskStatus = "open" | "completed" | "onhold";
+export type ProjectTaskStatus =
+    | "open"
+    | "in_progress"
+    | "completed"
+    | "onhold"
+    | "cancelled";
 export const projectTaskStatusMap: Record<ProjectTaskStatus, { label: string; variant: "primary" | "secondary" | "warning" | "danger" | "success" }> = {
     open: { label: "Open", variant: "primary" },
+    in_progress: { label: "In uitvoering", variant: "warning" },
     completed: { label: "Voltooid", variant: "success" },
-    onhold: { label: "In de wacht", variant: "warning" },
+    onhold: { label: "In de wacht", variant: "secondary" },
+    cancelled: { label: "Geannuleerd", variant: "danger" },
 };
 
 
@@ -238,12 +256,20 @@ export type ProjectEmployeeReq = {
 export type ProjectEmployeeRes = {
     id: string;
     name: string;
-    role: string;
-    day_rate: number | null;
-    number_of_day: number | null;
+    email: string;
+    phone: string | null;
+    role: string | null;
+    day_rate: string;
+    workdays: {
+        id: string | number;
+        company_user_id: string;
+        work_day_id: string;
+        created_at: string;
+        updated_at: string;
+    }[];
     created_at: string;
     updated_at: string;
-}
+};
 
 export type ProjectDocumentReq = {
     type: ProjectAttachmentType;
@@ -287,28 +313,21 @@ export type ProjectProfitRes = {
 
 export type ProjectAppointmentReq = {
     appointments: string[] | { value: string; label: string }[];
-}
-
-export type ProjectAppointmentRes = {
-    id: string;
-    name: string;
-    start_date: string;
-    end_date: string;
-    location: string;
-    description: string;
-    created_at: string;
-    updated_at: string;
 };
+
+export type ProjectAppointmentRes = AppointmentTeamRes;
 
 export type ProjectCostReq = {
     costs: string[] | { value: string; label: string }[];
-}
+};
 
 export type ProjectCostRes = {
     id: string;
     name: string;
-    amount: number;
     description: string;
+    amount: number | string;
+    date?: string;
+    receipt_url?: string | null;
     created_at: string;
     updated_at: string;
 };
@@ -322,6 +341,20 @@ export type ProjectLeadRes = {
     name: string;
     email: string;
     phone: string;
+    created_at: string;
+    updated_at: string;
+};
+
+export type ProjectSellType = "quote" | "invoice" | "agreement";
+
+export type ProjectSellRes = {
+    id: string;
+    quotation_number?: string;
+    invoice_number?: string;
+    agreement_number?: string;
+    name: string;
+    total_price: number;
+    status: string;
     created_at: string;
     updated_at: string;
 };

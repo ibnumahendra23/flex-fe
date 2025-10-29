@@ -21,6 +21,7 @@ import { errorHandlerDropzone } from "@/utils/errorHandler";
 
 interface ListFileItemProps {
     file: File;
+    is_default?: boolean;
     onRemove?: () => void;
     onPreview?: () => void;
 }
@@ -55,7 +56,7 @@ const getIconByType = (filename: string) => {
 };
 
 
-export const ListFileItem: React.FC<ListFileItemProps> = ({ file, onRemove, onPreview }) => {
+export const ListFileItem: React.FC<ListFileItemProps> = ({ file, is_default, onRemove, onPreview }) => {
     return (
         <div className="flex items-center justify-between bg-muted rounded-md p-2 text-sm shadow-sm">
             <div className="flex items-center gap-2 overflow-hidden">
@@ -77,7 +78,7 @@ export const ListFileItem: React.FC<ListFileItemProps> = ({ file, onRemove, onPr
                 }
             </div>
 
-            {onRemove &&
+            {!is_default && onRemove &&
                 <button type="button" onClick={onRemove} className="text-red-500 hover:text-red-700">
                     <X className="w-4 h-4" />
                 </button>
@@ -278,7 +279,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
         } else {
             clearErrors?.(rules?.name as Path<T>);
         }
-    }, [clearErrors, fileRejections, trigger]);
+    }, [fileRejections, rules, maxFiles, maxSize]);
     // }, [fileRejections, rules, maxFiles, maxSize]);
 
     return (
@@ -311,7 +312,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 </div>
             </div>
 
-            {listUploaded && listUploaded.isSuccess && listUploaded.data.result.data.map((item, index) => (
+            {/* {listUploaded && listUploaded.isSuccess && listUploaded.data.result.data.map((item, index) => (
                 <ListUrlItem
                     key={index}
                     name={item.name}
@@ -321,15 +322,15 @@ export const DropZoneAlpha = <T extends FieldValues>({
                     onPreview={() => handlePreview(item)}
                     isTemplate={isTemplate}
                 />
-            ))}
-
+            ))} */}
             {value.length > 0 && (
                 <div className="space-y-2">
-                    {value.map((file: File, index: number) => (
+                    {value.map((file: File & { is_default?: boolean }, index: number) => (
                         <ListFileItem key={index} file={file} onRemove={() => removeFile(index)}
                             onPreview={() => {
                                 handlePreview(file);
                             }}
+                            is_default={file.is_default}
                         />
                     ))}
                 </div>
@@ -356,6 +357,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
                     <p className="text-sm text-red-500">{String(error.message)}</p>
                 )
             )}
+
             {/* {helperText && !error && <p className="text-sm text-muted-foreground">{helperText}</p>} */}
 
             <FileViewer

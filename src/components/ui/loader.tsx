@@ -123,32 +123,48 @@ const CustomBoxesLoader = ({ color = "#6366F1", size = "128px" }: CustomBoxesLoa
     );
 };
 
-export default function Loader(): JSX.Element | null {
-    const { show, message } = useGlobalStore();
+type LoaderProps = {
+    show?: boolean;
+    message?: string;
+    fullscreen?: boolean;
+};
+
+export default function Loader({ show, message, fullscreen = true }: LoaderProps = {}): JSX.Element | null {
+    const { show: globalShow, message: globalMessage } = useGlobalStore();
     const [currentIndex, setCurrentIndex] = useState(0);
 
+    const isControlled = typeof show === 'boolean';
+    const shouldShow = isControlled ? show : globalShow;
+    const displayMessage = message ?? globalMessage ?? defaultMessages[currentIndex];
+
     useEffect(() => {
-        if (!show) return;
+        if (!shouldShow) return;
 
         const interval = setInterval(() => {
             setCurrentIndex((prev) => (prev + 1) % defaultMessages.length);
         }, 4000);
 
         return () => clearInterval(interval);
-    }, [show]);
+    }, [shouldShow]);
 
     useEffect(() => {
-        document.body.style.overflow = show ? "hidden" : "";
+        if (!fullscreen) return;
+
+        document.body.style.overflow = shouldShow ? "hidden" : "";
         return () => {
             document.body.style.overflow = "";
         };
-    }, [show]);
+    }, [shouldShow, fullscreen]);
 
     return (
         <AnimatePresence>
-            {show && (
+            {shouldShow && (
                 <motion.div
-                    className="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center"
+                    className={
+                        fullscreen
+                            ? "fixed inset-0 z-[9999] bg-black/60 backdrop-blur-sm flex items-center justify-center"
+                            : "flex items-center justify-center"
+                    }
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -156,23 +172,25 @@ export default function Loader(): JSX.Element | null {
                 >
                     <CustomBoxesLoader
                         color="#6366F1"
-                        size="60px"
+                        size={fullscreen ? "60px" : "32px"}
                     />
 
-                    <div className="fixed bottom-8 left-0 w-full flex justify-center pointer-events-none">
-                        <div className="min-h-6 w-fit relative">
-                            <motion.span
-                                key={message ?? defaultMessages[currentIndex]}
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.6, ease: "easeOut" }}
-                                className="text-white text-sm sm:text-base font-medium tracking-wide animate-pulse"
-                            >
-                                {message ?? defaultMessages[currentIndex]}
-                            </motion.span>
+                    {fullscreen && (
+                        <div className="fixed bottom-8 left-0 w-full flex justify-center pointer-events-none">
+                            <div className="min-h-6 w-fit relative">
+                                <motion.span
+                                    key={displayMessage}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.6, ease: "easeOut" }}
+                                    className="text-white text-sm sm:text-base font-medium tracking-wide animate-pulse"
+                                >
+                                    {displayMessage}
+                                </motion.span>
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </motion.div>
             )}
         </AnimatePresence>

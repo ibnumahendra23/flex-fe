@@ -54,16 +54,18 @@ export type EmployeeRate = {
     daily_rate: number;
 };
 
-export type EmployeeRole = "sales" | "administrator";
+export type EmployeeRole = "sales" | "administrator" | "owner";
 
 export enum EmployeeRoleEnum {
     Sales = "sales",
     Administrator = "administrator",
+    Owner = "owner",
 };
 
-export const EmployeeRoleMap = {
+export const EmployeeRoleMap: Record<EmployeeRole, { label: string; value: EmployeeRole; variant: string }> = {
     sales: { label: "Sales", value: "sales", variant: "primary" },
     administrator: { label: "Administrator", value: "administrator", variant: "secondary" },
+    owner: { label: "Owner", value: "owner", variant: "destructive" }
 } as const;
 
 

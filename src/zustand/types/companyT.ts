@@ -1,5 +1,6 @@
 import { AddressReq, AddressRes } from "./addressT";
 import { EmployeeRes, EmployeeRole, EmployeeStatus, EmployeeWorkdaysRes } from "./employeeT";
+import { RoleType } from "./roleT";
 
 export type CompanyReq = {
     name: string;
@@ -36,17 +37,49 @@ export type CompanyRes = {
 export type CompanyRoleReq = {
     name: string;
     description: string;
-    permissions: string[];
+    permissions?: string[];
 };
 
 export type CompanyRoleRes = {
     id: string;
-    name: EmployeeRole;
+    company_id: string;
+    name: RoleType;
     description: string;
-    permissions: string[];
     created_at: string;
     updated_at: string;
 };
+
+export type CompanyRolePermissionReq = {
+    role_id: string;
+    permission_id: string;
+}
+
+export type CompanyRolePermissionRes = {
+    id: string;
+    company_id: string;
+    name: string;
+    description: string;
+    created_at: string;
+    updated_at: string;
+    permissions: CompanyRolePermissionItem[];
+}
+
+export type CompanyRolePermissionItem = {
+    id: string;
+    company_user_role_id: string;
+    permission_id: string;
+    created_at: string;
+    updated_at: string;
+    permission: EmployeePermission;
+}
+
+export type EmployeePermission = {
+    id: string;
+    name: string;
+    description: string;
+    created_at: string;
+    updated_at: string;
+}
 
 export type CompanyEmployeeReq = {
     name?: string;
@@ -71,3 +104,14 @@ export type CompanyEmployeeRes = {
     created_at: string;
     updated_at: string;
 }
+
+export type CompanyPermissionType = "read" | "create" | "update" | "delete";
+export type CompanyModuleType = string;
+
+export const PERMISSION_ACTIONS: CompanyPermissionType[] = ["read", "create", "update", "delete"];
+
+export type CompanyRolePermissionsRes = CompanyRolePermissionRes[];
+
+export type CompanyRoleUi = CompanyRoleRes & {
+    permissions: Record<CompanyModuleType, CompanyPermissionType[]>;
+};

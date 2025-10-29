@@ -1,6 +1,5 @@
 import React, { useMemo, useCallback } from "react";
 import TableTanstack, { CustomColumnDef } from "../ui/table-tanstack";
-import { formatIsoToDate } from "@/utils/format";
 import LeadStatusBadge from "./status/LeadStatusBadge";
 import { LeadRes, leadStatusMap } from "@/zustand/types/leadT";
 import { useDeleteLead } from "@/zustand/hooks/useLead";
@@ -66,7 +65,6 @@ export const LeadTable: React.FC<LeadTableProps> = ({ params, setParams, onShow,
     (changed: Partial<ParamGlobal>) => setParams(prev => ({ ...prev, ...changed })),
     [setParams]
   );
-
 
   /**
    * Maps the lead status to filter options for the table.

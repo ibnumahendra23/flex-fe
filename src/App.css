@@ -70,6 +70,12 @@
   border-radius: 4px !important;
 }
 
+@media (min-width: 640px) {
+  .DialogContent {
+    min-width: 480px !important;
+  }
+}
+
 /*  */
 .Toastify__toast {
   min-height: 0px !important;

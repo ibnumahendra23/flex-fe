@@ -13,43 +13,37 @@ import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
 import { CompanyReq } from '@/zustand/types/companyT';
 import { useCreateMyCompany } from '@/zustand/hooks/useSetting';
 import { useLogout } from '@/zustand/hooks/useAuth';
-import { mapApiErrorsToForm } from '@/utils/mapApiErrorsToForm';
 import { appendIfExists } from '@/utils/dataTransform';
 
+const defaultCompanyValues: CompanyReq = {
+    name: '',
+    description: '',
+    vat_number: '',
+    kvk_number: '',
+    website: '',
+    email: '',
+    phone: '',
+    logo_url: '',
+    logo_public_id: '',
+    address: {
+        street: '',
+        postal_code: { label: '', value: '' },
+        house_number: '',
+        house_number_addition: '',
+        city: '',
+        province: '',
+    },
+    image: "",
+};
 export default function CompanyCreateFullPage() {
-    const createMyCompanyZ = useCreateMyCompany();
-    const logoutZ = useLogout();
     const { t } = useTranslation('dashboard');
-    const navigate = useNavigate();
-    const {
-        control,
-        handleSubmit,
-        register,
-        watch,
-        setValue,
-        setError,
-        formState: { errors }
-    } = useForm<CompanyReq>({
-        defaultValues: {
-            name: '',
-            description: '',
-            vat_number: '',
-            kvk_number: '',
-            website: '',
-            email: '',
-            phone: '',
-            logo_url: '',
-            logo_public_id: '',
-            address: {
-                street: '',
-                postal_code: { label: '', value: '' },
-                house_number: '',
-                house_number_addition: '',
-                city: '',
-                province: '',
-            },
-        },
-    })
+
+    const methods = useForm<CompanyReq>({
+        defaultValues: defaultCompanyValues,
+    });
+
+    const createMyCompanyZ = useCreateMyCompany(methods);
+    const logoutZ = useLogout();
 
     /**
      * Function to handle form submission
@@ -82,18 +76,7 @@ export default function CompanyCreateFullPage() {
             appendIfExists(formData, "image", data.image);
         }
 
-        createMyCompanyZ.mutate(formData, {
-            onSuccess: () => {
-                navigate("/");
-            },
-            onError: (error) => {
-                if (error?.errors) {
-                    console.log("Error creating company:", error.errors);
-
-                    mapApiErrorsToForm(error?.errors, setError);
-                }
-            }
-        });
+        createMyCompanyZ.mutateAsync(formData);
     };
 
     /**
@@ -108,7 +91,7 @@ export default function CompanyCreateFullPage() {
     return (
         <div className='bg-primary'>
             <div className="w-full max-w-3xl mx-auto px-4 py-8">
-                <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+                <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-3">
                     <Card>
                         <CardHeader>
                             <div className="flex items-center gap-2">
@@ -124,11 +107,11 @@ export default function CompanyCreateFullPage() {
                         <CardContent className="space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <Dropzone
-                                    previewUrl={watch('logo_url')}
+                                    previewUrl={methods.watch('logo_url')}
                                     rules={{
                                         name: "image",
-                                        control,
-                                        errors,
+                                        control: methods.control,
+                                        errors: methods.formState.errors,
                                     }}
                                     label="Upload profielfoto"
                                     multiple={false}
@@ -144,12 +127,12 @@ export default function CompanyCreateFullPage() {
                                     type="text"
                                     icon={<Building2Icon className="h-5 w-5 text-gray-400" />}
                                     rules={{
-                                        register,
+                                        register: methods.register,
                                         name: "name",
                                         options: {
                                             required: t('companyCreate.error.required.name'),
                                         },
-                                        errors,
+                                        errors: methods.formState.errors,
                                     }}
                                 />
                                 <Input
@@ -158,12 +141,12 @@ export default function CompanyCreateFullPage() {
                                     placeholder={t('companyCreate.placeholder.tax')}
                                     type="text"
                                     rules={{
-                                        register,
+                                        register: methods.register,
                                         name: "vat_number",
                                         options: {
                                             required: t('companyCreate.error.required.tax'),
                                         },
-                                        errors,
+                                        errors: methods.formState.errors,
                                     }}
                                 />
                                 <Input
@@ -172,12 +155,12 @@ export default function CompanyCreateFullPage() {
                                     type="text"
                                     placeholder={t('companyCreate.placeholder.kvk')}
                                     rules={{
-                                        register,
+                                        register: methods.register,
                                         name: "kvk_number",
                                         options: {
                                             required: t('companyCreate.error.required.kvk'),
                                         },
-                                        errors,
+                                        errors: methods.formState.errors,
                                     }}
                                 />
                                 <Input
@@ -186,12 +169,12 @@ export default function CompanyCreateFullPage() {
                                     type="text"
                                     placeholder={t('companyCreate.placeholder.website')}
                                     rules={{
-                                        register,
+                                        register: methods.register,
                                         name: "website",
                                         options: {
                                             required: t('companyCreate.error.required.website'),
                                         },
-                                        errors,
+                                        errors: methods.formState.errors,
                                     }}
                                 />
                             </div>
@@ -200,12 +183,12 @@ export default function CompanyCreateFullPage() {
                                 id="description"
                                 placeholder={t('companyCreate.placeholder.description')}
                                 rules={{
-                                    register,
+                                    register: methods.register,
                                     name: "description",
                                     options: {
                                         maxLength: 250,
                                     },
-                                    errors,
+                                    errors: methods.formState.errors,
                                 }}
                             />
                         </CardContent>
@@ -234,7 +217,7 @@ export default function CompanyCreateFullPage() {
                                     type="text"
                                     icon={<MailIcon className="h-5 w-5 " />}
                                     rules={{
-                                        register,
+                                        register: methods.register,
                                         name: "email",
                                         options: {
                                             required: t('companyCreate.error.required.name'),
@@ -243,29 +226,29 @@ export default function CompanyCreateFullPage() {
                                                 message: t('companyCreate.error.invalid.email')
                                             }
                                         },
-                                        errors,
+                                        errors: methods.formState.errors,
                                     }}
                                 />
                                 <PhoneNumber
                                     label={t('companyCreate.label.phone')}
                                     rules={{
-                                        control,
+                                        control: methods.control,
                                         name: "phone",
                                         options: {
                                             required: t('companyCreate.error.required.phone')
                                         },
-                                        errors,
+                                        errors: methods.formState.errors,
                                     }}
                                 />
                             </div>
 
                             <PostalCode
-                                register={register}
+                                register={methods.register}
                                 fieldPrefix="address"
-                                errors={errors}
-                                control={control}
-                                watch={watch}
-                                setValue={setValue}
+                                errors={methods.formState.errors}
+                                control={methods.control}
+                                watch={methods.watch}
+                                setValue={methods.setValue}
                             />
 
                             <div className="flex justify-between items-center">

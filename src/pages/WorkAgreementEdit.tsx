@@ -52,7 +52,7 @@ const defaultWorkAgreement: WorkAgreementReq = {
   quotes: [],
   description_work: "",
   warranty: 0,
-  start_date: "",
+  start_date: new Date().toISOString().split("T")[0],
   general_term_conditions: "",
   items: [
     {
@@ -239,10 +239,10 @@ const WorkAgreementEdit = () => {
     }
   }, [leadId, methods]);
   return (
-    <Layout>
+    <>
       <FormProvider {...methods}>
         <form onSubmit={methods.handleSubmit(id ? handleUpdate : handleStore)}>
-          <div className="px-[24px] py-6 space-y-6">
+          <Layout>
             <WorkAgreementHeader
               isEditing={!!id}
               isReadOnly={!!id}
@@ -328,10 +328,10 @@ const WorkAgreementEdit = () => {
                 </Button>
               </div>
             )} */}
-          </div>
+          </Layout>
         </form>
       </FormProvider>
-    </Layout>
+    </>
   );
 };
 

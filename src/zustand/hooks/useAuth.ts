@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { forgotPasswordService, loginService, logoutService, registerService, registerEmployeeService, verifyRegisterEmployeeService, resetPasswordService, verifyResetPasswordService } from "@/zustand/services/authService";
 import { ForgotPasswordReq, ForgotPasswordRes, LoginReq, LoginRes, LogoutRes, RegisterEmployeeReq, RegisterEmployeeRes, RegisterReq, RegisterRes, ResetPasswordReq, ResetPasswordRes, VerifyRegisterEmployeeRes, VerifyResetPasswordReq, VerifyResetPasswordRes } from "@/zustand/types/authT";
 import { ApiError, ApiSuccess } from "@/zustand/types/apiT";
@@ -7,14 +7,17 @@ import { useNavigate } from "react-router-dom";
 import { UseFormReturn } from "react-hook-form";
 import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { useEffect } from "react";
+import { useProfileStore } from "../stores/profileStore";
 
 export const useLogin = () => {
     const { setLogin } = useAuthStore();
+    const navigate = useNavigate();
 
     return useMutation<ApiSuccess<LoginRes>, ApiError, LoginReq>({
         mutationFn: loginService,
         onSuccess: (res) => {
-            setLogin(res);
+            const path = setLogin(res);
+            navigate(path, { replace: true });
         },
     });
 };
@@ -78,13 +81,18 @@ export const useVerifyRegisterEmployee = (token: string, methods: UseFormReturn<
 
 export const useLogout = () => {
     const { setLogout } = useAuthStore();
+    const queryClient = useQueryClient();
 
     return useMutation<ApiSuccess<LogoutRes>, ApiError>({
         mutationFn: logoutService,
         onSuccess: () => {
+            useProfileStore.getState().clearProfile();
+            queryClient.clear();
             setLogout();
         },
         onError: () => {
+            useProfileStore.getState().clearProfile();
+            queryClient.clear();
             setLogout();
         }
     });

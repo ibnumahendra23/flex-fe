@@ -1,93 +1,160 @@
-
-import React from 'react';
+// English annotations
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { PackageData } from './types';
+import { Input } from '@/components/ui/input';
+import { InputCurrency } from '@/components/ui/input-currency';
+import { Controller, useFormContext, useWatch } from 'react-hook-form';
+import { AdminPackageForm } from '@/zustand/types/adminPackageT';
+import CurrencyInputCore from "react-currency-input-field";
 
-interface PackageCardProps {
-  packageData: PackageData;
-  type: 'starter' | 'professional' | 'enterprise';
-  onPriceChange: (packageType: string, field: 'monthly' | 'yearly' | 'trialDays' | 'percentage' | 'validDays', value: string) => void;
-}
+type Props = {
+  pkgIndex: number;
+  name: string;
+};
 
-export function PackageCard({ packageData, type, onPriceChange }: PackageCardProps) {
+export function PackageCard({ pkgIndex, name }: Props) {
+  const {
+    control,
+    register,
+    formState: { errors },
+  } = useFormContext<AdminPackageForm>();
+
+  const items = useWatch({ control, name: `packages.${pkgIndex}.items` }) ?? [];
+
+  const path = (itemIdx: number, field: keyof AdminPackageForm['packages'][number]['items'][number]['data']) =>
+    `packages.${pkgIndex}.items.${itemIdx}.data.${field}` as const;
+
   return (
     <Card className="w-full">
       <CardHeader>
-        <CardTitle className="text-xl font-semibold text-primary">{packageData.name}</CardTitle>
+        <CardTitle className="text-xl font-semibold text-primary">{name}</CardTitle>
       </CardHeader>
+
       <CardContent className="space-y-6">
-        <div className="space-y-4">
-          <div>
-            <Label>Maandelijks tarief (€)</Label>
-            <div className="flex items-center mt-1.5">
-              <Input
-                type="number"
-                value={packageData.monthly}
-                onChange={(e) => onPriceChange(type, 'monthly', e.target.value)}
-                className="max-w-[200px]"
-                step="0.01"
-              />
-              <span className="ml-2 text-muted-foreground">/maand</span>
+        {items.map((it, itemIdx: number) => (
+          <div key={it.item_id} className="space-y-4 border-b pb-4 last:border-b-0 last:pb-0">
+            <div className="flex items-center justify-between">
+              <Label className="text-base">
+                {it.interval === 'month' ? 'Maandelijks' : 'Jaarlijks'} ({(it.currency ?? 'eur').toUpperCase()})
+              </Label>
+              <span className="text-xs text-muted-foreground">Interval: {it.interval}</span>
             </div>
-          </div>
-          
-          <div>
-            <Label>Jaarlijks tarief (€)</Label>
-            <div className="flex items-center mt-1.5">
-              <Input
-                type="number"
-                value={packageData.yearly}
-                onChange={(e) => onPriceChange(type, 'yearly', e.target.value)}
-                className="max-w-[200px]"
-                step="0.01"
-              />
-              <span className="ml-2 text-muted-foreground">/jaar</span>
-            </div>
-          </div>
-        </div>
 
-        <div className="space-y-4 pt-4 border-t">
-          <div>
-            <Label>Proefperiode</Label>
-            <div className="flex items-center mt-1.5">
+            <InputCurrency
+              label='Tarief'
+              rules={{
+                control,
+                name: path(itemIdx, 'unit_amount'),
+                options: { required: 'Tarief is verplicht' },
+                errors,
+              }}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
               <Input
                 type="number"
-                value={packageData.trialDays}
-                onChange={(e) => onPriceChange(type, 'trialDays', e.target.value)}
-                className="max-w-[100px]"
+                label='Proefperiode'
+                min={0}
+                rules={{
+                  register,
+                  name: path(itemIdx, 'trial_period'),
+                  options: {
+                    required: 'Proefperiode is verplicht',
+                    valueAsNumber: true,
+                    min: 0
+                  },
+                  errors,
+                }}
               />
-              <span className="ml-2 text-muted-foreground">dagen</span>
-            </div>
-          </div>
 
-          <div className="space-y-4">
-            <Label>Korting</Label>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center">
-                <Input
-                  type="number"
-                  value={packageData.discount.percentage}
-                  onChange={(e) => onPriceChange(type, 'percentage', e.target.value)}
-                  className="max-w-[80px]"
+              {/* <Input
+                type="number"
+                label='Korting'
+                min={0}
+                rules={{
+                  register,
+                  name: path(itemIdx, 'discount_amount'),
+                  options: {
+                    valueAsNumber: true,
+                    min: 0
+                  },
+                  errors,
+                }}
+              /> */}
+
+              <div className="relative space-y-1">
+                <Label htmlFor={path(itemIdx, 'discount_amount')}>Korting (%)</Label>
+                <Controller
+                  control={control}
+                  name={path(itemIdx, 'discount_amount')}
+                  rules={{
+                    required: "Korting bedrag is verplicht",
+                    validate: {
+                      range: value => {
+                        const numValue = parseFloat(value as string);
+                        return (numValue >= 0 && numValue <= 100) || "Korting percentage moet tussen 0 en 100 liggen";
+                      }
+                    }
+                  }}
+                  render={({ field }) => (
+                    <CurrencyInputCore
+                      value={field.value ?? ""}
+                      onValueChange={(value) => field.onChange(value)}
+                      decimalsLimit={2}
+                      decimalSeparator=","
+                      groupSeparator="."
+                      suffix={" %"}
+                      className="min-h-[40px] w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                    />
+                  )}
                 />
-                <span className="ml-2 text-muted-foreground">%</span>
-              </div>
-              <div className="flex items-center">
-                <Input
-                  type="number"
-                  value={packageData.discount.validDays}
-                  onChange={(e) => onPriceChange(type, 'validDays', e.target.value)}
-                  className="max-w-[80px]"
-                />
-                <span className="ml-2 text-muted-foreground">dagen geldig</span>
               </div>
             </div>
+
+            <Input
+              type="date"
+              label='Korting geldig tot'
+              placeholder="30"
+              rules={{
+                register,
+                name: path(itemIdx, 'discount_valid_at'),
+                options: {
+                  required: false,
+                },
+                errors,
+              }}
+            />
+            {/* <Controller
+            control={control}
+            name="discount_amount"
+            rules={{
+              required: "Korting bedrag is verplicht",
+              validate: {
+                range: value => {
+                  const numValue = parseFloat(value as string);
+                  if (discountType === "percentage") {
+                    return (numValue >= 0 && numValue <= 100) || "Korting percentage moet tussen 0 en 100 liggen";
+                  }
+                  return numValue >= 0 || "Korting bedrag moet positief zijn";
+                }
+              }
+            }}
+            render={({ field }) => (
+              <CurrencyInputCore
+                value={field.value}
+                onValueChange={(value) => field.onChange(value)}
+                decimalsLimit={2}
+                decimalSeparator=","
+                groupSeparator="."
+                suffix={discountType === "percentage" ? " %" : ""}
+                prefix={discountType === "fixed" ? "€ " : ""}
+                className="w-full text-right border rounded px-3 py-2 focus-visible:outline-none"
+              />
+            )}
+          /> */}
           </div>
-        </div>
+        ))}
       </CardContent>
     </Card>
   );
 }
-

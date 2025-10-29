@@ -117,7 +117,7 @@ export default function PostalCode<T extends FieldValues>({ register, errors, wa
     };
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <SelectSearchAsync
                 label="Post Code"
                 rules={{

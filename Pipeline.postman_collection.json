@@ -1,0 +1,886 @@
+{
+	"info": {
+		"_postman_id": "e706cdb1-8de0-44ff-9542-0910b220cff8",
+		"name": "Export",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "30344128",
+		"_collection_link": "https://ibnu-team.postman.co/workspace/Flexavi~3682c930-dc44-4746-b9e6-478555e06cf2/collection/30344128-e706cdb1-8de0-44ff-9542-0910b220cff8?action=share&source=collection_link&creator=30344128"
+	},
+	"item": [
+		{
+			"name": "Pipeline",
+			"item": [
+				{
+					"name": "List Pipeline",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/card/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								"card",
+								":id"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983d0f-1ec6-724a-a9de-e0ddd2bb053b",
+									"description": "card id"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Pipeline Category",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/category",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								"category"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Store Pipeline",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "lead_id",
+									"value": "01988a13-224d-7014-8bb5-cf4a38427688",
+									"type": "text"
+								},
+								{
+									"key": "pipeline_card_id",
+									"value": "01988a13-23af-71c8-b85a-d6f94aef9d24",
+									"type": "text"
+								},
+								{
+									"key": "warranty",
+									"value": "5",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Pipeline",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "_method",
+									"value": "put",
+									"type": "text"
+								},
+								{
+									"key": "lead_id",
+									"value": "01983d0f-1d5f-72ba-8e73-941af85f15be",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "pipeline_card_id",
+									"value": "01983d0f-1ed1-73fe-a57e-5d9c04fc3357",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "warranty",
+									"value": "7",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01988a2f-cb86-70f8-b90d-df08e5e30037"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Show Pipeline",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01988a2f-cb86-70f8-b90d-df08e5e30037"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Pipeline",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\":[\n        \"019841e6-4b06-70db-8f7f-fed8ed99de71\",\n        \"019841f9-5eb5-7189-8c77-b99897214af0\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Pipeline Card",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/pipeline-cards?page=1&per_page=10&filters[category]=callback_list",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipeline-cards"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "per_page",
+									"value": "10"
+								},
+								{
+									"key": "filters[category]",
+									"value": "callback_list"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Pipeline Card",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\":[\n        \"01983d4d-e7c4-7292-b83c-a7bda4dc9c30\",\n        \"01983d4e-ef6e-7028-9108-e7a9a598a784\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipeline-cards",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipeline-cards"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Store Pipeline Card",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "color",
+									"value": "xxx",
+									"type": "text"
+								},
+								{
+									"key": "title",
+									"value": "coba",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "ini deskripsinya",
+									"type": "text"
+								},
+								{
+									"key": "send_email_automatic",
+									"value": "0",
+									"description": "boolean",
+									"type": "text"
+								},
+								{
+									"key": "mail_template",
+									"value": "template email terbaru",
+									"type": "text"
+								},
+								{
+									"key": "category",
+									"value": "new_lead",
+									"description": "PipelineCategoryEnum",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipeline-cards",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipeline-cards"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update Pipeline Card",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "_method",
+									"value": "put",
+									"type": "text"
+								},
+								{
+									"key": "color",
+									"value": "xxx",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "title",
+									"value": "coba edit",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "ini deskripsinya",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "send_email_automatic",
+									"value": "0",
+									"description": "boolean",
+									"type": "text"
+								},
+								{
+									"key": "mail_template",
+									"value": "template email terbaru",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "category",
+									"value": "new_lead",
+									"description": "PipelineCategoryEnum",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipeline-cards/:id",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipeline-cards",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01983d4e-ef6e-7028-9108-e7a9a598a784"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Note",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/:id/notes",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								":id",
+								"notes"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1",
+									"disabled": true
+								},
+								{
+									"key": "per_page",
+									"value": "10",
+									"disabled": true
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01988a2f-cb86-70f8-b90d-df08e5e30038",
+									"description": "card id"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Store Note",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "notes",
+									"value": "ini note nya",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/:id/notes",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								":id",
+								"notes"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01988a2f-cb86-70f8-b90d-df08e5e30037"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Note",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\":[\n        \"01983d4d-e7c4-7292-b83c-a7bda4dc9c30\",\n        \"01983d4e-ef6e-7028-9108-e7a9a598a784\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipeline-cards",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipeline-cards"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "List Documents",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/:id/documents?page=1&per_page=10&type=invoice",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								":id",
+								"documents"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "per_page",
+									"value": "10"
+								},
+								{
+									"key": "type",
+									"value": "invoice",
+									"description": "enum quote, agreement, invoice"
+								}
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01988a2f-cb86-70f8-b90d-df08e5e30037",
+									"description": "card id"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Store Documents",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "documents[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/a.jpeg"
+								},
+								{
+									"key": "documents[]",
+									"type": "file",
+									"src": "/home/tio/Downloads/b.jpeg"
+								},
+								{
+									"key": "type",
+									"value": "quote",
+									"description": "enum quote, agreement, invoice",
+									"type": "text"
+								},
+								{
+									"key": "type_id[]",
+									"value": "",
+									"description": "id  quote, agreement, invoice (optional)",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/:id/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								":id",
+								"documents"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01988a2f-cb86-70f8-b90d-df08e5e30037",
+									"description": "card id"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Documents",
+					"protocolProfileBehavior": {
+						"disabledSystemHeaders": {
+							"accept": true
+						}
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\":[\n        \"01983d4d-e7c4-7292-b83c-a7bda4dc9c30\",\n        \"01983d4e-ef6e-7028-9108-e7a9a598a784\"\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/pipelines/:id/documents",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"pipelines",
+								":id",
+								"documents"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "01988a2f-cb86-70f8-b90d-df08e5e30037"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

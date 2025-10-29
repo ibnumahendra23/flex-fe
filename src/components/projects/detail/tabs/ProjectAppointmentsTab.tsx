@@ -6,7 +6,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Eye, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { PlusCircle, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import { useParams } from "react-router-dom";
@@ -17,7 +17,7 @@ import {
 } from "@/zustand/hooks/useProject";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { FormProvider, useForm } from "react-hook-form";
-import { ProjectAppointmentReq } from "@/zustand/types/projectT";
+import { ProjectAppointmentReq, ProjectAppointmentRes } from "@/zustand/types/projectT";
 import { AppointmentDialog } from "./AppointmentDialog";
 import { useDebounce } from "use-debounce";
 import { Input } from "@/components/ui/input";
@@ -35,7 +35,6 @@ export const ProjectAppointmentsTab: React.FC = () => {
 
   const [params, setParams] = useState<ParamGlobal>({ ...defaultParams, per_page: 5 });
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [previewItem, setPreviewItem] = useState<any | null>(null);
   const [modalDelete, setModalDelete] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
@@ -43,7 +42,7 @@ export const ProjectAppointmentsTab: React.FC = () => {
   const createProjectAppointmentZ = useCreateProjectAppointment(id || "");
   const deleteProjectAppointmentZ = useDeleteProjectAppointments(id || "");
 
-  const appointments = getProjectAppointmentsZ.data?.result?.data || [];
+  const appointments = (getProjectAppointmentsZ.data?.result?.data ?? []) as ProjectAppointmentRes[];
   const meta = getProjectAppointmentsZ.data?.result?.meta;
 
   const methods = useForm<ProjectAppointmentReq>({
@@ -51,15 +50,16 @@ export const ProjectAppointmentsTab: React.FC = () => {
   });
 
   const handleStore = (data: ProjectAppointmentReq) => {
-    createProjectAppointmentZ.mutateAsync(data, {
+    const normalizedAppointments = (data.appointments as (string | { value: string; label: string })[])
+      .map((appointment) => (typeof appointment === "string" ? appointment : appointment?.value))
+      .filter((value): value is string => Boolean(value));
+
+    createProjectAppointmentZ.mutateAsync({ appointments: normalizedAppointments }, {
       onSuccess: () => {
+        methods.reset(defaultProjectAppointment);
         setIsAddOpen(false);
       },
     });
-  };
-
-  const handlePreview = (item: any) => {
-    setPreviewItem(item);
   };
 
   const handleDelete = (id: string) => {
@@ -110,28 +110,52 @@ export const ProjectAppointmentsTab: React.FC = () => {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {appointments.map((appointment) => (
-            <Card key={appointment.id}>
-              <CardContent className="p-4 flex justify-between items-start">
-                <div className="space-y-1">
-                  <h3 className="font-medium">{appointment.title}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {appointment.date && format(parseISO(appointment.date), "d MMMM yyyy", { locale: nl })} &bull; {appointment.startTime} - {appointment.endTime}
-                  </p>
-                  <p className="text-xs text-muted-foreground">Door: {appointment.createdBy}</p>
-                  <p className="text-sm mt-1">{appointment.description}</p>
-                </div>
-                <div className="flex gap-2">
-                  <Button size="icon" variant="outline" onClick={() => handlePreview(appointment)}>
-                    <Eye className="h-4 w-4" />
-                  </Button>
-                  <Button size="icon" variant="destructive" onClick={() => handleDelete(appointment.id)}>
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+          {appointments.map((appointment) => {
+            const appointmentDate = appointment.date
+              ? format(parseISO(appointment.date), "d MMMM yyyy", { locale: nl })
+              : "Onbekende datum";
+            const startTime = appointment.time?.start_time?.slice(0, 5) ?? "--:--";
+            const endTime = appointment.time?.end_time?.slice(0, 5) ?? "--:--";
+            const leadNames = appointment.lead?.map((lead) => lead.name).join(", ") || "Geen lead gekoppeld";
+            const teamName = appointment.team?.name ?? "Geen team";
+            const address = appointment.address
+              ? [
+                  appointment.address.street,
+                  [appointment.address.house_number, appointment.address.house_number_addition].filter(Boolean).join(" ").trim() || undefined,
+                  appointment.address.city,
+                ]
+                  .filter(Boolean)
+                  .join(", ")
+              : null;
+
+            return (
+              <Card key={appointment.id}>
+                <CardContent className="p-4 flex justify-between items-start">
+                  <div className="space-y-1">
+                    <h3 className="font-medium">{appointment.title}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {appointmentDate} &bull; {startTime} - {endTime}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Team: {teamName} • Leads: {leadNames}
+                    </p>
+                    {address && (
+                      <p className="text-xs text-muted-foreground">Locatie: {address}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">Status: {appointment.status}</p>
+                    {appointment.description && (
+                      <p className="text-sm mt-1">{appointment.description}</p>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="icon" variant="destructive" onClick={() => handleDelete(appointment.id)}>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
 
           <div className="flex justify-between pt-2">
             <Button

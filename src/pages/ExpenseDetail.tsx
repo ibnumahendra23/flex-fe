@@ -175,246 +175,246 @@ const ExpenseDetailPage = () => {
 
   return (
     <Layout>
-      <div className="px-[24px] py-6 space-y-6">
-        <div className="space-y-6">
-          <div className="flex justify-between items-start">
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight mb-1">{currentExpense.description}</h2>
-              <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
-                <span>{currentExpense.company}</span>
-                <span>•</span>
-                <span>{currentExpense?.created_at && formatIsoToDate(currentExpense?.created_at)}</span>
-                <ExpenseStatusBadge status={currentExpense.status || "concept"} />
-              </div>
-            </div>
-            <div className="flex space-x-2">
-              <Button variant="outline" size="sm" onClick={() => navigate('/expenses')}>
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Terug naar overzicht
-              </Button>
-              <Button
-                onClick={handleEdit}
-              >
-                <Edit className="h-4 w-4 mr-2" />
-                Bewerken
-              </Button>
-            </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex-1">
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+            {currentExpense.description}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+            <span>{currentExpense.company}</span>
+            <span>•</span>
+            <span>{currentExpense?.created_at && formatIsoToDate(currentExpense?.created_at)}</span>
+            <ExpenseStatusBadge status={currentExpense.status || "concept"} />
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+          <Button variant="outline" size="sm" onClick={() => navigate('/expenses')}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Terug naar overzicht
+          </Button>
+          <Button
+            onClick={handleEdit}
+          >
+            <Edit className="h-4 w-4 mr-2" />
+            Bewerken
+          </Button>
+        </div>
+      </div>
+
+      <Tabs defaultValue="details">
+        <TabsList>
+          <TabsTrigger value="details">Details</TabsTrigger>
+          <TabsTrigger value="receipt">Bon</TabsTrigger>
+          {currentExpense.project_id && (
+            <TabsTrigger value="project">Project</TabsTrigger>
+          )}
+        </TabsList>
+
+        <TabsContent value="details" className="space-y-6 pt-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Algemene informatie</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Bedrijf</p>
+                    <p className="font-medium">{currentExpense.company}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Vervaldatum</p>
+                    <p className="font-medium">
+                      {currentExpense.due_date && formatIsoToDate(currentExpense.due_date)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Type</p>
+                    <div className="flex items-center">
+                      <ExpenseTypeIcon type={currentExpense.type} className="mr-2" />
+                      <span className="font-medium">{getTypeLabel(currentExpense.type)}</span>
+                    </div>
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Status</p>
+                    <ExpenseStatusBadge status={currentExpense.status || "concept"} />
+                  </div>
+                </div>
+
+                {currentExpense.tags && currentExpense.tags.length > 0 && (
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">Tags</p>
+                    <div className="flex flex-wrap gap-1">
+                      {currentExpense.tags.map(tag => (
+                        <Badge key={tag} variant="outline" className="text-xs">
+                          {tag}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {currentExpense.notes && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">Notities</p>
+                    <p>{currentExpense.notes}</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Financiële details</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Bedrag (excl. BTW)</p>
+                      <p className="font-medium">{formatEuro(currentExpense.amount)}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">BTW tarief</p>
+                      <p className="font-medium">{currentExpense.percentage}%</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">BTW bedrag</p>
+                      <p className="font-medium">{formatEuro(currentExpense.vat_amount)}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Totaalbedrag (incl. BTW)</p>
+                      <p className="font-medium text-lg">{formatEuro(currentExpense.total_amount)}</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          <Tabs defaultValue="details">
-            <TabsList>
-              <TabsTrigger value="details">Details</TabsTrigger>
-              <TabsTrigger value="receipt">Bon</TabsTrigger>
-              {currentExpense.project_id && (
-                <TabsTrigger value="project">Project</TabsTrigger>
-              )}
-            </TabsList>
-
-            <TabsContent value="details" className="space-y-6 pt-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Algemene informatie</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Bedrijf</p>
-                        <p className="font-medium">{currentExpense.company}</p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Vervaldatum</p>
-                        <p className="font-medium">
-                          {currentExpense.due_date && formatIsoToDate(currentExpense.due_date)}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Type</p>
-                        <div className="flex items-center">
-                          <ExpenseTypeIcon type={currentExpense.type} className="mr-2" />
-                          <span className="font-medium">{getTypeLabel(currentExpense.type)}</span>
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Status</p>
-                        <ExpenseStatusBadge status={currentExpense.status || "concept"} />
-                      </div>
-                    </div>
-
-                    {currentExpense.tags && currentExpense.tags.length > 0 && (
-                      <div>
-                        <p className="text-sm text-muted-foreground mb-1">Tags</p>
-                        <div className="flex flex-wrap gap-1">
-                          {currentExpense.tags.map(tag => (
-                            <Badge key={tag} variant="outline" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {currentExpense.notes && (
-                      <div>
-                        <p className="text-sm text-muted-foreground">Notities</p>
-                        <p>{currentExpense.notes}</p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Financiële details</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <p className="text-sm text-muted-foreground">Bedrag (excl. BTW)</p>
-                          <p className="font-medium">{formatEuro(currentExpense.amount)}</p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">BTW tarief</p>
-                          <p className="font-medium">{currentExpense.percentage}%</p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">BTW bedrag</p>
-                          <p className="font-medium">{formatEuro(currentExpense.vat_amount)}</p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">Totaalbedrag (incl. BTW)</p>
-                          <p className="font-medium text-lg">{formatEuro(currentExpense.total_amount)}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Status change actions */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Acties</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex flex-wrap gap-2">
-                    {currentExpense.status === ExpenseStatusEnum.Concept && (
-                      <>
-                        <Button
-                          variant="outline"
-                          onClick={() => handleStatus(ExpenseStatusEnum.InTreatment)}
-                        >
-                          Ter goedkeuring indienen
-                        </Button>
-                      </>
-                    )}
-
-                    {currentExpense.status === ExpenseStatusEnum.InTreatment && (
-                      <>
-                        <Button
-                          variant="default"
-                          className="bg-green-600 hover:bg-green-700"
-                          onClick={() => handleStatus(ExpenseStatusEnum.Approved)}
-                        >
-                          <Check className="h-4 w-4 mr-2" />
-                          Goedkeuren
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          onClick={() => handleStatus(ExpenseStatusEnum.Rejected)}
-                        >
-                          Afkeuren
-                        </Button>
-                      </>
-                    )}
-
-                    {currentExpense.status === "approved" && (
-                      <Button
-                        variant="outline"
-                        onClick={() => handleStatus(ExpenseStatusEnum.Submitted)}
-                      >
-                        Markeren als verwerkt
-                      </Button>
-                    )}
-
-                    {currentExpense.status === "rejected" && (
-                      <Button
-                        variant="outline"
-                        onClick={() => handleStatus(ExpenseStatusEnum.Incorporated)}
-                      >
-                        Opnieuw bewerken
-                      </Button>
-                    )}
-
+          {/* Status change actions */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-lg">Acties</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-2">
+                {currentExpense.status === ExpenseStatusEnum.Concept && (
+                  <>
                     <Button
                       variant="outline"
-
+                      onClick={() => handleStatus(ExpenseStatusEnum.InTreatment)}
                     >
-                      <FileText className="h-4 w-4 mr-2" />
-                      Exporteren als PDF
+                      Ter goedkeuring indienen
                     </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                  </>
+                )}
 
-            <TabsContent value="receipt" className="space-y-6 pt-4">
-              <FormProvider {...methods}>
-                <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
-                  {currentExpense.receipt_url ? (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg">Bon details</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="border rounded-md p-4 flex flex-col items-center">
-                          <img
-                            src={currentExpense.receipt_url}
-                            alt="Receipt"
-                            className="max-w-full max-h-96 object-contain mb-4"
-                          />
-                          <div className="flex space-x-2">
-                            <Button variant="outline" size="sm">
-                              <Download className="h-4 w-4 mr-2" />
-                              Download
-                            </Button>
-                          </div>
-                        </div>
+                {currentExpense.status === ExpenseStatusEnum.InTreatment && (
+                  <>
+                    <Button
+                      variant="default"
+                      className="bg-green-600 hover:bg-green-700"
+                      onClick={() => handleStatus(ExpenseStatusEnum.Approved)}
+                    >
+                      <Check className="h-4 w-4 mr-2" />
+                      Goedkeuren
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      onClick={() => handleStatus(ExpenseStatusEnum.Rejected)}
+                    >
+                      Afkeuren
+                    </Button>
+                  </>
+                )}
 
-                        <div className="text-sm text-center text-muted-foreground">
-                          Ontvangstbewijs geüpload op {currentExpense?.created_at && formatIsoToDate(currentExpense?.created_at)}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ) : (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-lg">Bon toevoegen</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <DropZoneBeta name="attachments" defaultUrls={
-                          methods.getValues("attachments") || []}
-                        />
-                        <Button variant="outline">
-                          <Receipt className="h-4 w-4 mr-2" />
-                          Update bon
-                        </Button>
-                      </CardContent>
-                    </Card>
-                  )}
-                </form>
-              </FormProvider>
-            </TabsContent>
+                {currentExpense.status === "approved" && (
+                  <Button
+                    variant="outline"
+                    onClick={() => handleStatus(ExpenseStatusEnum.Submitted)}
+                  >
+                    Markeren als verwerkt
+                  </Button>
+                )}
 
-            {currentExpense.project_id && (
-              <TabsContent value="project" className="space-y-6 pt-4">
+                {currentExpense.status === "rejected" && (
+                  <Button
+                    variant="outline"
+                    onClick={() => handleStatus(ExpenseStatusEnum.Incorporated)}
+                  >
+                    Opnieuw bewerken
+                  </Button>
+                )}
+
+                <Button
+                  variant="outline"
+
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Exporteren als PDF
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="receipt" className="space-y-6 pt-4">
+          <FormProvider {...methods}>
+            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
+              {currentExpense.receipt_url ? (
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-lg">Project details</CardTitle>
+                    <CardTitle className="text-lg">Bon details</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {/* {linkedProject ? (
+                    <div className="border rounded-md p-4 flex flex-col items-center">
+                      <img
+                        src={currentExpense.receipt_url}
+                        alt="Receipt"
+                        className="max-w-full max-h-96 object-contain mb-4"
+                      />
+                      <div className="flex space-x-2">
+                        <Button variant="outline" size="sm">
+                          <Download className="h-4 w-4 mr-2" />
+                          Download
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="text-sm text-center text-muted-foreground">
+                      Ontvangstbewijs geüpload op {currentExpense?.created_at && formatIsoToDate(currentExpense?.created_at)}
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Bon toevoegen</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <DropZoneBeta name="attachments" defaultUrls={
+                      methods.getValues("attachments") || []}
+                    />
+                    <Button variant="outline">
+                      <Receipt className="h-4 w-4 mr-2" />
+                      Update bon
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
+            </form>
+          </FormProvider>
+        </TabsContent>
+
+        {currentExpense.project_id && (
+          <TabsContent value="project" className="space-y-6 pt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Project details</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* {linkedProject ? (
                   <div className="space-y-4">
                     <div className="flex justify-between items-center">
                       <div>
@@ -463,14 +463,11 @@ const ExpenseDetailPage = () => {
                     </Button>
                   </div>
                 )} */}
-                  </CardContent>
-                </Card>
-              </TabsContent>
-            )}
-          </Tabs>
-        </div>
-      </div>
-
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
+      </Tabs>
     </Layout>
   );
 };

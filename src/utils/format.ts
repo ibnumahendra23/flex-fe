@@ -56,16 +56,16 @@ export function formatStringToDate(dateString: string): Date {
 }
 
 export function formatIsoToDate(date?: string, formatString?: string): string {
-  if (!date) return "";
+  if (!date) return "-";
   return format(new Date(date), formatString || "dd/MM/yyyy", { locale: nl });
 }
 
 export function formatDate(date: Date): string {
-  return format(date, "dd MMMM yyyy", { locale: nl });
+  return format(date, "dd/MM/yyyy", { locale: nl });
 }
 
 export function formatDateTime(date: Date): string {
-  return format(date, "dd MMM yyyy HH:mm", { locale: nl });
+  return format(date, "dd/MM/yyyy HH:mm", { locale: nl });
 }
 
 export function formatRelativeDate(date: Date): string {
@@ -83,7 +83,7 @@ export function formatRelativeDate(date: Date): string {
     return formatDistanceToNow(date, { addSuffix: true, locale: nl });
   }
 
-  return format(date, "d MMM yyyy", { locale: nl });
+  return format(date, "dd/MM/yyyy", { locale: nl });
 }
 
 export function formatTimeAgo(date: Date): string {
@@ -101,12 +101,36 @@ export const formatBytes = (bytes: number, decimals = 2) => {
 };
 
 export const formatNormalizeCurrency = (value: unknown): number => {
-  if (typeof value === "string") {
-    const cleaned = value.replace(",", ".").replace(/[^0-9.-]+/g, "");
-    const parsed = parseFloat(cleaned);
-    return isNaN(parsed) ? 0 : parsed;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : 0;
   }
-  return typeof value === "number" ? value : 0;
+
+  if (typeof value !== "string") {
+    return 0;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) return 0;
+
+  // Remove spaces and non-breaking spaces
+  let normalized = trimmed.replace(/\s+/g, "");
+
+  if (normalized.includes(",")) {
+    // nl-NL format: remove thousands (.) and convert comma to dot
+    normalized = normalized.replace(/\./g, "");
+    normalized = normalized.replace(",", ".");
+  } else {
+    const dotCount = (normalized.match(/\./g) ?? []).length;
+    if (dotCount > 1) {
+      normalized = normalized.replace(/\./g, "");
+    }
+  }
+
+  // Strip out any remaining non numeric characters except minus and dot.
+  normalized = normalized.replace(/[^0-9.-]/g, "");
+
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : 0;
 };
 
 export const formatCurrencyToString = (value: number): string => {
@@ -151,3 +175,21 @@ export const formatDateToPayload = (date: string | Date): string => {
 
   return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
 };
+
+
+export const formatMeter = (value: number | string | null | undefined): string => {
+  if (value == null || value === "") return "0,00 m²";
+  const numeric = typeof value === "string" ? parseFloat(value) : value;
+  if (isNaN(numeric)) return "0,00 m²";
+
+  return new Intl.NumberFormat("nl-NL", {
+    style: "decimal",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(numeric).replace(".", ",");
+}
+
+
+export const formatCapitalizeEachWord = (str: string): string => {
+  return str.replace(/\b\w/g, char => char.toUpperCase());
+}

@@ -231,25 +231,23 @@ export default function AppointmentDetail() {
 
     return (
         <Layout>
-            <div className="px-[24px] py-6 space-y-6">
-                <h1 className="text-3xl font-bold tracking-tight">Appointment Detail</h1>
-                <p className="text-muted-foreground">
-                    Details of the selected appointment will be displayed here.
-                </p>
+            <h1 className="text-3xl font-bold tracking-tight">Appointment Detail</h1>
+            <p className="text-muted-foreground">
+                Details of the selected appointment will be displayed here.
+            </p>
 
-                <div className="space-y-6">
-                    <DailyTeamAppointments
-                        date={date || ""}
-                        unclassifiedAppointments={uiUnclassified}
-                        assignedAppointments={assignedAppointments}
-                        teams={teams}
-                        onBackToOverview={handleBackToOverview}
-                        onAppointmentAssign={handleAppointmentAssign}
-                        onUnclassifiedDragEnd={handleDragEndUnclassified}
-                        onAppointmentUnassign={handleAppointmentUnassign}
+            <div className="space-y-6">
+                <DailyTeamAppointments
+                    date={date || ""}
+                    unclassifiedAppointments={uiUnclassified}
+                    assignedAppointments={assignedAppointments}
+                    teams={teams}
+                    onBackToOverview={handleBackToOverview}
+                    onAppointmentAssign={handleAppointmentAssign}
+                    onUnclassifiedDragEnd={handleDragEndUnclassified}
+                    onAppointmentUnassign={handleAppointmentUnassign}
 
-                    />
-                </div>
+                />
             </div>
         </Layout>
     );

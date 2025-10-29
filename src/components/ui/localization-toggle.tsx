@@ -12,7 +12,7 @@ export default function LocalizationToggle({ isDashboard = false }: { isDashboar
 
     return (
         <Toggle
-            className={isDashboard ? "" : "absolute top-4 right-4 $"}
+            className={isDashboard ? "" : "absolute top-4 right-4 px-0"}
             onPressedChange={onChangeLocal}
             pressed={currentLocal === LocalE.EN}
             aria-label="Toggle language"

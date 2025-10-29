@@ -1,8 +1,8 @@
 import { AxiosCustomRequestConfig, mainApi } from "@/utils/axios";
-import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyRes, CompanyRoleRes } from "../types/companyT";
+import { CompanyEmployeeReq, CompanyEmployeeRes, CompanyRes, CompanyRolePermissionRes, CompanyRolePermissionsRes, CompanyRoleRes } from "../types/companyT";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
 import { TeamMemberReq, TeamReq, TeamRes } from "../types/teamT";
-import { IntentRes, PackageReq, PackageRes, PaymentReq, PaymentRes, TrialRes } from "../types/stripeT";
+import { IntentRes, PackageRes, PaymentReq, PaymentRes, TrialRes } from "../types/stripeT";
 import { EmployeeInvitationRes, EmployeeReq, EmployeeRes, EmployeeWorkdaysRes } from "../types/employeeT";
 import { AgendaSettingReq, AgendaSettingRes, AgendaSettingColorReq, AgendaSettingColorRes } from "../types/agendaT";
 import { AttachmentRes, AttachmentType } from "../types/attachmentT";
@@ -83,51 +83,85 @@ export const getMyEmployeesService = async (params: ParamGlobal): Promise<ApiSuc
     const { data } = await mainApi.get("/setting/company/employee", { params });
     if (!data.success) throw data;
     return data;
-}
+};
 
 export const getMyEmployeeService = async (id: string): Promise<ApiSuccess<CompanyEmployeeRes>> => {
     const { data } = await mainApi.get(`/setting/company/employee/${id}`);
     if (!data.success) throw data;
     return data;
-}
+};
 
 export const updateMyEmployeeService = async (id: string, formData: CompanyEmployeeReq): Promise<ApiSuccess<CompanyEmployeeRes>> => {
     const { data } = await mainApi.put(`/setting/company/employee/${id}`, formData);
     if (!data.success) throw data;
     return data;
-}
+};
 
 export const deleteMyEmployeeService = async (id: string): Promise<ApiSuccess<CompanyEmployeeRes>> => {
     const { data } = await mainApi.delete(`/setting/company/employee/${id}`);
     if (!data.success) throw data;
     return data;
-}
+};
 
 // Employee Invitation
 export const getInvitedEmployeesService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<EmployeeInvitationRes>> => {
     const { data } = await mainApi.get("/setting/company/invitation/employee", { params });
     if (!data.success) throw data;
     return data;
-}
+};
+
 export const inviteEmployeeService = async (formData: EmployeeReq): Promise<ApiSuccess<EmployeeRes>> => {
     const { data } = await mainApi.post("/setting/company/invitation/employee", formData);
     if (!data.success) throw data;
     return data;
-}
+};
+
 export const cancelInvitedEmployeeService = async (id: string): Promise<ApiSuccess<EmployeeRes>> => {
     const { data } = await mainApi.delete(`/setting/company/invitation/employee/${id}`);
     if (!data.success) throw data;
     return data;
-}
+};
+
 export const resendInviteEmployeeService = async (id: string): Promise<ApiSuccess<EmployeeRes>> => {
     const { data } = await mainApi.put(`/setting/company/invitation/employee/${id}`);
     if (!data.success) throw data;
     return data;
-}
+};
 
 // Role 
 export const getCompanyRolesService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<CompanyRoleRes>> => {
     const { data } = await mainApi.get("/setting/company/roles", { params });
+    if (!data.success) throw data;
+    return data;
+};
+
+export const createCompanyRoleService = async (formData: FormData): Promise<ApiSuccess<CompanyRoleRes>> => {
+    const { data } = await mainApi.post("/setting/company/roles", formData);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const updateCompanyRoleService = async (id: string, formData: FormData): Promise<ApiSuccess<CompanyRoleRes>> => {
+    const { data } = await mainApi.post(`/setting/company/roles/${id}`, formData);
+    if (!data.success) throw data;
+    return data;
+};
+
+export const deleteCompanyRoleService = async (ids: string[], force: boolean): Promise<ApiSuccess<CompanyRoleRes>> => {
+    const { data } = await mainApi.delete(`/setting/company/roles`, { data: { ids, force } });
+    if (!data.success) throw data;
+    return data;
+};
+
+// Role Permissions
+export const getCompanyRolePermissionsService = async (): Promise<ApiSuccess<CompanyRolePermissionsRes>> => {
+    const { data } = await mainApi.get(`/setting/company/roles/permission`);
+    if (!data.success) throw data;
+    return data;
+}
+
+export const updateCompanyRolePermissionsService = async (formData: FormData): Promise<ApiSuccess<CompanyRolePermissionRes>> => {
+    const { data } = await mainApi.post(`/setting/company/roles/permission`, formData);
     if (!data.success) throw data;
     return data;
 }
@@ -157,6 +191,14 @@ export const createMyIntentService = async (): Promise<ApiSuccess<IntentRes>> =>
     return data;
 };
 
+
+// Customer Session 
+export const createMyCustomerSessionService = async (): Promise<ApiSuccess<IntentRes>> => {
+    const { data } = await mainApi.post("/setting/customer-session");
+    if (!data.success) throw data;
+    return data;
+}
+
 // Trial
 export const createMyTrialService = async (): Promise<ApiSuccess<TrialRes>> => {
     const { data } = await mainApi.post("/setting/trial");
@@ -164,8 +206,15 @@ export const createMyTrialService = async (): Promise<ApiSuccess<TrialRes>> => {
     return data;
 }
 
+export const getMyPackagesServices = async (params: ParamGlobal): Promise<ApiSuccessPaginated<PackageRes>> => {
+    const { data } = await mainApi.get("/setting/package", { params });
+    if (!data.success) throw data;
+    return data;
+}
+
+
 // Package
-export const updateMyPackageService = async (formData: PackageReq): Promise<ApiSuccess<PackageRes>> => {
+export const updateMyPackageService = async (formData: FormData): Promise<ApiSuccess<PackageRes>> => {
     const { data } = await mainApi.post("/setting/package", formData);
     if (!data.success) throw data;
     return data;

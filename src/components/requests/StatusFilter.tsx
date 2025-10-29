@@ -1,24 +1,25 @@
-
 import React from "react";
-import { RequestStatus } from "@/types/requests";
 import { cn } from "@/utils/format";
+import { AdminFeatureRequestStatus, mapFeatureRequestStatus } from "@/zustand/types/adminFeatureRequestT";
 
 interface StatusFilterProps {
-  selectedStatus: RequestStatus | "all";
-  onStatusChange: (status: RequestStatus | "all") => void;
+  selectedStatus: AdminFeatureRequestStatus | "all";
+  onStatusChange: (status: AdminFeatureRequestStatus | "all") => void;
 }
 
 export const StatusFilter: React.FC<StatusFilterProps> = ({
   selectedStatus,
   onStatusChange,
 }) => {
-  const statuses: { value: RequestStatus | "all"; label: string }[] = [
+  const uniqueStatusOptions = Array.from(
+    new Map(
+      Object.values(mapFeatureRequestStatus).map((option) => [option.value, option])
+    ).values()
+  );
+
+  const statuses: Array<{ value: AdminFeatureRequestStatus | "all"; label: string }> = [
     { value: "all", label: "Alle requests" },
-    { value: "idea", label: "Ideeën" },
-    { value: "planned", label: "Gepland" },
-    { value: "in_progress", label: "In ontwikkeling" },
-    { value: "beta", label: "Beta" },
-    { value: "rolled_out", label: "Uitgerold" },
+    ...uniqueStatusOptions,
   ];
 
   return (

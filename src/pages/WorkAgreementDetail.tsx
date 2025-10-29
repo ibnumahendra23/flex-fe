@@ -33,7 +33,7 @@ const WorkAgreementDetail = () => {
   })
 
   const handleEdit = () => {
-    navigate(`/workagreements/edit/${id}`);
+    navigate(`/work-agreements/edit/${id}`);
   };
 
   const handleSendEmailModal = () => {
@@ -51,8 +51,8 @@ const WorkAgreementDetail = () => {
   if (!agreement) return <DetailNotFound title="Werkovereenkomst niet gevonden." />;
 
   return (
-    <Layout>
-      <div className="px-[24px] py-6 space-y-6">
+    <>
+      <Layout>
         <DetailHeader
           title={`Werkovereenkomst ${agreement?.agreement_number}`}
           description={`Bewerkt op ${formatIsoToDate(agreement?.created_at)}`}
@@ -107,23 +107,21 @@ const WorkAgreementDetail = () => {
           />
           <VisitResDetail id="" />
         </div>
-      </div>
 
-
-
-      <SendEmailDialog
-        open={modal.email}
-        onOpenChange={(open) => setModal({ ...modal, email: open })}
-        type={emailSendTypeMap.agreements.value}
-        queryKey={emailSendTypeMap.agreements.key}
-        defaultData={{
-          email: agreement?.leads[0]?.email || "",
-          name: agreement?.leads[0]?.name || "",
-          reference: agreement?.agreement_number || "",
-          date: agreement?.start_date || "",
-        }}
-      />
-    </Layout>
+        <SendEmailDialog
+          open={modal.email}
+          onOpenChange={(open) => setModal({ ...modal, email: open })}
+          type={emailSendTypeMap.agreements.value}
+          queryKey={emailSendTypeMap.agreements.key}
+          defaultData={{
+            email: agreement?.leads[0]?.email || "",
+            name: agreement?.leads[0]?.name || "",
+            reference: agreement?.agreement_number || "",
+            date: agreement?.start_date || "",
+          }}
+        />
+      </Layout>
+    </>
   );
 };
 

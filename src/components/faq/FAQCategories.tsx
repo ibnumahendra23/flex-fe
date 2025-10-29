@@ -1,11 +1,10 @@
 
-import React from "react";
-import { KnowledgeBaseCategory } from "@/types/knowledge-base";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utils/format";
+import { FaqCategory } from "@/zustand/types/faqT";
 
 interface FAQCategoriesProps {
-  categories: KnowledgeBaseCategory[];
+  categories: FaqCategory[];
   activeCategory: string;
   onSelectCategory: (categoryId: string) => void;
 }
