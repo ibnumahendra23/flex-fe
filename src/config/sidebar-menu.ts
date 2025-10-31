@@ -106,18 +106,18 @@ export const adminMenu: NavItem[] = [
 export const employeeSalesMenu: NavItem[] = [
   {
     name: "Dashboard",
-    href: "/",
+    href: "/employee/sales",
     icon: Home,
   },
   {
     name: "Leads",
-    href: "/leads",
+    href: "/employee/sales/leads",
     icon: Users,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
   {
     name: "Pijplijn",
-    href: "/pipeline",
+    href: "/employee/sales/pipeline",
     icon: Package,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
@@ -127,7 +127,7 @@ export const employeeSalesMenu: NavItem[] = [
     icon: Calendar,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Agenda", href: "/appointments" },
+      { name: "Agenda", href: "/employee/sales/appointments" },
     ],
   },
   {
@@ -136,14 +136,27 @@ export const employeeSalesMenu: NavItem[] = [
     icon: Receipt,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Offertes", href: "/quotes" },
-      { name: "Werkovereenkomsten", href: "/work-agreements" },
-      { name: "Facturen", href: "/invoices" },
-      { name: "Kosten", href: "/expenses" },
-      { name: "Producten", href: "/products" },
+      { name: "Offertes", href: "/employee/sales/quotes" },
+      { name: "Werkovereenkomsten", href: "/employee/sales/work-agreements" },
+      { name: "Facturen", href: "/employee/sales/invoices" },
+      { name: "Kosten", href: "/employee/sales/expenses" },
+      { name: "Producten", href: "/employee/sales/products" },
     ],
   },
-  { name: "Instellingen", href: "/settings", icon: Settings },
+  { name: "Partners", href: "/employee/sales/partners", icon: Briefcase },
+  {
+    name: "Hulp",
+    href: "#",
+    icon: Book,
+    children: [
+      { name: "FAQ", href: "/employee/sales/faq" },
+      { name: "Support", href: "/employee/sales/support" },
+      { name: "Request Idee", href: "/employee/sales/requests" },
+      // { name: "Kennisbank", href: "/knowledge-base" },
+      // { name: "Community", href: "/community" },
+    ],
+  },
+  { name: "Instellingen", href: "/employee/sales/settings", icon: Settings },
 ];
 
 export const employeeAdministratorMenu: NavItem[] = [

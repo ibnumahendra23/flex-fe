@@ -61,10 +61,10 @@ export const useWorkAgreementState = (workAgreementId?: string) => {
   useEffect(() => {
     if (isEditing && workAgreementId) {
       const foundWorkAgreement = mockWorkAgreements.find(wa => wa.id === workAgreementId);
-      
+
       if (foundWorkAgreement) {
         setWorkAgreement(foundWorkAgreement);
-        
+
         const customer = mockLeads.find(l => l.id === foundWorkAgreement.leadId);
         if (customer) {
           setSelectedCustomer(customer);
@@ -75,7 +75,7 @@ export const useWorkAgreementState = (workAgreementId?: string) => {
           setSelectedQuote(quote);
         }
       } else {
-        navigate("/workagreements");
+        navigate("/work-agreements");
       }
     }
   }, [workAgreementId, isEditing, navigate]);

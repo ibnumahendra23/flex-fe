@@ -198,6 +198,21 @@ const baseRouter = createBrowserRouter([
                                 element: <EmployeeSalesLayout />,
                                 children: [
                                     { index: true, element: <EmployeeSalesDashboard />, handle: { title: 'Sales' } },
+                                    { path: "leads", element: <Leads />, handle: { title: "Leads" } },
+                                    { path: "lead/:id", element: <LeadDetails />, handle: { title: "Lead Details" } },
+                                    { path: "pipeline", element: <Pipeline />, handle: { title: "Pipeline" } },
+                                    { path: "appointments", element: <Appointments />, handle: { title: "Appointments" } },
+                                    { path: "appointments/:date", element: <AppointmentDetail />, handle: { title: "Appointment Detail" } },
+                                    { path: "quotes", element: <Quotes />, handle: { title: "Quotes" } },
+                                    { path: "work-agreements", element: <WorkAgreements />, handle: { title: "Work Agreements" } },
+                                    { path: "invoices", element: <Invoices />, handle: { title: "Invoices" } },
+                                    { path: "expenses", element: <Expenses />, handle: { title: "Expenses" } },
+                                    { path: "products", element: <Products />, handle: { title: "Products" } },
+                                    { path: "partners", element: <Partners />, handle: { title: "Partners" } },
+                                    { path: "faq", element: <FAQ />, handle: { title: "FAQ" } },
+                                    { path: "support", element: <Support />, handle: { title: "Support" } },
+                                    { path: "requests", element: <Requests />, handle: { title: "Requests" } },
+                                    { path: "settings", element: <Settings />, handle: { title: "Settings" } },
                                 ]
                             }
                         ]

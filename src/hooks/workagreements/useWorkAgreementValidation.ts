@@ -14,17 +14,17 @@ export const useWorkAgreementValidation = (isEditing: boolean) => {
     totalAmount: number
   ) => {
     if (!selectedCustomer) {
-      
+
       return false;
     }
 
     if (!selectedQuote) {
-      
+
       return false;
     }
 
     if (lineItems.some(item => !item.description || item.quantity <= 0)) {
-      
+
       return false;
     }
 
@@ -35,7 +35,7 @@ export const useWorkAgreementValidation = (isEditing: boolean) => {
       );
 
       if (totalPercentage !== 100) {
-        
+
         return false;
       }
     }
@@ -57,7 +57,7 @@ export const useWorkAgreementValidation = (isEditing: boolean) => {
       console.log('Creating work agreement');
     }
 
-    navigate("/workagreements");
+    navigate("/work-agreements");
     return true;
   };
 
