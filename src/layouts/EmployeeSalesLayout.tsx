@@ -1,18 +1,13 @@
-import React, { useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
-import { useIsMobile } from '@/hooks/use-mobile';
-import QuickActions from '@/components/layout/QuickActions';
-import { CreditCardIcon, MailOpenIcon, Menu } from "lucide-react";
-import { Sidebar } from '@/components/layout/Sidebar';
-import VerifyEmailDialog from '@/components/settings/email/VerifyEmailDialog';
-import { useRequestEmailVerificationMyProfile, useVerifyEmailMyProfile } from '@/zustand/hooks/useProfile';
-import { usePageTitle } from '@/hooks/usePageTitle';
-import { useProfileStore } from '@/zustand/stores/profileStore';
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import LocalizationToggle from '@/components/ui/localization-toggle';
 import { NotificationsPopover } from '@/components/layout/quick-actions/NotificationsPopover';
 import { UserMenu } from '@/components/layout/quick-actions/UserMenu';
+import QuickActions from '@/components/layout/QuickActions';
+import { Sidebar } from '@/components/layout/Sidebar';
+import LocalizationToggle from '@/components/ui/localization-toggle';
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { Menu } from "lucide-react";
+import React from 'react';
+import { Outlet } from 'react-router-dom';
 
 const EmployeeSalesLayout: React.FC = () => {
     return (

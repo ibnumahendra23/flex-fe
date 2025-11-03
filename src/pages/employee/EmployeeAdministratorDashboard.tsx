@@ -1,11 +1,14 @@
+import { AdminHeader } from "@/components/admin/AdminHeader";
+import { Layout } from "@/components/layout/Layout";
+
 const EmployeeAdministratorDashboard = () => {
     return (
-        <div className="p-6">
-            <h1 className="text-2xl font-semibold">Employee Administrator Dashboard</h1>
-            <p className="mt-2 text-muted-foreground">
-                Configure this area with administrator-specific insights and tools.
-            </p>
-        </div>
+        <Layout>
+            <AdminHeader
+                title="Employee Administrator Dashboard"
+                description="Overzicht van alle belangrijke statistieken en gegevens."
+            />
+        </Layout>
     );
 };
 

@@ -128,6 +128,7 @@ export const employeeSalesMenu: NavItem[] = [
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
       { name: "Agenda", href: "/employee/sales/appointments" },
+      { name: "Dag planning", href: "/employee/sales/planning" },
     ],
   },
   {
@@ -143,6 +144,16 @@ export const employeeSalesMenu: NavItem[] = [
       { name: "Producten", href: "/employee/sales/products" },
     ],
   },
+  {
+    name: "Projecten",
+    href: "#",
+    icon: Briefcase,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+    children: [
+      { name: "Projecten", href: "/employee/sales/projects" },
+      { name: "Calculator", href: "/employee/sales/calculator" },
+    ],
+  },
   { name: "Partners", href: "/employee/sales/partners", icon: Briefcase },
   {
     name: "Hulp",
@@ -152,7 +163,7 @@ export const employeeSalesMenu: NavItem[] = [
       { name: "FAQ", href: "/employee/sales/faq" },
       { name: "Support", href: "/employee/sales/support" },
       { name: "Request Idee", href: "/employee/sales/requests" },
-      // { name: "Kennisbank", href: "/knowledge-base" },
+      { name: "Kennisbank", href: "/employee/sales/knowledge-base" },
       // { name: "Community", href: "/community" },
     ],
   },
@@ -162,19 +173,69 @@ export const employeeSalesMenu: NavItem[] = [
 export const employeeAdministratorMenu: NavItem[] = [
   {
     name: "Dashboard",
-    href: "/",
+    href: "/employee/administrator",
     icon: Home,
   },
+  {
+    name: "Leads",
+    href: "/employee/administrator/leads",
+    icon: Users,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
+  },
+
+  {
+    name: "Pijplijn",
+    href: "/employee/administrator/pipeline",
+    icon: Package,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
+  },
+
   {
     name: "Planning",
     href: "#",
     icon: Calendar,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Agenda", href: "/appointments" },
-      { name: "Dag planning", href: "/employee/planning" },
-      { name: "Werknemers", href: "/employees" },
+      { name: "Agenda", href: "/employee/administrator/appointments" },
+      { name: "Dag planning", href: "/employee/administrator/planning" },
+      { name: "Werknemers", href: "/employee/administrator/employees" },
     ],
   },
-  { name: "Instellingen", href: "/settings", icon: Settings },
+  {
+    name: "Verkoop",
+    href: "#",
+    icon: Receipt,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+    children: [
+      { name: "Offertes", href: "/employee/administrator/quotes" },
+      { name: "Werkovereenkomsten", href: "/employee/administrator/work-agreements" },
+      { name: "Facturen", href: "/employee/administrator/invoices" },
+      { name: "Kosten", href: "/employee/administrator/expenses" },
+      { name: "Producten", href: "/employee/administrator/products" },
+    ],
+  },
+  {
+    name: "Projecten",
+    href: "#",
+    icon: Briefcase,
+    allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+    children: [
+      { name: "Projecten", href: "/employee/administrator/projects" },
+      { name: "Calculator", href: "/employee/administrator/calculator" },
+    ],
+  },
+  { name: "Partners", href: "/employee/administrator/partners", icon: Briefcase },
+  {
+    name: "Hulp",
+    href: "#",
+    icon: Book,
+    children: [
+      { name: "FAQ", href: "/employee/administrator/faq" },
+      { name: "Support", href: "/employee/administrator/support" },
+      { name: "Request Idee", href: "/employee/administrator/requests" },
+      { name: "Kennisbank", href: "/employee/administrator/knowledge-base" },
+      // { name: "Community", href: "/community" },
+    ],
+  },
+  { name: "Instellingen", href: "/employee/administrator/settings", icon: Settings },
 ];  

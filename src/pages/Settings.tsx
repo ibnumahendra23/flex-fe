@@ -26,6 +26,7 @@ import { SignatureTabContent } from "@/components/settings/tabs/SignatureTabCont
 import { SubscriptionTabContent } from "@/components/settings/tabs/SubscriptionTabContent";
 import { WorkAgreementsTabContent } from "@/components/settings/tabs/WorkAgreementsTabContent";
 import { Layout } from "@/components/layout/Layout";
+import { AccEnum } from "@/zustand/types/authT";
 
 
 interface SettingTabsI {
@@ -46,97 +47,98 @@ const Settings = () => {
       label: "Bedrijf",
       component: <CompanyTabContent />,
       icon: Building2,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "teams",
       label: "Teams",
       component: <TeamsTabContent />,
       icon: Users2,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "employees",
       label: "Medewerkers",
       component: <EmployeesTabContent isInvitation={false} />,
       icon: User,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "employees-invitation",
       label: "Uitnodigingen",
       component: <EmployeesTabContent isInvitation={true} />,
       icon: CircleUser,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "permissions",
       label: "Permissies",
       component: <PermissionsTabContent />,
       icon: Shield,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "appointments",
       label: "Afspraken",
       component: <AppointmentsTabContent />,
       icon: Calendar,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "account",
       label: "Account",
       component: <AccountTabContent />,
       icon: User,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "attachments",
       label: "Bijlagen",
       component: <AttachmentsTabContent />,
       icon: Paperclip,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "email",
       label: "E-mail templates",
       component: <EmailTemplatesTabContent />,
       icon: Mail,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "signature",
       label: "E-mail handtekening",
       component: <SignatureTabContent />,
       icon: Pen,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "subscription",
       label: "Abonnement",
       component: <SubscriptionTabContent />,
       icon: CreditCard,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany,
     },
     {
       value: "workagreements",
       label: "Werkovereenkomsten",
       component: <WorkAgreementsTabContent />,
       icon: FileText,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "reputation",
       label: "Reputatie",
       component: <ReputationTabContent />,
       icon: Star,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
     },
     {
       value: "integrations",
       label: "Integraties",
       component: <IntegrationsTabContent />,
       icon: Webhook,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
+      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany,
     },
   ];
 
@@ -144,6 +146,7 @@ const Settings = () => {
     ? {
       has_verified_email: profile.has_verified_email,
       has_payment_method: profile.has_payment_method,
+      acc: profile.acc,
     }
     : null;
 

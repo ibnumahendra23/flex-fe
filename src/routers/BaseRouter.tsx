@@ -186,6 +186,28 @@ const baseRouter = createBrowserRouter([
                                 element: <EmployeeAdministratorLayout />,
                                 children: [
                                     { index: true, element: <EmployeeAdministratorDashboard />, handle: { title: 'Administrator' } },
+                                    { path: "leads", element: <Leads />, handle: { title: "Leads" } },
+                                    { path: "lead/:id", element: <LeadDetails />, handle: { title: "Lead Details" } },
+                                    { path: "pipeline", element: <Pipeline />, handle: { title: "Pipeline" } },
+                                    { path: "appointments", element: <Appointments />, handle: { title: "Appointments" } },
+                                    { path: "appointments/:date", element: <AppointmentDetail />, handle: { title: "Appointment Detail" } },
+                                    { path: "quotes", element: <Quotes />, handle: { title: "Quotes" } },
+                                    { path: "work-agreements", element: <WorkAgreements />, handle: { title: "Work Agreements" } },
+                                    { path: "invoices", element: <Invoices />, handle: { title: "Invoices" } },
+                                    { path: "expenses", element: <Expenses />, handle: { title: "Expenses" } },
+                                    { path: "products", element: <Products />, handle: { title: "Products" } },
+                                    { path: "partners", element: <Partners />, handle: { title: "Partners" } },
+                                    { path: "faq", element: <FAQ />, handle: { title: "FAQ" } },
+                                    { path: "support", element: <Support />, handle: { title: "Support" } },
+                                    { path: "requests", element: <Requests />, handle: { title: "Requests" } },
+                                    { path: "settings", element: <Settings />, handle: { title: "Settings" } },
+                                    { path: "projects", element: <Projects />, handle: { title: "Projects" } },
+                                    { path: "projects/:id", element: <ProjectDetail />, handle: { title: "Project Detail" } },
+                                    { path: "calculator", element: <Calculator />, handle: { title: "Calculator" } },
+                                    { path: "calculator/create", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
+                                    { path: "calculator/edit/:id", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
+                                    { path: "calculator/:id", element: <CalculatorDetail />, handle: { title: "Calculator Detail" } },
+                                    { path: "employee/planning", element: <EmployeePlanning />, handle: { title: "Employee Planning" } },
                                 ]
                             }
                         ]
@@ -213,6 +235,12 @@ const baseRouter = createBrowserRouter([
                                     { path: "support", element: <Support />, handle: { title: "Support" } },
                                     { path: "requests", element: <Requests />, handle: { title: "Requests" } },
                                     { path: "settings", element: <Settings />, handle: { title: "Settings" } },
+                                    { path: "projects", element: <Projects />, handle: { title: "Projects" } },
+                                    { path: "projects/:id", element: <ProjectDetail />, handle: { title: "Project Detail" } },
+                                    { path: "calculator", element: <Calculator />, handle: { title: "Calculator" } },
+                                    { path: "calculator/create", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
+                                    { path: "calculator/edit/:id", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
+                                    { path: "calculator/:id", element: <CalculatorDetail />, handle: { title: "Calculator Detail" } },
                                 ]
                             }
                         ]
