@@ -7,6 +7,7 @@ import { AppointmentRes, AssignedAppointmentRes, UnclassifiedAppointmentRes } fr
 import { TeamRes } from "@/zustand/types/teamT";
 import { useUpdateAppointment, useUpdateAppointmentAutoAssign } from "@/zustand/hooks/useAppointment";
 import { appendIfExists } from "@/utils/dataTransform";
+import { generatePdfAppointmentTeamService } from "@/zustand/services/appointmentService";
 
 interface DailyTeamAppointmentsProps {
   date: string;
@@ -130,12 +131,23 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
     // }, 2000);
   };
 
-  const generateWorklistPdf = (teamId: string, teamName: string) => {
-    setGeneratingPdf(teamId);
-    setTimeout(() => {
+  const handleGeneratePDF = async (teamId: string, teamName: string) => {
+    try {
+      setGeneratingPdf(teamId);
+      const blob = await generatePdfAppointmentTeamService(teamId);
+      const filename = `appointment_team_${teamName || teamId}.pdf`;
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
       setGeneratingPdf(null);
 
-    }, 1500);
+    } catch (error) {
+      console.error("Generate PDF error:", error);
+    }
   };
 
   const autoAssignAppointments = () => {
@@ -174,7 +186,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
       <UnassignedAppointments
         date={date}
         appointments={unclassifiedAppointments}
-        onDragStart={handleDragStartUnclassified}   // ⬅️ pakai yang unclassified
+        onDragStart={handleDragStartUnclassified}
         onDrop={(e) => handleDrop(e)}
       />
 
@@ -185,8 +197,8 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
             key={team.id}
             team={team}
             assignedAppointments={teamAppointments[team.id] || []}
-            onDragStartAssigned={handleDragStartAssigned}   // ⬅️ prop baru
-            onGeneratePdf={generateWorklistPdf}
+            onDragStartAssigned={handleDragStartAssigned}
+            onGeneratePdf={handleGeneratePDF}
             isGeneratingPdf={generatingPdf === team.id}
             onDrop={e => handleDrop(e, team.id)}
           />

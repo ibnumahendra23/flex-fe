@@ -36,6 +36,13 @@ export const getAppointmentsTeamService = async (id: string, params: ParamGlobal
     return data;
 };
 
+export const generatePdfAppointmentTeamService = async (id: string): Promise<Blob> => {
+    const response = await mainApi.get(`/appointments/${id}/download-pdf`, {
+        responseType: 'blob',
+    });
+    return response.data;
+}
+
 export const getAppointmentsService = async (params: ParamGlobal): Promise<ApiSuccess<AppointmentRawSlot[]>> => {
     const { data } = await mainApi.get(`/appointments`, { params });
     if (!data.success) throw data;

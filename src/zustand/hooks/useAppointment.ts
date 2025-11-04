@@ -24,6 +24,7 @@ import {
     deleteAppointmentTaskService,
     getUnclassifiedAppointmentsService,
     getAppointmentsTeamService,
+    generatePdfAppointmentTeamService,
     getAppointmentService,
     getAppointmentNotesService,
     createAppointmentNoteService,
@@ -80,7 +81,6 @@ export const useGetAppointmentsTeam = (
         ...rest,
     });
 };
-
 
 export const useGetAppointmentsSales = (params: ParamGlobal) => {
     return useQuery<ApiSuccess<AppointmentRawSlot[]>, ApiError>({
