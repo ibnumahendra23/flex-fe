@@ -33,7 +33,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
 }) => {
   const [optimizingRoute, setOptimizingRoute] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState<string | null>(null);
-  const updateAppointmentAutoAssignz = useUpdateAppointmentAutoAssign()
+  const updateAppointmentAutoAssignZ = useUpdateAppointmentAutoAssign()
 
   const handleDragStart = (e: React.DragEvent, appointment: UnclassifiedAppointmentRes) => {
     e.dataTransfer.setData("appointmentId", appointment.id);
@@ -142,7 +142,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
     const formData = new FormData();
     appendIfExists(formData, "_method", "put");
     appendIfExists(formData, "date", date);
-    updateAppointmentAutoAssignz.mutate(
+    updateAppointmentAutoAssignZ.mutate(
       { formData, date },
       {
         onSuccess: () => {
@@ -159,7 +159,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
     }, {} as Record<string, AssignedAppointmentRes[]>);
   }, [assignedAppointments, teams]);
 
-  const isBusy = optimizingRoute || updateAppointmentAutoAssignz.isPending;
+  const isBusy = optimizingRoute || updateAppointmentAutoAssignZ.isPending;
 
   return (
     <div className="space-y-6">
