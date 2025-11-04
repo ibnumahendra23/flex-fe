@@ -101,12 +101,12 @@ const Login = () => {
           {t('login.button.submit')}
         </Button>
         <p className="text-sm text-muted-foreground text-center">
-          {t('login.text.notHaveAccount')}
+          {t('login.text.notHaveAccount')}{" "}
           <Link
             to="/register"
             className="text-primary hover:text-primary/90 hover:underline"
           >
-            {" "}{t('login.link.register')}
+            {t('login.link.register')}
           </Link>
         </p>
       </CardFooter>

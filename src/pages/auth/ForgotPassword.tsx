@@ -62,7 +62,7 @@ const ForgotPassword = () => {
           {t('forgotPassword.button.submit')}
         </Button>
         <p className="text-sm text-muted-foreground text-center">
-          {t('forgotPassword.text.haveAccount')}
+          {t('forgotPassword.text.haveAccount')}{" "}
           <Link
             to="/login"
             className="text-primary hover:text-primary/90 hover:underline"

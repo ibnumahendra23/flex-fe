@@ -17,6 +17,7 @@ interface DailyTeamAppointmentsProps {
   onAppointmentAssign: (appointmentId: string, teamId: string) => void;
   onUnclassifiedDragEnd?: (sourceIndex: number, destIndex: number) => void;
   onAppointmentUnassign?: (appointmentId: string) => void;
+  onAutoAssignSuccess?: () => void;
 }
 
 export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
@@ -27,7 +28,8 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
   onBackToOverview,
   onAppointmentAssign,
   onUnclassifiedDragEnd,
-  onAppointmentUnassign
+  onAppointmentUnassign,
+  onAutoAssignSuccess
 }) => {
   const [optimizingRoute, setOptimizingRoute] = useState(false);
   const [generatingPdf, setGeneratingPdf] = useState<string | null>(null);
@@ -140,7 +142,14 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
     const formData = new FormData();
     appendIfExists(formData, "_method", "put");
     appendIfExists(formData, "date", date);
-    updateAppointmentAutoAssignz.mutate({ formData, date })
+    updateAppointmentAutoAssignz.mutate(
+      { formData, date },
+      {
+        onSuccess: () => {
+          onAutoAssignSuccess?.();
+        },
+      }
+    );
   };
 
   const teamAppointments = useMemo(() => {
@@ -150,6 +159,8 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
     }, {} as Record<string, AssignedAppointmentRes[]>);
   }, [assignedAppointments, teams]);
 
+  const isBusy = optimizingRoute || updateAppointmentAutoAssignz.isPending;
+
   return (
     <div className="space-y-6">
       <AppointmentHeader
@@ -157,7 +168,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
         onBackToOverview={onBackToOverview}
         onOptimizeRoutes={handleOptimizeRoutes}
         onAutoAssign={autoAssignAppointments}
-        isOptimizingRoute={optimizingRoute}
+        isOptimizingRoute={isBusy}
       />
 
       <UnassignedAppointments

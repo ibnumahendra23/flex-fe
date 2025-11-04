@@ -36,7 +36,7 @@ const AuthLayout: React.FC = () => {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-background px-4">
-            <LocalizationToggle />
+            {/* <LocalizationToggle /> */}
             <Card className="w-full max-w-md">
                 <CardHeader className="space-y-1">
                     <div className="flex items-center justify-center mb-4">

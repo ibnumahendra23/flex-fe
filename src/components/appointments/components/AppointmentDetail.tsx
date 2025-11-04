@@ -76,7 +76,7 @@ export default function AppointmentDetail() {
         appendIfExists(formData, "company_team_id", teamId);
 
         updateAppointmentZ.mutate(
-            { id: appointmentId, formData },
+            { id: appointmentId, formData, teamId },
             {
                 onSuccess: () => {
                     // a) Update UI shadow: keluarkan dari unclassified, masukkan ke assigned

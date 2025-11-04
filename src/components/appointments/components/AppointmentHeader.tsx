@@ -41,7 +41,7 @@ export const AppointmentHeader: React.FC<AppointmentHeaderProps> = ({
         <h1 className="text-2xl font-bold">Afspraken {formattedDate}</h1>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button 
+        {/* <Button 
           variant="default" 
           className="h-9" 
           onClick={() => setModalOpen(true)}
@@ -49,10 +49,10 @@ export const AppointmentHeader: React.FC<AppointmentHeaderProps> = ({
         >
           <Route className="h-4 w-4 mr-2" />
           {isOptimizingRoute ? "Optimaliseren..." : "Routes optimaliseren"}
-        </Button>
-        <Button 
-          variant="outline" 
-          className="h-9" 
+        </Button> */}
+        <Button
+          variant="outline"
+          className="h-9"
           onClick={onAutoAssign}
           disabled={isOptimizingRoute}
         >

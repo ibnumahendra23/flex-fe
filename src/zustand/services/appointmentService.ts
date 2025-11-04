@@ -70,7 +70,7 @@ export const deleteAppointmentService = async (ids: string[], force: boolean): P
 };
 
 export const updateAutoAssignAppointmentService = async (formData: FormData): Promise<ApiSuccess<[]>> => {
-    const { data } = await mainApi.post(`/appointments/auto-assign/`, formData);
+    const { data } = await mainApi.post(`/appointments/auto-assign`, formData);
     if (!data.success) throw data;
     return data;
 };

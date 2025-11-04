@@ -12,6 +12,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Route } from "lucide-react";
+import { useUpdateAppointmentAutoAssign } from "@/zustand/hooks/useAppointment";
+import { appendIfExists } from "@/utils/dataTransform";
+import { useParams } from "react-router-dom";
 
 type OptimizationType = "all" | "assigned" | "unassigned";
 
@@ -28,11 +31,29 @@ export const RouteOptimizationModal: React.FC<RouteOptimizationModalProps> = ({
   onOptimize,
   isOptimizing,
 }) => {
+  const updateAppointmentAutoAssignZ = useUpdateAppointmentAutoAssign();
+  const { date } = useParams<{ date: string }>();
+
   const [optimizationType, setOptimizationType] = useState<OptimizationType>("all");
 
   const handleOptimize = () => {
+    if (!date) {
+      console.warn("RouteOptimizationModal: missing date parameter");
+      onOptimize(optimizationType);
+      return;
+    }
+
+    const formData = new FormData();
+    appendIfExists(formData, "_method", "put");
+    appendIfExists(formData, "date", date);
+    appendIfExists(formData, "optimization_type", optimizationType);
+    appendIfExists(formData, "type", optimizationType);
+
     onOptimize(optimizationType);
+    updateAppointmentAutoAssignZ.mutate({ date, formData });
   };
+
+  const isProcessing = isOptimizing || updateAppointmentAutoAssignZ.isPending;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -92,9 +113,9 @@ export const RouteOptimizationModal: React.FC<RouteOptimizationModalProps> = ({
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Annuleren
           </Button>
-          <Button onClick={handleOptimize} disabled={isOptimizing} className="ml-2">
+          <Button onClick={handleOptimize} disabled={isProcessing} className="ml-2">
             <Route className="h-4 w-4 mr-2" />
-            {isOptimizing ? "Optimaliseren..." : "Routes optimaliseren"}
+            {isProcessing ? "Optimaliseren..." : "Routes optimaliseren"}
           </Button>
         </DialogFooter>
       </DialogContent>

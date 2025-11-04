@@ -128,7 +128,7 @@ const Register = () => {
           {t('register.button.submit')}
         </Button>
         <p className="text-sm text-muted-foreground text-center">
-          {t('register.text.alreadyHaveAccount')}
+          {t('register.text.alreadyHaveAccount')}{" "}
           <Link
             to="/login"
             className="text-primary hover:text-primary/90 hover:underline"

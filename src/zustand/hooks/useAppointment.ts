@@ -138,8 +138,6 @@ export const useUpdateAppointment = () => {
     return useMutation<ApiSuccess<AppointmentRes>, ApiError, { id: string; formData: Partial<FormData>, teamId: string }>({
         mutationFn: updateAppointmentService,
         onSuccess: (res, { id, teamId }) => {
-            console.log(teamId);
-
             queryClient.invalidateQueries({ queryKey: ['appointment', id] });
             queryClient.invalidateQueries({ queryKey: ['appointmentTeam', teamId] });
             // queryClient.invalidateQueries({ queryKey: ['appointments'] });
