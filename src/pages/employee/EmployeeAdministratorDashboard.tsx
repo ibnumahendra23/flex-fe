@@ -15,12 +15,15 @@ import { useGetEmployeeAdministratorOverviewConversionRate, useGetEmployeeAdmini
 
 const EmployeeAdministratorDashboard = () => {
 
+    // Overview Quote
     const overviewQuote = useGetEmployeeAdministratorOverviewQuote();
     const dataOverviewQuote = overviewQuote.data?.result;
 
+    // Overview Profit
     const overviewProfit = useGetEmployeeAdministratorOverviewProfit();
     const dataOverviewProfit = overviewProfit.data?.result;
 
+    // Overview Conversion Rate
     const overviewConversionRate = useGetEmployeeAdministratorOverviewConversionRate();
     const dataOverviewConversionRate = overviewConversionRate.data?.result;
 
@@ -43,11 +46,11 @@ const EmployeeAdministratorDashboard = () => {
             </div>
 
             {/* Second column */}
-            <div className="grid grid-cols-1 gap-4">
+            {/* <div className="grid grid-cols-1 gap-4">
                 <WorkAgreementMetrics workAgreements={mockWorkAgreements} />
                 <ProductMetrics products={mockProducts} />
                 <ReviewsMetrics reviews={mockReviews} />
-            </div>
+            </div> */}
         </Layout>
     );
 };
