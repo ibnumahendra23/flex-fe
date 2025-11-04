@@ -159,6 +159,7 @@ export const DailyTeamAppointments: React.FC<DailyTeamAppointmentsProps> = ({
       {
         onSuccess: () => {
           onAutoAssignSuccess?.();
+          window.location.reload();
         },
       }
     );
