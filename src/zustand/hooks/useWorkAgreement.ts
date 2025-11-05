@@ -40,7 +40,7 @@ export const useCreateWorkAgreement = () => {
         mutationFn: createWorkAgreementService,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['agreements'] });
-            navigate('/workagreements');
+            navigate('/work-agreements');
         },
     });
 };

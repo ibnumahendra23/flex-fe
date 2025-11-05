@@ -99,6 +99,8 @@ const QuoteEdit = () => {
   const updateQuotationZ = useUpdateQuotation();
   const getQuotationZ = useGetQuotation(id || "");
 
+  const defaultAttachments = getMyAttachmentsZ.data?.result?.data || [];
+
   const methods = useForm<QuotationReq>({
     defaultValues: defaultQuotationData,
   });
@@ -225,8 +227,8 @@ const QuoteEdit = () => {
                     options: {},
                     errors: methods.formState.errors as FieldValues,
                   }}
-                  listUploaded={getMyAttachmentsZ}
-                  type={"agreement"}
+                  defaultAttachments={defaultAttachments}
+                  type={"quotation"}
                 />
               </CardContent>
             </Card>

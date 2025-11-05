@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Accept, FileRejection, useDropzone } from "react-dropzone";
-import { useController, Control, FieldValues, Path, useFormContext, RegisterOptions, FieldErrors } from "react-hook-form"; import {
+import { useController, Control, FieldValues, Path, useFormContext, RegisterOptions, FieldErrors } from "react-hook-form";
+import {
     FileText,
     Image,
     Video,
@@ -127,7 +128,7 @@ interface DropZoneAlphaProps<T extends FieldValues = FieldValues> {
     className?: string;
     disabled?: boolean;
     buttonUpload?: JSX.Element;
-    listUploaded?: UseQueryResult<ApiSuccessPaginated<AttachmentRes>, ApiError>;
+    defaultAttachments?: AttachmentRes[];
     deleteUploaded?: ReturnType<typeof useDeleteMyAttachment>;
     type: AttachmentType;
     isTemplate?: boolean;
@@ -151,7 +152,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
     className,
     disabled = false,
     buttonUpload,
-    listUploaded,
+    defaultAttachments,
     deleteUploaded,
     type,
     isTemplate = false,
@@ -163,15 +164,16 @@ export const DropZoneAlpha = <T extends FieldValues>({
         delete: false,
     });
     const [selectedFile, setSelectedFile] = useState<string | null>(null);
-    const error = rules?.errors?.[rules?.name as keyof FieldErrors<T>];
 
     const {
         field: { value = [], onChange, ...rest },
+        fieldState,
     } = useController({
         name: rules?.name as Path<T>,
         control: rules?.control,
         rules: rules?.options,
     });
+    const fieldError = fieldState.error;
 
     const removeFile = (index: number) => {
         const newFiles = [...value];
@@ -223,13 +225,19 @@ export const DropZoneAlpha = <T extends FieldValues>({
     );
     const onDrop = useCallback(
         (acceptedFiles: File[]) => {
+            if (acceptedFiles.length === 0) {
+                return;
+            }
+
             clearDropErrors();
             const existing = new Map(value.map((f: File) => [`${f.name}-${f.size}-${f.lastModified}`, true]));
             const deduped = acceptedFiles.filter((f) => !existing.has(`${f.name}-${f.size}-${f.lastModified}`));
             const newFiles = multiple ? [...value, ...deduped] : deduped.slice(0, 1);
             const limited = newFiles.slice(0, maxFiles);
             onChange(limited);
-            trigger(rules?.name as Path<T>);
+            if (rules?.name) {
+                trigger(rules.name as Path<T>);
+            }
         },
         [clearDropErrors, onChange, value, maxFiles, multiple, trigger, rules]
     );
@@ -330,17 +338,22 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 </div>
             </div>
 
-            {/* {listUploaded && listUploaded.isSuccess && listUploaded.data.result.data.map((item, index) => (
-                <ListUrlItem
-                    key={index}
-                    name={item.name}
-                    onRemove={() => {
-                        handleModalRemove(item.id);
-                    }}
-                    onPreview={() => handlePreview(item)}
-                    isTemplate={isTemplate}
-                />
-            ))} */}
+            {defaultAttachments && defaultAttachments.length > 0 && (
+                <div className="space-y-2">
+                    {defaultAttachments.map((attachment) => (
+                        <ListUrlItem
+                            key={attachment.id}
+                            name={attachment.name}
+                            isTemplate={isTemplate}
+                            onPreview={() => {
+                                handlePreview(attachment);
+                            }}
+                            onRemove={isTemplate ? () => handleModalRemove(attachment.id) : undefined}
+                        />
+                    ))}
+                </div>
+            )}
+
             {value.length > 0 && (
                 <div className="space-y-2">
                     {value.map((file: File & { is_default?: boolean }, index: number) => (
@@ -354,29 +367,20 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 </div>
             )}
 
-
-            {/* {error && (
-                <p className="text-sm text-red-500">
-                    {error.message?.toString()}
-                </p>
-            )} */}
-
-            {error && (
-                Array.isArray(error.message) || error.types ? (
+            {fieldError && (
+                Array.isArray(fieldError.message) || fieldError.types ? (
                     <ul className="text-sm text-red-500 list-disc pl-5 space-y-1">
-                        {(error.types
-                            ? Object.values(error.types as Record<string, string>)
-                            : (error.message as unknown as string[])
+                        {(fieldError.types
+                            ? Object.values(fieldError.types as Record<string, string>)
+                            : (fieldError.message as unknown as string[])
                         ).map((m, idx) => (
                             <li key={idx}>{m}</li>
                         ))}
                     </ul>
                 ) : (
-                    <p className="text-sm text-red-500">{String(error.message)}</p>
+                    <p className="text-sm text-red-500">{String(fieldError.message)}</p>
                 )
             )}
-
-            {/* {helperText && !error && <p className="text-sm text-muted-foreground">{helperText}</p>} */}
 
             <FileViewer
                 documents={previewFiles ? [previewFiles] : []}

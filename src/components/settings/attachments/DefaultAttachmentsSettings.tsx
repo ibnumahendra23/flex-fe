@@ -7,7 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 
 import { useCreateMyAttachments, useDeleteMyAttachment, useGetMyAttachments } from "@/zustand/hooks/useSetting";
-import { AttachmentReq, AttachmentType, AttachmentTypesMap } from "@/zustand/types/attachmentT";
+import { AttachmentReq, AttachmentRes, AttachmentType, AttachmentTypesMap } from "@/zustand/types/attachmentT";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { appendIfExists } from "@/utils/dataTransform";
 
@@ -28,7 +28,8 @@ export const DefaultAttachmentsSettings = () => {
   const getMyAttachmentsZ = useGetMyAttachments(params);
   const createMyAttachmentsZ = useCreateMyAttachments();
   const deleteMyAttachmentsZ = useDeleteMyAttachment();
-
+  
+  const defaultAttachments = getMyAttachmentsZ.data?.result?.data || [];
   const methods = useForm<AttachmentReq>({ defaultValues: defaultAttachment });
 
   // sync active type from tab to form
@@ -93,7 +94,7 @@ export const DefaultAttachmentsSettings = () => {
                   type={key as AttachmentType}
                   isActive={params.type === key}
                   formMethods={methods}
-                  uploadedData={getMyAttachmentsZ}
+                  defaultAttachments={defaultAttachments}
                   deleteUploaded={deleteMyAttachmentsZ}
                   isSubmitting={createMyAttachmentsZ.isPending || methods.formState.isSubmitting}
                 />
@@ -111,7 +112,7 @@ interface AttachmentTabPanelProps {
   type: AttachmentType;
   isActive: boolean;
   formMethods: ReturnType<typeof useForm<AttachmentReq>>;
-  uploadedData?: ReturnType<typeof useGetMyAttachments>;
+  defaultAttachments?: AttachmentRes[];
   deleteUploaded: ReturnType<typeof useDeleteMyAttachment>;
   isSubmitting: boolean;
 }
@@ -120,7 +121,7 @@ const AttachmentTabPanel: React.FC<AttachmentTabPanelProps> = ({
   type,
   isActive,
   formMethods,
-  uploadedData,
+  defaultAttachments,
   deleteUploaded,
   isSubmitting,
 }) => {
@@ -139,7 +140,7 @@ const AttachmentTabPanel: React.FC<AttachmentTabPanelProps> = ({
           },
           errors: formMethods.formState.errors,
         }}
-        listUploaded={uploadedData}
+        defaultAttachments={defaultAttachments}
         deleteUploaded={deleteUploaded}
         type={type}
         isTemplate

@@ -115,9 +115,7 @@ const WorkAgreementEdit = () => {
   const [paramsQuotation, setParamsQuotation] = useState<ParamGlobal>(defaultParams);
 
   const getMyAttachmentsZ = useGetMyAttachments({
-    page: 1,
-    per_page: 10,
-    search: "",
+    ...defaultParams,
     type: "agreement",
   });
 
@@ -130,6 +128,7 @@ const WorkAgreementEdit = () => {
   const [selectedQuoteId, setSelectedQuoteId] = useState<string | null>(null);
   const getQuotationZ = useGetQuotation(selectedQuoteId || "");
 
+  const defaultAttachments = getMyAttachmentsZ.data?.result?.data || [];
 
   const handleStore = async (data: WorkAgreementReq) => {
     const formData = appendWorkContract(data, false, appointmentId);
@@ -246,7 +245,6 @@ const WorkAgreementEdit = () => {
             <WorkAgreementHeader
               isEditing={!!id}
               isReadOnly={!!id}
-            // handleDelete={}
             />
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -315,19 +313,10 @@ const WorkAgreementEdit = () => {
                   <CardDescription>Voeg bestanden toe aan de werkovereenkomst</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <WorkAgreementAttachments defaultAttachments={getMyAttachmentsZ} />
+                  <WorkAgreementAttachments defaultAttachments={defaultAttachments} />
                 </CardContent>
               </Card>
             </div>
-
-            {/* {!isReadOnly && (
-              <div className="lg:col-span-3 flex justify-end">
-                <Button onClick={handleSaveWorkAgreement} className="w-full sm:w-auto">
-                  <Save className="h-4 w-4 mr-2" />
-                  Werkovereenkomst opslaan
-                </Button>
-              </div>
-            )} */}
           </Layout>
         </form>
       </FormProvider>

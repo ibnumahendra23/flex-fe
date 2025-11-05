@@ -21,17 +21,17 @@ import { useEffect, useState } from "react";
 import { SendInvoiceDialog } from "@/components/invoices/SendInvoiceDialog";
 import { CreditInvoiceDialog } from "@/components/invoices/CreditInvoiceDialog";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import { useTranslation } from "react-i18next";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { formatDateToPayload } from "@/utils/format";
 import { useGetLead } from "@/zustand/hooks/useLead";
+import { defaultParams } from "@/zustand/types/apiT";
 
 const defaultInvoiceData: InvoiceReq = {
   leads: "",
   description: "",
   notes: "",
-  payment_date: "",
-  expiration_date: "",
+  payment_date: new Date().toISOString().split("T")[0],
+  expiration_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
   status: Object.keys(invoiceStatusMap)[0] as keyof typeof invoiceStatusMap,
   address: {
     street: "",
@@ -101,6 +101,14 @@ const InvoiceEdit = () => {
   const appointmentId = searchParams.get("appointment");
   const leadId = searchParams.get("lead");
 
+  const methods = useForm<InvoiceReq>({
+    defaultValues: defaultInvoiceData,
+  });
+
+  const methodsSend = useForm<InvoiceSendReq>({
+    defaultValues: defaultInvoiceSendData,
+  });
+
   const createInvoiceZ = useCreateInvoice();
   const updateInvoiceZ = useUpdateInvoice();
   const getInvoiceZ = useGetInvoice(id || "");
@@ -113,20 +121,11 @@ const InvoiceEdit = () => {
   });
 
   const getMyAttachmentsZ = useGetMyAttachments({
-    page: 1,
-    per_page: 10,
-    search: "",
+    ...defaultParams,
     type: "invoice",
   });
 
-
-  const methods = useForm<InvoiceReq>({
-    defaultValues: defaultInvoiceData,
-  });
-
-  const methodsSend = useForm<InvoiceSendReq>({
-    defaultValues: defaultInvoiceSendData,
-  });
+  const defaultAttachments = getMyAttachmentsZ.data?.result?.data || [];
 
   const handleStore = async (data: InvoiceReq) => {
     const formData = appendInvoice(data, false, appointmentId);
@@ -254,7 +253,7 @@ const InvoiceEdit = () => {
                       options: {},
                       errors: methods.formState.errors as FieldValues,
                     }}
-                    listUploaded={getMyAttachmentsZ}
+                    defaultAttachments={defaultAttachments}
                     type={"agreement"}
                   />
                 </CardContent>

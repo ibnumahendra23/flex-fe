@@ -89,7 +89,7 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
             label={"Upload bestanden"}
             rules={{
               name: "documents",
-              control: control as unknown as Control<FieldValues>,
+              control: control,
               options: {
                 // required: "Bestanden zijn verplicht",
               },

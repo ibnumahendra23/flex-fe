@@ -3,38 +3,13 @@ import {
   WorkAgreementReq,
 } from "@/zustand/types/workAgreementT";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { useTranslation } from "react-i18next";
+import { AttachmentRes } from "@/zustand/types/attachmentT";
 
 interface WorkAgreementAttachmentsProps {
-  defaultAttachments?: ReturnType<typeof useGetMyAttachments>;
+  defaultAttachments?: AttachmentRes[];
   disabled?: boolean;
 }
-
-// const getFileType = (url: string): string => {
-//   const extension = url.split(".").pop()?.toLowerCase();
-//   switch (extension) {
-//     case "pdf":
-//       return "application/pdf";
-//     case "jpg":
-//     case "jpeg":
-//       return "image/jpeg";
-//     case "png":
-//       return "image/png";
-//     case "doc":
-//     case "docx":
-//       return "application/msword";
-//     case "xls":
-//     case "xlsx":
-//       return "application/vnd.ms-excel";
-//     case "csv":
-//       return "text/csv";
-//     case "txt":
-//       return "text/plain";
-//     default:
-//       return "";
-//   }
-// };
 
 
 export const WorkAgreementAttachments: React.FC<WorkAgreementAttachmentsProps> = ({
@@ -55,18 +30,10 @@ export const WorkAgreementAttachments: React.FC<WorkAgreementAttachmentsProps> =
         rules={{
           name: "attachments",
           control: control as unknown as Control<FieldValues>,
-          options: {
-            // required: t("settings.attachment.error.required.files"),
-            // validate: {
-            //   maxFiles: (value) => {
-            //     const files = value as File[];
-            //     return files.length <= 5 || t("settings.attachment.error.maxFiles.files");
-            //   },
-            // },
-          },
+          options: {},
           errors: errors as FieldValues,
         }}
-        listUploaded={defaultAttachments}
+        defaultAttachments={defaultAttachments}
         type={"agreement"}
       />
     </div>
