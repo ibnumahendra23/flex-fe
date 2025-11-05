@@ -12,6 +12,7 @@ export const useSidebarItems = () => {
         const permission = {
             has_verified_email: profile?.has_verified_email || false,
             has_payment_method: profile?.has_payment_method || false,
+            acc
         };
 
         const base = resolveMenuByRole(acc);
