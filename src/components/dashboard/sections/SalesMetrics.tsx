@@ -9,7 +9,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import { OverviewSeriesPoint } from "@/zustand/types/overviewT";
 
@@ -25,7 +25,6 @@ interface SalesMetricsProps {
 type SalesChartDatum = {
   dayLabel: string;
   value: number;
-  order: number;
 };
 
 const formatCurrency = (amount?: number) =>
@@ -47,17 +46,32 @@ export const SalesMetrics: React.FC<SalesMetricsProps> = ({
 
   const chartData = useMemo<SalesChartDatum[]>(() => {
     if (!dailyTurnover || dailyTurnover.length === 0) return [];
-    const now = new Date();
-    return dailyTurnover
-      .map((point) => {
-        const date = new Date(now.getFullYear(), now.getMonth(), point.label);
-        return {
-          dayLabel: format(date, "dd MMM", { locale: nl }),
-          value: point.value,
-          order: point.label,
-        };
-      })
-      .sort((a, b) => a.order - b.order);
+
+    const parsedEntries = dailyTurnover.map((point) => {
+      const parsed = parseISO(point.label);
+      const isValid = !Number.isNaN(parsed.getTime());
+      return {
+        date: isValid ? parsed : null,
+        fallbackLabel: point.label,
+        value: point.value ?? 0,
+      };
+    });
+
+    parsedEntries.sort((a, b) => {
+      if (a.date && b.date) {
+        return a.date.getTime() - b.date.getTime();
+      }
+      if (a.date && !b.date) return -1;
+      if (!a.date && b.date) return 1;
+      return a.fallbackLabel.localeCompare(b.fallbackLabel);
+    });
+
+    return parsedEntries.map((entry) => ({
+      dayLabel: entry.date
+        ? format(entry.date, "dd MMM", { locale: nl })
+        : entry.fallbackLabel,
+      value: entry.value,
+    }));
   }, [dailyTurnover]);
 
   const renderChart = () => {
@@ -133,7 +147,7 @@ export const SalesMetrics: React.FC<SalesMetricsProps> = ({
       value={formatCurrency(totalTurnover?.value)}
       change={Number.isFinite(changeValue) ? changeValue : 0}
       isNegativeChange={isNegativeChange}
-      subTitle="OMZET DEZE MAAND"
+      subTitle="GESELECTEERDE PERIODE"
       chart={renderChart()}
     />
   );

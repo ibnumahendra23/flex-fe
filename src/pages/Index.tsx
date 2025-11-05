@@ -36,7 +36,7 @@ const Dashboard = () => {
     conversionRate,
     reviews,
     upcomingAppointment,
-  } = useOverview();
+  } = useOverview(timeRange);
 
   const agreementOverview = agreement.data?.result as AgreementOverviewRes | undefined;
   const totalProfitOverview = totalProfit.data?.result as TotalProfitOverviewRes | undefined;

@@ -55,8 +55,8 @@ export const ProductMetrics: React.FC<ProductMetricsProps> = ({ items, isLoading
           value: item.total_sold.toString(),
           subLabel:
             item.previous_sold > 0
-              ? `Vorige maand: ${item.previous_sold}`
-              : "Geen data vorige maand",
+              ? `Vorige periode: ${item.previous_sold}`
+              : "Geen data vorige periode",
           change: computeChangePercent(item.total_sold, item.previous_sold),
         }))
       : [
@@ -71,7 +71,7 @@ export const ProductMetrics: React.FC<ProductMetricsProps> = ({ items, isLoading
       title="Meest verkochte diensten"
       value={totalSold.toString()}
       change={0}
-      subTitle="TOP SERVICES DIT MAAND"
+      subTitle="TOP SERVICES · GESELECTEERDE PERIODE"
       table={tableData}
     />
   );

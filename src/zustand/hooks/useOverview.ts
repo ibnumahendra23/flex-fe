@@ -49,36 +49,38 @@ type OverviewQueriesTuple = [
   UpcomingAppointmentQuery,
 ];
 
-export const useOverview = () => {
+export const useOverview = (period: string = "month") => {
+  const normalizedPeriod = period ?? "month";
+
   const queries = useQueries({
     queries: [
       {
-        queryKey: [...OVERVIEW_KEY, "agreement"] as const,
-        queryFn: getAgreementOverviewService,
+        queryKey: [...OVERVIEW_KEY, "agreement", normalizedPeriod] as const,
+        queryFn: () => getAgreementOverviewService(normalizedPeriod),
       },
       {
-        queryKey: [...OVERVIEW_KEY, "totalProfit"] as const,
-        queryFn: getTotalProfitOverviewService,
+        queryKey: [...OVERVIEW_KEY, "totalProfit", normalizedPeriod] as const,
+        queryFn: () => getTotalProfitOverviewService(normalizedPeriod),
       },
       {
-        queryKey: [...OVERVIEW_KEY, "totalQuote"] as const,
-        queryFn: getTotalQuoteOverviewService,
+        queryKey: [...OVERVIEW_KEY, "totalQuote", normalizedPeriod] as const,
+        queryFn: () => getTotalQuoteOverviewService(normalizedPeriod),
       },
       {
-        queryKey: [...OVERVIEW_KEY, "customerReview"] as const,
-        queryFn: getCustomerReviewOverviewService,
+        queryKey: [...OVERVIEW_KEY, "customerReview", normalizedPeriod] as const,
+        queryFn: () => getCustomerReviewOverviewService(normalizedPeriod),
       },
       {
-        queryKey: [...OVERVIEW_KEY, "bestSellingServices"] as const,
-        queryFn: getBestSellingServicesOverviewService,
+        queryKey: [...OVERVIEW_KEY, "bestSellingServices", normalizedPeriod] as const,
+        queryFn: () => getBestSellingServicesOverviewService(normalizedPeriod),
       },
       {
-        queryKey: [...OVERVIEW_KEY, "conversionRate"] as const,
-        queryFn: getConversionRateOverviewService,
+        queryKey: [...OVERVIEW_KEY, "conversionRate", normalizedPeriod] as const,
+        queryFn: () => getConversionRateOverviewService(normalizedPeriod),
       },
       {
-        queryKey: [...OVERVIEW_KEY, "reviews"] as const,
-        queryFn: getReviewsOverviewService,
+        queryKey: [...OVERVIEW_KEY, "reviews", normalizedPeriod] as const,
+        queryFn: () => getReviewsOverviewService(normalizedPeriod),
       },
       {
         queryKey: [...OVERVIEW_KEY, "upcomingAppointment"] as const,

@@ -22,7 +22,7 @@ export type AgreementOverviewRes = {
 };
 
 export type OverviewSeriesPoint = {
-    label: number;
+    label: string;
     value: number;
 };
 

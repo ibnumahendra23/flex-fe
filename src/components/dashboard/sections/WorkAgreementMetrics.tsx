@@ -23,7 +23,7 @@ export const WorkAgreementMetrics: React.FC<WorkAgreementMetricsProps> = ({
         title="Werkovereenkomsten"
         value="-"
         change={0}
-        subTitle="DEZE MAAND"
+        subTitle="GESELECTEERDE PERIODE"
         table={[
           {
             label: "Gegevens laden...",
@@ -64,9 +64,9 @@ export const WorkAgreementMetrics: React.FC<WorkAgreementMetricsProps> = ({
       title="Werkovereenkomsten"
       value={totalValue}
       change={Number.isFinite(changeValue) ? changeValue : 0}
-      subTitle="DEZE MAAND"
+      subTitle="GESELECTEERDE PERIODE"
       table={tableData}
-      tooltip="Statusoverzicht van werkovereenkomsten voor de huidige maand"
+      tooltip="Statusoverzicht van werkovereenkomsten binnen de geselecteerde periode"
     />
   );
 };

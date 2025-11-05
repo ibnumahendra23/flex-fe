@@ -35,6 +35,10 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
     (acc, item) => acc + (item.reviews?.length ?? 0),
     0
   );
+  const revenueDataset = totalProfit?.turnover_this_month?.map((point) => ({
+    date: point.label,
+    value: point.value ?? 0,
+  }));
   
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
@@ -42,7 +46,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <div>
             <CardTitle className="text-lg md:text-xl">Omzet overzicht</CardTitle>
-            <CardDescription>Omzet per maand gebaseerd op facturen</CardDescription>
+            <CardDescription>Omzetontwikkeling voor de geselecteerde periode</CardDescription>
           </div>
           <Button variant="ghost" size="icon" className="h-8 w-8">
             <RefreshCw className="h-4 w-4" />
@@ -52,7 +56,7 @@ export const DashboardCharts: React.FC<DashboardChartsProps> = ({
           <div className="h-[250px] md:h-[300px] w-full overflow-hidden">
             <RevenueChart
               timeRange={timeRange}
-              invoices={totalProfit?.turnover_this_month}
+              dataset={revenueDataset}
               totalTurnover={totalProfit?.total_turnover.value}
               isLoading={isLoading?.totalProfit}
             />

@@ -9,7 +9,7 @@ import {
   YAxis,
   CartesianGrid,
 } from "recharts";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
 import { TotalQuoteOverviewRes } from "@/zustand/types/overviewT";
 
@@ -21,7 +21,6 @@ interface QuoteMetricsProps {
 type QuoteChartDatum = {
   dayLabel: string;
   value: number;
-  order: number;
 };
 
 const formatCurrency = (amount?: number) =>
@@ -39,18 +38,32 @@ const formatPercentage = (value?: number) =>
 export const QuoteMetrics: React.FC<QuoteMetricsProps> = ({ data, isLoading }) => {
   const chartData = useMemo<QuoteChartDatum[]>(() => {
     if (!data?.quotes_this_month || data.quotes_this_month.length === 0) return [];
-    const now = new Date();
 
-    return data.quotes_this_month
-      .map((point) => {
-        const date = new Date(now.getFullYear(), now.getMonth(), point.label);
-        return {
-          dayLabel: format(date, "dd MMM", { locale: nl }),
-          value: point.value,
-          order: point.label,
-        };
-      })
-      .sort((a, b) => a.order - b.order);
+    const parsedEntries = data.quotes_this_month.map((point) => {
+      const parsed = parseISO(point.label);
+      const isValid = !Number.isNaN(parsed.getTime());
+      return {
+        date: isValid ? parsed : null,
+        fallbackLabel: point.label,
+        value: point.value ?? 0,
+      };
+    });
+
+    parsedEntries.sort((a, b) => {
+      if (a.date && b.date) {
+        return a.date.getTime() - b.date.getTime();
+      }
+      if (a.date && !b.date) return -1;
+      if (!a.date && b.date) return 1;
+      return a.fallbackLabel.localeCompare(b.fallbackLabel);
+    });
+
+    return parsedEntries.map((entry) => ({
+      dayLabel: entry.date
+        ? format(entry.date, "dd MMM", { locale: nl })
+        : entry.fallbackLabel,
+      value: entry.value,
+    }));
   }, [data?.quotes_this_month]);
 
   const renderChart = () => {
@@ -142,7 +155,7 @@ export const QuoteMetrics: React.FC<QuoteMetricsProps> = ({ data, isLoading }) =
             ]
           : undefined
       }
-      subTitle="OFFERTES DEZE MAAND"
+      subTitle="OFFERTES · GESELECTEERDE PERIODE"
       chart={renderChart()}
     />
   );
