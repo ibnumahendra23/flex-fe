@@ -1,47 +1,65 @@
-
 import React from "react";
 import { StatsCardWithTable } from "../stats/StatsCardWithTable";
-import { Review } from "@/types/reputation";
-import { Star } from "lucide-react";
+import { CustomerReviewOverviewRes } from "@/zustand/types/overviewT";
 
 interface ReviewsMetricsProps {
-  reviews: Review[];
+  overview?: CustomerReviewOverviewRes;
+  totalReviewsCount?: number;
+  isLoading?: boolean;
 }
 
-export const ReviewsMetrics: React.FC<ReviewsMetricsProps> = ({ reviews }) => {
-  // Calculate metrics
-  const averageRating = reviews.length > 0 
-    ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length 
-    : 0;
-  
-  // Group reviews by platform
-  const platforms = reviews.reduce((acc, review) => {
-    acc[review.platform] = acc[review.platform] || [];
-    acc[review.platform].push(review);
-    return acc;
-  }, {} as Record<string, Review[]>);
+const formatAverage = (value?: number | null) =>
+  typeof value === "number" ? `${value.toFixed(1)}★` : "-";
 
-  // Prepare table data for platforms
-  const platformData = Object.entries(platforms).map(([platform, platformReviews]) => {
-    const platformAvg = platformReviews.reduce((sum, review) => sum + review.rating, 0) / platformReviews.length;
-    return {
-      label: platform,
-      value: `${platformAvg.toFixed(1)}★`,
-      subLabel: `${platformReviews.length} reviews`,
-      // Random change value for demo
-      change: parseFloat((Math.random() * 8 - 2).toFixed(1))
-    };
-  }).sort((a, b) => parseFloat(b.value) - parseFloat(a.value)).slice(0, 4);
+export const ReviewsMetrics: React.FC<ReviewsMetricsProps> = ({
+  overview,
+  totalReviewsCount,
+  isLoading,
+}) => {
+  if (isLoading) {
+    return (
+      <StatsCardWithTable
+        title="Klantreviews"
+        value="-"
+        change={0}
+        table={[
+          {
+            label: "Gegevens laden...",
+            value: "",
+          },
+        ]}
+      />
+    );
+  }
+
+  const sources = overview?.sources ?? [];
+
+  const tableData =
+    sources.length > 0
+      ? sources.map((source) => ({
+          label: source.source ?? "Onbekende bron",
+          value: formatAverage(source.average_rating),
+          subLabel: `${source.total_review} review${source.total_review === 1 ? "" : "s"}`,
+        }))
+      : [
+          {
+            label: "Nog geen reviews geregistreerd",
+            value: "-",
+          },
+        ];
 
   return (
     <StatsCardWithTable
       title="Klantreviews"
-      value={`${averageRating.toFixed(1)}★`}
-      change={3.8}
-      tooltip="Gemiddelde rating uit alle platforms"
-      viewReportLink="/reputation"
-      subTitle="TOP REVIEW PLATFORMS"
-      table={platformData}
+      value={formatAverage(overview?.average_rating)}
+      change={0}
+      subTitle={
+        typeof totalReviewsCount === "number"
+          ? `TOTAAL ${totalReviewsCount} REVIEW${totalReviewsCount === 1 ? "" : "S"}`
+          : "BRONOVERZICHT"
+      }
+      table={tableData}
+      tooltip="Gemiddelde klantbeoordeling per kanaal"
     />
   );
 };

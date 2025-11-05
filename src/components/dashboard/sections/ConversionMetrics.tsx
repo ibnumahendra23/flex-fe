@@ -1,62 +1,63 @@
-
 import React from "react";
 import { StatsCardWithTable } from "../stats/StatsCardWithTable";
-import { Lead, Quote } from "@/types";
+import { ConversionRateOverviewRes } from "@/zustand/types/overviewT";
 
 interface ConversionMetricsProps {
-  leads: Lead[];
-  quotes: Quote[];
+  data?: ConversionRateOverviewRes;
+  isLoading?: boolean;
 }
 
-export const ConversionMetrics: React.FC<ConversionMetricsProps> = ({ 
-  leads, 
-  quotes 
-}) => {
-  // Calculate conversion rates for each stage
-  const totalLeads = leads.length;
-  const appointmentScheduled = leads.filter(l => l.status === "appointment_scheduled").length;
-  const quoteSent = quotes.length;
-  const convertedLeads = leads.filter(l => l.status === "satisfied").length;
+const formatPercentage = (value?: number) =>
+  typeof value === "number" ? `${value.toFixed(1)}%` : "-";
 
-  const conversionFunnel = [
-    { 
-      stage: "Nieuwe leads", 
-      count: totalLeads,
-      rate: (totalLeads / totalLeads * 100).toFixed(1),
-      change: 4.0 
-    },
-    { 
-      stage: "Afspraak gepland", 
-      count: appointmentScheduled,
-      rate: (appointmentScheduled / totalLeads * 100).toFixed(1),
-      change: 2.0 
-    },
-    { 
-      stage: "Offerte verstuurd", 
-      count: quoteSent,
-      rate: (quoteSent / totalLeads * 100).toFixed(1),
-      change: 1.4 
-    },
-    {
-      stage: "Tevreden klant",
-      count: convertedLeads,
-      rate: (convertedLeads / totalLeads * 100).toFixed(1),
-      change: 0.8
-    }
-  ];
+export const ConversionMetrics: React.FC<ConversionMetricsProps> = ({
+  data,
+  isLoading,
+}) => {
+  const conversionRate = data?.conversion_rate;
+  const changeValue = conversionRate ? Math.abs(conversionRate.growth ?? 0) : 0;
+  const isNegative = !!conversionRate && (conversionRate.growth ?? 0) < 0;
+
+  if (isLoading) {
+    return (
+      <StatsCardWithTable
+        title="Conversie percentage"
+        value="-"
+        change={0}
+        subTitle="LEAD NAAR KLANT CONVERSIE"
+        table={[
+          {
+            label: "Gegevens laden...",
+            value: "",
+          },
+        ]}
+      />
+    );
+  }
+
+  const tableData =
+    data?.funnel && data.funnel.length > 0
+      ? data.funnel.map((stage) => ({
+          label: stage.label,
+          value: formatPercentage(stage.percentage),
+          subLabel: `${stage.leads} leads`,
+          change: stage.growth ?? 0,
+        }))
+      : [
+          {
+            label: "Geen conversiedata beschikbaar",
+            value: "-",
+          },
+        ];
 
   return (
     <StatsCardWithTable
       title="Conversie percentage"
-      value={`${(convertedLeads / totalLeads * 100).toFixed(1)}%`}
-      change={3.6}
+      value={formatPercentage(conversionRate?.value)}
+      change={Number.isFinite(changeValue) ? changeValue : 0}
       subTitle="LEAD NAAR KLANT CONVERSIE"
-      table={conversionFunnel.map(item => ({
-        label: item.stage,
-        value: `${item.rate}%`,
-        subLabel: `${item.count} leads`,
-        change: item.change
-      }))}
+      table={tableData}
+      tooltip="Verhouding van leads tot vervolgstappen binnen de funnel"
     />
   );
 };

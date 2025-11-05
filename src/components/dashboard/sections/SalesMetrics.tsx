@@ -1,106 +1,140 @@
-
-import React from "react";
+import React, { useMemo } from "react";
 import { StatsCardWithChart } from "../stats/StatsCardWithChart";
-import { LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts";
-import { format, startOfMonth, endOfMonth, addDays } from "date-fns";
+import {
+  LineChart,
+  Line,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
+import { format } from "date-fns";
 import { nl } from "date-fns/locale";
+import { OverviewSeriesPoint } from "@/zustand/types/overviewT";
 
 interface SalesMetricsProps {
-  totalAmount: number;
-  formatCurrency: (amount: number) => string;
+  totalTurnover?: {
+    value: number;
+    growth: number;
+  };
+  dailyTurnover?: OverviewSeriesPoint[];
+  isLoading?: boolean;
 }
 
-export const SalesMetrics: React.FC<SalesMetricsProps> = ({ 
-  totalAmount, 
-  formatCurrency 
+type SalesChartDatum = {
+  dayLabel: string;
+  value: number;
+  order: number;
+};
+
+const formatCurrency = (amount?: number) =>
+  typeof amount === "number"
+    ? new Intl.NumberFormat("nl-NL", {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: 0,
+      }).format(amount)
+    : "-";
+
+export const SalesMetrics: React.FC<SalesMetricsProps> = ({
+  totalTurnover,
+  dailyTurnover,
+  isLoading,
 }) => {
-  // Generate daily data for current month with sample data
-  const generateDailyData = () => {
+  const changeValue = totalTurnover ? Math.abs(totalTurnover.growth ?? 0) : 0;
+  const isNegativeChange = !!totalTurnover && (totalTurnover.growth ?? 0) < 0;
+
+  const chartData = useMemo<SalesChartDatum[]>(() => {
+    if (!dailyTurnover || dailyTurnover.length === 0) return [];
     const now = new Date();
-    const monthStart = startOfMonth(now);
-    const monthEnd = endOfMonth(now);
-    const dailyData = [];
-    let currentDay = monthStart;
-    
-    while (currentDay <= monthEnd && dailyData.length < 31) {
-      const baseAmount = Math.random() * 2000 + 1000; // Random base between 1000-3000
-      dailyData.push({
-        time: format(currentDay, "d", { locale: nl }),
-        today: Math.round(baseAmount),
-        yesterday: Math.round(baseAmount * 0.9)
-      });
-      currentDay = addDays(currentDay, 1);
+    return dailyTurnover
+      .map((point) => {
+        const date = new Date(now.getFullYear(), now.getMonth(), point.label);
+        return {
+          dayLabel: format(date, "dd MMM", { locale: nl }),
+          value: point.value,
+          order: point.label,
+        };
+      })
+      .sort((a, b) => a.order - b.order);
+  }, [dailyTurnover]);
+
+  const renderChart = () => {
+    if (isLoading) {
+      return (
+        <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+          Gegevens laden...
+        </div>
+      );
     }
-    
-    return dailyData;
-  };
 
-  const salesData = generateDailyData();
+    if (chartData.length === 0) {
+      return (
+        <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+          Nog geen omzetgegevens beschikbaar
+        </div>
+      );
+    }
 
-  // Custom tooltip formatter
-  const formatTooltip = (value: number) => {
-    return new Intl.NumberFormat("nl-NL", {
-      style: "currency",
-      currency: "EUR",
-    }).format(value);
-  };
-
-  const formatYAxis = (value: number) => {
-    return new Intl.NumberFormat("nl-NL", {
-      style: "currency",
-      currency: "EUR",
-      notation: "compact",
-      maximumFractionDigits: 0,
-    }).format(value);
+    return (
+      <ResponsiveContainer width="99%" height="99%">
+        <LineChart data={chartData} margin={{ top: 10, right: 0, left: 0, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+          <XAxis
+            dataKey="dayLabel"
+            tick={{ fontSize: 10 }}
+            tickLine={false}
+            axisLine={false}
+            interval="preserveStartEnd"
+            minTickGap={16}
+          />
+          <YAxis
+            tickFormatter={(value: number) =>
+              new Intl.NumberFormat("nl-NL", {
+                style: "currency",
+                currency: "EUR",
+                notation: "compact",
+                maximumFractionDigits: 1,
+              }).format(value)
+            }
+            tick={{ fontSize: 10 }}
+            tickLine={false}
+            axisLine={false}
+            width={40}
+          />
+          <Tooltip
+            formatter={(value: number) => [
+              formatCurrency(typeof value === "number" ? value : Number(value)),
+              "Omzet",
+            ]}
+            labelFormatter={(label) => `Dag: ${label}`}
+            contentStyle={{
+              fontSize: "11px",
+              borderRadius: "6px",
+              padding: "4px 6px",
+            }}
+          />
+          <Line
+            type="monotone"
+            dataKey="value"
+            stroke="#8b5cf6"
+            strokeWidth={1.5}
+            dot={false}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    );
   };
 
   return (
     <StatsCardWithChart
       title="Totale omzet"
-      value={formatCurrency(totalAmount)}
-      change={2.6}
-      chipData={[
-        { label: "Bedrijfsales", value: formatCurrency(totalAmount * 0.7), change: 3.2 }
-      ]}
+      value={formatCurrency(totalTurnover?.value)}
+      change={Number.isFinite(changeValue) ? changeValue : 0}
+      isNegativeChange={isNegativeChange}
       subTitle="OMZET DEZE MAAND"
-      chart={
-        <ResponsiveContainer width="99%" height="99%">
-          <LineChart data={salesData} margin={{ top: 0, right: 0, left: 0, bottom: 0 }}>
-            <XAxis 
-              dataKey="time" 
-              tick={{ fontSize: 8 }} 
-              tickLine={false}
-              axisLine={false}
-              interval="preserveStartEnd"
-              minTickGap={20}
-            />
-            <YAxis 
-              domain={['auto', 'auto']}
-              tickFormatter={formatYAxis}
-              tick={{ fontSize: 8 }}
-              tickLine={false}
-              axisLine={false}
-              width={25}
-            />
-            <Tooltip 
-              formatter={(value: number) => [formatTooltip(value), 'Omzet']}
-              labelFormatter={(label) => `Dag: ${label}`}
-              contentStyle={{ 
-                fontSize: '9px', 
-                borderRadius: '4px',
-                padding: '2px 4px'
-              }}
-            />
-            <Line 
-              type="monotone" 
-              dataKey="today" 
-              stroke="#8b5cf6" 
-              strokeWidth={1.5} 
-              dot={false} 
-            />
-          </LineChart>
-        </ResponsiveContainer>
-      }
+      chart={renderChart()}
     />
   );
 };

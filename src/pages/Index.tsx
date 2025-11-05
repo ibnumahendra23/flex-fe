@@ -1,7 +1,7 @@
 
 import { useMemo, useState } from "react";
 import { DashboardHeader } from "@/components/dashboard/header/DashboardHeader";
-// import { ShopifyStyleDashboard } from "@/components/dashboard/ShopifyStyleDashboard";
+import { ShopifyStyleDashboard } from "@/components/dashboard/ShopifyStyleDashboard";
 import { getRecentLeads } from "@/data/mockData";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, PlusCircle } from "lucide-react";
@@ -11,9 +11,12 @@ import { DashboardCharts } from "@/components/dashboard/charts/DashboardCharts";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useOverview } from "@/zustand/hooks/useOverview";
 import {
+  AgreementOverviewRes,
+  BestSellingServicesOverviewRes,
   ConversionRateOverviewRes,
   CustomerReviewOverviewRes,
   ReviewsOverviewRes,
+  TotalQuoteOverviewRes,
   TotalProfitOverviewRes,
   UpcomingAppointmentOverviewRes,
 } from "@/zustand/types/overviewT";
@@ -35,11 +38,14 @@ const Dashboard = () => {
     upcomingAppointment,
   } = useOverview();
 
-  const totalProfitOverview = totalProfit.data?.result as
-    | TotalProfitOverviewRes
-    | undefined;
+  const agreementOverview = agreement.data?.result as AgreementOverviewRes | undefined;
+  const totalProfitOverview = totalProfit.data?.result as TotalProfitOverviewRes | undefined;
+  const totalQuoteOverview = totalQuote.data?.result as TotalQuoteOverviewRes | undefined;
   const customerReviewOverview = customerReview.data?.result as
     | CustomerReviewOverviewRes
+    | undefined;
+  const bestSellingServicesOverview = bestSellingServices.data?.result as
+    | BestSellingServicesOverviewRes[]
     | undefined;
   const conversionRateOverview = conversionRate.data?.result as
     | ConversionRateOverviewRes
@@ -72,7 +78,25 @@ const Dashboard = () => {
         lastUpdated={lastUpdated}
       />
 
-      {/* <ShopifyStyleDashboard timeRange={timeRange} /> */}
+      <ShopifyStyleDashboard
+        timeRange={timeRange}
+        agreement={agreementOverview}
+        totalProfit={totalProfitOverview}
+        totalQuote={totalQuoteOverview}
+        customerReview={customerReviewOverview}
+        bestSellingServices={bestSellingServicesOverview}
+        conversionRate={conversionRateOverview}
+        reviews={reviewsOverview}
+        isLoading={{
+          agreement: overviewLoadingStates.agreement,
+          totalProfit: overviewLoadingStates.totalProfit,
+          totalQuote: overviewLoadingStates.totalQuote,
+          customerReview: overviewLoadingStates.customerReview,
+          bestSellingServices: overviewLoadingStates.bestSellingServices,
+          conversionRate: overviewLoadingStates.conversionRate,
+          reviews: overviewLoadingStates.reviews,
+        }}
+      />
 
       <DashboardCharts
         timeRange={timeRange}

@@ -1,68 +1,102 @@
-
-import React from "react";
-import {
-  mockInvoices,
-  mockQuotes,
-  mockLeads,
-  mockProducts,
-  mockProjects,
-  mockReviews,
-  mockEmployees,
-  mockWorkAgreements
-} from "@/data/mockData";
-import {
-  calculateQuoteMetrics,
-  calculateLeadMetrics,
-  calculateInvoiceMetrics,
-} from "@/utils/dashboardCalculations";
+import React, { useMemo } from "react";
 import { SalesMetrics } from "./sections/SalesMetrics";
 import { QuoteMetrics } from "./sections/QuoteMetrics";
 import { ConversionMetrics } from "./sections/ConversionMetrics";
 import { ProductMetrics } from "./sections/ProductMetrics";
 import { ReviewsMetrics } from "./sections/ReviewsMetrics";
-import { EmployeeMetrics } from "./sections/EmployeeMetrics";
 import { WorkAgreementMetrics } from "./sections/WorkAgreementMetrics";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { RecentReviews } from "./sections/RecentReviews";
+import {
+  AgreementOverviewRes,
+  BestSellingServicesOverviewRes,
+  ConversionRateOverviewRes,
+  CustomerReviewOverviewRes,
+  ReviewsOverviewRes,
+  TotalProfitOverviewRes,
+  TotalQuoteOverviewRes,
+} from "@/zustand/types/overviewT";
+
+type LoadingState = Partial<{
+  agreement: boolean;
+  totalProfit: boolean;
+  totalQuote: boolean;
+  customerReview: boolean;
+  bestSellingServices: boolean;
+  conversionRate: boolean;
+  reviews: boolean;
+}>;
 
 interface ShopifyStyleDashboardProps {
   timeRange: string;
+  agreement?: AgreementOverviewRes;
+  totalProfit?: TotalProfitOverviewRes;
+  totalQuote?: TotalQuoteOverviewRes;
+  customerReview?: CustomerReviewOverviewRes;
+  bestSellingServices?: BestSellingServicesOverviewRes[];
+  conversionRate?: ConversionRateOverviewRes;
+  reviews?: ReviewsOverviewRes[];
+  isLoading?: LoadingState;
 }
 
-export const ShopifyStyle React.FC<ShopifyStyleDashboardProps> = ({timeRange}) => {
-  const isMobile = useIsMobile();
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("nl-NL", {
-    style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-    }).format(amount);
+export const ShopifyStyleDashboard: React.FC<ShopifyStyleDashboardProps> = ({
+  timeRange: _timeRange,
+  agreement,
+  totalProfit,
+  totalQuote,
+  customerReview,
+  bestSellingServices,
+  conversionRate,
+  reviews,
+  isLoading,
+}) => {
+  const loading = {
+    agreement: false,
+    totalProfit: false,
+    totalQuote: false,
+    customerReview: false,
+    bestSellingServices: false,
+    conversionRate: false,
+    reviews: false,
+    ...isLoading,
   };
 
-  const {totalInvoiceAmount} = calculateInvoiceMetrics(mockInvoices);
-  const {totalQuoteAmount} = calculateQuoteMetrics(mockQuotes);
+  const totalReviewsCount = useMemo(
+    () =>
+      reviews?.reduce(
+        (acc, item) => acc + (item.reviews ? item.reviews.length : 0),
+        0
+      ),
+    [reviews]
+  );
 
   return (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-    {/* First column */}
-    <div className="grid grid-cols-1 gap-4">
-      <SalesMetrics totalAmount={totalInvoiceAmount} formatCurrency={formatCurrency} />
-      <QuoteMetrics totalQuoteAmount={totalQuoteAmount} formatCurrency={formatCurrency} />
-      <ConversionMetrics leads={mockLeads} quotes={mockQuotes} />
-    </div>
+    <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4">
+        <SalesMetrics
+          totalTurnover={totalProfit?.total_turnover}
+          dailyTurnover={totalProfit?.turnover_this_month}
+          isLoading={loading.totalProfit}
+        />
+        <QuoteMetrics data={totalQuote} isLoading={loading.totalQuote} />
+        <ConversionMetrics data={conversionRate} isLoading={loading.conversionRate} />
+      </div>
 
-    {/* Second column */}
-    <div className="grid grid-cols-1 gap-4">
-      <WorkAgreementMetrics workAgreements={mockWorkAgreements} />
-      <ProductMetrics products={mockProducts} />
-      <ReviewsMetrics reviews={mockReviews} />
-    </div>
+      <div className="grid grid-cols-1 gap-4">
+        <WorkAgreementMetrics overview={agreement} isLoading={loading.agreement} />
+        <ProductMetrics
+          items={bestSellingServices}
+          isLoading={loading.bestSellingServices}
+        />
+      </div>
 
-    {/* Third column */}
-    <div className="grid grid-cols-1 gap-4">
-      <EmployeeMetrics employees={mockEmployees} />
-      <ProductMetrics products={mockProducts.slice(0, 3)} />
-      <WorkAgreementMetrics workAgreements={mockWorkAgreements.slice(0, 3)} />
+      <div className="grid grid-cols-1 gap-4">
+        <ReviewsMetrics
+          overview={customerReview}
+          totalReviewsCount={totalReviewsCount}
+          isLoading={loading.customerReview}
+        />
+        <RecentReviews reviews={reviews} isLoading={loading.reviews} />
+      </div>
     </div>
-  </div>
   );
 };

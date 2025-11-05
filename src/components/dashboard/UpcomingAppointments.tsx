@@ -47,32 +47,48 @@ export const UpcomingAppointments: React.FC<UpcomingAppointmentsProps> = ({
   isError,
 }) => {
   const flattenedAppointments = useMemo<FlattenedAppointment[]>(() => {
-    if (!appointments) return [];
-    if (appointments.length === 0) return [];
+    if (!appointments || appointments.length === 0) return [];
 
-    // return appointments.flatMap((entry) =>
-    //   entry.slot_date.flatMap((slot) =>
-    //     slot.slot_times.flatMap((slotTime) =>
-    //       slotTime?.appointments?.map((appointment) => ({
-    //         id: appointment.id,
-    //         date: slot.date,
-    //         startTime: slotTime.time?.start_time ?? "",
-    //         endTime: slotTime.time?.end_time ?? "",
-    //         title: appointment.title,
-    //         description: appointment.description,
-    //         teamName: entry.team?.name ?? entry.team_name ?? "Onbekend team",
-    //       }))
-    //     )
-    //   )
-    // ).sort((a, b) => {
-    //   const dateA = toDate(a.date, a.startTime);
-    //   const dateB = toDate(b.date, b.startTime);
-    //   if (!dateA && !dateB) return 0;
-    //   if (!dateA) return 1;
-    //   if (!dateB) return -1;
-    //   return dateA.getTime() - dateB.getTime();
-    // });
-    return [];
+    const collected: FlattenedAppointment[] = [];
+
+    appointments.forEach((entry) => {
+      const teamName = entry.team?.name ?? entry.team_name ?? "Onbekend team";
+      entry.slot_date?.forEach((slot) => {
+        slot.slot_times?.forEach((slotTime) => {
+          const startTime = slotTime?.time?.start_time ?? "";
+          const endTime = slotTime?.time?.end_time ?? "";
+          const appointmentList = slotTime?.appointments;
+          const normalizedAppointments = Array.isArray(appointmentList)
+            ? appointmentList
+            : appointmentList
+            ? [appointmentList]
+            : [];
+
+          normalizedAppointments.forEach((appointmentItem) => {
+            collected.push({
+              id: appointmentItem.id,
+              date: slot.date,
+              startTime,
+              endTime,
+              title: appointmentItem.title,
+              description: appointmentItem.description,
+              teamName,
+            });
+          });
+        });
+      });
+    });
+
+    return collected
+      .filter((item) => item.date)
+      .sort((a, b) => {
+        const dateA = toDate(a.date, a.startTime);
+        const dateB = toDate(b.date, b.startTime);
+        if (!dateA && !dateB) return 0;
+        if (!dateA) return 1;
+        if (!dateB) return -1;
+        return dateA.getTime() - dateB.getTime();
+      });
   }, [appointments]);
 
   const renderContent = () => {
