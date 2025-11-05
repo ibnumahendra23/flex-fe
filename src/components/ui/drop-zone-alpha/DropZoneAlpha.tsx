@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { Accept, FileWithPath, useDropzone } from "react-dropzone";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Accept, FileRejection, useDropzone } from "react-dropzone";
 import { useController, Control, FieldValues, Path, useFormContext, RegisterOptions, FieldErrors } from "react-hook-form"; import {
     FileText,
     Image,
@@ -173,18 +173,6 @@ export const DropZoneAlpha = <T extends FieldValues>({
         rules: rules?.options,
     });
 
-    const onDrop = useCallback(
-        (acceptedFiles: File[]) => {
-            const existing = new Map(value.map((f: File) => [`${f.name}-${f.size}-${f.lastModified}`, true]));
-            const deduped = acceptedFiles.filter(f => !existing.has(`${f.name}-${f.size}-${f.lastModified}`));
-            const newFiles = multiple ? [...value, ...deduped] : deduped.slice(0, 1);
-            const limited = newFiles.slice(0, maxFiles);
-            onChange(limited);
-            trigger(rules?.name as Path<T>);
-        },
-        [onChange, value, maxFiles, multiple, trigger, rules]
-    );
-
     const removeFile = (index: number) => {
         const newFiles = [...value];
         newFiles.splice(index, 1);
@@ -192,17 +180,8 @@ export const DropZoneAlpha = <T extends FieldValues>({
         trigger(rules?.name as Path<T>);
     };
 
-    const { getRootProps, getInputProps, isDragActive, fileRejections } = useDropzone({
-        onDrop,
-        multiple,
-        accept,
-        maxFiles,
-        maxSize,
-        disabled,
-    });
-
     // get allowed file types from accept prop and format, like jpg, png, pdf
-    const getAllowedFormattedFileTypes = () => {
+    const allowedFileTypes = useMemo(() => {
         if (!accept) return "";
         return Object.keys(accept)
             .map((key) => {
@@ -213,17 +192,83 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 return key.replace(/^\./, "");
             })
             .join(", ");
-    };
+    }, [accept]);
 
-    const getMaxFilesText = () => {
+    const maxFilesText = useMemo(() => {
         if (maxFiles === 1) return "1 file";
         return `${maxFiles} files`;
-    };
+    }, [maxFiles]);
 
-    const getMaxSizeText = () => {
+    const maxSizeText = useMemo(() => {
         return `Max size: ${formatBytes(maxSize)} per file`;
-    };
+    }, [maxSize]);
 
+    const clearDropErrors = useCallback(() => {
+        if (rules?.name) {
+            clearErrors?.(rules.name as Path<T>);
+        }
+    }, [clearErrors, rules?.name]);
+
+    const assignDropErrors = useCallback(
+        (messages: string[]) => {
+            if (!rules?.name || !rules.control?.setError) return;
+            const uniqueMessages = Array.from(new Set(messages));
+            rules.control.setError(rules.name, {
+                type: "manual",
+                message: uniqueMessages.length === 1 ? uniqueMessages[0] : uniqueMessages,
+                types: Object.fromEntries(uniqueMessages.map((msg, index) => [String(index + 1), msg])),
+            });
+        },
+        [rules]
+    );
+    const onDrop = useCallback(
+        (acceptedFiles: File[]) => {
+            clearDropErrors();
+            const existing = new Map(value.map((f: File) => [`${f.name}-${f.size}-${f.lastModified}`, true]));
+            const deduped = acceptedFiles.filter((f) => !existing.has(`${f.name}-${f.size}-${f.lastModified}`));
+            const newFiles = multiple ? [...value, ...deduped] : deduped.slice(0, 1);
+            const limited = newFiles.slice(0, maxFiles);
+            onChange(limited);
+            trigger(rules?.name as Path<T>);
+        },
+        [clearDropErrors, onChange, value, maxFiles, multiple, trigger, rules]
+    );
+
+
+    const onDropRejected = useCallback(
+        (rejections: FileRejection[]) => {
+            if (rejections.length === 0) {
+                clearDropErrors();
+                return;
+            }
+
+            const messages = rejections.flatMap((rejection) =>
+                rejection.errors.map((err) =>
+                    errorHandlerDropzone(err.code, {
+                        file: rejection.file,
+                        maxFiles,
+                        maxSize,
+                        allowed: allowedFileTypes,
+                    })
+                )
+            );
+
+            if (messages.length > 0) {
+                assignDropErrors(messages);
+            }
+        },
+        [allowedFileTypes, assignDropErrors, clearDropErrors, maxFiles, maxSize]
+    );
+
+    const { getRootProps, getInputProps, isDragActive } = useDropzone({
+        onDrop,
+        multiple,
+        accept,
+        maxFiles,
+        maxSize,
+        onDropRejected,
+        disabled,
+    });
 
     const handlePreview = (file: File | AttachmentRes) => {
         const previewFile = handlePreviewFile(file);
@@ -255,33 +300,6 @@ export const DropZoneAlpha = <T extends FieldValues>({
         }
     }, [deleteUploaded?.isSuccess]);
 
-    useEffect(() => {
-        if (fileRejections.length > 0) {
-            const allowed = getAllowedFormattedFileTypes();
-            const msgs = fileRejections.flatMap((r) =>
-                r.errors.map((e) =>
-                    errorHandlerDropzone(e.code, {
-                        file: r.file,
-                        maxFiles,
-                        maxSize,
-                        allowed,
-                    })
-                )
-            );
-
-            const uniqueMsgs = Array.from(new Set(msgs));
-
-            rules?.control?.setError?.(rules.name, {
-                type: "manual",
-                message: uniqueMsgs.join(" · "),
-                types: Object.fromEntries(uniqueMsgs.map((m, i) => [String(i + 1), m])),
-            });
-        } else {
-            clearErrors?.(rules?.name as Path<T>);
-        }
-    }, [fileRejections, rules, maxFiles, maxSize]);
-    // }, [fileRejections, rules, maxFiles, maxSize]);
-
     return (
         <div className={cn("space-y-2", className)}>
             <div className="flex items-center justify-between">
@@ -302,12 +320,12 @@ export const DropZoneAlpha = <T extends FieldValues>({
 
                     {accept && (
                         <p className="text-xs text-muted-foreground mt-1">
-                            Allowed file types: {getAllowedFormattedFileTypes()}
+                            Allowed file types: {allowedFileTypes}
                         </p>
                     )}
 
                     <p className="text-xs text-muted-foreground mt-1">
-                        {getMaxSizeText()}, {getMaxFilesText()}
+                        {maxSizeText}, {maxFilesText}
                     </p>
                 </div>
             </div>

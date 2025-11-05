@@ -52,15 +52,6 @@ export const WorkAgreementAttachments: React.FC<WorkAgreementAttachmentsProps> =
       <DropZoneAlpha
         label={t("settings.attachment.label.upload")}
         multiple={true}
-        accept={{
-          "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-          "application/pdf": [".pdf"],
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
-          "application/vnd.ms-excel": [".xls", ".xlsx"],
-          "text/plain": [".txt"],
-        }}
-        maxFiles={5}
-        maxSize={2 * 1024 * 1024}
         rules={{
           name: "attachments",
           control: control as unknown as Control<FieldValues>,

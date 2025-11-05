@@ -87,23 +87,14 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
 
           <DropZoneAlpha
             label={"Upload bestanden"}
-            maxFiles={5}
-            maxSize={2 * 1024 * 1024}
             rules={{
               name: "documents",
               control: control as unknown as Control<FieldValues>,
               options: {
-                required: "Bestanden zijn verplicht",
-                validate: {
-                  maxFiles: (value) => {
-                    const files = value as File[];
-                    return files.length <= 5 || t("settings.attachment.error.maxFiles.files");
-                  },
-                },
+                // required: "Bestanden zijn verplicht",
               },
-              errors: errors as FieldValues,
+              errors: errors,
             }}
-            // listUploaded={getMyAttachmentsZ}
             type={"agreement"}
           />
 

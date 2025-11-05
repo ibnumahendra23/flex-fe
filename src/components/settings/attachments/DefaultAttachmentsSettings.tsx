@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useForm, FormProvider, Control, FieldValues, FieldErrors } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -19,7 +18,6 @@ const defaultAttachment: AttachmentReq = {
 };
 
 export const DefaultAttachmentsSettings = () => {
-  const { t } = useTranslation();
   const [params, setParams] = useState<ParamGlobal>({
     page: 1,
     per_page: 10,
@@ -98,7 +96,6 @@ export const DefaultAttachmentsSettings = () => {
                   uploadedData={getMyAttachmentsZ}
                   deleteUploaded={deleteMyAttachmentsZ}
                   isSubmitting={createMyAttachmentsZ.isPending || methods.formState.isSubmitting}
-                  t={t}
                 />
               ))}
             </Tabs>
@@ -117,7 +114,6 @@ interface AttachmentTabPanelProps {
   uploadedData?: ReturnType<typeof useGetMyAttachments>;
   deleteUploaded: ReturnType<typeof useDeleteMyAttachment>;
   isSubmitting: boolean;
-  t: ReturnType<typeof useTranslation>["t"];
 }
 
 const AttachmentTabPanel: React.FC<AttachmentTabPanelProps> = ({
@@ -127,37 +123,21 @@ const AttachmentTabPanel: React.FC<AttachmentTabPanelProps> = ({
   uploadedData,
   deleteUploaded,
   isSubmitting,
-  t,
 }) => {
   if (!isActive) return null;
 
   return (
     <TabsContent value={type} className="space-y-4">
       <DropZoneAlpha
-        label={t("settings.attachment.label.upload")}
+        label={"Bestanden hierheen slepen of klikken om te uploaden"}
         multiple={true}
-        accept={{
-          "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-          "application/pdf": [".pdf"],
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
-          "application/vnd.ms-excel": [".xls", ".xlsx"],
-          "text/plain": [".txt"],
-        }}
-        maxFiles={5}
-        maxSize={2 * 1024 * 1024}
         rules={{
           name: "attachments",
-          control: formMethods.control as unknown as Control<FieldValues>,
+          control: formMethods.control,
           options: {
-            required: t("settings.attachment.error.required.files"),
-            // validate: {
-            //   maxFiles: (value) => {
-            //     const files = value as File[];
-            //     return files.length <= 5 || t("settings.attachment.error.maxFiles.files");
-            //   },
-            // },
+            required: "Minimaal één bestand is vereist",
           },
-          errors: formMethods.formState.errors as FieldErrors<FieldValues>,
+          errors: formMethods.formState.errors,
         }}
         listUploaded={uploadedData}
         deleteUploaded={deleteUploaded}
@@ -167,7 +147,7 @@ const AttachmentTabPanel: React.FC<AttachmentTabPanelProps> = ({
 
       <div className="flex justify-end items-center">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? t("common.loading") : t("settings.attachment.button.save")}
+          {isSubmitting ? "Bezig met uploaden..." : "Uploaden"}
         </Button>
       </div>
     </TabsContent>

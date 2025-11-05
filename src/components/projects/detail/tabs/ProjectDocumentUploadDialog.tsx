@@ -50,15 +50,6 @@ export const ProjectDocumentUploadDialog: React.FC<ProjectDocumentUploadDialogPr
                             label="Upload bestanden"
                             type={defaultType as AttachmentType}
                             multiple
-                            maxFiles={5}
-                            maxSize={2 * 1024 * 1024}
-                            accept={{
-                                "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-                                "application/pdf": [".pdf"],
-                                "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
-                                "application/vnd.ms-excel": [".xls", ".xlsx"],
-                                "text/plain": [".txt"],
-                            }}
                             rules={{
                                 name: "documents",
                                 control: methods.control,

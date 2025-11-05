@@ -219,20 +219,10 @@ const QuoteEdit = () => {
                 <DropZoneAlpha
                   label={"Upload bestanden"}
                   multiple={true}
-                  accept={{
-                    "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-                    "application/pdf": [".pdf"],
-                    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
-                    "application/vnd.ms-excel": [".xls", ".xlsx"],
-                    "text/plain": [".txt"],
-                  }}
-                  maxFiles={5}
-                  maxSize={2 * 1024 * 1024}
                   rules={{
                     name: "attachments",
                     control: methods.control as unknown as Control<FieldValues>,
-                    options: {
-                    },
+                    options: {},
                     errors: methods.formState.errors as FieldValues,
                   }}
                   listUploaded={getMyAttachmentsZ}
