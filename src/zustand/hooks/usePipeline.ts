@@ -97,7 +97,7 @@ export const useGetPipelines = (pipelineCardIds: string[], params?: ParamGlobal)
       }, {});
     },
     enabled: sortedIds.length > 0,
-    keepPreviousData: true,
+    // keepPreviousData: true,
     staleTime: 60 * 1000,
     refetchOnWindowFocus: false,
   });
