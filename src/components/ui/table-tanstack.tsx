@@ -259,7 +259,6 @@ export default function TableTanstack<TData>({
   }, [columns, data, onDelete, onArchive, onEdit, onShow, onDropdown, perms]);
 
   const handleSort = useCallback((columnId: string) => {
-    // 1) clone existing sorts
     const next: Record<string, "asc" | "desc"> = { ...sorts };
     const current = next[columnId];
 
@@ -321,35 +320,10 @@ export default function TableTanstack<TData>({
     setLocalSearch(search);
   }, [search]);
 
-  // Handle page change
-  // const generatePages = () => {
-  //   const pages: (number | "ellipsis")[] = [];
-  //   for (let i = 1; i <= last_page; i++) {
-  //     if (
-  //       i === 1 ||
-  //       i === last_page ||
-  //       (i >= current_page - 2 && i <= current_page + 2)
-  //     ) {
-  //       pages.push(i);
-  //     } else if (
-  //       i === current_page - 3 ||
-  //       i === current_page + 3
-  //     ) {
-  //       pages.push("ellipsis");
-  //     }
-  //   }
-  //   return pages;
-  // };
-
-  // const pageSize = [5, 10, 20, 50];
-
   return (
     <div className="rounded-md border bg-white p-4">
       <div className="flex flex-col sm:flex-row sm:items-center mb-4 gap-2">
-        {/* Search */}
-        <div
-          className={cn("w-full sm:w-2/6", containerSearchClassName)}
-        // className="w-full sm:w-2/6"
+        <div className={cn("w-full sm:w-2/6", containerSearchClassName)}
         >
           <Input
             type="text"

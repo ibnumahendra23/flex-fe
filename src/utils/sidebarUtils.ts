@@ -2,7 +2,7 @@
 import { adminMenu, companyMenu, employeeAdministratorMenu, employeeSalesMenu } from "@/config/sidebar-menu";
 import { AccCode, AccEnum } from "@/zustand/types/authT";
 import { NavItem } from "@/zustand/types/navigationT";
-import { RoleRes, RolePermissions } from "@/zustand/types/roleT";
+import { RolePermissions } from "@/zustand/types/roleT";
 
 export function resolveMenuByRole(acc: AccCode): NavItem[] {
     switch (acc) {

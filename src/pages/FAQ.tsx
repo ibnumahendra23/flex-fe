@@ -9,6 +9,7 @@ import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { useDebounce } from "use-debounce";
 import { FaqCategory, FaqRes, mapFaqStatus } from "@/zustand/types/faqT";
 import { Layout } from "@/components/layout/Layout";
+import { FaqHeader } from "@/components/faq/FaqHeader";
 
 export default function FAQ() {
   const [faqParams, setFaqParams] = useState<ParamGlobal>(() => ({
@@ -148,6 +149,7 @@ export default function FAQ() {
 
   return (
     <Layout>
+      <FaqHeader/>
       <FAQSearch
         searchQuery={searchQuery}
         onSearchChange={handleSearchChange}

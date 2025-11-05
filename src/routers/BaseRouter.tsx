@@ -8,7 +8,7 @@ import Register from '@/pages/auth/Register';
 
 
 import CalculatorDetail from '@/pages/CalculatorDetail';
-import Community from '@/pages/Community';
+// import Community from '@/pages/Community';
 // import AdminDashboard from '@/pages/admin/AdminDashboard';
 // import CustomerDashboard from '@/pages/CustomerDashboard';
 // import CustomerPortalWorkOrder from '@/pages/CustomerPortalWorkOrder';
@@ -22,10 +22,10 @@ import EmployeeSchedule from '@/pages/EmployeeSchedule';
 import ExpenseDetail from '@/pages/ExpenseDetail';
 import Expenses from '@/pages/Expenses';
 import FAQ from '@/pages/FAQ';
-import Index from '@/pages/Index';
+// import Index from '@/pages/Index';
 import InvoiceEdit from '@/pages/InvoiceEdit';
 import Invoices from '@/pages/Invoices';
-import KnowledgeBase from '@/pages/KnowledgeBase';
+// import KnowledgeBase from '@/pages/KnowledgeBase';
 import Landing from '@/pages/Landing';
 import LeadDetails from '@/pages/LeadDetails';
 import Leads from '@/pages/Leads';
@@ -51,7 +51,7 @@ import Calculator from '@/pages/Calculator';
 import Settings from '@/pages/Settings';
 
 import AuthLayout from '../layouts/AuthLayout';
-import DashboardLayout from '../layouts/DashboardLayout';
+// import DashboardLayout from '../layouts/DashboardLayout';
 import CompanyCreateFullPage from '@/components/company/CompanyCreateFullPage';
 import PaymentConfirm from '@/pages/payment/PaymentConfirm';
 import i18n from '@/lib/i18n';
@@ -77,16 +77,19 @@ import { AdminSubscriptionOverview } from '@/components/admin/AdminSubscriptionO
 import { AdminSupportManagement } from '@/components/admin/AdminSupportManagement';
 // import { AdminCommunity } from '@/components/admin/AdminCommunity';
 import { AdminSupportDetail } from '@/components/admin/AdminSupportDetail';
-import CompanyLayout from '@/layouts/CompanyLayout';
+// import CompanyLayout from '@/layouts/CompanyLayout';
 import AdminLayout from '@/layouts/AdminLayout';
 import { ProtectedRoute } from './lib/ProtectedRoute';
 import AuthBootstrap from './lib/AuthBootstrap';
-import EmployeeAdministratorLayout from '@/layouts/EmployeeAdministratorLayout';
-import EmployeeSalesLayout from '@/layouts/EmployeeSalesLayout';
-import EmployeeAdministratorDashboard from '@/pages/employee/EmployeeAdministratorDashboard';
-import EmployeeSalesDashboard from '@/pages/employee/EmployeeSalesDashboard';
+// import EmployeeAdministratorLayout from '@/layouts/EmployeeAdministratorLayout';
+// import EmployeeSalesLayout from '@/layouts/EmployeeSalesLayout';
+// import EmployeeAdministratorDashboard from '@/pages/employee/EmployeeAdministratorDashboard';
+// import EmployeeSalesDashboard from '@/pages/employee/EmployeeSalesDashboard';
 import { AdminFeatureRequestManagement } from '@/components/admin/AdminFeatureRequestManagement';
 import { AdminFeatureRequestDetail } from '@/components/admin/AdminFeatureRequestDetail';
+// import { useAuthStore } from '@/zustand/stores/authStore';
+import { RoleBasedAppLayout, RoleBasedDashboard } from '@/utils/RoleBased';
+
 
 const baseRouter = createBrowserRouter([
     {
@@ -104,12 +107,12 @@ const baseRouter = createBrowserRouter([
                         ],
                     },
                     {
-                        element: <ProtectedRoute allow={['2']} />,
+                        element: <ProtectedRoute allow={['2', '4', '5']} />,
                         children: [
                             {
-                                element: <CompanyLayout />,
+                                element: <RoleBasedAppLayout />,
                                 children: [
-                                    { index: true, element: <Index />, handle: { title: "Dashboard" } },
+                                    { index: true, element: <RoleBasedDashboard />, handle: { title: "Dashboard" } },
                                     { path: "leads", element: <Leads />, handle: { title: "Leads" } },
                                     { path: "lead/:id", element: <LeadDetails />, handle: { title: "Lead Details" } },
                                     { path: "appointments", element: <Appointments />, handle: { title: "Appointments" } },
@@ -176,106 +179,6 @@ const baseRouter = createBrowserRouter([
                                     // { path: "admin/community", element: <AdminCommunity />, handle: { title: "Admin Community" } },
                                 ],
                             },
-                        ]
-                    },
-                    {
-                        path: 'employee/administrator',
-                        element: <ProtectedRoute allow={['4']} />,
-                        children: [
-                            {
-                                element: <EmployeeAdministratorLayout />,
-                                children: [
-                                    { index: true, element: <EmployeeAdministratorDashboard />, handle: { title: 'Administrator' } },
-                                    { path: "leads", element: <Leads />, handle: { title: "Leads" } },
-                                    { path: "lead/:id", element: <LeadDetails />, handle: { title: "Lead Details" } },
-                                    { path: "appointments", element: <Appointments />, handle: { title: "Appointments" } },
-                                    { path: "appointments/:date", element: <AppointmentDetail />, handle: { title: "Appointment Detail" } },
-                                    { path: "projects", element: <Projects />, handle: { title: "Projects" } },
-                                    { path: "projects/:id", element: <ProjectDetail />, handle: { title: "Project Detail" } },
-                                    { path: "calculator", element: <Calculator />, handle: { title: "Calculator" } },
-                                    { path: "calculator/create", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
-                                    { path: "calculator/edit/:id", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
-                                    { path: "calculator/:id", element: <CalculatorDetail />, handle: { title: "Calculator Detail" } },
-                                    { path: "quotes", element: <Quotes />, handle: { title: "Quotes" } },
-                                    { path: "quotes/create", element: <QuoteEdit />, handle: { title: "Create Quote" } },
-                                    { path: "quotes/edit/:id", element: <QuoteEdit />, handle: { title: "Edit Quote" } },
-                                    { path: "quotes/:id", element: <QuoteDetail />, handle: { title: "Quote Detail" } },
-                                    { path: "work-agreements", element: <WorkAgreements />, handle: { title: "Work Agreements" } },
-                                    { path: "work-agreements/create", element: <WorkAgreementEdit />, handle: { title: "Create Work Agreement" } },
-                                    { path: "work-agreements/edit/:id", element: <WorkAgreementEdit />, handle: { title: "Edit Work Agreement" } },
-                                    { path: "work-agreements/:id", element: <WorkAgreementDetail />, handle: { title: "Work Agreement Detail" } },
-                                    { path: "invoices", element: <Invoices />, handle: { title: "Invoices" } },
-                                    { path: "invoices/create", element: <InvoiceEdit />, handle: { title: "Create Invoice" } },
-                                    { path: "invoices/edit/:id", element: <InvoiceEdit />, handle: { title: "Edit Invoice" } },
-                                    { path: "invoices/:id", element: <InvoiceDetail />, handle: { title: "Invoice Detail" } },
-                                    { path: "expenses", element: <Expenses />, handle: { title: "Expenses" } },
-                                    { path: "expenses/:id", element: <ExpenseDetail />, handle: { title: "Expense Detail" } },
-                                    { path: "expenses/create", element: <ExpenseEdit />, handle: { title: "Expense Detail" } },
-                                    { path: "expenses/edit/:id", element: <ExpenseEdit />, handle: { title: "Expense Detail" } },
-                                    { path: "products", element: <Products />, handle: { title: "Products" } },
-                                    { path: "partners", element: <Partners />, handle: { title: "Partners" } },
-                                    { path: "settings", element: <Settings />, handle: { title: "Settings" } },
-                                    { path: "pipeline", element: <Pipeline />, handle: { title: "Pipeline" } },
-                                    { path: "requests", element: <Requests />, handle: { title: "Requests" } },
-                                    { path: "employee/planning", element: <EmployeePlanning />, handle: { title: "Employee Planning" } },
-                                    { path: "employees", element: <EmployeeManagement />, handle: { title: "Employees" } },
-                                    { path: "employees/schedule", element: <EmployeeSchedule />, handle: { title: "Employee Schedule" } },
-                                    { path: "reputation", element: <ReputationManagement />, handle: { title: "Reputation Management" } },
-                                    { path: "support", element: <Support />, handle: { title: "Support" } },
-                                    { path: "support/:id", element: <SupportTicketDetailPage />, handle: { title: "Support Detail" } },
-                                    { path: "faq", element: <FAQ />, handle: { title: "FAQ" } },
-                                ]
-                            }
-                        ]
-                    },
-                    {
-                        path: 'employee/sales',
-                        element: <ProtectedRoute allow={['5']} />,
-                        children: [
-                            {
-                                element: <EmployeeSalesLayout />,
-                                children: [
-                                    { index: true, element: <EmployeeSalesDashboard />, handle: { title: 'Sales' } },
-                                    { path: "leads", element: <Leads />, handle: { title: "Leads" } },
-                                    { path: "lead/:id", element: <LeadDetails />, handle: { title: "Lead Details" } },
-                                    { path: "appointments", element: <Appointments />, handle: { title: "Appointments" } },
-                                    { path: "appointments/:date", element: <AppointmentDetail />, handle: { title: "Appointment Detail" } },
-                                    { path: "projects", element: <Projects />, handle: { title: "Projects" } },
-                                    { path: "projects/:id", element: <ProjectDetail />, handle: { title: "Project Detail" } },
-                                    { path: "calculator", element: <Calculator />, handle: { title: "Calculator" } },
-                                    { path: "calculator/create", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
-                                    { path: "calculator/edit/:id", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
-                                    { path: "calculator/:id", element: <CalculatorDetail />, handle: { title: "Calculator Detail" } },
-                                    { path: "quotes", element: <Quotes />, handle: { title: "Quotes" } },
-                                    { path: "quotes/create", element: <QuoteEdit />, handle: { title: "Create Quote" } },
-                                    { path: "quotes/edit/:id", element: <QuoteEdit />, handle: { title: "Edit Quote" } },
-                                    { path: "quotes/:id", element: <QuoteDetail />, handle: { title: "Quote Detail" } },
-                                    { path: "work-agreements", element: <WorkAgreements />, handle: { title: "Work Agreements" } },
-                                    { path: "work-agreements/create", element: <WorkAgreementEdit />, handle: { title: "Create Work Agreement" } },
-                                    { path: "work-agreements/edit/:id", element: <WorkAgreementEdit />, handle: { title: "Edit Work Agreement" } },
-                                    { path: "work-agreements/:id", element: <WorkAgreementDetail />, handle: { title: "Work Agreement Detail" } },
-                                    { path: "invoices", element: <Invoices />, handle: { title: "Invoices" } },
-                                    { path: "invoices/create", element: <InvoiceEdit />, handle: { title: "Create Invoice" } },
-                                    { path: "invoices/edit/:id", element: <InvoiceEdit />, handle: { title: "Edit Invoice" } },
-                                    { path: "invoices/:id", element: <InvoiceDetail />, handle: { title: "Invoice Detail" } },
-                                    { path: "expenses", element: <Expenses />, handle: { title: "Expenses" } },
-                                    { path: "expenses/:id", element: <ExpenseDetail />, handle: { title: "Expense Detail" } },
-                                    { path: "expenses/create", element: <ExpenseEdit />, handle: { title: "Expense Detail" } },
-                                    { path: "expenses/edit/:id", element: <ExpenseEdit />, handle: { title: "Expense Detail" } },
-                                    { path: "products", element: <Products />, handle: { title: "Products" } },
-                                    { path: "partners", element: <Partners />, handle: { title: "Partners" } },
-                                    { path: "settings", element: <Settings />, handle: { title: "Settings" } },
-                                    { path: "pipeline", element: <Pipeline />, handle: { title: "Pipeline" } },
-                                    { path: "requests", element: <Requests />, handle: { title: "Requests" } },
-                                    { path: "employee/planning", element: <EmployeePlanning />, handle: { title: "Employee Planning" } },
-                                    { path: "employees", element: <EmployeeManagement />, handle: { title: "Employees" } },
-                                    { path: "employees/schedule", element: <EmployeeSchedule />, handle: { title: "Employee Schedule" } },
-                                    { path: "reputation", element: <ReputationManagement />, handle: { title: "Reputation Management" } },
-                                    { path: "support", element: <Support />, handle: { title: "Support" } },
-                                    { path: "support/:id", element: <SupportTicketDetailPage />, handle: { title: "Support Detail" } },
-                                    { path: "faq", element: <FAQ />, handle: { title: "FAQ" } },
-                                ]
-                            }
                         ]
                     },
                 ]

@@ -21,6 +21,7 @@ import {
 } from "@/zustand/hooks/useFeatureRequest";
 import { FeatureRequestReactionType } from "@/zustand/types/featureRequestT";
 import { AdminFeatureRequestStatus } from "@/zustand/types/adminFeatureRequestT";
+import { Input } from "@/components/ui/input";
 
 export default function Requests() {
   const [params] = useState<ParamGlobal>({ ...defaultParams, per_page: 20 });
@@ -119,6 +120,12 @@ export default function Requests() {
         onStatusChange={setSelectedStatus}
       /> */}
 
+      <Input
+          placeholder="Zoeken..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-[200px]"
+      />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredRequests.map((request) => (
           <RequestCard
