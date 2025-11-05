@@ -50,7 +50,7 @@ const createEmptyMaterial = (): CalculatorMaterial => ({
   id: uuidv4(),
   material: "",
   unit: "pcs",
-  quantity: 0,
+  quantity: 1,
   price_per_unit: 0,
   total_price: 0,
 });
@@ -72,11 +72,11 @@ const createEmptyOther = (): CalculatorOther => ({
 const defaultCalculatorValues: CalculatorFormValues = {
   title: "",
   description: "",
-  date: "",
+  date: new Date().toISOString().split("T")[0],
   type: "roof",
   complexity: "average",
   area: 0,
-  vat_amount: 0,
+  vat_amount: 21,
   profit_margin: 0,
   total_amount: 0,
   materials: [createEmptyMaterial()],
