@@ -1,7 +1,13 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ApiError, ApiSuccess } from "@/zustand/types/apiT";
-import { requestEmailVerificationMyProfileService, showMyProfileService, updateMyProfileService, verifyEmailMyProfileService } from "../services/profileService";
-import { ProfileReq, ProfileRes } from "../types/profileT";
+import {
+    requestEmailVerificationMyProfileService,
+    showMyProfileService,
+    updateMyProfileService,
+    verifyEmailMyProfileService,
+    getMyProfilePermissionsService
+} from "../services/profileService";
+import { ProfileReq, ProfileRes, ProfilePermissionRes } from "../types/profileT";
 import { useProfileStore } from "../stores/profileStore";
 
 export const useShowMyProfile = () => {
@@ -32,3 +38,10 @@ export const useVerifyEmailMyProfile = () => {
         }
     });
 };
+
+export const useGetMyProfilePermissions = () => {
+    return useQuery<ApiSuccess<ProfilePermissionRes>, ApiError>({
+        queryKey: ['my-profile-permissions'],
+        queryFn: getMyProfilePermissionsService,
+    });
+}

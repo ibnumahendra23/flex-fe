@@ -2,12 +2,14 @@
 // AuthBootstrap.tsx
 import { Outlet } from 'react-router-dom';
 import { useEffect } from 'react';
-import { showMyProfileService } from '@/zustand/services/profileService';
-import { useProfileStore } from '@/zustand/stores/profileStore';
+import { showMyProfileService, getMyProfilePermissionsService } from '@/zustand/services/profileService';
+import { useProfilePermissionsStore, useProfileStore } from '@/zustand/stores/profileStore';
 
 export default function AuthBootstrap() {
     const { profile } = useProfileStore();
+    const { permissions } = useProfilePermissionsStore();
     const setProfile = useProfileStore(s => s.setProfile);
+    const setPermissions = useProfilePermissionsStore(s => s.setPermissions);
 
     useEffect(() => {
         if (!profile) {
@@ -16,8 +18,14 @@ export default function AuthBootstrap() {
             }).catch(() => {
                 // optional: forced logout on failure
             });
+
+            getMyProfilePermissionsService().then((res) => {
+                setPermissions(res.result.permissions);
+            }).catch(() => {
+                // optional: handle error
+            });
         }
-    }, [profile, setProfile]);
+    }, [profile, setProfile, permissions, setPermissions]);
 
     if (!profile) return <div>Loading Profile</div>;
     return <Outlet />;

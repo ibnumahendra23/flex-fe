@@ -1,6 +1,6 @@
 import { PaymentMethod, } from "@stripe/stripe-js";
 import { AccCode } from "./authT";
-import { RoleRes } from "./roleT";
+import { RoleRes, RoleType } from "./roleT";
 import { SubscriptionRes } from "./subscriptionT";
 
 export type ProfileReq = {
@@ -54,4 +54,9 @@ export enum StatusSubscriptionEnum {
     ACTIVE = 'active',
     CANCELED = 'canceled',
     INCOMPLETE = 'incomplete',
+}
+
+export type ProfilePermissionRes = {
+    role: RoleType
+    permissions: Record<string, string>;
 }
