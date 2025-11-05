@@ -117,9 +117,9 @@ export const TeamSettings: React.FC = () => {
     setModal((prev) => ({ ...prev, deleteTeam: true }));
   };
 
-  const handleDestroyTeam = async (id: string) => {
+  const handleDestroyTeam = async () => {
     try {
-      await deleteMyTeamZ.mutateAsync(id);
+      await deleteMyTeamZ.mutateAsync(teamId ?? "");
       await getMyTeamsZ.refetch();
       setTeamId(null);
       setModal((prev) => ({ ...prev, deleteTeam: false }));
@@ -158,9 +158,10 @@ export const TeamSettings: React.FC = () => {
   };
 
 
-  const handleDestroyMember = async (id: string) => {
+  const handleDestroyMember = async () => {
     try {
-      await removeMemberMyTeamZ.mutateAsync(id);
+      const ids = memberId ? [memberId] : [];
+      await removeMemberMyTeamZ.mutateAsync({ teamId: teamId ?? "", ids });
       await getMyTeamZ.refetch();
       setMemberId(null);
       setModal((prev) => ({ ...prev, deleteMember: false }));
@@ -214,6 +215,22 @@ export const TeamSettings: React.FC = () => {
           </div>
         )}
 
+        <ConfirmDialog
+          open={!!modal.deleteTeam}
+          onCancel={() => setModal((prev) => ({ ...prev, deleteTeam: false }))}
+          onConfirm={() => handleDestroyTeam()}
+          title="Confirm Deletion"
+          description="Weet je zeker dat je dit team wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+        />
+
+        <ConfirmDialog
+          open={!!modal.deleteMember}
+          onCancel={() => setModal((prev) => ({ ...prev, deleteMember: false }))}
+          onConfirm={() => handleDestroyMember()}
+          title="Bevestig Verwijdering"
+          description="Weet je zeker dat je deze teamlid wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+        />
+
         <AddTeamDialog
           open={modal.team}
           onOpenChange={(open) => {
@@ -226,26 +243,6 @@ export const TeamSettings: React.FC = () => {
           onUpdate={handleUpdateTeam}
           teamId={teamId ?? ""}
           team={getMyTeamsZ.data?.result.data.find(team => team.id === teamId) ?? null}
-        />
-
-        <ConfirmDialog
-          open={!!modal.deleteTeam}
-          onCancel={() => setModal((prev) => ({ ...prev, deleteTeam: false }))}
-          onConfirm={() => {
-            if (teamId) handleDestroyTeam(teamId);
-          }}
-          title="Confirm Deletion"
-          description="Weet je zeker dat je dit team wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
-        />
-
-        <ConfirmDialog
-          open={!!modal.deleteMember}
-          onCancel={() => setModal((prev) => ({ ...prev, deleteMember: false }))}
-          onConfirm={() => {
-            if (memberId) handleDestroyMember(memberId);
-          }}
-          title="Bevestig Verwijdering"
-          description="Weet je zeker dat je deze teamlid wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
         />
 
         <AddTeamMemberDialog

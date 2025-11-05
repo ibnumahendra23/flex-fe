@@ -24,13 +24,10 @@ export const AddTeamMemberDialog: React.FC<AddTeamMemberDialogProps> = ({
   onOpenChange,
   onSubmit,
 }) => {
-  const { t } = useTranslation("dashboard");
-
   const [params, setParams] = useState({
     page: 1,
-    per_page: 10,
+    per_page: 500,
   });
-  // const myEmployeeService = getMyEmployeesService(params);
 
   const form = useForm<TeamMemberReq>({
     defaultValues: defaultValues,
@@ -58,10 +55,10 @@ export const AddTeamMemberDialog: React.FC<AddTeamMemberDialogProps> = ({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {t("settings.teams.add_member")}
+            Medewerker toevoegen aan team
           </DialogTitle>
           <DialogDescription>
-            {t("settings.teams.add_member_description")}
+            Selecteer een medewerker om toe te voegen aan het team.
           </DialogDescription>
         </DialogHeader>
 

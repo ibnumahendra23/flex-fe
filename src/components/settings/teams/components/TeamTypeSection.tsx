@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, PencilIcon, TrashIcon, XIcon } from "lucide-react";
+import { ChevronDown, PencilIcon, TrashIcon, UserPlus, XIcon } from "lucide-react";
 // import { CompanyTeam } from "@/types/company";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@radix-ui/react-accordion";
 // import { useSelector } from "react-redux";
@@ -51,10 +51,10 @@ export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
             <AccordionItem
               value={team.id}
               key={team.id}
-              className="border-b last:border-b-0 transition hover:bg-gray-50"
+              className="border-b last:border-b-0 transition hover:shadow-md"
             >
               <AccordionTrigger asChild>
-                <div className="flex justify-between w-full gap-2 items-center px-4 py-3 font-semibold text-gray-800 hover:text-primary-600 transition-colors">
+                <div className="flex justify-between w-full gap-2 items-center px-4 py-3 font-semibold text-gray-800 cursor-pointer transition-all">
                   <div className="flex justify-between w-full items-center">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-md" style={{ backgroundColor: team.color }} />
@@ -65,29 +65,32 @@ export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
                     </div>
                     <div className="flex items-center gap-1">
                       <Button
-                        variant="outline"
+                        variant="link"
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleCreateMember(team);
                         }}
+                        className="text-foreground"
                       >
-                        Voeg lid toe
+                        <UserPlus className="h-4 w-4" />
                       </Button>
 
                       <Button
-                        variant="ghost"
+                        variant="link"
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleEditTeam(team);
                         }}
+                        className="text-foreground"
                       >
                         <PencilIcon className="h-4 w-4" />
                       </Button>
 
                       <Button
-                        variant="ghost"
+                        variant="link"
+                        className="text-foreground hover:text-red-500"
                         size="sm"
                         onClick={(e) => {
                           e.stopPropagation();

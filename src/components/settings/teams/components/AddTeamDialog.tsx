@@ -16,12 +16,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TeamReq, TeamRes, TeamTypeEnum } from "@/zustand/types/teamT";
 import { useGetMyTeams } from "@/zustand/hooks/useSetting";
 
-const teamSchema = z.object({
-  name: z.string().min(1, "Team naam is verplicht"),
-  description: z.string().optional(),
-  color: z.string().default("#3b82f6"),
-  type: z.nativeEnum(TeamTypeEnum).default(TeamTypeEnum.SALES),
-});
+// const teamSchema = z.object({
+//   name: z.string().min(1, "Team naam is verplicht"),
+//   description: z.string().optional(),
+//   color: z.string().default("#3b82f6"),
+//   type: z.nativeEnum(TeamTypeEnum).default(TeamTypeEnum.SALES),
+// });
 
 const defaultTeam: TeamReq = {
   name: "",
@@ -51,7 +51,6 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
   // const getMyTeamsZ = useGetMyTeams();
 
   const form = useForm<TeamReq>({
-    resolver: zodResolver(teamSchema),
     defaultValues: defaultTeam,
   });
 

@@ -105,8 +105,6 @@ export const useDeleteLeadMedia = () => {
     return useMutation<ApiSuccess<LeadMediaRes[]>, ApiError, { id: string; ids: string[] }>({
         mutationFn: ({ id, ids }) => deleteLeadMediaService(id, ids),
         onSuccess: (res, { id, ids }) => {
-            console.log(id, ids);
-
             queryClient.invalidateQueries({ queryKey: ['leadMedia', id] });
         },
     });

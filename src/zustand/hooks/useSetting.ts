@@ -153,8 +153,8 @@ export const useAddMemberMyTeam = () => {
 
 export const useRemoveMemberMyTeam = () => {
     const queryClient = useQueryClient();
-    return useMutation<ApiSuccess<EmployeeRes>, ApiError, string>({
-        mutationFn: (id) => removeMemberMyTeamService(id),
+    return useMutation<ApiSuccess<EmployeeRes>, ApiError, { teamId: string, ids: string[] }>({
+        mutationFn: ({ teamId, ids }) => removeMemberMyTeamService(teamId, ids),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['my-teams'] });
         },
