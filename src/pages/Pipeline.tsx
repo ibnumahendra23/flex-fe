@@ -16,14 +16,22 @@ import { PipelineCardFormDialog } from "@/components/pipeline/PipelineCardFormDi
 import { PipelineCardReq, PipelineCardRes, PipelineCategoryValue } from "@/zustand/types/pipelineT";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
+import { Card } from "@/components/ui/card";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const Pipeline = () => {
   const [selectedCategory, setSelectedCategory] = useState<PipelineCategoryValue | "all">("all");
+  const [selectedStage, setSelectedStage] = useState<PipelineCardRes | null>(null);
+  const [modal, setModal] = useState({ deleteStage: false });
+  const [cardDialogState, setCardDialogState] = useState<{ open: boolean; card: PipelineCardRes | null }>({
+    open: false,
+    card: null,
+  });
+
+  const isMobile = useIsMobile();
 
   const categoriesQuery = useGetPipelineCategories();
   const categories = categoriesQuery.data?.result ?? [];
-
   const activeCategory = selectedCategory === "all" ? undefined : selectedCategory;
 
   const {
@@ -39,16 +47,6 @@ const Pipeline = () => {
   const createPipelineCardZ = useCreatePipelineCard();
   const deletePipelineCardZ = useDeletePipelineCard();
 
-  const [selectedStage, setSelectedStage] = useState<PipelineCardRes | null>(null);
-  const [modal, setModal] = useState({
-    deleteStage: false,
-  });
-
-  const [cardDialogState, setCardDialogState] = useState<{ open: boolean; card: PipelineCardRes | null }>({
-    open: false,
-    card: null,
-  });
-
   const activeCard = useMemo(() => {
     if (!cardDialogState.card) return null;
     return cards.find((card) => card.id === cardDialogState.card?.id) ?? cardDialogState.card;
@@ -60,34 +58,40 @@ const Pipeline = () => {
   };
 
   const handleDestroyStage = async () => {
-    try {
-      await deletePipelineCardZ.mutateAsync([selectedStage?.id ?? ""]);
+    if (!selectedStage) {
       setModal((prev) => ({ ...prev, deleteStage: false }));
+      return;
+    }
+
+    try {
+      await deletePipelineCardZ.mutateAsync([selectedStage.id]);
+      setModal((prev) => ({ ...prev, deleteStage: false }));
+      setSelectedStage(null);
     } catch (error) {
       console.error("Pipeline card verwijderen mislukt", error);
     }
-  }
+  };
 
   const handleUpdateStage = (stage: PipelineCardRes, updates: Partial<PipelineCardRes>) => {
-    const card = cards.find((card) => card.id === stage.id);
+    const card = cards.find((entry) => entry.id === stage.id);
     if (!card) return;
+
     updatePipelineCardZ.mutate({
       id: stage.id,
       payload: {
         color: updates.color ?? card.color,
         title: updates.title ?? card.title,
         description: updates.description ?? card.description ?? undefined,
-        send_email_automatic:
-          updates.send_email_automatic ?? card.send_email_automatic,
+        send_email_automatic: updates.send_email_automatic ?? card.send_email_automatic,
         mail_template: updates.mail_template ?? card.mail_template ?? undefined,
       },
     });
   };
 
   const handleEditStage = (stage: PipelineCardRes) => {
-    const card = cards.find((card) => card.id === stage.id);
+    const card = cards.find((entry) => entry.id === stage.id);
     if (!card) return;
-    setCardDialogState((prev) => ({ ...prev, open: true, card }));
+    setCardDialogState({ open: true, card });
   };
 
   const handleSubmitStage = async (values: PipelineCardReq) => {
@@ -97,11 +101,11 @@ const Pipeline = () => {
       } else {
         await createPipelineCardZ.mutateAsync(values);
       }
-      setCardDialogState((prev) => ({ ...prev, open: false, card: null }));
+      setCardDialogState({ open: false, card: null });
     } catch (error) {
       console.error("Pipeline card bewaren mislukt", error);
     }
-  }
+  };
 
   const handleCategoryChange = (value: string) => {
     if (value === "all") {
@@ -111,17 +115,24 @@ const Pipeline = () => {
     setSelectedCategory(value as PipelineCategoryValue);
   };
 
-  return (
-    <>
-      <Layout>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <Button size="sm" onClick={() => setCardDialogState((prev) => ({ ...prev, open: true, card: null }))}>
-              <Plus className="mr-2 h-4 w-4" />
-              Nieuwe fase
-            </Button>
+  const isCardMutationPending = createPipelineCardZ.isPending || updatePipelineCardZ.isPending;
 
-            <Select value={selectedCategory} onValueChange={handleCategoryChange}>
+  return (
+    <Layout>
+      <div className="flex flex-col gap-3 md:gap-4">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
+          <div className="space-y-1">
+            <h1 className="text-3xl font-bold tracking-tight">Pijplijn</h1>
+            <p className="text-sm text-muted-foreground max-w-2xl">
+              Stuur je werkprocessen vanuit een centrale plek door fases te beheren en leads te verslepen naar de juiste status.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Select
+              value={selectedCategory}
+              onValueChange={handleCategoryChange}
+              disabled={categoriesQuery.isLoading}
+            >
               <SelectTrigger className="w-full sm:w-[220px]">
                 <SelectValue placeholder="Alle categorieën" />
               </SelectTrigger>
@@ -134,63 +145,83 @@ const Pipeline = () => {
                 ))}
               </SelectContent>
             </Select>
-          </div>
 
-          {isError && (
-            <Alert variant="destructive" className="mb-4">
+            <Button
+              size="sm"
+              onClick={() => setCardDialogState({ open: true, card: null })}
+              disabled={isCardMutationPending}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Nieuwe fase
+            </Button>
+          </div>
+        </div>
+
+        <Card className="p-3 md:p-4">
+          <div className="space-y-3 md:space-y-4">
+            <Alert className={`${isMobile ? "p-3" : "p-4"}`}>
               <Info className="h-4 w-4" />
-              <AlertTitle>Kon pijplijngegevens niet laden</AlertTitle>
-              <AlertDescription>
-                Probeer het later opnieuw of neem contact op met de beheerder.
+              <AlertTitle className={isMobile ? "text-sm" : undefined}>Vaste pijplijnen</AlertTitle>
+              <AlertDescription className={isMobile ? "text-xs" : "text-sm"}>
+                Dit systeem gebruikt vaste pijplijnen voor uiteenlopende werkprocessen. Sleep items naar een andere fase
+                of wijzig hun volgorde binnen een fase om de voortgang actueel te houden.
               </AlertDescription>
             </Alert>
-          )}
 
-          <Alert className="mb-4">
-            <Info className="h-4 w-4" />
-            <AlertTitle>Pipeline overzicht</AlertTitle>
-            <AlertDescription>
-              Sleep items naar de gewenste fase of wijzig de volgorde binnen een fase. Klik op een item voor details en notities.
-            </AlertDescription>
-          </Alert>
+            {isError && (
+              <Alert variant="destructive">
+                <Info className="h-4 w-4" />
+                <AlertTitle>Kon pijplijngegevens niet laden</AlertTitle>
+                <AlertDescription>
+                  Probeer het later opnieuw of neem contact op met de beheerder.
+                </AlertDescription>
+              </Alert>
+            )}
 
-          <PipelineBoard
-            stages={cards}
-            items={items}
-            onItemMove={handleItemMove}
-            onItemReorder={handleItemReorder}
-            onStageUpdate={(stage, updates) => handleUpdateStage(stage, updates)}
-            onStageEdit={handleEditStage}
-            onStageDelete={handleDeleteStage}
-          />
-        </div>
-        {isLoading && (
-          <div className="flex justify-center py-8 text-sm text-muted-foreground">
-            Gegevens laden...
+            <div className="relative">
+              <PipelineBoard
+                stages={cards}
+                items={items}
+                onItemMove={handleItemMove}
+                onItemReorder={handleItemReorder}
+                onStageUpdate={handleUpdateStage}
+                onStageEdit={handleEditStage}
+                onStageDelete={handleDeleteStage}
+              />
+
+              {isLoading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm text-sm text-muted-foreground rounded-lg">
+                  Gegevens laden...
+                </div>
+              )}
+            </div>
           </div>
-        )}
-        <PipelineCardFormDialog
-          open={cardDialogState.open}
-          onOpenChange={(open) =>
-            setCardDialogState((prev) => ({ ...prev, open, card: open ? cardDialogState.card : null }))
-          }
-          initial={activeCard ?? undefined}
-          categories={categories}
-          defaultCategory={activeCategory}
-          onSubmit={handleSubmitStage}
-          isSubmitting={createPipelineCardZ.isPending || updatePipelineCardZ.isPending}
-        />
+        </Card>
+      </div>
 
-        <ConfirmDialog
-          open={modal.deleteStage}
-          onCancel={() => setModal((prev) => ({ ...prev, deleteStage: false }))}
-          onConfirm={handleDestroyStage}
-          title="Fase verwijderen"
-          description="Weet je zeker dat je deze fase wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
-        // isLoading={deletePipelineCardZ.isPending}
-        />
-      </Layout>
-    </>
+      <PipelineCardFormDialog
+        open={cardDialogState.open}
+        onOpenChange={(open) =>
+          setCardDialogState((prev) => ({ ...prev, open, card: open ? prev.card : null }))
+        }
+        initial={activeCard ?? undefined}
+        categories={categories}
+        defaultCategory={activeCategory}
+        onSubmit={handleSubmitStage}
+        isSubmitting={isCardMutationPending}
+      />
+
+      <ConfirmDialog
+        open={modal.deleteStage}
+        onCancel={() => {
+          setModal((prev) => ({ ...prev, deleteStage: false }));
+          setSelectedStage(null);
+        }}
+        onConfirm={handleDestroyStage}
+        title="Fase verwijderen"
+        description="Weet je zeker dat je deze fase wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+      />
+    </Layout>
   );
 };
 

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createPipelineCardService,
   createPipelineNoteService,
@@ -24,18 +24,17 @@ import {
   PipelineReq,
   PipelineRes,
 } from "@/zustand/types/pipelineT";
-import { ParamGlobal } from "@/zustand/types/apiT";
+import { ApiError, ApiSuccessPaginated, ParamGlobal } from "@/zustand/types/apiT";
 
 const PIPELINE_CARDS_KEY = ["pipeline", "cards"] as const;
 const PIPELINES_KEY = ["pipeline", "items"] as const;
 const PIPELINE_CATEGORIES_KEY = ["pipeline", "categories"] as const;
 
-export const useGetPipelineCards = (params?: ParamGlobal) => {
-  return useQuery({
+export const useGetPipelineCards = (params?: ParamGlobal) =>
+  useQuery<ApiSuccessPaginated<PipelineCardRes>, ApiError>({
     queryKey: PIPELINE_CARDS_KEY,
     queryFn: () => getPipelineCardsService(params),
   });
-}
 
 export const useGetPipelineCategories = () =>
   useQuery({
@@ -77,14 +76,32 @@ export const useDeletePipelineCard = () => {
   });
 };
 
-export const useGetPipelines = (pipelineCardIds: string[], params?: ParamGlobal) =>
-  useQueries({
-    queries: pipelineCardIds.map((pipeline_card_id) => ({
-      queryKey: [...PIPELINES_KEY, pipeline_card_id, params],
-      queryFn: () => getPipelinesService(pipeline_card_id, params),
-      enabled: !!pipeline_card_id,
-    })),
+export const useGetPipelines = (pipelineCardIds: string[], params?: ParamGlobal) => {
+  const sortedIds = useMemo(
+    () => [...new Set(pipelineCardIds)].sort(),
+    [pipelineCardIds]
+  );
+
+  return useQuery<Record<string, PipelineRes[]>, ApiError>({
+    queryKey: [...PIPELINES_KEY, { ids: sortedIds }, params],
+    queryFn: async () => {
+      if (!sortedIds.length) return {} as Record<string, PipelineRes[]>;
+
+      const responses = await Promise.all(
+        sortedIds.map((pipeline_card_id) => getPipelinesService(pipeline_card_id, params))
+      );
+
+      return responses.reduce<Record<string, PipelineRes[]>>((acc, response, index) => {
+        acc[sortedIds[index]] = response.result.data ?? [];
+        return acc;
+      }, {});
+    },
+    enabled: sortedIds.length > 0,
+    keepPreviousData: true,
+    staleTime: 60 * 1000,
+    refetchOnWindowFocus: false,
   });
+};
 
 export const useCreatePipeline = () => {
   const queryClient = useQueryClient();
@@ -184,19 +201,16 @@ export const usePipelineBoard = (category?: PipelineCategoryValue) => {
 
   const pipelineCardIds = useMemo(() => cards.map((card) => card.id), [cards]);
   const pipelineItemsParams = useMemo<ParamGlobal>(() => ({ per_page: 500 }), []);
-  const pipelineItemsQueries = useGetPipelines(pipelineCardIds, pipelineItemsParams);
+  const pipelineItemsQuery = useGetPipelines(pipelineCardIds, pipelineItemsParams);
 
   const queryClient = useQueryClient();
   const updatePipelineMutation = useUpdatePipeline();
   const createPipelineMutation = useCreatePipeline();
 
-  const aggregatedItems = useMemo(
-    () =>
-      pipelineItemsQueries
-        .flatMap((query) => query.data?.result?.data ?? [])
-        .filter((item) => pipelineCardIds.includes(item.pipeline_card_id)),
-    [pipelineItemsQueries, pipelineCardIds]
-  );
+  const aggregatedItems = useMemo(() => {
+    if (!pipelineItemsQuery.data) return [];
+    return pipelineCardIds.flatMap((id) => pipelineItemsQuery.data?.[id] ?? []);
+  }, [pipelineItemsQuery.data, pipelineCardIds]);
 
   const handleItemMove = async (itemId: string, newStageId: string) => {
     const item = aggregatedItems.find((entry) => entry.id === itemId);
@@ -241,10 +255,10 @@ export const usePipelineBoard = (category?: PipelineCategoryValue) => {
     queryClient.invalidateQueries({ queryKey: PIPELINES_KEY, exact: false });
   };
 
-  const pipelinesLoading = pipelineItemsQueries.length > 0
-    ? pipelineItemsQueries.some((query) => query.isLoading)
-    : pipelineCardIds.length > 0;
-  const pipelinesError = pipelineItemsQueries.some((query) => query.isError);
+  const pipelinesLoading =
+    pipelineItemsQuery.isLoading ||
+    (pipelineCardIds.length > 0 && pipelineItemsQuery.isFetching && !pipelineItemsQuery.data);
+  const pipelinesError = Boolean(pipelineItemsQuery.isError);
 
   return {
     cards,

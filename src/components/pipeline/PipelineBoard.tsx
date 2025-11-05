@@ -52,7 +52,7 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
   const sortedStages = [...stages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   return (
-    <div className="h-full w-full p-4 bg-card rounded-lg border shadow-sm overflow-hidden">
+    <div className="h-full w-full p-4 bg-card rounded-lg border shadow-sm overflow-hidden max-w-2xl">
       <DragDropContext onDragEnd={handleDragEnd}>
         <ScrollArea className="h-full" orientation="horizontal">
           <div className="pb-4">
