@@ -8,7 +8,7 @@ export type RoleRes = {
     updated_at: string;
 }
 
-export type RoleType = 'admin' | 'company' | 'employee';
+export type RoleType = 'admin' | 'company' | 'employee' | 'owner';
 
 export const mapRoleType: Record<RoleType, { label: string; value: RoleType }> = {
     admin: {
@@ -22,6 +22,10 @@ export const mapRoleType: Record<RoleType, { label: string; value: RoleType }> =
     employee: {
         label: 'Employee',
         value: 'employee'
+    },
+    owner: {
+        label: 'Owner',
+        value: 'owner'
     }
 };
 

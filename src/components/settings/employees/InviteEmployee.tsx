@@ -163,7 +163,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                     </FormControl>
                     <SelectContent>
                       {getCompanyRolesZ.isSuccess &&
-                        getCompanyRolesZ.data.result.data.map((role) => (
+                        getCompanyRolesZ.data.result.data.filter(role => role.name !== EmployeeRoleMap.owner.value).map((role) => (
                           <SelectItem key={role.id} value={role.id}>
                             {formatCapitalizeEachWord(role.name)}
                           </SelectItem>

@@ -30,7 +30,7 @@ export const LeadConversionRate: React.FC<LeadConversionRateProps> = ({
   void timeRange;
   const data = useMemo(() => {
     return (
-      conversionRate?.funnel.map((step, index) => ({
+      conversionRate?.items?.map((step, index) => ({
         name: step.label,
         value: step.leads,
         color: COLORS[index % COLORS.length],
