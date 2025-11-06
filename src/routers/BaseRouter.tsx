@@ -12,9 +12,7 @@ import CustomerPortal from '@/pages/CustomerPortal';
 import CustomerPortalInvoice from '@/pages/CustomerPortalInvoice';
 import CustomerPortalQuote from '@/pages/CustomerPortalQuote';
 import CustomerPortalWorkAgreement from '@/pages/CustomerPortalWorkAgreement';
-import EmployeeManagement from '@/pages/EmployeeManagement';
 import EmployeePlanning from '@/pages/EmployeePlanning';
-import EmployeeSchedule from '@/pages/EmployeeSchedule';
 import ExpenseDetail from '@/pages/ExpenseDetail';
 import Expenses from '@/pages/Expenses';
 import FAQ from '@/pages/FAQ';
@@ -366,7 +364,16 @@ const baseRouter = createBrowserRouter([
                                         ),
                                         handle: { title: "Products" },
                                     },
-                                    { path: "partners", element: <Partners />, handle: { title: "Partners" } },
+                                    {
+                                        element: <ProtectedRoute allow={['2']} />,
+                                        children: [
+                                            {
+                                                path: "partners",
+                                                element: <Partners />,
+                                                handle: { title: "Partners" },
+                                            },
+                                        ],
+                                    },
                                     {
                                         path: "settings",
                                         element: (
@@ -404,24 +411,6 @@ const baseRouter = createBrowserRouter([
                                         handle: { title: "Employee Planning" },
                                     },
                                     {
-                                        path: "employees",
-                                        element: (
-                                            <RequirePermission permission={PERMISSIONS.team}>
-                                                <EmployeeManagement />
-                                            </RequirePermission>
-                                        ),
-                                        handle: { title: "Employees" },
-                                    },
-                                    {
-                                        path: "employees/schedule",
-                                        element: (
-                                            <RequirePermission permission={PERMISSIONS.team}>
-                                                <EmployeeSchedule />
-                                            </RequirePermission>
-                                        ),
-                                        handle: { title: "Employee Schedule" },
-                                    },
-                                    {
                                         path: "reputation",
                                         element: (
                                             <RequirePermission permission={PERMISSIONS.reputation}>
@@ -457,7 +446,12 @@ const baseRouter = createBrowserRouter([
                                         ),
                                         handle: { title: "FAQ" },
                                     },
-                                    { path: 'payment/confirm', element: <PaymentConfirm />, handle: { title: "Payment Confirmation" } },
+                                    {
+                                        element: <ProtectedRoute allow={['2']} />,
+                                        children: [
+                                            { path: 'payment/confirm', element: <PaymentConfirm />, handle: { title: "Payment Confirmation" } },
+                                        ],
+                                    },
                                     // { path: "community", element: <Community />, handle: { title: "Community" } },
                                     // { path: "knowledge-base", element: <KnowledgeBase />, handle: { title: "Knowledge Base" } },
                                 ],

@@ -1,6 +1,6 @@
 import { PermissionAction, PermissionLeaf, PermissionTree } from "@/zustand/types/profileT";
 
-export type PermissionPath = string | string[];
+export type PermissionPath = string | readonly string[];
 
 export type PermissionDescriptor = {
     path: PermissionPath;
@@ -12,7 +12,7 @@ export type PermissionConfig = PermissionDescriptor | PermissionPath;
 const PERMISSION_ACTIONS: PermissionAction[] = ["create", "read", "update", "delete"];
 
 export function normalizePermissionPath(path: PermissionPath): string[] {
-    if (Array.isArray(path)) return path;
+    if (Array.isArray(path)) return [...path];
     return path.split(".").filter(Boolean);
 }
 

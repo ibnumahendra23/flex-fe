@@ -1,5 +1,6 @@
 
 import { NavItem } from "@/zustand/types/navigationT";
+import { AccEnum } from "@/zustand/types/authT";
 import {
   Home,
   Users,
@@ -46,7 +47,6 @@ export const companyMenu: NavItem[] = [
     children: [
       { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
       { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
-      { name: "Werknemers", href: "/employees", permission: "settings.team" },
     ],
   },
   {
@@ -72,7 +72,12 @@ export const companyMenu: NavItem[] = [
       { name: "Calculator", href: "/calculator", permission: "project.project_calculator" },
     ],
   },
-  { name: "Partners", href: "/partners", icon: Briefcase },
+  {
+    name: "Partners",
+    href: "/partners",
+    icon: Briefcase,
+    allow: (ctx) => ctx.acc === AccEnum.CompanyUserWithCompany && ctx.has_verified_email && ctx.has_payment_method,
+  },
   {
     name: "Hulp",
     href: "#",
@@ -151,7 +156,6 @@ export const employeeSalesMenu: NavItem[] = [
       { name: "Calculator", href: "/calculator", permission: "project.project_calculator" },
     ],
   },
-  { name: "Partners", href: "/partners", icon: Briefcase },
   {
     name: "Hulp",
     href: "#",
@@ -195,7 +199,6 @@ export const employeeAdministratorMenu: NavItem[] = [
     children: [
       { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
       { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
-      { name: "Werknemers", href: "/employees", permission: "settings.team" },
     ],
   },
   {
@@ -221,7 +224,6 @@ export const employeeAdministratorMenu: NavItem[] = [
       { name: "Calculator", href: "/calculator", permission: "project.project_calculator" },
     ],
   },
-  { name: "Partners", href: "/partners", icon: Briefcase },
   {
     name: "Hulp",
     href: "#",

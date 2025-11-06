@@ -8,16 +8,21 @@ import { useNavigate } from "react-router-dom";
 import { ExpenseFilters } from "@/types/expenses";
 
 interface ExpensesHeaderProps {
-
   handleCreateExpense: () => void;
   handleOpenModalReceipt: () => void;
   handleExportExpenses: () => void;
+  canCreate?: boolean;
+  canUploadReceipt?: boolean;
+  canExport?: boolean;
 }
 
 export const ExpensesHeader: React.FC<ExpensesHeaderProps> = ({
   handleCreateExpense,
   handleOpenModalReceipt,
   handleExportExpenses,
+  canCreate = true,
+  canUploadReceipt = true,
+  canExport = true,
 }) => {
   const navigate = useNavigate();
 
@@ -31,18 +36,24 @@ export const ExpensesHeader: React.FC<ExpensesHeaderProps> = ({
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <Button variant="outline" size="sm" onClick={handleOpenModalReceipt}>
-          <Upload className="mr-2 h-4 w-4" />
-          Bon uploaden
-        </Button>
-        <Button variant="outline" size="sm" onClick={handleExportExpenses}>
-          <Download className="mr-2 h-4 w-4" />
-          Exporteren
-        </Button>
-        <Button size="sm" onClick={handleCreateExpense}>
-          <Plus className="mr-2 h-4 w-4" />
-          Nieuwe uitgave
-        </Button>
+        {canUploadReceipt && (
+          <Button variant="outline" size="sm" onClick={handleOpenModalReceipt}>
+            <Upload className="mr-2 h-4 w-4" />
+            Bon uploaden
+          </Button>
+        )}
+        {canExport && (
+          <Button variant="outline" size="sm" onClick={handleExportExpenses}>
+            <Download className="mr-2 h-4 w-4" />
+            Exporteren
+          </Button>
+        )}
+        {canCreate && (
+          <Button size="sm" onClick={handleCreateExpense}>
+            <Plus className="mr-2 h-4 w-4" />
+            Nieuwe uitgave
+          </Button>
+        )}
       </div>
     </div>
   );

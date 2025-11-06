@@ -11,9 +11,17 @@ import { formatEuro, formatIsoToDate } from "@/utils/format";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
 import { ExpenseTypeIcon } from "@/components/expenses/ExpenseTypeIcon";
 import { exportExpensesService } from "@/zustand/services/expenseService";
+import { usePermission } from "@/hooks/usePermission";
 
 const Expenses = () => {
   const navigate = useNavigate();
+  const { can } = usePermission();
+
+  const permissionPath = ["sale", "expand"] as const;
+  const canCreate = can(permissionPath, "create");
+  const canUpdate = can(permissionPath, "update");
+  const canDelete = can(permissionPath, "delete");
+  const canRead = can(permissionPath, "read");
 
   const [params, setParams] = useState<ParamGlobal>({
     page: 1,
@@ -93,11 +101,13 @@ const Expenses = () => {
     receipt: false,
   })
 
-  const handleCreate = async () => {
+  const handleCreate = () => {
+    if (!canCreate) return;
     navigate("/expenses/create");
-  }
+  };
 
   const handleExportExpenses = async () => {
+    if (!canRead) return;
     try {
       const blob = await exportExpensesService({
         filters: params.filters,
@@ -125,21 +135,26 @@ const Expenses = () => {
   };
 
   const handleShow = (data: ExpenseRes) => {
+    if (!canRead) return;
     navigate(`/expenses/${data.id}`);
   };
 
   const handleEdit = (data: ExpenseRes) => {
+    if (!canUpdate) return;
     navigate(`/expenses/edit/${data.id}`);
   };
 
   const handleDelete = async (ids: ExpenseRes[]) => {
+    if (!canDelete) return;
   }
 
-  const handleCreateReceipt = () => {
+  const handleOpenReceiptModal = () => {
+    if (!canCreate) return;
+    setModal((prev) => ({ ...prev, receipt: true }));
   };
 
   const handleStoreReceipt = () => {
-  }
+  };
 
   /**
     * Handles changes to the table parameters such as pagination, sorting, and filtering.
@@ -161,12 +176,21 @@ const Expenses = () => {
     ([value, { label }]) => ({ value, label })
   );
 
+  const rowPermission = useMemo(() => ({
+    show: () => canRead,
+    edit: () => canUpdate,
+    delete: () => canDelete,
+  }), [canRead, canUpdate, canDelete]);
+
   return (
     <Layout>
       <ExpensesHeader
         handleCreateExpense={handleCreate}
-        handleOpenModalReceipt={handleStoreReceipt}
+        handleOpenModalReceipt={handleOpenReceiptModal}
         handleExportExpenses={handleExportExpenses}
+        canCreate={canCreate}
+        canUploadReceipt={canCreate}
+        canExport={canRead}
       />
 
       <div className="space-y-4">
@@ -177,9 +201,10 @@ const Expenses = () => {
           isLoading={useGetExpensesZ.isLoading}
           params={params}
           onParamsChange={handleParamsChange}
-          onEdit={handleEdit}
-          onShow={handleShow}
-          onDelete={handleDelete}
+          onEdit={canUpdate ? handleEdit : undefined}
+          onShow={canRead ? handleShow : undefined}
+          onDelete={canDelete ? handleDelete : undefined}
+          permission={rowPermission}
           // onArchive={onArchive}
           filterOptions={{
             status: {
