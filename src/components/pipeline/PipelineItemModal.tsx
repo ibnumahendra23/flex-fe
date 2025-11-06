@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -26,12 +26,22 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
   const createNoteMutation = useCreatePipelineNote();
   const deleteNoteMutation = useDeletePipelineNote();
 
-  const notesQuery = useGetPipelineNotes(item?.id, { per_page: 20 });
+  const pipelineId = open ? item?.id : undefined;
+  const notesQuery = useGetPipelineNotes(pipelineId, { per_page: 20 });
+
+  const notesContainerRef = useRef<HTMLDivElement | null>(null);
 
   const currentStage = useMemo(
     () => stages.find((stage) => stage.id === item?.pipeline_card_id),
     [stages, item?.pipeline_card_id]
   );
+
+  const sortedNotes = useMemo(() => {
+    const notes = notesQuery.data?.result?.data ?? [];
+    return [...notes].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [notesQuery.data?.result?.data]);
 
   if (!item) {
     return null;
@@ -58,6 +68,13 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
       },
     });
     setNoteValue("");
+    if (pipelineId) {
+      await notesQuery.refetch();
+      const container = notesContainerRef.current?.parentElement;
+      if (container instanceof HTMLElement) {
+        container.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
   };
 
   const handleDeleteNote = async (noteId: string) => {
@@ -134,19 +151,19 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
             </div>
             <div className="rounded-lg border bg-muted/20">
               <ScrollArea className="h-40">
-                <div className="p-3 space-y-2">
-                  {notesQuery.data?.result?.data?.length ? (
-                    notesQuery.data.result.data.map((note) => (
+                <div ref={notesContainerRef} className="p-3 space-y-2">
+                  {sortedNotes.length ? (
+                    sortedNotes.map((note) => (
                       <div key={note.id} className="rounded-md border bg-white p-3 text-sm space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs text-muted-foreground">
                             {formatIsoToDate(note.created_at)}
                           </span>
-                            <Trash
-                              role="button"
-                              onClick={() => handleDeleteNote(note.id)}
-                              className="h-3.5 w-3.5 text-muted-foreground hover:text-red-500"
-                            />
+                          <Trash
+                            role="button"
+                            onClick={() => handleDeleteNote(note.id)}
+                            className="h-3.5 w-3.5 text-muted-foreground hover:text-red-500"
+                          />
                         </div>
                         <p>{note.notes}</p>
                       </div>
@@ -157,19 +174,19 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
                 </div>
               </ScrollArea>
             </div>
-              <div className="space-y-2">
-                <Textarea
-                  value={noteValue}
-                  onChange={(event) => setNoteValue(event.target.value)}
-                  placeholder="Plaats een nieuwe notitie..."
-                  rows={3}
-                />
-                <div className="flex justify-end">
-                  <Button size="sm" onClick={handleAddNote} disabled={!noteValue.trim()}>
-                    Notitie opslaan
-                  </Button>
-                </div>
+            <div className="space-y-2">
+              <Textarea
+                value={noteValue}
+                onChange={(event) => setNoteValue(event.target.value)}
+                placeholder="Plaats een nieuwe notitie..."
+                rows={3}
+              />
+              <div className="flex justify-end">
+                <Button size="sm" onClick={handleAddNote} disabled={!noteValue.trim()}>
+                  Notitie opslaan
+                </Button>
               </div>
+            </div>
           </section>
         </div>
       </DialogContent>
