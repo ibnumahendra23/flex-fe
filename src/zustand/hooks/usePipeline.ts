@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createPipelineCardService,
@@ -32,7 +32,7 @@ const PIPELINE_CATEGORIES_KEY = ["pipeline", "categories"] as const;
 
 export const useGetPipelineCards = (params?: ParamGlobal) =>
   useQuery<ApiSuccessPaginated<PipelineCardRes>, ApiError>({
-    queryKey: PIPELINE_CARDS_KEY,
+    queryKey: [PIPELINE_CARDS_KEY, params] as const,
     queryFn: () => getPipelineCardsService(params),
   });
 
@@ -185,7 +185,12 @@ export const useDeletePipelineNote = () => {
 };
 
 export const usePipelineBoard = (category?: PipelineCategoryValue) => {
-  const pipelineCardsQuery = useGetPipelineCards({ per_page: 100 });
+  const cardsParams = useMemo<ParamGlobal>(
+    () => (category ? { per_page: 100, filters: { category } } : { per_page: 100 }),
+    [category]
+  );
+
+  const pipelineCardsQuery = useGetPipelineCards(cardsParams);
   const allCards = useMemo(
     () => pipelineCardsQuery.data?.result?.data ?? [],
     [pipelineCardsQuery.data?.result?.data]
@@ -201,6 +206,17 @@ export const usePipelineBoard = (category?: PipelineCategoryValue) => {
 
   const pipelineCardIds = useMemo(() => cards.map((card) => card.id), [cards]);
   const pipelineItemsParams = useMemo<ParamGlobal>(() => ({ per_page: 500 }), []);
+
+  const normalizedPipelineCardIds = useMemo(
+    () => [...new Set(pipelineCardIds)].sort(),
+    [pipelineCardIds]
+  );
+
+  const pipelineItemsQueryKey = useMemo(
+    () => [...PIPELINES_KEY, { ids: normalizedPipelineCardIds }, pipelineItemsParams] as const,
+    [normalizedPipelineCardIds, pipelineItemsParams]
+  );
+
   const pipelineItemsQuery = useGetPipelines(pipelineCardIds, pipelineItemsParams);
 
   const queryClient = useQueryClient();
@@ -212,19 +228,93 @@ export const usePipelineBoard = (category?: PipelineCategoryValue) => {
     return pipelineCardIds.flatMap((id) => pipelineItemsQuery.data?.[id] ?? []);
   }, [pipelineItemsQuery.data, pipelineCardIds]);
 
+  const refreshPipelineStages = useCallback(
+    async (stageIds: Array<string | undefined>) => {
+      const unique = Array.from(
+        new Set(stageIds.filter((id): id is string => Boolean(id)))
+      );
+
+      if (!unique.length) return;
+
+      try {
+        const responses = await Promise.all(
+          unique.map((id) => getPipelinesService(id, pipelineItemsParams))
+        );
+
+        queryClient.setQueryData<Record<string, PipelineRes[]>>(
+          pipelineItemsQueryKey,
+          (prev) => {
+            const next: Record<string, PipelineRes[]> = { ...(prev ?? {}) };
+            unique.forEach((id, index) => {
+              next[id] = responses[index].result.data ?? [];
+            });
+            return next;
+          }
+        );
+      } catch (error) {
+        queryClient.invalidateQueries({ queryKey: pipelineItemsQueryKey, exact: false });
+      }
+    },
+    [pipelineItemsParams, queryClient, pipelineItemsQueryKey]
+  );
+
   const handleItemMove = async (itemId: string, newStageId: string) => {
     const item = aggregatedItems.find((entry) => entry.id === itemId);
     if (!item) return;
 
-    await updatePipelineMutation.mutateAsync({
-      id: itemId,
-      payload: {
-        lead_id: item.lead?.id ?? "",
-        pipeline_card_id: newStageId,
-        warranty: item.warranty ?? "",
-      },
-    });
-    queryClient.invalidateQueries({ queryKey: PIPELINES_KEY, exact: false });
+    const currentStageId = item.pipeline_card_id;
+    if (currentStageId === newStageId) return;
+
+    const previousData = queryClient.getQueryData<Record<string, PipelineRes[]>>(
+      pipelineItemsQueryKey
+    );
+
+    if (previousData) {
+      const next: Record<string, PipelineRes[]> = {
+        ...previousData,
+      };
+
+      if (currentStageId) {
+        const sourceItems = (next[currentStageId] ?? []).filter((entry) => entry.id !== itemId);
+        next[currentStageId] = sourceItems.map((entry, index) => ({
+          ...entry,
+          order: index,
+        }));
+      }
+
+      const destinationItems = [
+        ...(next[newStageId] ?? []),
+        { ...item, pipeline_card_id: newStageId },
+      ].map((entry, index) => ({
+        ...entry,
+        order: index,
+      }));
+
+      next[newStageId] = destinationItems;
+
+      queryClient.setQueryData<Record<string, PipelineRes[]>>(pipelineItemsQueryKey, next);
+    }
+
+    try {
+      await updatePipelineMutation.mutateAsync({
+        id: itemId,
+        payload: {
+          lead_id: item.lead?.id ?? "",
+          pipeline_card_id: newStageId,
+          warranty: item.warranty ?? "",
+        },
+      });
+
+      await refreshPipelineStages([currentStageId, newStageId]);
+    } catch (error) {
+      if (previousData) {
+        queryClient.setQueryData<Record<string, PipelineRes[]>>(
+          pipelineItemsQueryKey,
+          previousData
+        );
+      }
+      throw error;
+    }
   };
 
   const handleItemReorder = async (stageId: string, fromIndex: number, toIndex: number) => {
@@ -235,24 +325,49 @@ export const usePipelineBoard = (category?: PipelineCategoryValue) => {
     const movedItem = stageItems[fromIndex];
     if (!movedItem) return;
 
-    const ordered = [...stageItems];
-    ordered.splice(fromIndex, 1);
-    ordered.splice(toIndex, 0, movedItem);
+    if (fromIndex === toIndex) return;
 
-    await Promise.all(
-      ordered.map((entry, order) =>
-        updatePipelineMutation.mutateAsync({
-          id: entry.id,
-          payload: {
-            lead_id: entry.lead?.id ?? "",
-            pipeline_card_id: stageId,
-            warranty: entry.warranty ?? "",
-            order,
-          } as PipelineReq,
-        })
-      )
+    const reordered = [...stageItems];
+    const [removed] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, removed);
+
+    const updatedWithOrder = reordered.map((entry, index) => ({
+      ...entry,
+      order: index,
+    }));
+
+    const previousData = queryClient.getQueryData<Record<string, PipelineRes[]>>(
+      pipelineItemsQueryKey
     );
-    queryClient.invalidateQueries({ queryKey: PIPELINES_KEY, exact: false });
+
+    if (previousData) {
+      const next: Record<string, PipelineRes[]> = { ...previousData };
+      next[stageId] = updatedWithOrder;
+      queryClient.setQueryData<Record<string, PipelineRes[]>>(pipelineItemsQueryKey, next);
+    }
+
+    try {
+      await Promise.all(
+        updatedWithOrder.map((entry) =>
+          updatePipelineMutation.mutateAsync({
+            id: entry.id,
+            payload: {
+              lead_id: entry.lead?.id ?? "",
+              pipeline_card_id: stageId,
+              warranty: entry.warranty ?? "",
+              order: entry.order ?? 0,
+            } as PipelineReq,
+          })
+        )
+      );
+
+      await refreshPipelineStages([stageId]);
+    } catch (error) {
+      if (previousData) {
+        queryClient.setQueryData<Record<string, PipelineRes[]>>(pipelineItemsQueryKey, previousData);
+      }
+      throw error;
+    }
   };
 
   const pipelinesLoading =
