@@ -113,19 +113,19 @@ export const PipelineItemModal = ({ open, onOpenChange, item, stages, onStageCha
                   ))}
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" onClick={handleNavigateToLead}>
-                Bekijk lead
-              </Button>
             </div>
           </section>
 
-          <div className="space-y-3">
+          <div className="space-y-1">
             <h3 className="text-sm font-semibold text-muted-foreground">Contactgegevens</h3>
-            <div className="space-y-2 text-sm">
+            <div className="space-y-1 text-sm">
               {lead?.name && (
                 <div className="flex items-center gap-2">
                   <UserIcon className="h-4 w-4 text-muted-foreground" />
-                  <span>{lead.name}</span>
+                  <span
+                  onClick={handleNavigateToLead}
+                  className="hover:underline cursor-pointer text-primary"
+                  >{lead.name}</span>
                 </div>
               )}
               {lead?.email && (

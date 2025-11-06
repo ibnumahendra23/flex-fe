@@ -153,7 +153,7 @@ export const TeamSettings: React.FC = () => {
   }
 
   const handleDeleteMember = (member: TeamCompanyUserRes) => {
-    setMemberId(member.id);
+    setMemberId(member.company_team_user_id);
     setModal((prev) => ({ ...prev, deleteMember: true }));
   };
 

@@ -43,4 +43,5 @@ export type TeamCompanyUserRes = {
     updated_at: string;
     name: string;
     email: string;
+    company_team_user_id: string;
 }

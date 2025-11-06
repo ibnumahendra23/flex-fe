@@ -44,13 +44,6 @@ const PipelineBoardComponent: React.FC<PipelineBoardProps> = ({
     }
   };
 
-  if (!stages.length) {
-    return (
-      <div className="h-[calc(100vh-12rem)] w-full bg-card rounded-lg border shadow-sm flex items-center justify-center">
-        <p className="text-sm text-muted-foreground">Geen pijplijngegevens beschikbaar.</p>
-      </div>
-    );
-  }
   const sortedStages = useMemo(
     () => [...stages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
     [stages]
@@ -70,6 +63,14 @@ const PipelineBoardComponent: React.FC<PipelineBoardProps> = ({
     });
     return map;
   }, [items, itemsByStage]);
+
+  if (!stages.length) {
+    return (
+      <div className="h-[calc(100vh-12rem)] w-full bg-card rounded-lg border shadow-sm flex items-center justify-center">
+        <p className="text-sm text-muted-foreground">Geen pijplijngegevens beschikbaar.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="h-full w-full p-4 bg-card rounded-lg border shadow-sm overflow-hidden xl:max-w-[77vw] 2xl:max-w-[79vw]">
