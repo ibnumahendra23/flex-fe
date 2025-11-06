@@ -1,6 +1,6 @@
 import React from "react";
 import { StatsCardWithTable } from "../stats/StatsCardWithTable";
-import { ConversionRateOverviewRes } from "@/zustand/types/overviewT";
+import { ConversionRateOverviewRes, FunnelConversion } from "@/zustand/types/overviewT";
 
 interface ConversionMetricsProps {
   data?: ConversionRateOverviewRes;
@@ -35,9 +35,11 @@ export const ConversionMetrics: React.FC<ConversionMetricsProps> = ({
     );
   }
 
+  const stages = (data?.items ?? data?.funnel ?? []) as FunnelConversion[];
+
   const tableData =
-    data?.funnel && data.funnel.length > 0
-      ? data.funnel.map((stage) => ({
+    stages.length > 0
+      ? stages.map((stage) => ({
           label: stage.label,
           value: formatPercentage(stage.percentage),
           subLabel: `${stage.leads} leads`,

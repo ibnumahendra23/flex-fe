@@ -71,7 +71,8 @@ export type ConversionRateOverviewRes = {
         value: number;
         growth: number;
     };
-    items: FunnelConversion[];
+    items?: FunnelConversion[];
+    funnel?: FunnelConversion[];
 }
 
 export type FunnelConversion = {
