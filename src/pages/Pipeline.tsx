@@ -137,7 +137,6 @@ const Pipeline = () => {
                 <SelectValue placeholder="Alle categorieën" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Alle categorieën</SelectItem>
                 {categories.map((category) => (
                   <SelectItem key={category.value} value={category.value}>
                     {category.label}
