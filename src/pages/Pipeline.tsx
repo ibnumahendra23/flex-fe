@@ -124,7 +124,7 @@ const Pipeline = () => {
           <div className="space-y-1">
             <h1 className="text-3xl font-bold tracking-tight">Pijplijn</h1>
             <p className="text-sm text-muted-foreground max-w-2xl">
-              Stuur je werkprocessen vanuit een centrale plek door fases te beheren en leads te verslepen naar de juiste status.
+              Beheer je werkprocessen met vaste pijplijnen en houd de voortgang van taken eenvoudig bij.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">

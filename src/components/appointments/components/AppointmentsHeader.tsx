@@ -7,13 +7,11 @@ import { PlusCircle, Settings } from "lucide-react";
 
 interface AppointmentsHeaderProps {
   teams: TeamRes[];
-  handleSettingsClick: () => void;
   handleOpenCreateDialog: (open: boolean) => void;
 }
 
 export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
   teams,
-  handleSettingsClick,
   handleOpenCreateDialog
 }) => {
   return (
@@ -25,7 +23,6 @@ export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
         </p>
       </div>
 
-      <div className="flex gap-2">
         <Button
           className="bg-primary hover:bg-primary/90"
           onClick={() => handleOpenCreateDialog(true)}
@@ -33,14 +30,6 @@ export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
           <PlusCircle className="mr-2 h-4 w-4" />
           Nieuwe Afspraak
         </Button>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleSettingsClick}
-        >
-          <Settings className="h-4 w-4" />
-        </Button>
-      </div>
     </div>
   );
 };

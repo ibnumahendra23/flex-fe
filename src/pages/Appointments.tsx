@@ -273,17 +273,11 @@ const Appointments = () => {
     });
   }
 
-
-  const handleSettingsClick = () => {
-    navigate("/settings#appointments");
-  };
-
   return (
     <TooltipProvider>
       <Layout>
         <AppointmentsHeader
           teams={[]}
-          handleSettingsClick={handleSettingsClick}
           handleOpenCreateDialog={setIsDialogCreateOpen}
         />
 

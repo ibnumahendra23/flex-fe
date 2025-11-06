@@ -2,7 +2,6 @@ import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated } from "../types/apiT";
 import {
     AgreementOverviewRes,
-    ConversionRateOverviewRes,
     TotalProfitOverviewRes,
     TotalQuoteOverviewRes,
     UpcomingAppointmentOverviewRes,
@@ -34,11 +33,6 @@ export const getEmployeeOverviewQuoteService = async (
     period?: string,
 ): Promise<ApiSuccess<TotalQuoteOverviewRes>> =>
     getWithPeriod<TotalQuoteOverviewRes>("/total-quote", period);
-
-export const getEmployeeOverviewConversionRateService = async (
-    period?: string,
-): Promise<ApiSuccess<ConversionRateOverviewRes>> =>
-    getWithPeriod<ConversionRateOverviewRes>("/conversion-rate", period);
 
 export const getEmployeeOverviewUpcomingAppointmentService = async (): Promise<
     ApiSuccessPaginated<UpcomingAppointmentOverviewRes>

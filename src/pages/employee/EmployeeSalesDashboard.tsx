@@ -8,7 +8,6 @@ import { UpcomingAppointments } from "@/components/dashboard/UpcomingAppointment
 import { useEmployeeOverview } from "@/zustand/hooks/useEmployeeOverview";
 import {
     AgreementOverviewRes,
-    ConversionRateOverviewRes,
     TotalProfitOverviewRes,
     TotalQuoteOverviewRes,
     UpcomingAppointmentOverviewRes,
@@ -21,14 +20,12 @@ const EmployeeSalesDashboard = () => {
         agreement,
         totalProfit,
         totalQuote,
-        conversionRate,
         upcomingAppointment,
     } = useEmployeeOverview(timeRange);
 
     const agreementOverview = agreement.data?.result as AgreementOverviewRes | undefined;
     const totalProfitOverview = totalProfit.data?.result as TotalProfitOverviewRes | undefined;
     const totalQuoteOverview = totalQuote.data?.result as TotalQuoteOverviewRes | undefined;
-    const conversionRateOverview = conversionRate.data?.result as ConversionRateOverviewRes | undefined;
     const upcomingAppointmentsOverview = upcomingAppointment.data?.result as UpcomingAppointmentOverviewRes | undefined;
 
     const overviewLoadingStates = useMemo(
@@ -36,10 +33,9 @@ const EmployeeSalesDashboard = () => {
             agreement: agreement.isLoading,
             totalProfit: totalProfit.isLoading,
             totalQuote: totalQuote.isLoading,
-            conversionRate: conversionRate.isLoading,
             upcomingAppointment: upcomingAppointment.isLoading,
         }),
-        [agreement, conversionRate, totalProfit, totalQuote, upcomingAppointment]
+        [agreement, totalProfit, totalQuote, upcomingAppointment]
     );
 
     return (
@@ -70,12 +66,10 @@ const EmployeeSalesDashboard = () => {
                     agreement={agreementOverview}
                     totalProfit={totalProfitOverview}
                     totalQuote={totalQuoteOverview}
-                    conversionRate={conversionRateOverview}
                     isLoading={{
                         agreement: overviewLoadingStates.agreement,
                         totalProfit: overviewLoadingStates.totalProfit,
                         totalQuote: overviewLoadingStates.totalQuote,
-                        conversionRate: overviewLoadingStates.conversionRate,
                     }}
                 />
             </div>
@@ -84,10 +78,8 @@ const EmployeeSalesDashboard = () => {
                 <DashboardCharts
                     timeRange={timeRange}
                     totalProfit={totalProfitOverview}
-                    conversionRate={conversionRateOverview}
                     isLoading={{
                         totalProfit: overviewLoadingStates.totalProfit,
-                        conversionRate: overviewLoadingStates.conversionRate,
                     }}
                 />
             </div>
