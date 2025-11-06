@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 import { CreateLeadDialog } from "../CreateLeadDialog";
+import { usePermission } from "@/hooks/usePermission";
 
 interface CreateWorkOrderDialogProps {
   leadId: string;
@@ -63,10 +64,18 @@ export const LeadDetailActions = () => {
   const [isInvoiceDialogOpen, setIsInvoiceDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isWorkOrderDialogOpen, setIsWorkOrderDialogOpen] = useState(false);
+  const { can } = usePermission();
 
   const leadId = window.location.pathname.split('/').pop() || '';
 
+  const canUpdateLead = can("leads", "update");
+  const canCreateAppointment = can(["planning", "agenda"], "create");
+  const canCreateQuote = can(["sale", "quotation"], "create");
+  const canCreateInvoice = can(["sale", "invoice"], "create");
+  const canCreateWorkAgreement = can(["sale", "workagreement"], "create");
+
   const handleCreateNote = () => {
+    if (!canUpdateLead) return;
     // Find the notes tab element and click it
     const notesTab = document.querySelector('[data-state="inactive"][value="notes"]');
     if (notesTab) {
@@ -95,80 +104,96 @@ export const LeadDetailActions = () => {
   };
 
   const handleCreateAppointment = () => {
+    if (!canCreateAppointment) return;
     navigate(`/appointments?lead=${leadId}&is_create=true`);
   };
 
   const handleCreateQuote = () => {
+    if (!canCreateQuote) return;
     navigate(`/quotes/create?lead=${leadId}`);
   };
 
   const handleCreateInvoice = () => {
+    if (!canCreateInvoice) return;
     navigate(`/invoices/create?lead=${leadId}`);
   };
 
   const handleCreateWorkAgreement = () => {
+    if (!canCreateWorkAgreement) return;
     navigate(`/work-agreements/create?lead=${leadId}`);
   }
 
   return (
     <div className="flex flex-wrap items-center gap-2 w-full bg-white p-4 shadow-sm rounded-lg mb-6">
-      <Button
-        onClick={handleCreateNote}
-        className="flex-shrink-0"
-      >
-        <PlusCircle className="mr-2 h-4 w-4" />
-        Notitie
-      </Button>
+      {canUpdateLead && (
+        <Button
+          onClick={handleCreateNote}
+          className="flex-shrink-0"
+        >
+          <PlusCircle className="mr-2 h-4 w-4" />
+          Notitie
+        </Button>
+      )}
 
-      <Button
-        onClick={handleCreateAppointment}
-        className="flex-shrink-0"
-      >
-        <Calendar className="mr-2 h-4 w-4" />
-        Afspraak
-      </Button>
+      {canCreateAppointment && (
+        <Button
+          onClick={handleCreateAppointment}
+          className="flex-shrink-0"
+        >
+          <Calendar className="mr-2 h-4 w-4" />
+          Afspraak
+        </Button>
+      )}
 
-      <Button
-        onClick={handleCreateQuote}
-        className="flex-shrink-0"
-      >
-        <FilePlus className="mr-2 h-4 w-4" />
-        Offerte
-      </Button>
+      {canCreateQuote && (
+        <Button
+          onClick={handleCreateQuote}
+          className="flex-shrink-0"
+        >
+          <FilePlus className="mr-2 h-4 w-4" />
+          Offerte
+        </Button>
+      )}
 
-      <Button
-        onClick={handleCreateInvoice}
-        className="flex-shrink-0"
-      >
-        <FileText className="mr-2 h-4 w-4" />
-        Factuur
-      </Button>
+      {canCreateInvoice && (
+        <Button
+          onClick={handleCreateInvoice}
+          className="flex-shrink-0"
+        >
+          <FileText className="mr-2 h-4 w-4" />
+          Factuur
+        </Button>
+      )}
 
-      <Button
-        onClick={handleCreateWorkAgreement}
-        className="flex-shrink-0"
-      >
-        <Briefcase className="mr-2 h-4 w-4" />
-        Werkovereenkomst
-      </Button>
+      {canCreateWorkAgreement && (
+        <Button
+          onClick={handleCreateWorkAgreement}
+          className="flex-shrink-0"
+        >
+          <Briefcase className="mr-2 h-4 w-4" />
+          Werkovereenkomst
+        </Button>
+      )}
 
-      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogTrigger asChild>
-          <Button className="flex-shrink-0">
-            <Edit2 className="mr-2 h-4 w-4" />
-            Bewerken
-          </Button>
-        </DialogTrigger>
-        {/* <CreateLeadDialog
-          isOpen={isEditDialogOpen}
-          onOpenChange={setIsEditDialogOpen}
-          onSubmit={(data) => {
+      {canUpdateLead && (
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogTrigger asChild>
+            <Button className="flex-shrink-0">
+              <Edit2 className="mr-2 h-4 w-4" />
+              Bewerken
+            </Button>
+          </DialogTrigger>
+          {/* <CreateLeadDialog
+            isOpen={isEditDialogOpen}
+            onOpenChange={setIsEditDialogOpen}
+            onSubmit={(data) => {
 
-            setIsEditDialogOpen(false);
-          }}
-          leadId={leadId}
-        /> */}
-      </Dialog>
+              setIsEditDialogOpen(false);
+            }}
+            leadId={leadId}
+          /> */}
+        </Dialog>
+      )}
     </div>
   );
 };

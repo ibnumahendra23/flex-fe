@@ -26,6 +26,7 @@ export const companyMenu: NavItem[] = [
     name: "Leads",
     href: "/leads",
     icon: Users,
+    permission: "leads",
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
 
@@ -33,6 +34,7 @@ export const companyMenu: NavItem[] = [
     name: "Pijplijn",
     href: "/pipeline",
     icon: Package,
+    permission: "pipeline",
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
 
@@ -42,9 +44,9 @@ export const companyMenu: NavItem[] = [
     icon: Calendar,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Agenda", href: "/appointments" },
-      { name: "Dag planning", href: "/employee/planning" },
-      { name: "Werknemers", href: "/employees" },
+      { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
+      { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
+      { name: "Werknemers", href: "/employees", permission: "settings.team" },
     ],
   },
   {
@@ -53,11 +55,11 @@ export const companyMenu: NavItem[] = [
     icon: Receipt,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Offertes", href: "/quotes" },
-      { name: "Werkovereenkomsten", href: "/work-agreements" },
-      { name: "Facturen", href: "/invoices" },
-      { name: "Kosten", href: "/expenses" },
-      { name: "Producten", href: "/products" },
+      { name: "Offertes", href: "/quotes", permission: "sale.quotation" },
+      { name: "Werkovereenkomsten", href: "/work-agreements", permission: "sale.workagreement" },
+      { name: "Facturen", href: "/invoices", permission: "sale.invoice" },
+      { name: "Kosten", href: "/expenses", permission: "sale.expand" },
+      { name: "Producten", href: "/products", permission: "sale.products" },
     ],
   },
   {
@@ -66,8 +68,8 @@ export const companyMenu: NavItem[] = [
     icon: Briefcase,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Projecten", href: "/projects" },
-      { name: "Calculator", href: "/calculator" },
+      { name: "Projecten", href: "/projects", permission: "project.project_overview" },
+      { name: "Calculator", href: "/calculator", permission: "project.project_calculator" },
     ],
   },
   { name: "Partners", href: "/partners", icon: Briefcase },
@@ -76,12 +78,12 @@ export const companyMenu: NavItem[] = [
     href: "#",
     icon: Book,
     children: [
-      { name: "FAQ", href: "/faq" },
-      { name: "Support", href: "/support" },
-      { name: "Request Idee", href: "/requests" },
+      { name: "FAQ", href: "/faq", permission: "help.faq" },
+      { name: "Support", href: "/support", permission: "help.support" },
+      { name: "Request Idee", href: "/requests", permission: "help.request_idea" },
     ],
   },
-  { name: "Instellingen", href: "/settings", icon: Settings },
+  { name: "Instellingen", href: "/settings", icon: Settings, permission: "settings.account" },
 ];
 
 
@@ -106,12 +108,14 @@ export const employeeSalesMenu: NavItem[] = [
     name: "Leads",
     href: "/leads",
     icon: Users,
+    permission: "leads",
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
   {
     name: "Pijplijn",
     href: "/pipeline",
     icon: Package,
+    permission: "pipeline",
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
   {
@@ -120,8 +124,8 @@ export const employeeSalesMenu: NavItem[] = [
     icon: Calendar,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Agenda", href: "/appointments" },
-      { name: "Dag planning", href: "/employee/planning" },
+      { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
+      { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
     ],
   },
   {
@@ -130,11 +134,11 @@ export const employeeSalesMenu: NavItem[] = [
     icon: Receipt,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Offertes", href: "/quotes" },
-      { name: "Werkovereenkomsten", href: "/work-agreements" },
-      { name: "Facturen", href: "/invoices" },
-      { name: "Kosten", href: "/expenses" },
-      { name: "Producten", href: "/products" },
+      { name: "Offertes", href: "/quotes", permission: "sale.quotation" },
+      { name: "Werkovereenkomsten", href: "/work-agreements", permission: "sale.workagreement" },
+      { name: "Facturen", href: "/invoices", permission: "sale.invoice" },
+      { name: "Kosten", href: "/expenses", permission: "sale.expand" },
+      { name: "Producten", href: "/products", permission: "sale.products" },
     ],
   },
   {
@@ -143,8 +147,8 @@ export const employeeSalesMenu: NavItem[] = [
     icon: Briefcase,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Projecten", href: "/projects" },
-      { name: "Calculator", href: "/calculator" },
+      { name: "Projecten", href: "/projects", permission: "project.project_overview" },
+      { name: "Calculator", href: "/calculator", permission: "project.project_calculator" },
     ],
   },
   { name: "Partners", href: "/partners", icon: Briefcase },
@@ -153,12 +157,12 @@ export const employeeSalesMenu: NavItem[] = [
     href: "#",
     icon: Book,
     children: [
-      { name: "FAQ", href: "/faq" },
-      { name: "Support", href: "/support" },
-      { name: "Request Idee", href: "/requests" },
+      { name: "FAQ", href: "/faq", permission: "help.faq" },
+      { name: "Support", href: "/support", permission: "help.support" },
+      { name: "Request Idee", href: "/requests", permission: "help.request_idea" },
     ],
   },
-  { name: "Instellingen", href: "/settings", icon: Settings },
+  { name: "Instellingen", href: "/settings", icon: Settings, permission: "settings.account" },
 ];
 
 export const employeeAdministratorMenu: NavItem[] = [
@@ -171,6 +175,7 @@ export const employeeAdministratorMenu: NavItem[] = [
     name: "Leads",
     href: "/leads",
     icon: Users,
+    permission: "leads",
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
 
@@ -178,6 +183,7 @@ export const employeeAdministratorMenu: NavItem[] = [
     name: "Pijplijn",
     href: "/pipeline",
     icon: Package,
+    permission: "pipeline",
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method
   },
 
@@ -187,9 +193,9 @@ export const employeeAdministratorMenu: NavItem[] = [
     icon: Calendar,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Agenda", href: "/appointments" },
-      { name: "Dag planning", href: "/employee/planning" },
-      { name: "Werknemers", href: "/employees" },
+      { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
+      { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
+      { name: "Werknemers", href: "/employees", permission: "settings.team" },
     ],
   },
   {
@@ -198,11 +204,11 @@ export const employeeAdministratorMenu: NavItem[] = [
     icon: Receipt,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Offertes", href: "/quotes" },
-      { name: "Werkovereenkomsten", href: "/work-agreements" },
-      { name: "Facturen", href: "/invoices" },
-      { name: "Kosten", href: "/expenses" },
-      { name: "Producten", href: "/products" },
+      { name: "Offertes", href: "/quotes", permission: "sale.quotation" },
+      { name: "Werkovereenkomsten", href: "/work-agreements", permission: "sale.workagreement" },
+      { name: "Facturen", href: "/invoices", permission: "sale.invoice" },
+      { name: "Kosten", href: "/expenses", permission: "sale.expand" },
+      { name: "Producten", href: "/products", permission: "sale.products" },
     ],
   },
   {
@@ -211,8 +217,8 @@ export const employeeAdministratorMenu: NavItem[] = [
     icon: Briefcase,
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
-      { name: "Projecten", href: "/projects" },
-      { name: "Calculator", href: "/calculator" },
+      { name: "Projecten", href: "/projects", permission: "project.project_overview" },
+      { name: "Calculator", href: "/calculator", permission: "project.project_calculator" },
     ],
   },
   { name: "Partners", href: "/partners", icon: Briefcase },
@@ -221,10 +227,10 @@ export const employeeAdministratorMenu: NavItem[] = [
     href: "#",
     icon: Book,
     children: [
-      { name: "FAQ", href: "/faq" },
-      { name: "Support", href: "/support" },
-      { name: "Request Idee", href: "/requests" },
+      { name: "FAQ", href: "/faq", permission: "help.faq" },
+      { name: "Support", href: "/support", permission: "help.support" },
+      { name: "Request Idee", href: "/requests", permission: "help.request_idea" },
     ],
   },
-  { name: "Instellingen", href: "/settings", icon: Settings },
+  { name: "Instellingen", href: "/settings", icon: Settings, permission: "settings.account" },
 ];

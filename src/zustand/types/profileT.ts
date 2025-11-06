@@ -3,6 +3,12 @@ import { AccCode } from "./authT";
 import { RoleRes, RoleType } from "./roleT";
 import { SubscriptionRes } from "./subscriptionT";
 
+export type PermissionAction = "create" | "read" | "update" | "delete";
+export type PermissionLeaf = Record<PermissionAction, boolean>;
+export type PermissionTree = {
+    [key: string]: PermissionTree | PermissionLeaf;
+};
+
 export type ProfileReq = {
     name: string;
     email: string;
@@ -58,5 +64,5 @@ export enum StatusSubscriptionEnum {
 
 export type ProfilePermissionRes = {
     role: RoleType
-    permissions: Record<string, string>;
+    permissions: PermissionTree;
 }

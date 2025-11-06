@@ -3,6 +3,7 @@ import { adminMenu, companyMenu, employeeAdministratorMenu, employeeSalesMenu } 
 import { AccCode, AccEnum } from "@/zustand/types/authT";
 import { NavItem } from "@/zustand/types/navigationT";
 import { RolePermissions } from "@/zustand/types/roleT";
+import { PermissionConfig } from "@/utils/permissions";
 
 export function resolveMenuByRole(acc: AccCode): NavItem[] {
     switch (acc) {
@@ -16,12 +17,18 @@ export function resolveMenuByRole(acc: AccCode): NavItem[] {
 }
 
 // English: Deep filter children using the `allow` predicate if present
-export function filterMenuByContext(items: NavItem[], acc: AccCode, permission: RolePermissions): NavItem[] {
+export function filterMenuByContext(
+    items: NavItem[],
+    acc: AccCode,
+    permission: RolePermissions,
+    canAccess: (config?: PermissionConfig) => boolean
+): NavItem[] {
     return items
         .filter((it) => (typeof it.allow === "function" ? it.allow(permission) : true))
+        .filter((it) => canAccess(it.permission))
         .map((it) => ({
             ...it,
-            children: it.children ? filterMenuByContext(it.children, acc, permission) : undefined
+            children: it.children ? filterMenuByContext(it.children, acc, permission, canAccess) : undefined
         }))
         // English: after filtering children, if it becomes a section '#' with no children, remove it
         .filter((it) => !(it.href === "#" && (!it.children || it.children.length === 0)));

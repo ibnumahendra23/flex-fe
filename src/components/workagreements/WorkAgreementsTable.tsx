@@ -14,9 +14,12 @@ interface WorkAgreementsTableProps {
   onDelete?: (rows: WorkAgreementRes[]) => void;
   onArchive?: (rows: WorkAgreementRes[]) => void;
   getWorkAgreementsZ: UseQueryResult<ApiSuccessPaginated<WorkAgreementRes>, ApiError>
+  canShow?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
-export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getWorkAgreementsZ }) => {
+export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getWorkAgreementsZ, canShow = true, canEdit = true, canDelete = true }) => {
   const data = getWorkAgreementsZ.data?.result.data ?? [];
   const meta = getWorkAgreementsZ.data?.result.meta;
 
@@ -78,6 +81,12 @@ export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params
   );
 
 
+  const rowPermission = useMemo(() => ({
+    show: () => canShow,
+    edit: (row: WorkAgreementRes) => canEdit && (WorkAgreementStatusMap.concept.value === row.status || WorkAgreementStatusMap.revision.value === row.status),
+    delete: (row: WorkAgreementRes) => canDelete && WorkAgreementStatusMap.concept.value === row.status,
+  }), [canShow, canEdit, canDelete]);
+
   return (
     <div className="space-y-4">
       <TableTanstack
@@ -91,10 +100,7 @@ export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params
         onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
-        permission={{
-          edit: (data) => WorkAgreementStatusMap.concept.value === data.status || WorkAgreementStatusMap.revision.value === data.status,
-          delete: (data) => WorkAgreementStatusMap.concept.value === data.status,
-        }}
+        permission={rowPermission}
         filterOptions={{
           status: {
             label: "Status",

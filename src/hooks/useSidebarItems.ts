@@ -1,10 +1,22 @@
 import { filterMenuByContext, resolveMenuByRole } from "@/utils/sidebarUtils";
 import { useProfileStore } from "@/zustand/stores/profileStore";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { usePermission } from "@/hooks/usePermission";
+import { PermissionConfig } from "@/utils/permissions";
 
 export const useSidebarItems = () => {
     const { profile } = useProfileStore();
     const acc = profile?.acc;
+    const { can, loading } = usePermission();
+
+    const permissionChecker = useCallback(
+        (config?: PermissionConfig) => {
+            if (!config) return true;
+            if (loading) return true;
+            return can(config);
+        },
+        [can, loading]
+    );
 
     return useMemo(() => {
         if (!acc) return [];
@@ -16,7 +28,6 @@ export const useSidebarItems = () => {
         };
 
         const base = resolveMenuByRole(acc);
-        return filterMenuByContext(base, acc, permission);
-    }, [profile, acc]);
+        return filterMenuByContext(base, acc, permission, permissionChecker);
+    }, [profile, acc, permissionChecker]);
 };
-

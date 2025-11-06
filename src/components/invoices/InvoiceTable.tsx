@@ -14,9 +14,12 @@ interface InvoiceTableProps {
     onDelete?: (rows: InvoiceRes[]) => void;
     onArchive?: (rows: InvoiceRes[]) => void;
     getInvoicesZ: UseQueryResult<ApiSuccessPaginated<InvoiceRes>, ApiError>
+    canShow?: boolean;
+    canEdit?: boolean;
+    canDelete?: boolean;
 }
 
-export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getInvoicesZ }) => {
+export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getInvoicesZ, canShow = true, canEdit = true, canDelete = true }) => {
     const data = getInvoicesZ.data?.result.data ?? [];
     const meta = getInvoicesZ.data?.result.meta;
 
@@ -87,6 +90,12 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, o
     );
 
 
+    const rowPermission = useMemo(() => ({
+        show: () => canShow,
+        edit: () => canEdit,
+        delete: () => canDelete,
+    }), [canShow, canEdit, canDelete]);
+
     return (
         <div className="space-y-4">
             <TableTanstack
@@ -100,6 +109,7 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, o
                 onDelete={onDelete}
                 onShow={onShow}
                 onArchive={onArchive}
+                permission={rowPermission}
                 filterOptions={{
                     status: {
                         label: "Status",

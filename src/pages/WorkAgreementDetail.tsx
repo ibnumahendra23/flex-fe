@@ -20,10 +20,15 @@ import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
 import ExclusionResDetail from "@/components/detail/ExclusionResDetail";
 import PaymentTermsResDetail from "@/components/detail/PaymentTermsResDetail";
 import AgreementResDetail from "@/components/detail/AgreementResDetail";
+import { usePermission } from "@/hooks/usePermission";
 
 const WorkAgreementDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { can } = usePermission();
+
+  const canUpdate = can(["sale", "workagreement"], "update");
+  const canRead = can(["sale", "workagreement"], "read");
 
   const getWorkAgreementZ = useGetWorkAgreement(id || "");
   const agreement = getWorkAgreementZ.data?.result;
@@ -33,10 +38,12 @@ const WorkAgreementDetail = () => {
   })
 
   const handleEdit = () => {
+    if (!canUpdate) return;
     navigate(`/work-agreements/edit/${id}`);
   };
 
   const handleSendEmailModal = () => {
+    if (!canUpdate) return;
     setModal((prev) => ({ ...prev, email: true }));
   };
 
@@ -49,6 +56,7 @@ const WorkAgreementDetail = () => {
 
   if (getWorkAgreementZ.isPending) return <DetailSkeleton />;
   if (!agreement) return <DetailNotFound title="Werkovereenkomst niet gevonden." />;
+  if (!canRead) return <DetailNotFound title="Geen toegang" />;
 
   return (
     <>
@@ -68,13 +76,13 @@ const WorkAgreementDetail = () => {
                   Naar klantportaal
                 </Button>
               )}
-              {agreement.status === WorkAgreementStatusMap.concept.value && (
+              {canUpdate && agreement.status === WorkAgreementStatusMap.concept.value && (
                 <Button variant="outline" onClick={handleEdit}>
                   <Pencil className="mr-2 h-4 w-4" />
                   Bewerken
                 </Button>
               )}
-              {(agreement.status === WorkAgreementStatusMap.concept.value || agreement.status === WorkAgreementStatusMap.sent.value) && (
+              {canUpdate && (agreement.status === WorkAgreementStatusMap.concept.value || agreement.status === WorkAgreementStatusMap.sent.value) && (
                 <Button onClick={handleSendEmailModal}>
                   <Share className="mr-2 h-4 w-4" />
                   {agreement.status === WorkAgreementStatusMap.concept.value ? "Verzenden" : "Opnieuw verzenden"}

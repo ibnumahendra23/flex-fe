@@ -14,9 +14,12 @@ interface LeadTableProps {
   onDelete?: (rows: LeadRes[]) => void;
   onArchive?: (rows: LeadRes[]) => void;
   getLeadsZ: UseQueryResult<ApiSuccessPaginated<LeadRes>, ApiError>
+  canShow?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
-export const LeadTable: React.FC<LeadTableProps> = ({ params, setParams, onShow, onEdit, onDelete, onArchive, getLeadsZ }) => {
+export const LeadTable: React.FC<LeadTableProps> = ({ params, setParams, onShow, onEdit, onDelete, onArchive, getLeadsZ, canShow = true, canEdit = true, canDelete = true }) => {
   const data = getLeadsZ.data?.result.data ?? [];
   const meta = getLeadsZ.data?.result.meta;
 
@@ -75,6 +78,12 @@ export const LeadTable: React.FC<LeadTableProps> = ({ params, setParams, onShow,
     ([value, { label }]) => ({ value, label })
   );
 
+  const rowPermission = useMemo(() => ({
+    show: () => canShow,
+    edit: () => canEdit,
+    delete: () => canDelete,
+  }), [canShow, canEdit, canDelete]);
+
   return (
     <div className="space-y-4">
       <TableTanstack
@@ -89,6 +98,7 @@ export const LeadTable: React.FC<LeadTableProps> = ({ params, setParams, onShow,
         onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
+        permission={rowPermission}
         filterOptions={{
           status: {
             label: "Status",

@@ -14,9 +14,12 @@ interface QuotesTableProps {
   onDelete?: (rows: QuotationRes[]) => void;
   onArchive?: (rows: QuotationRes[]) => void;
   getQuotationsZ: UseQueryResult<ApiSuccessPaginated<QuotationRes>, ApiError>
+  canShow?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
 }
 
-export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getQuotationsZ }) => {
+export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getQuotationsZ, canShow = true, canEdit = true, canDelete = true }) => {
   const data = getQuotationsZ.data?.result.data ?? [];
   const meta = getQuotationsZ.data?.result.meta;
 
@@ -79,6 +82,12 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
   );
 
 
+  const rowPermission = useMemo(() => ({
+    show: () => canShow,
+    edit: (row: QuotationRes) => canEdit && (quotationStatusMap.concept.value === row.status || quotationStatusMap.revised.value === row.status),
+    delete: (row: QuotationRes) => canDelete && quotationStatusMap.concept.value === row.status,
+  }), [canShow, canEdit, canDelete]);
+
   return (
     <div className="space-y-4">
       <TableTanstack
@@ -92,10 +101,7 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
         onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
-        permission={{
-          edit: (data) => quotationStatusMap.concept.value === data.status || quotationStatusMap.revised.value === data.status,
-          delete: (data) => quotationStatusMap.concept.value === data.status,
-        }}
+        permission={rowPermission}
         filterOptions={{
           status: {
             label: "Status",

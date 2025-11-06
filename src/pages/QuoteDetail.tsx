@@ -16,10 +16,15 @@ import DetailNotFound from "./DetailNotFound";
 import { DetailHeader } from "./DetailHeader";
 import { VisitResDetail } from "@/components/detail/VisitResDetail";
 import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
+import { usePermission } from "@/hooks/usePermission";
 
 const QuoteDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { can } = usePermission();
+
+  const canUpdate = can(["sale", "quotation"], "update");
+  const canRead = can(["sale", "quotation"], "read");
 
   const [modal, setModal] = useState({ email: false });
 
@@ -27,10 +32,12 @@ const QuoteDetail = () => {
   const quote = getQuoteZ.data?.result;
 
   const handleEdit = () => {
+    if (!canUpdate) return;
     navigate(`/quotes/edit/${id}`);
   };
 
   const handleSendEmailModal = () => {
+    if (!canUpdate) return;
     setModal((prev) => ({ ...prev, email: true }));
   };
 
@@ -43,6 +50,7 @@ const QuoteDetail = () => {
 
   if (getQuoteZ.isLoading) return <DetailSkeleton />;
   if (!quote) return <DetailNotFound title="Offerte niet gevonden." />;
+  if (!canRead) return <DetailNotFound title="Geen toegang" />;
 
   return (
     <>
@@ -62,13 +70,13 @@ const QuoteDetail = () => {
                   Naar klantportaal
                 </Button>
               )}
-              {(quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.revised.value) && (
+              {canUpdate && (quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.revised.value) && (
                 <Button variant="outline" onClick={handleEdit}>
                   <Pencil className="mr-2 h-4 w-4" />
                   Bewerken
                 </Button>
               )}
-              {(quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.sent.value || quote.status === quotationStatusMap.revised.value) && (
+              {canUpdate && (quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.sent.value || quote.status === quotationStatusMap.revised.value) && (
                 <Button onClick={handleSendEmailModal}>
                   <Share className="mr-2 h-4 w-4" />
                   {quote.status === quotationStatusMap.concept.value ? "Verzenden" : "Opnieuw verzenden"}

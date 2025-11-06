@@ -5,10 +5,12 @@ import { PlusCircle } from "lucide-react";
 
 interface InvoicesHeaderProps {
   onCreateNewInvoice: () => void;
+  canCreate?: boolean;
 }
 
 export const InvoicesHeader: React.FC<InvoicesHeaderProps> = ({
   onCreateNewInvoice,
+  canCreate = true,
 }) => (
   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div className="flex-1">
@@ -19,9 +21,11 @@ export const InvoicesHeader: React.FC<InvoicesHeaderProps> = ({
         Beheer al je facturen op één plek
       </p>
     </div>
-    <Button onClick={onCreateNewInvoice}>
-      <PlusCircle className="mr-2 h-4 w-4" />
-      Nieuwe Factuur
-    </Button>
+    {canCreate && (
+      <Button onClick={onCreateNewInvoice}>
+        <PlusCircle className="mr-2 h-4 w-4" />
+        Nieuwe Factuur
+      </Button>
+    )}
   </div>
 );

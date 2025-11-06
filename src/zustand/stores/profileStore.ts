@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { ProfileRes } from "../types/profileT";
+import { PermissionTree, ProfileRes } from "../types/profileT";
 
 type ProfileStore = {
   profile: ProfileRes | null;
@@ -20,8 +20,8 @@ export const useProfileStore = create<ProfileStore>((set, get) => ({
 }));
 
 type ProfilePermissionsStore = {
-  permissions: Record<string, string> | null;
-  setPermissions: (permissions: Record<string, string>) => void;
+  permissions: PermissionTree | null;
+  setPermissions: (permissions: PermissionTree) => void;
   clearPermissions: () => void;
 }
 

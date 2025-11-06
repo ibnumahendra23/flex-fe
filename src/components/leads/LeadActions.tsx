@@ -5,9 +5,10 @@ import { PlusCircle } from "lucide-react";
 
 interface LeadActionsProps {
   onCreateClick: () => void;
+  canCreate?: boolean;
 }
 
-export const LeadActions: React.FC<LeadActionsProps> = ({ onCreateClick }) => {
+export const LeadActions: React.FC<LeadActionsProps> = ({ onCreateClick, canCreate = true }) => {
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div>
@@ -16,10 +17,12 @@ export const LeadActions: React.FC<LeadActionsProps> = ({ onCreateClick }) => {
           Beheer al je leads op één plek.
         </p>
       </div>
-      <Button size="sm" onClick={onCreateClick}>
-        <PlusCircle className="mr-2 h-3.5 w-3.5" />
-        Nieuwe Lead
-      </Button>
+      {canCreate && (
+        <Button size="sm" onClick={onCreateClick}>
+          <PlusCircle className="mr-2 h-3.5 w-3.5" />
+          Nieuwe Lead
+        </Button>
+      )}
     </div>
   );
 };

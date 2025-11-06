@@ -10,6 +10,7 @@ import { mapApiErrorsToForm } from "@/utils/mapApiErrorsToForm";
 import { useNavigate } from "react-router-dom";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { Layout } from "../layout/Layout";
+import { usePermission } from "@/hooks/usePermission";
 
 const defaultLeadData: LeadReq = {
   name: "",
@@ -48,6 +49,12 @@ export const LeadList: React.FC = () => {
   const createLeadZ = useCreateLead();
   const updateLeadZ = useUpdateLead();
   const deleteLeadZ = useDeleteLead();
+  const { can } = usePermission();
+
+  const canCreate = can("leads", "create");
+  const canUpdate = can("leads", "update");
+  const canDelete = can("leads", "delete");
+  const canRead = can("leads", "read");
 
   /**
    * Handle create lead
@@ -55,6 +62,7 @@ export const LeadList: React.FC = () => {
    * @returns void
    */
   const handleCreate = () => {
+    if (!canCreate) return;
     methods.reset(defaultLeadData);
     setLeadId("");
     setIsDialogOpen(true);
@@ -67,6 +75,8 @@ export const LeadList: React.FC = () => {
    * @returns Promise<void>
    */
   const handleStore = async (data: LeadReq) => {
+    if (!canCreate) throw new Error("Insufficient permission to create lead");
+
     const flattenedAddress = flattenAddressToObject(data.address);
     const leadData: LeadReq = { ...data, address: flattenedAddress };
 
@@ -85,6 +95,7 @@ export const LeadList: React.FC = () => {
    * @returns void
    */
   const handleEdit = (data: LeadRes) => {
+    if (!canUpdate) return;
     setLeadId(data.id ?? "");
     setIsDialogOpen(true);
   };
@@ -96,6 +107,8 @@ export const LeadList: React.FC = () => {
    * @returns Promise<void>
    */
   const handleUpdate = async (data: LeadReq) => {
+    if (!canUpdate) throw new Error("Insufficient permission to update lead");
+
     const flattenedAddress = flattenAddressToObject(data.address);
     const leadData: LeadReq = { ...data, address: flattenedAddress };
 
@@ -114,6 +127,7 @@ export const LeadList: React.FC = () => {
    * @returns void
    */
   const handleShow = (data: LeadRes) => {
+    if (!canRead) return;
     navigate(`/lead/${data.id}`);
   };
 
@@ -124,6 +138,8 @@ export const LeadList: React.FC = () => {
    * @returns Promise<void>
    */
   const handleDelete = async (ids: LeadRes[]) => {
+    if (!canDelete) throw new Error("Insufficient permission to delete lead");
+
     const leadIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
     try {
       await deleteLeadZ.mutateAsync({
@@ -179,13 +195,16 @@ export const LeadList: React.FC = () => {
 
   return (
     <Layout>
-      <LeadActions onCreateClick={handleCreate} />
+      <LeadActions onCreateClick={handleCreate} canCreate={canCreate} />
       <LeadTable
         params={params}
         setParams={setParams}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onShow={handleShow}
+        onEdit={canUpdate ? handleEdit : undefined}
+        onDelete={canDelete ? handleDelete : undefined}
+        onShow={canRead ? handleShow : undefined}
+        canEdit={canUpdate}
+        canDelete={canDelete}
+        canShow={canRead}
         getLeadsZ={getLeadsZ}
       />
 

@@ -16,10 +16,15 @@ import InvoiceResDetail from "@/components/detail/InvoiceResDetail";
 import ItemResDetail from "@/components/detail/ItemResDetail";
 import { VisitResDetail } from "@/components/detail/VisitResDetail";
 import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
+import { usePermission } from "@/hooks/usePermission";
 
 const InvoiceDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { can } = usePermission();
+
+  const canUpdate = can(["sale", "invoice"], "update");
+  const canRead = can(["sale", "invoice"], "read");
 
   const [modal, setModal] = useState({ email: false });
 
@@ -27,10 +32,12 @@ const InvoiceDetail = () => {
   const invoice = getInvoiceZ.data?.result as InvoiceRes | undefined;
 
   const handleEdit = () => {
+    if (!canUpdate) return;
     navigate(`/invoices/edit/${id}`);
   };
 
   const handleSendEmailModal = () => {
+    if (!canUpdate) return;
     setModal((prev) => ({ ...prev, email: true }));
   };
 
@@ -43,6 +50,7 @@ const InvoiceDetail = () => {
 
   if (getInvoiceZ.isLoading) return <DetailSkeleton />;
   if (!invoice) return <DetailNotFound title="Factuur niet gevonden." />;
+  if (!canRead) return <DetailNotFound title="Geen toegang" />;
 
   return (
     <Layout>
@@ -61,13 +69,13 @@ const InvoiceDetail = () => {
                 Naar klantportaal
               </Button>
             )}
-            {invoice.status === invoiceStatusMap.concept.value && (
+            {canUpdate && invoice.status === invoiceStatusMap.concept.value && (
               <Button variant="outline" onClick={handleEdit}>
                 <Pencil className="mr-2 h-4 w-4" />
                 Bewerken
               </Button>
             )}
-            {(invoice.status === invoiceStatusMap.concept.value ||
+            {canUpdate && (invoice.status === invoiceStatusMap.concept.value ||
               invoice.status === invoiceStatusMap.sent.value) && (
                 <Button onClick={handleSendEmailModal}>
                   <Share className="mr-2 h-4 w-4" />

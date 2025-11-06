@@ -8,9 +8,16 @@ import { useDeleteInvoice, useGetInvoices, useGetInvoiceSummary } from "@/zustan
 import { InvoiceRes } from "@/zustand/types/invoiceT";
 import { useNavigate } from "react-router-dom";
 import { InvoiceKPIs } from "@/components/invoices/InvoiceKPIs";
+import { usePermission } from "@/hooks/usePermission";
 
 const InvoicesMain = () => {
   const navigate = useNavigate();
+  const { can } = usePermission();
+
+  const canCreate = can(["sale", "invoice"], "create");
+  const canUpdate = can(["sale", "invoice"], "update");
+  const canDelete = can(["sale", "invoice"], "delete");
+  const canRead = can(["sale", "invoice"], "read");
 
   const [params, setParams] = useState<ParamGlobal>({
     page: 1,
@@ -25,14 +32,17 @@ const InvoicesMain = () => {
   const getInvoiceSummaryZ = useGetInvoiceSummary();
 
   const handleCreate = () => {
+    if (!canCreate) return;
     navigate("/invoices/create");
   };
 
   const handleEdit = (data: InvoiceRes) => {
+    if (!canUpdate) return;
     navigate(`/invoices/edit/${data.id}`);
   };
 
   const handleDelete = async (ids: InvoiceRes[]) => {
+    if (!canDelete) throw new Error("Insufficient permission to delete invoice");
     const invoiceIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
     await deleteInvoiceZ.mutateAsync({
       ids: invoiceIds,
@@ -41,13 +51,14 @@ const InvoicesMain = () => {
   };
 
   const handleShow = (data: InvoiceRes) => {
+    if (!canRead) return;
     navigate(`/invoices/${data.id}`);
   };
 
 
   return (
     <Layout>
-      <InvoicesHeader onCreateNewInvoice={handleCreate} />
+      <InvoicesHeader onCreateNewInvoice={handleCreate} canCreate={canCreate} />
       <InvoiceKPIs
         getInvoiceSummaryZ={getInvoiceSummaryZ}
       />
@@ -55,9 +66,12 @@ const InvoicesMain = () => {
       <InvoiceTable
         params={params}
         setParams={setParams}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-        onShow={handleShow}
+        onEdit={canUpdate ? handleEdit : undefined}
+        onDelete={canDelete ? handleDelete : undefined}
+        onShow={canRead ? handleShow : undefined}
+        canEdit={canUpdate}
+        canDelete={canDelete}
+        canShow={canRead}
         getInvoicesZ={getInvoicesZ}
 
       />

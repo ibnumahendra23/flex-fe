@@ -8,10 +8,6 @@ import Register from '@/pages/auth/Register';
 
 
 import CalculatorDetail from '@/pages/CalculatorDetail';
-// import Community from '@/pages/Community';
-// import AdminDashboard from '@/pages/admin/AdminDashboard';
-// import CustomerDashboard from '@/pages/CustomerDashboard';
-// import CustomerPortalWorkOrder from '@/pages/CustomerPortalWorkOrder';
 import CustomerPortal from '@/pages/CustomerPortal';
 import CustomerPortalInvoice from '@/pages/CustomerPortalInvoice';
 import CustomerPortalQuote from '@/pages/CustomerPortalQuote';
@@ -22,10 +18,8 @@ import EmployeeSchedule from '@/pages/EmployeeSchedule';
 import ExpenseDetail from '@/pages/ExpenseDetail';
 import Expenses from '@/pages/Expenses';
 import FAQ from '@/pages/FAQ';
-// import Index from '@/pages/Index';
 import InvoiceEdit from '@/pages/InvoiceEdit';
 import Invoices from '@/pages/Invoices';
-// import KnowledgeBase from '@/pages/KnowledgeBase';
 import Landing from '@/pages/Landing';
 import LeadDetails from '@/pages/LeadDetails';
 import Leads from '@/pages/Leads';
@@ -75,20 +69,36 @@ import { AdminPackageManagement } from '@/components/admin/AdminPackageManagemen
 import { AdminPartnersManagement } from '@/components/admin/AdminPartnersManagement';
 import { AdminSubscriptionOverview } from '@/components/admin/AdminSubscriptionOverview';
 import { AdminSupportManagement } from '@/components/admin/AdminSupportManagement';
-// import { AdminCommunity } from '@/components/admin/AdminCommunity';
 import { AdminSupportDetail } from '@/components/admin/AdminSupportDetail';
-// import CompanyLayout from '@/layouts/CompanyLayout';
 import AdminLayout from '@/layouts/AdminLayout';
 import { ProtectedRoute } from './lib/ProtectedRoute';
 import AuthBootstrap from './lib/AuthBootstrap';
-// import EmployeeAdministratorLayout from '@/layouts/EmployeeAdministratorLayout';
-// import EmployeeSalesLayout from '@/layouts/EmployeeSalesLayout';
-// import EmployeeAdministratorDashboard from '@/pages/employee/EmployeeAdministratorDashboard';
-// import EmployeeSalesDashboard from '@/pages/employee/EmployeeSalesDashboard';
+import { RequirePermission } from './lib/RequirePermission';
 import { AdminFeatureRequestManagement } from '@/components/admin/AdminFeatureRequestManagement';
 import { AdminFeatureRequestDetail } from '@/components/admin/AdminFeatureRequestDetail';
-// import { useAuthStore } from '@/zustand/stores/authStore';
 import { RoleBasedAppLayout, RoleBasedDashboard } from '@/utils/RoleBased';
+
+const PERMISSIONS = {
+    leads: ["leads"] as const,
+    pipeline: ["pipeline"] as const,
+    appointments: ["planning", "agenda"] as const,
+    planning: ["planning", "day_planning"] as const,
+    team: ["settings", "team"] as const,
+    sales: {
+        quotation: ["sale", "quotation"] as const,
+        invoice: ["sale", "invoice"] as const,
+        workAgreement: ["sale", "workagreement"] as const,
+        products: ["sale", "products"] as const,
+        expenses: ["sale", "expand"] as const,
+    },
+    projects: ["project", "project_overview"] as const,
+    calculator: ["project", "project_calculator"] as const,
+    reputation: ["settings", "reputation_management"] as const,
+    support: ["help", "support"] as const,
+    requestIdea: ["help", "request_idea"] as const,
+    faq: ["help", "faq"] as const,
+    settings: ["settings", "account"] as const,
+} as const;
 
 
 const baseRouter = createBrowserRouter([
@@ -113,44 +123,340 @@ const baseRouter = createBrowserRouter([
                                 element: <RoleBasedAppLayout />,
                                 children: [
                                     { index: true, element: <RoleBasedDashboard />, handle: { title: "Dashboard" } },
-                                    { path: "leads", element: <Leads />, handle: { title: "Leads" } },
-                                    { path: "lead/:id", element: <LeadDetails />, handle: { title: "Lead Details" } },
-                                    { path: "appointments", element: <Appointments />, handle: { title: "Appointments" } },
-                                    { path: "appointments/:date", element: <AppointmentDetail />, handle: { title: "Appointment Detail" } },
-                                    { path: "projects", element: <Projects />, handle: { title: "Projects" } },
-                                    { path: "projects/:id", element: <ProjectDetail />, handle: { title: "Project Detail" } },
-                                    { path: "calculator", element: <Calculator />, handle: { title: "Calculator" } },
-                                    { path: "calculator/create", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
-                                    { path: "calculator/edit/:id", element: <CalculatorEdit />, handle: { title: "Calculator Detail" } },
-                                    { path: "calculator/:id", element: <CalculatorDetail />, handle: { title: "Calculator Detail" } },
-                                    { path: "quotes", element: <Quotes />, handle: { title: "Quotes" } },
-                                    { path: "quotes/create", element: <QuoteEdit />, handle: { title: "Create Quote" } },
-                                    { path: "quotes/edit/:id", element: <QuoteEdit />, handle: { title: "Edit Quote" } },
-                                    { path: "quotes/:id", element: <QuoteDetail />, handle: { title: "Quote Detail" } },
-                                    { path: "work-agreements", element: <WorkAgreements />, handle: { title: "Work Agreements" } },
-                                    { path: "work-agreements/create", element: <WorkAgreementEdit />, handle: { title: "Create Work Agreement" } },
-                                    { path: "work-agreements/edit/:id", element: <WorkAgreementEdit />, handle: { title: "Edit Work Agreement" } },
-                                    { path: "work-agreements/:id", element: <WorkAgreementDetail />, handle: { title: "Work Agreement Detail" } },
-                                    { path: "invoices", element: <Invoices />, handle: { title: "Invoices" } },
-                                    { path: "invoices/create", element: <InvoiceEdit />, handle: { title: "Create Invoice" } },
-                                    { path: "invoices/edit/:id", element: <InvoiceEdit />, handle: { title: "Edit Invoice" } },
-                                    { path: "invoices/:id", element: <InvoiceDetail />, handle: { title: "Invoice Detail" } },
-                                    { path: "expenses", element: <Expenses />, handle: { title: "Expenses" } },
-                                    { path: "expenses/:id", element: <ExpenseDetail />, handle: { title: "Expense Detail" } },
-                                    { path: "expenses/create", element: <ExpenseEdit />, handle: { title: "Expense Detail" } },
-                                    { path: "expenses/edit/:id", element: <ExpenseEdit />, handle: { title: "Expense Detail" } },
-                                    { path: "products", element: <Products />, handle: { title: "Products" } },
+                                    {
+                                        path: "leads",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.leads}>
+                                                <Leads />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Leads" },
+                                    },
+                                    {
+                                        path: "lead/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.leads}>
+                                                <LeadDetails />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Lead Details" },
+                                    },
+                                    {
+                                        path: "appointments",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.appointments}>
+                                                <Appointments />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Appointments" },
+                                    },
+                                    {
+                                        path: "appointments/:date",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.appointments}>
+                                                <AppointmentDetail />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Appointment Detail" },
+                                    },
+                                    {
+                                        path: "projects",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.projects}>
+                                                <Projects />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Projects" },
+                                    },
+                                    {
+                                        path: "projects/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.projects}>
+                                                <ProjectDetail />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Project Detail" },
+                                    },
+                                    {
+                                        path: "calculator",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.calculator}>
+                                                <Calculator />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Calculator" },
+                                    },
+                                    {
+                                        path: "calculator/create",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.calculator} action="create">
+                                                <CalculatorEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Calculator Detail" },
+                                    },
+                                    {
+                                        path: "calculator/edit/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.calculator} action="update">
+                                                <CalculatorEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Calculator Detail" },
+                                    },
+                                    {
+                                        path: "calculator/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.calculator}>
+                                                <CalculatorDetail />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Calculator Detail" },
+                                    },
+                                    {
+                                        path: "quotes",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.quotation}>
+                                                <Quotes />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Quotes" },
+                                    },
+                                    {
+                                        path: "quotes/create",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.quotation} action="create">
+                                                <QuoteEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Create Quote" },
+                                    },
+                                    {
+                                        path: "quotes/edit/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.quotation} action="update">
+                                                <QuoteEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Edit Quote" },
+                                    },
+                                    {
+                                        path: "quotes/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.quotation}>
+                                                <QuoteDetail />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Quote Detail" },
+                                    },
+                                    {
+                                        path: "work-agreements",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.workAgreement}>
+                                                <WorkAgreements />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Work Agreements" },
+                                    },
+                                    {
+                                        path: "work-agreements/create",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.workAgreement} action="create">
+                                                <WorkAgreementEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Create Work Agreement" },
+                                    },
+                                    {
+                                        path: "work-agreements/edit/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.workAgreement} action="update">
+                                                <WorkAgreementEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Edit Work Agreement" },
+                                    },
+                                    {
+                                        path: "work-agreements/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.workAgreement}>
+                                                <WorkAgreementDetail />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Work Agreement Detail" },
+                                    },
+                                    {
+                                        path: "invoices",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.invoice}>
+                                                <Invoices />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Invoices" },
+                                    },
+                                    {
+                                        path: "invoices/create",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.invoice} action="create">
+                                                <InvoiceEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Create Invoice" },
+                                    },
+                                    {
+                                        path: "invoices/edit/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.invoice} action="update">
+                                                <InvoiceEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Edit Invoice" },
+                                    },
+                                    {
+                                        path: "invoices/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.invoice}>
+                                                <InvoiceDetail />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Invoice Detail" },
+                                    },
+                                    {
+                                        path: "expenses",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.expenses}>
+                                                <Expenses />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Expenses" },
+                                    },
+                                    {
+                                        path: "expenses/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.expenses}>
+                                                <ExpenseDetail />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Expense Detail" },
+                                    },
+                                    {
+                                        path: "expenses/create",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.expenses} action="create">
+                                                <ExpenseEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Expense Detail" },
+                                    },
+                                    {
+                                        path: "expenses/edit/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.expenses} action="update">
+                                                <ExpenseEdit />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Expense Detail" },
+                                    },
+                                    {
+                                        path: "products",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.sales.products}>
+                                                <Products />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Products" },
+                                    },
                                     { path: "partners", element: <Partners />, handle: { title: "Partners" } },
-                                    { path: "settings", element: <Settings />, handle: { title: "Settings" } },
-                                    { path: "pipeline", element: <Pipeline />, handle: { title: "Pipeline" } },
-                                    { path: "requests", element: <Requests />, handle: { title: "Requests" } },
-                                    { path: "employee/planning", element: <EmployeePlanning />, handle: { title: "Employee Planning" } },
-                                    { path: "employees", element: <EmployeeManagement />, handle: { title: "Employees" } },
-                                    { path: "employees/schedule", element: <EmployeeSchedule />, handle: { title: "Employee Schedule" } },
-                                    { path: "reputation", element: <ReputationManagement />, handle: { title: "Reputation Management" } },
-                                    { path: "support", element: <Support />, handle: { title: "Support" } },
-                                    { path: "support/:id", element: <SupportTicketDetailPage />, handle: { title: "Support Detail" } },
-                                    { path: "faq", element: <FAQ />, handle: { title: "FAQ" } },
+                                    {
+                                        path: "settings",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.settings}>
+                                                <Settings />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Settings" },
+                                    },
+                                    {
+                                        path: "pipeline",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.pipeline}>
+                                                <Pipeline />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Pipeline" },
+                                    },
+                                    {
+                                        path: "requests",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.requestIdea}>
+                                                <Requests />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Requests" },
+                                    },
+                                    {
+                                        path: "employee/planning",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.planning}>
+                                                <EmployeePlanning />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Employee Planning" },
+                                    },
+                                    {
+                                        path: "employees",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.team}>
+                                                <EmployeeManagement />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Employees" },
+                                    },
+                                    {
+                                        path: "employees/schedule",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.team}>
+                                                <EmployeeSchedule />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Employee Schedule" },
+                                    },
+                                    {
+                                        path: "reputation",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.reputation}>
+                                                <ReputationManagement />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Reputation Management" },
+                                    },
+                                    {
+                                        path: "support",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.support}>
+                                                <Support />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Support" },
+                                    },
+                                    {
+                                        path: "support/:id",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.support}>
+                                                <SupportTicketDetailPage />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "Support Detail" },
+                                    },
+                                    {
+                                        path: "faq",
+                                        element: (
+                                            <RequirePermission permission={PERMISSIONS.faq}>
+                                                <FAQ />
+                                            </RequirePermission>
+                                        ),
+                                        handle: { title: "FAQ" },
+                                    },
                                     { path: 'payment/confirm', element: <PaymentConfirm />, handle: { title: "Payment Confirmation" } },
                                     // { path: "community", element: <Community />, handle: { title: "Community" } },
                                     // { path: "knowledge-base", element: <KnowledgeBase />, handle: { title: "Knowledge Base" } },
@@ -344,6 +650,12 @@ const baseRouter = createBrowserRouter([
         path: "/landing", element: <Landing />,
         handle: {
             title: () => i18n.t("landing.text.title")
+        }
+    },
+    {
+        path: "/404", element: <NotFound />,
+        handle: {
+            title: () => i18n.t("notFound.text.title")
         }
     },
     {
