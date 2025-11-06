@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { memo, useMemo } from "react";
 import { PipelineStage as PipelineStageComponent } from "./PipelineStage";
 import { DragDropContext, DropResult } from "@hello-pangea/dnd";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -8,7 +8,8 @@ import { PipelineCardRes, PipelineRes } from "@/zustand/types/pipelineT";
 
 interface PipelineBoardProps {
   stages: PipelineCardRes[];
-  items: PipelineRes[];
+  items?: PipelineRes[];
+  itemsByStage?: Record<string, PipelineRes[]>;
   onItemMove: (itemId: string, newStageId: string) => void;
   onItemReorder: (stageId: string, fromIndex: number, toIndex: number) => void;
   onStageUpdate: (stage: PipelineCardRes, updates: Partial<PipelineCardRes>) => void;
@@ -16,9 +17,10 @@ interface PipelineBoardProps {
   onStageDelete: (card: PipelineCardRes) => void;
 }
 
-export const PipelineBoard: React.FC<PipelineBoardProps> = ({
+const PipelineBoardComponent: React.FC<PipelineBoardProps> = ({
   stages,
   items,
+  itemsByStage,
   onItemMove,
   onItemReorder,
   onStageUpdate,
@@ -49,7 +51,25 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
       </div>
     );
   }
-  const sortedStages = [...stages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const sortedStages = useMemo(
+    () => [...stages].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [stages]
+  );
+
+  const normalizedItemsByStage = useMemo<Record<string, PipelineRes[]>>(() => {
+    if (itemsByStage) return itemsByStage;
+    if (!items) return {};
+    const map: Record<string, PipelineRes[]> = {};
+    items.forEach((item) => {
+      if (!item.pipeline_card_id) return;
+      if (!map[item.pipeline_card_id]) map[item.pipeline_card_id] = [];
+      map[item.pipeline_card_id].push(item);
+    });
+    Object.keys(map).forEach((key) => {
+      map[key] = map[key].slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    });
+    return map;
+  }, [items, itemsByStage]);
 
   return (
     <div className="h-full w-full p-4 bg-card rounded-lg border shadow-sm overflow-hidden xl:max-w-[77vw] 2xl:max-w-[79vw]">
@@ -62,7 +82,7 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
                   key={stage.id}
                   stage={stage}
                   stages={sortedStages}
-                  items={items}
+                  items={normalizedItemsByStage[stage.id] ?? []}
                   onStageUpdate={onStageUpdate}
                   onItemStageChange={onItemMove}
                   onStageEdit={onStageEdit}
@@ -76,3 +96,5 @@ export const PipelineBoard: React.FC<PipelineBoardProps> = ({
     </div>
   );
 };
+
+export const PipelineBoard = memo(PipelineBoardComponent);

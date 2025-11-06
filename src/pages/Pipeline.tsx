@@ -41,6 +41,7 @@ const Pipeline = () => {
   }, [categories, selectedCategory]);
 
   const {
+    items,
     itemsByStage,
     handleItemMove,
     handleItemReorder,
@@ -182,6 +183,7 @@ const Pipeline = () => {
             <div className="relative">
               <PipelineBoard
                 stages={cards}
+                items={items}
                 itemsByStage={itemsByStage}
                 onItemMove={handleItemMove}
                 onItemReorder={handleItemReorder}

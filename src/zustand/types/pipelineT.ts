@@ -31,6 +31,7 @@ export type PipelineRes = {
     lead: LeadRes;
     warranty?: string | null;
     order?: number;
+    moduleable: LeadRes;
 }
 
 export type PipelineCardReq = {

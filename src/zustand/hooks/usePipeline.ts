@@ -223,10 +223,20 @@ export const usePipelineBoard = (category?: PipelineCategoryValue) => {
   const updatePipelineMutation = useUpdatePipeline();
   const createPipelineMutation = useCreatePipeline();
 
-  const aggregatedItems = useMemo(() => {
-    if (!pipelineItemsQuery.data) return [];
-    return pipelineCardIds.flatMap((id) => pipelineItemsQuery.data?.[id] ?? []);
+  const itemsByStage = useMemo<Record<string, PipelineRes[]>>(() => {
+    const data = pipelineItemsQuery.data ?? {};
+    return pipelineCardIds.reduce<Record<string, PipelineRes[]>>((acc, id) => {
+      const stageItems = (data[id] ?? [])
+        .slice()
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+      acc[id] = stageItems;
+      return acc;
+    }, {});
   }, [pipelineItemsQuery.data, pipelineCardIds]);
+
+  const aggregatedItems = useMemo(() => {
+    return pipelineCardIds.flatMap((id) => itemsByStage[id] ?? []);
+  }, [itemsByStage, pipelineCardIds]);
 
   const refreshPipelineStages = useCallback(
     async (stageIds: Array<string | undefined>) => {
@@ -378,6 +388,7 @@ export const usePipelineBoard = (category?: PipelineCategoryValue) => {
   return {
     cards,
     items: aggregatedItems,
+    itemsByStage,
     handleItemMove,
     handleItemReorder,
     async handleAddItem(stageId: string, leadId: string, warranty = "") {

@@ -35,10 +35,10 @@ export const PipelineItemCard: React.FC<PipelineItemCardProps> = ({
       >
         <div className="p-3 space-y-3">
           <div className="flex flex-col gap-1">
-            <span className="font-medium text-sm line-clamp-1">{item.lead?.name ?? "Onbekende lead"}</span>
+            <span className="font-medium text-sm line-clamp-1">{item.moduleable?.name ?? "Onbekende lead"}</span>
             {previewSubtitle && (
               <span className="text-xs text-muted-foreground flex items-center gap-1">
-                {item.lead?.email ? <Mail className="h-3 w-3" /> : <Phone className="h-3 w-3" />}
+                {item.moduleable?.email ? <Mail className="h-3 w-3" /> : <Phone className="h-3 w-3" />}
                 {previewSubtitle}
               </span>
             )}
