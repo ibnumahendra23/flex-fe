@@ -1,5 +1,5 @@
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { PipelineBoard } from "@/components/pipeline/PipelineBoard";
 import {
@@ -20,7 +20,7 @@ import { Card } from "@/components/ui/card";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const Pipeline = () => {
-  const [selectedCategory, setSelectedCategory] = useState<PipelineCategoryValue | "all">("all");
+  const [selectedCategory, setSelectedCategory] = useState<PipelineCategoryValue | undefined>(undefined);
   const [selectedStage, setSelectedStage] = useState<PipelineCardRes | null>(null);
   const [modal, setModal] = useState({ deleteStage: false });
   const [cardDialogState, setCardDialogState] = useState<{ open: boolean; card: PipelineCardRes | null }>({
@@ -32,10 +32,16 @@ const Pipeline = () => {
 
   const categoriesQuery = useGetPipelineCategories();
   const categories = categoriesQuery.data?.result ?? [];
-  const activeCategory = selectedCategory === "all" ? undefined : selectedCategory;
+  const activeCategory = selectedCategory;
+
+  useEffect(() => {
+    if (!selectedCategory && categories.length > 0) {
+      setSelectedCategory(categories[0]?.value);
+    }
+  }, [categories, selectedCategory]);
 
   const {
-    items,
+    itemsByStage,
     handleItemMove,
     handleItemReorder,
     cards,
@@ -108,10 +114,6 @@ const Pipeline = () => {
   };
 
   const handleCategoryChange = (value: string) => {
-    if (value === "all") {
-      setSelectedCategory("all");
-      return;
-    }
     setSelectedCategory(value as PipelineCategoryValue);
   };
 
@@ -129,12 +131,12 @@ const Pipeline = () => {
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <Select
-              value={selectedCategory}
+              value={selectedCategory ?? categories[0]?.value}
               onValueChange={handleCategoryChange}
-              disabled={categoriesQuery.isLoading}
+              disabled={categoriesQuery.isLoading || categories.length === 0}
             >
               <SelectTrigger className="w-full sm:w-[220px]">
-                <SelectValue placeholder="Alle categorieën" />
+                <SelectValue placeholder="Selecteer categorie" />
               </SelectTrigger>
               <SelectContent>
                 {categories.map((category) => (
@@ -180,7 +182,7 @@ const Pipeline = () => {
             <div className="relative">
               <PipelineBoard
                 stages={cards}
-                items={items}
+                itemsByStage={itemsByStage}
                 onItemMove={handleItemMove}
                 onItemReorder={handleItemReorder}
                 onStageUpdate={handleUpdateStage}

@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { memo, useEffect, useMemo, useState } from "react";
 import { Droppable, Draggable } from "@hello-pangea/dnd";
 import { PipelineItemCard } from "./PipelineItemCard";
 import { ColorPopover } from "./ColorPopover";
@@ -22,7 +22,7 @@ interface PipelineStageProps {
   onStageDelete: (card: PipelineCardRes) => void;
 }
 
-export const PipelineStage: React.FC<PipelineStageProps> = ({
+const PipelineStageComponent: React.FC<PipelineStageProps> = ({
   stage,
   items,
   stages,
@@ -31,9 +31,10 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
   onStageEdit,
   onStageDelete,
 }) => {
-  const stageItems = items
-    .filter((item) => item.pipeline_card_id === stage.id)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  const stageItems = useMemo(
+    () => (Array.isArray(items) ? items.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)) : []),
+    [items]
+  );
 
   const [color, setColor] = useState(stage.color);
   const sortedStages = useMemo(
@@ -117,3 +118,5 @@ export const PipelineStage: React.FC<PipelineStageProps> = ({
     </div>
   );
 };
+
+export const PipelineStage = memo(PipelineStageComponent);
