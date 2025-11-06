@@ -14,10 +14,12 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useGetMyAgendaColorSettings, useUpdateMyAgendaColorSettings } from "@/zustand/hooks/useSetting";
 import { AgendaSettingColorReq } from "@/zustand/types/agendaT";
+import { useCrudPermission } from "@/hooks/usePermission";
 
 
 export const CalendarColorSettings: React.FC = () => {
   const { t } = useTranslation();
+  const agendaPermissions = useCrudPermission("settings.agenda");
 
   const getMyAgendaColorSettingsZ = useGetMyAgendaColorSettings({
     page: 1,
@@ -27,9 +29,10 @@ export const CalendarColorSettings: React.FC = () => {
 
   const updateMyAgendaColorSettingsZ = useUpdateMyAgendaColorSettings();
 
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<AgendaSettingColorReq>();
+  const { register, handleSubmit, watch } = useForm<AgendaSettingColorReq>();
 
   const onSubmit = async (data: AgendaSettingColorReq) => {
+    if (!agendaPermissions.update) return;
     const payload = Object.entries(data.color).map(([id, color]) => ({
       id,
       color,
@@ -56,6 +59,7 @@ export const CalendarColorSettings: React.FC = () => {
                     <Input
                       type="color"
                       defaultValue={colorSetting.color}
+                      disabled={!agendaPermissions.update}
                       {...register(`color.${colorSetting.id}`, {
                         required: t("common.required_field"),
                       })}
@@ -69,7 +73,7 @@ export const CalendarColorSettings: React.FC = () => {
           </div>
         </CardContent>
         <CardFooter>
-          <Button type="submit" className="ml-auto">
+          <Button type="submit" className="ml-auto" disabled={!agendaPermissions.update}>
             Kleuren opslaan
           </Button>
         </CardFooter>

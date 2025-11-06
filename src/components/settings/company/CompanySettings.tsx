@@ -15,11 +15,14 @@ import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
 import { useShowMyCompany, useUpdateMyCompany } from "@/zustand/hooks/useSetting";
 import { CompanyReq } from "@/zustand/types/companyT";
 import { appendIfExists } from "@/utils/dataTransform";
+import { useCrudPermission } from "@/hooks/usePermission";
 
 export const CompanySettings: React.FC = () => {
   const { t } = useTranslation('dashboard');
   const showMyCompanyZ = useShowMyCompany();
   const updateMyCompanyZ = useUpdateMyCompany();
+  const companyPermissions = useCrudPermission("settings.company");
+  const canUpdate = companyPermissions.update;
 
   const {
     control,
@@ -101,6 +104,7 @@ export const CompanySettings: React.FC = () => {
     if (data.image && data.image instanceof File) {
       appendIfExists(formData, "image", data.image);
     }
+    if (!canUpdate) return;
     updateMyCompanyZ.mutateAsync(formData)
   };
 
@@ -127,6 +131,7 @@ export const CompanySettings: React.FC = () => {
                 multiple={false}
                 text="Upload een afbeelding"
                 dropText="Sleep hierheen of klik om te uploaden."
+                disabled={!canUpdate}
               />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -144,6 +149,7 @@ export const CompanySettings: React.FC = () => {
                   },
                   errors,
                 }}
+                disabled={!canUpdate}
               />
               <Input
                 label={t('companyCreate.label.tax')}
@@ -158,6 +164,7 @@ export const CompanySettings: React.FC = () => {
                   },
                   errors,
                 }}
+                disabled={!canUpdate}
               />
               <Input
                 label={t('companyCreate.label.kvk')}
@@ -172,6 +179,7 @@ export const CompanySettings: React.FC = () => {
                   },
                   errors,
                 }}
+                disabled={!canUpdate}
               />
               <Input
                 label={t('companyCreate.label.website')}
@@ -186,6 +194,7 @@ export const CompanySettings: React.FC = () => {
                   },
                   errors,
                 }}
+                disabled={!canUpdate}
               />
             </div>
             <Textarea
@@ -200,6 +209,7 @@ export const CompanySettings: React.FC = () => {
                 },
                 errors,
               }}
+              disabled={!canUpdate}
             />
           </CardContent>
 
@@ -240,6 +250,7 @@ export const CompanySettings: React.FC = () => {
                   },
                   errors,
                 }}
+                disabled={!canUpdate}
               />
             </div>
 
@@ -250,10 +261,12 @@ export const CompanySettings: React.FC = () => {
               control={control}
               watch={watch}
               setValue={setValue}
+              disabled={!canUpdate}
             />
 
             <Button type="submit"
               loading={updateMyCompanyZ.isPending}
+              disabled={!canUpdate}
             >
               {t("settings.company.button.submit")}
             </Button>

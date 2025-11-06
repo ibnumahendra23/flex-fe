@@ -1,10 +1,10 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle
+  CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusIcon } from "lucide-react";
@@ -20,12 +20,13 @@ import {
   useDeleteMyTeam,
   useUpdateMyTeam,
   useAddMemberMyTeam,
-  useRemoveMemberMyTeam
+  useRemoveMemberMyTeam,
 } from "@/zustand/hooks/useSetting";
 
 import { TeamCompanyUserRes, TeamReq, TeamRes, TeamTypeEnum } from "@/zustand/types/teamT";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useCrudPermission } from "@/hooks/usePermission";
 
 export const TeamSettings: React.FC = () => {
   const [teamId, setTeamId] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export const TeamSettings: React.FC = () => {
     deleteTeam: false,
   });
 
-  const [params, setParams] = useState<ParamGlobal>({
+  const [params] = useState<ParamGlobal>({
     page: 1,
     per_page: 10,
     search: "",
@@ -52,39 +53,60 @@ export const TeamSettings: React.FC = () => {
   const createMyTeamZ = useCreateMyTeam();
   const updateMyTeamZ = useUpdateMyTeam();
   const deleteMyTeamZ = useDeleteMyTeam();
-  const addMemberMyTeamZ = useAddMemberMyTeam()
+  const addMemberMyTeamZ = useAddMemberMyTeam();
   const removeMemberMyTeamZ = useRemoveMemberMyTeam();
 
+  const teamPermissions = useCrudPermission("settings.team");
+  const canCreateTeam = teamPermissions.create;
+  const canUpdateTeam = teamPermissions.update;
+  const canDeleteTeam = teamPermissions.delete;
+  const canManageMembers = teamPermissions.update || teamPermissions.create;
+
   const teams = getMyTeamsZ.data?.result.data ?? [];
-  const salesTeams = teams.filter(team => team.type === TeamTypeEnum.SALES);
-  const executiveTeams = teams.filter(team => team.type === TeamTypeEnum.EXECUTIVE);
-  const teamTypes = [
-    {
-      id: "sales",
-      name: "Sales Teams",
-      description: "Beheer je sales teams en hun leden.",
-      type: TeamTypeEnum.SALES,
-      teams: salesTeams,
-    },
-    {
-      id: "executive",
-      name: "Executive Teams",
-      description: "Beheer je executive teams en hun leden.",
-      type: TeamTypeEnum.EXECUTIVE,
-      teams: executiveTeams,
-    }
-  ];
+  const salesTeams = useMemo(() => teams.filter((team) => team.type === TeamTypeEnum.SALES), [teams]);
+  const executiveTeams = useMemo(
+    () => teams.filter((team) => team.type === TeamTypeEnum.EXECUTIVE),
+    [teams]
+  );
+
+  const teamTypes = useMemo(
+    () => [
+      {
+        id: "sales",
+        name: "Sales Teams",
+        description: "Beheer je sales teams en hun leden.",
+        type: TeamTypeEnum.SALES,
+        teams: salesTeams,
+      },
+      {
+        id: "executive",
+        name: "Executive Teams",
+        description: "Beheer je executive teams en hun leden.",
+        type: TeamTypeEnum.EXECUTIVE,
+        teams: executiveTeams,
+      },
+    ],
+    [salesTeams, executiveTeams]
+  );
+
+  const selectedTeamMembers = getMyTeamZ.data?.result.company_users ?? [];
+
+  const handleOpenModal = (key: keyof typeof modal, value: boolean) => {
+    setModal((prev) => ({ ...prev, [key]: value }));
+  };
 
   const handleCreateTeam = () => {
+    if (!canCreateTeam) return;
     setTeamId(null);
-    setModal((prev) => ({ ...prev, team: true }));
+    handleOpenModal("team", true);
   };
 
   const handleStoreTeam = async (data: TeamReq) => {
+    if (!canCreateTeam) return;
     try {
       await createMyTeamZ.mutateAsync(data);
       await getMyTeamsZ.refetch();
-      setModal((prev) => ({ ...prev, team: false }));
+      handleOpenModal("team", false);
     } catch (err) {
       console.error("Failed to create team:", err);
     }
@@ -96,97 +118,100 @@ export const TeamSettings: React.FC = () => {
   };
 
   const handleEditTeam = (data: TeamRes) => {
+    if (!canUpdateTeam) return;
     setTeamId(data.id);
-    setModal((prev) => ({ ...prev, team: true }));
-    // Set form data for editing if needed
+    handleOpenModal("team", true);
   };
 
   const handleUpdateTeam = async (id: string, data: TeamReq) => {
+    if (!canUpdateTeam) return;
     try {
-      await updateMyTeamZ.mutateAsync({ id: id, formData: data });
+      await updateMyTeamZ.mutateAsync({ id, formData: data });
       await getMyTeamsZ.refetch();
-      setModal((prev) => ({ ...prev, team: false }));
+      handleOpenModal("team", false);
     } catch (err) {
       console.error("Failed to update team:", err);
     }
-  }
+  };
 
-
-  const handleDeleteTeam = async (data: TeamRes) => {
+  const handleDeleteTeam = (data: TeamRes) => {
+    if (!canDeleteTeam) return;
     setTeamId(data.id);
-    setModal((prev) => ({ ...prev, deleteTeam: true }));
+    handleOpenModal("deleteTeam", true);
   };
 
   const handleDestroyTeam = async () => {
+    if (!canDeleteTeam) return;
     try {
       await deleteMyTeamZ.mutateAsync(teamId ?? "");
       await getMyTeamsZ.refetch();
       setTeamId(null);
-      setModal((prev) => ({ ...prev, deleteTeam: false }));
     } catch (err) {
       console.error("Failed to destroy team:", err);
+    } finally {
+      handleOpenModal("deleteTeam", false);
     }
   };
 
-
-  //-- Add member handling
   const handleCreateMember = (team: TeamRes) => {
+    if (!canManageMembers) return;
     setTeamId(team.id);
-    setModal((prev) => ({ ...prev, member: true }));
+    handleOpenModal("member", true);
   };
 
-  const handleStoreMember = (data: {
-    company_user_id: string | { value: string; label: string };
-  }) => {
+  const handleStoreMember = (data: { company_user_id: string | { value: string; label: string } }) => {
+    if (!canManageMembers) return;
     const newData = {
       company_team_id: teamId ?? "",
-      company_user_id: typeof data.company_user_id === "string" ? data.company_user_id : data.company_user_id.value
+      company_user_id:
+        typeof data.company_user_id === "string" ? data.company_user_id : data.company_user_id.value,
     };
 
-    try {
-      addMemberMyTeamZ.mutateAsync({ formData: newData });
-      setModal((prev) => ({ ...prev, member: false }));
-      getMyTeamZ.refetch();
-    } catch (err) {
-      console.error("Failed to add member to team:", err);
-    }
-  }
-
-  const handleDeleteMember = (member: TeamCompanyUserRes) => {
-    setMemberId(member.company_team_user_id);
-    setModal((prev) => ({ ...prev, deleteMember: true }));
+    addMemberMyTeamZ
+      .mutateAsync({ formData: newData })
+      .then(() => getMyTeamZ.refetch())
+      .then(() => handleOpenModal("member", false))
+      .catch((err) => console.error("Failed to add member to team:", err));
   };
 
+  const handleDeleteMember = (member: TeamCompanyUserRes) => {
+    if (!canManageMembers) return;
+    setMemberId(member.company_team_user_id);
+    handleOpenModal("deleteMember", true);
+  };
 
   const handleDestroyMember = async () => {
+    if (!canManageMembers) return;
     try {
       const ids = memberId ? [memberId] : [];
       await removeMemberMyTeamZ.mutateAsync({ teamId: teamId ?? "", ids });
       await getMyTeamZ.refetch();
-      setMemberId(null);
-      setModal((prev) => ({ ...prev, deleteMember: false }));
     } catch (err) {
       console.error("Failed to remove member from team:", err);
+    } finally {
+      setMemberId(null);
+      handleOpenModal("deleteMember", false);
     }
   };
 
+  const isTeamDialogReadOnly = teamId ? !canUpdateTeam : !canCreateTeam;
 
   return (
     <Card>
       <div className="flex flex-row items-center justify-between">
         <CardHeader>
           <CardTitle>Teams beheren</CardTitle>
-          <CardDescription>
-            Voeg nieuwe teams toe of bewerk bestaande teams.
-          </CardDescription>
+          <CardDescription>Voeg nieuwe teams toe of bewerk bestaande teams.</CardDescription>
         </CardHeader>
         <div className="p-6">
-          <Button onClick={handleCreateTeam}>
-            <span className="flex flex-row items-center gap-2">
-              <PlusIcon className="h-4 w-4" />
-              Voeg team toe
-            </span>
-          </Button>
+          {canCreateTeam && (
+            <Button onClick={handleCreateTeam}>
+              <span className="flex flex-row items-center gap-2">
+                <PlusIcon className="h-4 w-4" />
+                Voeg team toe
+              </span>
+            </Button>
+          )}
         </div>
       </div>
 
@@ -205,57 +230,67 @@ export const TeamSettings: React.FC = () => {
                 collapseId={collapseId}
                 handleCreateMember={handleCreateMember}
                 handleShowTeam={handleShowTeam}
-                handleDeleteTeam={handleDeleteTeam}
                 handleEditTeam={handleEditTeam}
+                handleDeleteTeam={handleDeleteTeam}
                 handleDeleteMember={handleDeleteMember}
                 teams={teamType.teams}
-                employees={getMyTeamZ?.data?.result.company_users ?? []}
+                employees={collapseId === "" ? [] : selectedTeamMembers}
+                canCreate={canCreateTeam}
+                canUpdate={canUpdateTeam}
+                canDelete={canDeleteTeam}
+                canManageMembers={canManageMembers}
               />
             ))}
           </div>
         )}
-
-        <ConfirmDialog
-          open={!!modal.deleteTeam}
-          onCancel={() => setModal((prev) => ({ ...prev, deleteTeam: false }))}
-          onConfirm={() => handleDestroyTeam()}
-          title="Confirm Deletion"
-          description="Weet je zeker dat je dit team wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
-        />
-
-        <ConfirmDialog
-          open={!!modal.deleteMember}
-          onCancel={() => setModal((prev) => ({ ...prev, deleteMember: false }))}
-          onConfirm={() => handleDestroyMember()}
-          title="Bevestig Verwijdering"
-          description="Weet je zeker dat je deze teamlid wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
-        />
-
-        <AddTeamDialog
-          open={modal.team}
-          onOpenChange={(open) => {
-            if (!open) {
-              setTeamId(null);
-              setModal((prev) => ({ ...prev, team: false }));
-            }
-          }}
-          onStore={handleStoreTeam}
-          onUpdate={handleUpdateTeam}
-          teamId={teamId ?? ""}
-          team={getMyTeamsZ.data?.result.data.find(team => team.id === teamId) ?? null}
-        />
-
-        <AddTeamMemberDialog
-          open={modal.member}
-          onOpenChange={(open) => {
-            if (!open) {
-              setTeamId(null);
-              setModal((prev) => ({ ...prev, member: false }));
-            }
-          }}
-          onSubmit={handleStoreMember}
-        />
       </CardContent>
+
+      <AddTeamDialog
+        open={modal.team}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTeamId(null);
+          }
+          handleOpenModal("team", open);
+        }}
+        onStore={handleStoreTeam}
+        onUpdate={handleUpdateTeam}
+        teamId={teamId ?? undefined}
+        team={teamId ? teams.find((team) => team.id === teamId) ?? null : null}
+        readOnly={isTeamDialogReadOnly}
+      />
+
+      <AddTeamMemberDialog
+        open={modal.member}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTeamId(null);
+          }
+          handleOpenModal("member", open);
+        }}
+        onSubmit={handleStoreMember}
+        readOnly={!canManageMembers}
+      />
+
+      <ConfirmDialog
+        open={modal.deleteTeam}
+        onCancel={() => handleOpenModal("deleteTeam", false)}
+        onConfirm={handleDestroyTeam}
+        title="Verwijder team"
+        description="Weet je zeker dat je dit team wil verwijderen?"
+        isConfirm
+        confirmDisabled={!canDeleteTeam}
+      />
+
+      <ConfirmDialog
+        open={modal.deleteMember}
+        onCancel={() => handleOpenModal("deleteMember", false)}
+        onConfirm={handleDestroyMember}
+        title="Verwijder medewerker"
+        description="Weet je zeker dat je deze medewerker wil verwijderen uit het team?"
+        isConfirm
+        confirmDisabled={!canManageMembers}
+      />
     </Card>
   );
 };

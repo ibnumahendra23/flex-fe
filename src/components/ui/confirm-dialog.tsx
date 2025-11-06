@@ -9,7 +9,8 @@ export function ConfirmDialog({
     onCancel,
     onConfirm,
     isConfirm = false,
-    loading = false
+    loading = false,
+    confirmDisabled = false,
 }: {
     open: boolean;
     title?: string;
@@ -18,6 +19,7 @@ export function ConfirmDialog({
     onConfirm: () => void;
     isConfirm?: boolean;
     loading?: boolean;
+    confirmDisabled?: boolean;
 }) {
     return (
         <Dialog open={open} onOpenChange={onCancel}>
@@ -37,7 +39,11 @@ export function ConfirmDialog({
                         variant={
                             isConfirm ? "default" : "destructive"
                         }
-                        onClick={onConfirm}>Confirm</Button>
+                        onClick={onConfirm}
+                        disabled={confirmDisabled}
+                    >
+                        Confirm
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

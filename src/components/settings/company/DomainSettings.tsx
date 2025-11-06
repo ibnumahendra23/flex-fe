@@ -5,13 +5,15 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Globe } from "lucide-react";
+import { useCrudPermission } from "@/hooks/usePermission";
 
 
 export const DomainSettings = () => {
+  const { update } = useCrudPermission("settings.company");
   
   
   const handleSaveDomain = () => {
-    
+    if (!update) return;
   };
 
   return (
@@ -35,6 +37,7 @@ export const DomainSettings = () => {
               id="subdomain" 
               placeholder="mijnbedrijf"
               className="max-w-[200px]"
+              disabled={!update}
             />
             <span className="text-muted-foreground">.klantenportaal.nl</span>
           </div>
@@ -50,13 +53,14 @@ export const DomainSettings = () => {
             id="custom-domain" 
             placeholder="klanten.mijnbedrijf.nl"
             className="max-w-[300px]"
+            disabled={!update}
           />
           <p className="text-sm text-muted-foreground">
             Of gebruik een volledig eigen domein. Hiervoor moet je eerst je DNS-instellingen aanpassen.
           </p>
         </div>
 
-        <Button onClick={handleSaveDomain}>
+        <Button onClick={handleSaveDomain} disabled={!update}>
           Domein instellingen opslaan
         </Button>
       </CardContent>

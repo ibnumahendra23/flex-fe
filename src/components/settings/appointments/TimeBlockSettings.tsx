@@ -10,6 +10,7 @@ import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useUpdateMyAgendaSettings } from "@/zustand/hooks/useSetting";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useCrudPermission } from "@/hooks/usePermission";
 
 interface TimeBlockSettingsProps {
   getMyAgendaSettingsZ: UseQueryResult<ApiSuccessPaginated<AgendaSettingRes>, ApiError>;
@@ -18,6 +19,7 @@ interface TimeBlockSettingsProps {
 export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgendaSettingsZ }) => {
   const { t } = useTranslation();
   const updateMyAgendaZ = useUpdateMyAgendaSettings();
+  const agendaPermissions = useCrudPermission("settings.agenda");
 
   const { data, isLoading } = getMyAgendaSettingsZ;
 
@@ -45,6 +47,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
   }, [data, replace]);
 
   const onSubmit = (formData: { blocks: AgendaSettingReq[] }) => {
+    if (!agendaPermissions.update) return;
     updateMyAgendaZ.mutate(formData.blocks);
   };
 
@@ -94,9 +97,11 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
               <div key={field.id} className="space-y-4 border p-4 rounded-lg">
                 <div className="flex items-center justify-between">
                   <h3 className="font-semibold">Tijdblok {index + 1}</h3>
-                  <Button variant="ghost" size="icon" onClick={() => remove(index)}>
-                    <Minus className="h-4 w-4" />
-                  </Button>
+                  {agendaPermissions.delete && (
+                    <Button variant="ghost" size="icon" type="button" onClick={() => remove(index)}>
+                      <Minus className="h-4 w-4" />
+                    </Button>
+                  )}
                 </div>
                 <div className="grid gap-4">
                   <Controller
@@ -104,7 +109,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                     name={`blocks.${index}.title`}
                     rules={{ required: t('settings.appointments.error.requiredTitle') }}
                     render={({ field, fieldState }) => (
-                      <Input label="Titel" type="text" {...field} error={fieldState.error} />
+                      <Input label="Titel" type="text" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                     )}
                   />
 
@@ -115,6 +120,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                       rules={{
                         required: t('settings.appointments.error.requiredStartTime'),
                         validate: (value) => {
+                          if (!agendaPermissions.update) return true;
                           const endTime = getValues(`blocks.${index}.end_time`);
                           if (endTime && value) {
                             const [startHour, startMinute] = value.split(':').map(Number);
@@ -127,7 +133,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                         }
                       }}
                       render={({ field, fieldState }) => (
-                        <Input label="Start tijd" type="time" {...field} error={fieldState.error} />
+                        <Input label="Start tijd" type="time" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                       )}
                     />
 
@@ -137,6 +143,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                       rules={{
                         required: t('settings.appointments.error.requiredEndTime'),
                         validate: (value) => {
+                          if (!agendaPermissions.update) return true;
                           const startTime = getValues(`blocks.${index}.start_time`);
                           if (startTime && value) {
                             const [startHour, startMinute] = startTime.split(':').map(Number);
@@ -149,7 +156,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                         }
                       }}
                       render={({ field, fieldState }) => (
-                        <Input label="Eind tijd" type="time" {...field} error={fieldState.error} />
+                        <Input label="Eind tijd" type="time" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                       )}
                     />
                   </div>
@@ -159,7 +166,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                     name={`blocks.${index}.sales_appointment`}
                     rules={{ required: t('settings.appointments.error.requiredSalesAppointment') }}
                     render={({ field, fieldState }) => (
-                      <Input label="Verkoop afspraken" type="number" min="0" max="10" {...field} error={fieldState.error} />
+                      <Input label="Verkoop afspraken" type="number" min="0" max="10" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                     )}
                   />
 
@@ -168,7 +175,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                     name={`blocks.${index}.executor_appointment`}
                     rules={{ required: t('settings.appointments.error.requiredExecutorAppointment') }}
                     render={({ field, fieldState }) => (
-                      <Input label="Uitvoering afspraken" type="number" min="0" max="10" {...field} error={fieldState.error} />
+                      <Input label="Uitvoering afspraken" type="number" min="0" max="10" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                     )}
                   />
                 </div>
@@ -176,24 +183,31 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
             ))}
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full"
-            onClick={() => append({
-              title: "",
-              start_time: "09:00",
-              end_time: "17:00",
-              sales_appointment: 0,
-              executor_appointment: 0
-            })}
-          >
-            <Plus className="h-4 w-4 mr-2" /> Voeg tijdblok toe
-          </Button>
+          {agendaPermissions.create && (
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              onClick={() => {
+                if (!agendaPermissions.create) return;
+                append({
+                  title: "",
+                  start_time: "09:00",
+                  end_time: "17:00",
+                  sales_appointment: 0,
+                  executor_appointment: 0
+                });
+              }}
+            >
+              <Plus className="h-4 w-4 mr-2" /> Voeg tijdblok toe
+            </Button>
+          )}
         </CardContent>
 
         <CardFooter>
-          <Button type="submit" className="ml-auto">Instellingen opslaan</Button>
+          <Button type="submit" className="ml-auto" disabled={!agendaPermissions.update}>
+            Instellingen opslaan
+          </Button>
         </CardFooter>
       </Card>
     </form>

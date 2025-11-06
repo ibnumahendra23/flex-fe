@@ -36,6 +36,7 @@ interface DropProps<T extends FieldValues> {
     isCircle?: boolean
     previewUrl?: string
     onChange?: (value: File | File[]) => void
+    disabled?: boolean
 }
 
 export function Dropzone<T extends FieldValues>({
@@ -53,6 +54,7 @@ export function Dropzone<T extends FieldValues>({
     isCircle = false,
     previewUrl,
     onChange,
+    disabled = false,
     ...props
 }: DropProps<T>) {
     return (
@@ -71,6 +73,7 @@ export function Dropzone<T extends FieldValues>({
                                 multiple={multiple}
                                 text={text}
                                 dropText={dropText}
+                                disabled={disabled}
                                 previewUrl={previewUrl}
                                 icon={icon}
                                 className={className}
@@ -90,6 +93,7 @@ export function Dropzone<T extends FieldValues>({
                     previewUrl={previewUrl}
                     icon={icon}
                     className={className}
+                    disabled={disabled}
                     onDrop={onDrop}
                     isCircle={isCircle}
                     onChange={onChange ?? (() => { })}

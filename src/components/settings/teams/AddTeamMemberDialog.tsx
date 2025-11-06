@@ -13,6 +13,7 @@ interface AddTeamMemberDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (employee: TeamMemberReq) => void;
+  readOnly?: boolean;
 }
 
 const defaultValues = {
@@ -23,6 +24,7 @@ export const AddTeamMemberDialog: React.FC<AddTeamMemberDialogProps> = ({
   open,
   onOpenChange,
   onSubmit,
+  readOnly = false,
 }) => {
   const [params, setParams] = useState({
     page: 1,
@@ -63,7 +65,13 @@ export const AddTeamMemberDialog: React.FC<AddTeamMemberDialogProps> = ({
         </DialogHeader>
 
         <FormProvider {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form
+            onSubmit={form.handleSubmit((values) => {
+              if (readOnly) return;
+              onSubmit(values);
+            })}
+            className="space-y-4"
+          >
             <SelectSearchAsync
               label="Employee"
               rules={{
@@ -77,9 +85,10 @@ export const AddTeamMemberDialog: React.FC<AddTeamMemberDialogProps> = ({
               placeholder="Zoek medewerker..."
               loadOptions={loadOptions}
               defaultOptions
+              isDisabled={readOnly}
             />
             <DialogFooter>
-              <Button type="submit">Medewerker toevoegen</Button>
+              <Button type="submit" disabled={readOnly}>Medewerker toevoegen</Button>
             </DialogFooter>
           </form>
         </FormProvider>

@@ -14,12 +14,13 @@ interface PostalCodeProps<T extends FieldValues> {
     control: Control<T>;
     watch: UseFormWatch<T>;
     setValue: UseFormSetValue<T>;
+    disabled?: boolean;
 }
 
 const postalCodeUrl = import.meta.env.VITE_POSTAL_CODE_API_URL;
 const postalCodeKey = import.meta.env.VITE_POSTAL_CODE_API_KEY;
 
-export default function PostalCode<T extends FieldValues>({ register, errors, watch, setValue, control, fieldPrefix }: PostalCodeProps<T>) {
+export default function PostalCode<T extends FieldValues>({ register, errors, watch, setValue, control, fieldPrefix, disabled = false }: PostalCodeProps<T>) {
     const prefix = (field: string) => (fieldPrefix ? `${fieldPrefix}.${field}` : field);
 
     const getPrefixedErrors = (): FieldErrors<T> => {
@@ -99,6 +100,7 @@ export default function PostalCode<T extends FieldValues>({ register, errors, wa
     };
 
     const handleHouseNumberChange = (val: string) => {
+        if (disabled) return;
         set("house_number", val);
         if (rawPostalCode) {
             debouncedLookupAddress(rawPostalCode.value ?? rawPostalCode, val, houseNumberAddition as string);
@@ -108,6 +110,7 @@ export default function PostalCode<T extends FieldValues>({ register, errors, wa
     };
 
     const handleSuffixChange = (suffix: string) => {
+        if (disabled) return;
         set("house_number_addition", suffix);
         if (rawPostalCode) {
             debouncedLookupAddress(rawPostalCode.value ?? rawPostalCode, houseNumber as string, suffix);
@@ -129,8 +132,10 @@ export default function PostalCode<T extends FieldValues>({ register, errors, wa
                 placeholder="Search..."
                 loadOptions={loadOptions}
                 defaultOptions={zipCodeResults.map((item) => ({ label: item.postalCode, value: item.postalCode }))}
+                isDisabled={disabled}
                 // value={normalizePostalCode(rawPostalCode) as Option | null}
                 onChange={(newValue, _actionMeta) => {
+                    if (disabled) return;
                     if (!newValue || Array.isArray(newValue)) {
                         setPostalCode("");
                         clearAddressFields();
@@ -151,6 +156,7 @@ export default function PostalCode<T extends FieldValues>({ register, errors, wa
                 type="text"
                 rules={{ register, name: prefix("house_number") as Path<T>, options: { required: "Dit veld is verplicht" }, errors: getPrefixedErrors() }}
                 onChange={(e) => handleHouseNumberChange(e.target.value)}
+                disabled={disabled}
             />
 
             <Input
@@ -159,6 +165,7 @@ export default function PostalCode<T extends FieldValues>({ register, errors, wa
                 type="text"
                 rules={{ register, name: prefix("house_number_addition") as Path<T>, options: {}, errors: getPrefixedErrors() }}
                 onChange={(e) => handleSuffixChange(e.target.value)}
+                disabled={disabled}
             />
 
             <Input

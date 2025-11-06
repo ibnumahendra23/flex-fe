@@ -1,6 +1,7 @@
 
 // import { SettingsLayout } from "@/components/settings/layout/SettingsLayout";
 // import { SettingsTabContent } from "@/components/settings/tabs/SettingsTabContent";
+import { useMemo } from "react";
 import { TabsList, TabsTrigger, Tabs } from "@/components/ui/tabs";
 import {
   Building2, Calendar, Users2, User, Paperclip, Mail,
@@ -27,6 +28,7 @@ import { SubscriptionTabContent } from "@/components/settings/tabs/SubscriptionT
 import { WorkAgreementsTabContent } from "@/components/settings/tabs/WorkAgreementsTabContent";
 import { Layout } from "@/components/layout/Layout";
 import { AccEnum } from "@/zustand/types/authT";
+import { usePermission } from "@/hooks/usePermission";
 
 
 interface SettingTabsI {
@@ -34,115 +36,154 @@ interface SettingTabsI {
   label: string;
   component: React.ReactNode;
   icon: LucideIcon;
-  allow?: (ctx: RolePermissions) => boolean;
+  metaGuard?: (ctx: RolePermissions) => boolean;
+  permission?: string;
 }
 
 const Settings = () => {
-
   const { profile } = useProfileStore();
+  const { can, loading: permissionsLoading } = usePermission();
 
-  const tabs: SettingTabsI[] = [
+  const tabs: SettingTabsI[] = useMemo(() => [
     {
       value: "company",
       label: "Bedrijf",
       component: <CompanyTabContent />,
       icon: Building2,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.company",
     },
     {
       value: "teams",
       label: "Teams",
       component: <TeamsTabContent />,
       icon: Users2,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.team",
     },
     {
       value: "employees",
       label: "Medewerkers",
       component: <EmployeesTabContent isInvitation={false} />,
       icon: User,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.user_overview",
     },
     {
       value: "employees-invitation",
       label: "Uitnodigingen",
       component: <EmployeesTabContent isInvitation={true} />,
       icon: CircleUser,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.user_invitation_overview",
     },
     {
       value: "permissions",
       label: "Permissies",
       component: <PermissionsTabContent />,
       icon: Shield,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.role",
     },
     {
       value: "appointments",
       label: "Afspraken",
       component: <AppointmentsTabContent />,
       icon: Calendar,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.agenda",
     },
     {
       value: "account",
       label: "Account",
       component: <AccountTabContent />,
       icon: User,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.account",
     },
     {
       value: "attachments",
       label: "Bijlagen",
       component: <AttachmentsTabContent />,
       icon: Paperclip,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.standard_attachment",
     },
     {
       value: "email",
       label: "E-mail templates",
       component: <EmailTemplatesTabContent />,
       icon: Mail,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.email_template",
     },
     {
       value: "signature",
       label: "E-mail handtekening",
       component: <SignatureTabContent />,
       icon: Pen,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.signature",
     },
     {
       value: "subscription",
       label: "Abonnement",
       component: <SubscriptionTabContent />,
       icon: CreditCard,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany,
+      metaGuard: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany,
+      permission: "settings.subscription",
     },
     {
       value: "workagreements",
       label: "Werkovereenkomsten",
       component: <WorkAgreementsTabContent />,
       icon: FileText,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.employee_agreement",
     },
     {
       value: "reputation",
       label: "Reputatie",
       component: <ReputationTabContent />,
       icon: Star,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany || ctx.acc === AccEnum.EmployeeAdministrator,
+      metaGuard: (ctx) =>
+        (ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany) ||
+        ctx.acc === AccEnum.EmployeeAdministrator,
+      permission: "settings.reputation_management",
     },
     {
       value: "integrations",
       label: "Integraties",
       component: <IntegrationsTabContent />,
       icon: Webhook,
-      allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany,
+      metaGuard: (ctx) => ctx.has_verified_email && ctx.has_payment_method && ctx.acc === AccEnum.CompanyUserWithCompany,
+      permission: "settings.webhooks",
     },
-  ];
+  ], []);
 
-  const permissions: RolePermissions | null = profile
+  const metaPermissions: RolePermissions | null = profile
     ? {
       has_verified_email: profile.has_verified_email,
       has_payment_method: profile.has_payment_method,
@@ -150,16 +191,48 @@ const Settings = () => {
     }
     : null;
 
-  const visibleTabs = tabs.filter((tab) => {
-    if (!tab.allow) return true;
-    if (!permissions) return true;
-    return tab.allow(permissions);
-  });
+  const visibleTabs = useMemo(() => {
+    if (permissionsLoading) return [];
+    return tabs.filter((tab) => {
+      if (tab.permission) {
+        return can(tab.permission);
+      }
+      if (tab.metaGuard) {
+        if (!metaPermissions) return false;
+        return tab.metaGuard(metaPermissions);
+      }
+      return true;
+    });
+  }, [permissionsLoading, tabs, can, metaPermissions]);
+
+  const defaultTabValue = visibleTabs[0]?.value ?? "company";
+
+  const requiresMetaProfile = tabs.some((tab) => !tab.permission && tab.metaGuard);
+
+  if (permissionsLoading || (!metaPermissions && requiresMetaProfile)) {
+    return (
+      <Layout>
+        <div className="flex min-h-[200px] items-center justify-center text-muted-foreground">
+          Instellingen worden geladen...
+        </div>
+      </Layout>
+    );
+  }
+
+  if (!visibleTabs.length) {
+    return (
+      <Layout>
+        <div className="flex min-h-[200px] items-center justify-center text-muted-foreground">
+          Je hebt geen toegang tot de instellingen.
+        </div>
+      </Layout>
+    );
+  }
 
 
   return (
     <Layout>
-      <Tabs defaultValue={visibleTabs[0]?.value ?? "company"} orientation="vertical" className="flex min-h-full">
+      <Tabs defaultValue={defaultTabValue} orientation="vertical" className="flex min-h-full">
         <div className="w-full">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Instellingen</h1>

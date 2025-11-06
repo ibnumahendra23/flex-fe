@@ -37,6 +37,7 @@ interface AddTeamDialogProps {
   onUpdate: (id: string, values: TeamReq) => void;
   teamId?: string;
   team: TeamRes | null;
+  readOnly?: boolean;
 }
 
 export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
@@ -45,7 +46,8 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
   onStore,
   onUpdate,
   teamId,
-  team
+  team,
+  readOnly = false
 }) => {
   const { t } = useTranslation("dashboard");
   // const getMyTeamsZ = useGetMyTeams();
@@ -76,6 +78,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
   }, [open, teamId, team, form]);
 
   const handleSubmit = async (data: TeamReq) => {
+    if (readOnly) return;
     if (teamId) {
       onUpdate(teamId, data);
     } else {
@@ -113,6 +116,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
                 },
                 errors: form.formState.errors,
               }}
+              disabled={readOnly}
             />
 
             <Textarea
@@ -126,6 +130,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
                 options: { maxLength: 250 },
                 errors: form.formState.errors,
               }}
+              disabled={readOnly}
             />
 
             <FormField
@@ -136,7 +141,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
                   <FormLabel>{t('settings.team.label.color')}</FormLabel>
                   <FormControl>
                     <div className="flex gap-2 items-center">
-                      <Input type="color" {...field} className="w-12 h-10 p-1" />
+                      <Input type="color" {...field} className="w-12 h-10 p-1" disabled={readOnly} />
                       <span className="text-sm text-muted-foreground">
                         {field.value}
                       </span>
@@ -160,6 +165,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
                       onValueChange={field.onChange}
                       value={field.value}
                       defaultValue={TeamTypeEnum.SALES}
+                      disabled={readOnly}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder={t('settings.team.placeholder.type')} />

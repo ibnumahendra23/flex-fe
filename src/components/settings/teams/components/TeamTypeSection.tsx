@@ -19,6 +19,10 @@ interface TeamTypeSectionProps {
   handleDeleteMember: (data: TeamCompanyUserRes) => void;
   teams?: TeamRes[];
   employees?: TeamCompanyUserRes[];
+  canCreate?: boolean;
+  canUpdate?: boolean;
+  canDelete?: boolean;
+  canManageMembers?: boolean;
 }
 
 export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
@@ -32,6 +36,10 @@ export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
   handleDeleteMember,
   teams = [],
   employees = [],
+  canCreate = false,
+  canUpdate = false,
+  canDelete = false,
+  canManageMembers = false,
 }) => {
 
   // const settingTeamShowRedux = useSelector((state: RootState) => state.setting.team.show);
@@ -64,41 +72,47 @@ export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
                       </div>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button
-                        variant="link"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleCreateMember(team);
-                        }}
-                        className="text-foreground"
-                      >
-                        <UserPlus className="h-4 w-4" />
-                      </Button>
+                      {canManageMembers && (
+                        <Button
+                          variant="link"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleCreateMember(team);
+                          }}
+                          className="text-foreground"
+                        >
+                          <UserPlus className="h-4 w-4" />
+                        </Button>
+                      )}
 
-                      <Button
-                        variant="link"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleEditTeam(team);
-                        }}
-                        className="text-foreground"
-                      >
-                        <PencilIcon className="h-4 w-4" />
-                      </Button>
+                      {canUpdate && (
+                        <Button
+                          variant="link"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditTeam(team);
+                          }}
+                          className="text-foreground"
+                        >
+                          <PencilIcon className="h-4 w-4" />
+                        </Button>
+                      )}
 
-                      <Button
-                        variant="link"
-                        className="text-foreground hover:text-red-500"
-                        size="sm"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteTeam(team);
-                        }}
-                      >
-                        <TrashIcon className="h-4 w-4" />
-                      </Button>
+                      {canDelete && (
+                        <Button
+                          variant="link"
+                          className="text-foreground hover:text-red-500"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteTeam(team);
+                          }}
+                        >
+                          <TrashIcon className="h-4 w-4" />
+                        </Button>
+                      )}
                     </div>
                   </div>
                   <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
@@ -111,7 +125,13 @@ export const TeamTypeSection: React.FC<TeamTypeSectionProps> = ({
                     <ul className="list-disc pl-5">
                       {employees.map((member: TeamCompanyUserRes) => (
                         <li key={member.id} className="text-gray-600">
-                          {member.name} ({member.email}) <XIcon className="inline h-4 w-4 cursor-pointer text-red-500" onClick={() => handleDeleteMember(member)} />
+                          {member.name} ({member.email}){" "}
+                          {canManageMembers && (
+                            <XIcon
+                              className="inline h-4 w-4 cursor-pointer text-red-500"
+                              onClick={() => handleDeleteMember(member)}
+                            />
+                          )}
                         </li>
                       ))}
                     </ul>

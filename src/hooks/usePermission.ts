@@ -36,3 +36,13 @@ export function usePermission() {
 
     return { can, loading, shouldEnforce };
 }
+
+export function useCrudPermission(descriptor: PermissionInput) {
+    const { can } = usePermission();
+    return {
+        create: can(descriptor, "create"),
+        read: can(descriptor, "read"),
+        update: can(descriptor, "update"),
+        delete: can(descriptor, "delete"),
+    };
+}
