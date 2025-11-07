@@ -1,10 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Trash2 } from "lucide-react";
-import { useParams } from "react-router-dom";
-import { useDebounce } from "use-debounce";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import {
   useCreateProjectLead,
@@ -15,23 +10,21 @@ import { ProjectLeadReq, ProjectLeadRes } from "@/zustand/types/projectT";
 import { FormProvider, useForm } from "react-hook-form";
 import { ProjectLeadsDialog } from "./ProjectLeadsDialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Badge } from "@/components/ui/badge";
+import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
+import { formatIsoToDate } from "@/utils/format";
 
 const defaultLeadValues: ProjectLeadReq = {
   leads: [],
 };
 
-export const ProjectLeadsTab: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const projectId = id || "";
+interface ProjectLeadsTabProps {
+  projectId: string;
+}
 
-  const [params, setParams] = useState<ParamGlobal>({ ...defaultParams, per_page: 8 });
-  const [search, setSearch] = useState("");
-  const [debouncedSearch] = useDebounce(search, 300);
-
+export const ProjectLeadsTab: React.FC<ProjectLeadsTabProps> = ({ projectId }) => {
+  const [params, setParams] = useState<ParamGlobal>({ ...defaultParams, per_page: 10 });
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [leadToDelete, setLeadToDelete] = useState<string | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<ProjectLeadRes[]>([]);
 
   const leadsQuery = useGetProjectLeads(projectId, params);
   const createLeadMutation = useCreateProjectLead(projectId);
@@ -42,9 +35,33 @@ export const ProjectLeadsTab: React.FC = () => {
 
   const methods = useForm<ProjectLeadReq>({ defaultValues: defaultLeadValues });
 
-  useEffect(() => {
-    setParams((prev) => ({ ...prev, search: debouncedSearch, page: 1 }));
-  }, [debouncedSearch]);
+  const columns = useMemo<CustomColumnDef<ProjectLeadRes>[]>(() => [
+    {
+      accessorKey: "name",
+      header: "Lead",
+      cell: ({ row }) => (
+        <div className="flex flex-col">
+          <span className="font-medium">{row.original.name}</span>
+          <span className="text-xs text-muted-foreground">{row.original.email ?? "—"}</span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "phone",
+      header: "Telefoon",
+      cell: ({ row }) => row.original.phone ?? "—",
+    },
+    {
+      accessorKey: "created_at",
+      header: "Gekoppeld op",
+      cell: ({ row }) => (row.original.created_at ? formatIsoToDate(row.original.created_at) : "—"),
+    },
+  ], []);
+
+  const handleParamsChange = useCallback(
+    (changed: Partial<ParamGlobal>) => setParams((prev) => ({ ...prev, ...changed })),
+    []
+  );
 
   const handleStore = (data: ProjectLeadReq) => {
     createLeadMutation.mutate(
@@ -60,114 +77,52 @@ export const ProjectLeadsTab: React.FC = () => {
     );
   };
 
-  const handleDeleteLead = (leadId: string) => {
-    setLeadToDelete(leadId);
-    setConfirmDelete(true);
-  };
+  const handleDeleteRows = useCallback((rows: ProjectLeadRes[]) => {
+    if (!rows.length) return;
+    setPendingDelete(rows);
+  }, []);
 
   const handleConfirmDelete = async () => {
-    if (!leadToDelete) return;
-    await deleteLeadMutation.mutateAsync({ leadIds: [leadToDelete] });
-    setConfirmDelete(false);
-    setLeadToDelete(null);
+    if (!pendingDelete.length) {
+      return;
+    }
+    await deleteLeadMutation.mutateAsync({ leadIds: pendingDelete.map((lead) => lead.id) });
+    setPendingDelete([]);
   };
 
-  const handleChangePage = (direction: "next" | "prev") => {
-    setParams((prev) => ({
-      ...prev,
-      page: direction === "next" ? (prev.page ?? 1) + 1 : Math.max((prev.page ?? 1) - 1, 1),
-    }));
-  };
+  useEffect(() => {
+    if (createLeadMutation.isSuccess) {
+      methods.reset(defaultLeadValues);
+      setIsDialogOpen(false);
+    }
+  }, [createLeadMutation.isSuccess, methods]);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className="text-xl font-semibold">Gekoppelde Leads</h2>
-          <p className="text-sm text-muted-foreground">
-            Beheer welke leads aan dit project gekoppeld zijn
-          </p>
-        </div>
-        <Button onClick={() => setIsDialogOpen(true)}>Leads koppelen</Button>
+      <div className="space-y-1">
+        <h2 className="text-xl font-semibold">Gekoppelde Leads</h2>
+        <p className="text-sm text-muted-foreground">
+          Beheer welke leads aan dit project gekoppeld zijn
+        </p>
       </div>
 
-      <Input
-        placeholder="Zoek gekoppelde leads..."
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        className="max-w-sm"
-      />
-
-      {leadsQuery.isLoading ? (
-        <Card>
-          <CardContent className="p-6 text-muted-foreground">Leads worden geladen...</CardContent>
-        </Card>
-      ) : leads.length === 0 ? (
-        <Card>
-          <CardContent className="p-6 text-center text-muted-foreground">
-            Er zijn nog geen leads gekoppeld aan dit project.
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {leads.map((lead) => (
-            <Card key={lead.id}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-base">{lead.name}</CardTitle>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => handleDeleteLead(lead.id)}
-                  disabled={deleteLeadMutation.isPending && leadToDelete === lead.id}
-                >
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
-              </CardHeader>
-              <CardContent className="space-y-2 text-sm">
-                {lead.email && (
-                  <div>
-                    <span className="text-muted-foreground">E-mail:</span> {lead.email}
-                  </div>
-                )}
-                {lead.phone && (
-                  <div>
-                    <span className="text-muted-foreground">Telefoon:</span> {lead.phone}
-                  </div>
-                )}
-                {lead.created_at && (
-                  <Badge variant="outline" className="mt-2">
-                    Aangemaakt op {lead.created_at.split("T")[0]}
-                  </Badge>
-                )}
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {meta && leads.length > 0 && (
-        <div className="flex justify-between pt-2">
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => handleChangePage("prev")}
-            disabled={meta.current_page <= 1}
-          >
-            Vorige
-          </Button>
-          <div className="text-sm text-muted-foreground">
-            Pagina {meta.current_page} van {meta.last_page}
+      <TableTanstack
+        columns={columns}
+        data={leads}
+        meta={meta}
+        params={params}
+        onParamsChange={handleParamsChange}
+        isLoading={leadsQuery.isLoading}
+        isLoadingAction={deleteLeadMutation.isPending}
+        onDelete={handleDeleteRows}
+        customHeader={
+          <div className="flex justify-end">
+            <Button size="sm" onClick={() => setIsDialogOpen(true)}>
+              Leads koppelen
+            </Button>
           </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => handleChangePage("next")}
-            disabled={meta.current_page >= meta.last_page}
-          >
-            Volgende
-          </Button>
-        </div>
-      )}
+        }
+      />
 
       <FormProvider {...methods}>
         <ProjectLeadsDialog
@@ -178,11 +133,11 @@ export const ProjectLeadsTab: React.FC = () => {
       </FormProvider>
 
       <ConfirmDialog
-        open={confirmDelete}
-        onCancel={() => setConfirmDelete(false)}
+        open={pendingDelete.length > 0}
+        onCancel={() => setPendingDelete([])}
         onConfirm={handleConfirmDelete}
         title="Lead ontkoppelen"
-        description="Weet je zeker dat je deze lead wilt ontkoppelen? Deze actie kan niet ongedaan worden gemaakt."
+        description="Weet je zeker dat je de geselecteerde leads wilt ontkoppelen?"
         loading={deleteLeadMutation.isPending}
       />
     </div>

@@ -6,7 +6,6 @@ import { Plus, Clock } from "lucide-react";
 import { ProjectTaskReq } from "@/zustand/types/projectT";
 import { formatIsoToDate } from "@/utils/format";
 import { useCreateProjectTask, useGetProjectTasks } from "@/zustand/hooks/useProject";
-import { useParams } from "react-router-dom";
 import { FormProvider, useForm } from "react-hook-form";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { TaskDialog } from "./TaskDialog";
@@ -18,11 +17,11 @@ const defaultProjectTasks: ProjectTaskReq = {
   status: "open",
   assign_to: "",
 }
+interface ProjectOpenTasksCardProps {
+  projectId: string;
+}
 
-
-export const ProjectOpenTasksCard: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-
+export const ProjectOpenTasksCard: React.FC<ProjectOpenTasksCardProps> = ({ projectId }) => {
   const [projectTasksParam, setProjectTasksParam] = useState<ParamGlobal>(
     defaultParams
   );
@@ -33,8 +32,8 @@ export const ProjectOpenTasksCard: React.FC = () => {
 
   const [isTaskDialogOpen, setIsTaskDialogOpen] = useState(false);
 
-  const getProjectTasksZ = useGetProjectTasks(id || "", projectTasksParam);
-  const createProjectTaskZ = useCreateProjectTask(id || "");
+  const getProjectTasksZ = useGetProjectTasks(projectId, projectTasksParam);
+  const createProjectTaskZ = useCreateProjectTask(projectId);
 
 
   const handleCreateTask = () => {

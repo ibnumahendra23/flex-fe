@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Plus, AlertCircle } from "lucide-react";
 import { ProjectNoteReq, ProjectNoteRes } from "@/zustand/types/projectT";
 import { formatIsoToDate } from "@/utils/format";
-import { useParams } from "react-router-dom";
 import { defaultParams, Meta, ParamGlobal } from "@/zustand/types/apiT";
 import { FormProvider, useForm } from "react-hook-form";
 import { useCreateProjectNote, useGetProjectNotes } from "@/zustand/hooks/useProject";
@@ -28,9 +27,11 @@ const defaultMeta: Meta = {
   prev_page_url: "",
 };
 
-export const ProjectNotesSection: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const projectId = id || "";
+interface ProjectNotesSectionProps {
+  projectId: string;
+}
+
+export const ProjectNotesSection: React.FC<ProjectNotesSectionProps> = ({ projectId }) => {
 
   // Dialog create
   const [isNoteDialogOpen, setIsNoteDialogOpen] = useState(false);
@@ -153,7 +154,7 @@ export const ProjectNotesSection: React.FC = () => {
 
   return (
     <>
-      <Card>
+      <Card id="project-notes-section">
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <CardTitle>Openstaande notities</CardTitle>

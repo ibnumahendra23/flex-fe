@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
-import { useParams } from "react-router-dom";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { useGetProjectSells } from "@/zustand/hooks/useProject";
 import { ProjectSellRes, ProjectSellType } from "@/zustand/types/projectT";
@@ -14,9 +13,11 @@ const SELL_TABS: { label: string; value: ProjectSellType }[] = [
   { label: "Facturen", value: "invoice" },
 ];
 
-export const ProjectSalesTab: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const projectId = id || "";
+interface ProjectSalesTabProps {
+  projectId: string;
+}
+
+export const ProjectSalesTab: React.FC<ProjectSalesTabProps> = ({ projectId }) => {
 
   const [activeType, setActiveType] = useState<ProjectSellType>("quote");
   const [params, setParams] = useState<ParamGlobal>({ ...defaultParams, per_page: 10 });

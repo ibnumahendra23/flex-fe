@@ -1,15 +1,8 @@
-import React, { useState, useEffect } from "react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { nl } from "date-fns/locale";
-import { useParams } from "react-router-dom";
 import {
   useCreateProjectAppointment,
   useDeleteProjectAppointments,
@@ -19,28 +12,26 @@ import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { FormProvider, useForm } from "react-hook-form";
 import { ProjectAppointmentReq, ProjectAppointmentRes } from "@/zustand/types/projectT";
 import { AppointmentDialog } from "./AppointmentDialog";
-import { useDebounce } from "use-debounce";
-import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
+import { formatIsoToDate } from "@/utils/format";
 
 const defaultProjectAppointment: ProjectAppointmentReq = {
   appointments: []
 };
 
-export const ProjectAppointmentsTab: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+interface ProjectAppointmentsTabProps {
+  projectId: string;
+}
 
-  const [search, setSearch] = useState("");
-  const [debouncedSearch] = useDebounce(search, 300);
-
-  const [params, setParams] = useState<ParamGlobal>({ ...defaultParams, per_page: 5 });
+export const ProjectAppointmentsTab: React.FC<ProjectAppointmentsTabProps> = ({ projectId }) => {
+  const [params, setParams] = useState<ParamGlobal>({ ...defaultParams, per_page: 10 });
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [modalDelete, setModalDelete] = useState(false);
-  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<ProjectAppointmentRes[]>([]);
 
-  const getProjectAppointmentsZ = useGetProjectAppointments(id || "", params);
-  const createProjectAppointmentZ = useCreateProjectAppointment(id || "");
-  const deleteProjectAppointmentZ = useDeleteProjectAppointments(id || "");
+  const getProjectAppointmentsZ = useGetProjectAppointments(projectId, params);
+  const createProjectAppointmentZ = useCreateProjectAppointment(projectId);
+  const deleteProjectAppointmentZ = useDeleteProjectAppointments(projectId);
 
   const appointments = (getProjectAppointmentsZ.data?.result?.data ?? []) as ProjectAppointmentRes[];
   const meta = getProjectAppointmentsZ.data?.result?.meta;
@@ -48,6 +39,55 @@ export const ProjectAppointmentsTab: React.FC = () => {
   const methods = useForm<ProjectAppointmentReq>({
     defaultValues: defaultProjectAppointment,
   });
+
+  const columns = useMemo<CustomColumnDef<ProjectAppointmentRes>[]>(() => [
+    {
+      accessorKey: "title",
+      header: "Titel",
+      cell: ({ row }) => (
+        <div className="flex flex-col">
+          <span className="font-medium">{row.original.title}</span>
+          <span className="text-xs text-muted-foreground">
+            {row.original.date ? format(parseISO(row.original.date), "d MMM yyyy", { locale: nl }) : "—"}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "time",
+      header: "Tijd",
+      cell: ({ row }) => {
+        const start = row.original.time?.start_time?.slice(0, 5) ?? "--:--";
+        const end = row.original.time?.end_time?.slice(0, 5) ?? "--:--";
+        return `${start} - ${end}`;
+      },
+    },
+    {
+      accessorKey: "team",
+      header: "Team",
+      cell: ({ row }) => row.original.team?.name ?? "Geen team",
+    },
+    {
+      accessorKey: "lead",
+      header: "Leads",
+      cell: ({ row }) => row.original.lead?.map((lead) => lead.name).join(", ") || "-",
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => row.original.status ?? "-",
+    },
+    {
+      accessorKey: "created_at",
+      header: "Aangemaakt",
+      cell: ({ row }) => (row.original.created_at ? formatIsoToDate(row.original.created_at) : "-"),
+    },
+  ], []);
+
+  const handleParamsChange = useCallback(
+    (changed: Partial<ParamGlobal>) => setParams((prev) => ({ ...prev, ...changed })),
+    []
+  );
 
   const handleStore = (data: ProjectAppointmentReq) => {
     const normalizedAppointments = (data.appointments as (string | { value: string; label: string })[])
@@ -62,124 +102,49 @@ export const ProjectAppointmentsTab: React.FC = () => {
     });
   };
 
-  const handleDelete = (id: string) => {
-    setDeleteId(id);
-    setModalDelete(true);
-  };
+  const handleDeleteRows = useCallback((rows: ProjectAppointmentRes[]) => {
+    if (!rows.length) return;
+    setPendingDelete(rows);
+  }, []);
 
   const handleConfirmDelete = async () => {
-    if (!deleteId) return;
-    await deleteProjectAppointmentZ.mutateAsync({ appointmentIds: [deleteId] });
-    setModalDelete(false);
-    setDeleteId(null);
-  };
-
-  const handleChangePage = (direction: "next" | "prev") => {
-    setParams((prev) => ({
-      ...prev,
-      page: direction === "next" ? (prev.page ?? 1) + 1 : Math.max((prev.page ?? 1) - 1, 1),
-    }));
+    if (!pendingDelete.length) return;
+    await deleteProjectAppointmentZ.mutateAsync({ appointmentIds: pendingDelete.map((item) => item.id) });
+    setPendingDelete([]);
   };
 
   useEffect(() => {
-    setParams((prev) => ({ ...prev, search: debouncedSearch, page: 1 }));
-  }, [debouncedSearch]);
+    if (createProjectAppointmentZ.isSuccess) {
+      methods.reset(defaultProjectAppointment);
+      setIsAddOpen(false);
+    }
+  }, [createProjectAppointmentZ.isSuccess, methods]);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Afspraken</h2>
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold">Afspraken</h2>
+          <p className="text-sm text-muted-foreground">
+            Overzicht van afspraken gekoppeld aan dit project
+          </p>
+        </div>
         <Button onClick={() => setIsAddOpen(true)}>
           <PlusCircle className="h-4 w-4 mr-2" />
           Afspraak toevoegen
         </Button>
       </div>
 
-      <Input
-        placeholder="Zoeken afspraak..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        className="max-w-sm"
+      <TableTanstack
+        columns={columns}
+        data={appointments}
+        meta={meta}
+        params={params}
+        onParamsChange={handleParamsChange}
+        isLoading={getProjectAppointmentsZ.isLoading}
+        isLoadingAction={deleteProjectAppointmentZ.isPending}
+        onDelete={handleDeleteRows}
       />
-
-      {appointments.length === 0 ? (
-        <Card>
-          <CardContent className="p-6 text-center">
-            <p className="text-muted-foreground py-4">Nog geen afspraken vastgelegd voor dit project.</p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 gap-4">
-          {appointments.map((appointment) => {
-            const appointmentDate = appointment.date
-              ? format(parseISO(appointment.date), "d MMMM yyyy", { locale: nl })
-              : "Onbekende datum";
-            const startTime = appointment.time?.start_time?.slice(0, 5) ?? "--:--";
-            const endTime = appointment.time?.end_time?.slice(0, 5) ?? "--:--";
-            const leadNames = appointment.lead?.map((lead) => lead.name).join(", ") || "Geen lead gekoppeld";
-            const teamName = appointment.team?.name ?? "Geen team";
-            const address = appointment.address
-              ? [
-                  appointment.address.street,
-                  [appointment.address.house_number, appointment.address.house_number_addition].filter(Boolean).join(" ").trim() || undefined,
-                  appointment.address.city,
-                ]
-                  .filter(Boolean)
-                  .join(", ")
-              : null;
-
-            return (
-              <Card key={appointment.id}>
-                <CardContent className="p-4 flex justify-between items-start">
-                  <div className="space-y-1">
-                    <h3 className="font-medium">{appointment.title}</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {appointmentDate} &bull; {startTime} - {endTime}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Team: {teamName} • Leads: {leadNames}
-                    </p>
-                    {address && (
-                      <p className="text-xs text-muted-foreground">Locatie: {address}</p>
-                    )}
-                    <p className="text-xs text-muted-foreground">Status: {appointment.status}</p>
-                    {appointment.description && (
-                      <p className="text-sm mt-1">{appointment.description}</p>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    <Button size="icon" variant="destructive" onClick={() => handleDelete(appointment.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            );
-          })}
-
-          <div className="flex justify-between pt-2">
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => handleChangePage("prev")}
-              disabled={!meta || meta.current_page <= 1}
-              aria-label="Vorige pagina"
-            >
-              <ChevronLeft />
-            </Button>
-
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={() => handleChangePage("next")}
-              disabled={!meta || meta.current_page >= meta.last_page}
-              aria-label="Volgende pagina"
-            >
-              <ChevronRight />
-            </Button>
-          </div>
-        </div>
-      )}
 
       <FormProvider {...methods}>
         <AppointmentDialog
@@ -190,11 +155,11 @@ export const ProjectAppointmentsTab: React.FC = () => {
       </FormProvider>
 
       <ConfirmDialog
-        open={modalDelete}
-        onCancel={() => setModalDelete(false)}
+        open={pendingDelete.length > 0}
+        onCancel={() => setPendingDelete([])}
         onConfirm={handleConfirmDelete}
         title="Afspraak verwijderen"
-        description="Weet je zeker dat je deze afspraak wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt."
+        description="Weet je zeker dat je de geselecteerde afspraken wilt verwijderen?"
         loading={deleteProjectAppointmentZ.isPending}
       />
     </div>

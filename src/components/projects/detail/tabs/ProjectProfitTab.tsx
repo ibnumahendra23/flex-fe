@@ -27,11 +27,13 @@ import {
   Legend,
 } from "recharts";
 import { useGetProjectProfit } from "@/zustand/hooks/useProject";
-import { useParams } from "react-router-dom";
 
-export const ProjectProfitTab: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const getProjectProfitZ = useGetProjectProfit(id || "");
+interface ProjectProfitTabProps {
+  projectId: string;
+}
+
+export const ProjectProfitTab: React.FC<ProjectProfitTabProps> = ({ projectId }) => {
+  const getProjectProfitZ = useGetProjectProfit(projectId);
   const data = getProjectProfitZ.data?.result;
 
   const revenue = data?.revenue || 0;

@@ -3,20 +3,22 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Upload, Image as ImageIcon, ChevronLeft, ChevronRight, Trash2, ViewIcon } from "lucide-react";
 import { useDeleteProjectPhotos, useGetProjectPhotos } from "@/zustand/hooks/useProject";
-import { useParams } from "react-router-dom";
 import { defaultParams } from "@/zustand/types/apiT";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ProjectPhotosUploadDialog } from "./ProjectPhotosUploadDialog";
 
-export const ProjectPhotosTab: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+interface ProjectPhotosTabProps {
+  projectId: string;
+}
+
+export const ProjectPhotosTab: React.FC<ProjectPhotosTabProps> = ({ projectId }) => {
   const [param, setParam] = useState({ ...defaultParams, per_page: 6 });
   const [openUpload, setOpenUpload] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const getPhotosZ = useGetProjectPhotos(id || "", param);
-  const deletePhotoZ = useDeleteProjectPhotos(id || "");
+  const getPhotosZ = useGetProjectPhotos(projectId, param);
+  const deletePhotoZ = useDeleteProjectPhotos(projectId);
 
   const handleChangePage = (direction: "next" | "prev") => {
     setParam((prev) => ({
@@ -125,7 +127,7 @@ export const ProjectPhotosTab: React.FC = () => {
       <ProjectPhotosUploadDialog
         open={openUpload}
         onClose={() => setOpenUpload(false)}
-        projectId={id || ""}
+        projectId={projectId}
       />
 
       <ConfirmDialog

@@ -125,8 +125,8 @@ export type ProjectOverviewRes = {
     name: string;
     description: string;
     status: ProjectStatus;
-    start_date: string;
-    end_date: string;
+    start_date: string | null;
+    end_date?: string | null;
     budget: number;
     profit: number;
     total_document_quote: number;
@@ -134,13 +134,14 @@ export type ProjectOverviewRes = {
     total_document_invoice: number;
     created_at: string;
     updated_at: string;
-    address: AddressRes;
-    project_leads: LeadRes[];
+    address: AddressRes | null;
+    project_leads?: LeadRes[];
 }
 
 export type ProjectSummaryRes = {
     budget: number;
-    income: number;
+    revenue?: number;
+    income?: number;
     costs: number;
     profit: number;
 }

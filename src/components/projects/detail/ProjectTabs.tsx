@@ -12,62 +12,79 @@ import { ProjectLeadsTab } from "./tabs/ProjectLeadsTab";
 import { ProjectSalesTab } from "./tabs/ProjectSalesTab";
 
 interface ProjectTabsProps {
+  projectId: string;
   projectOverview: ProjectOverviewRes;
+  value: string;
+  onValueChange: (nextValue: string) => void;
 }
 
 export const ProjectTabs: React.FC<ProjectTabsProps> = ({
+  projectId,
   projectOverview,
+  value,
+  onValueChange,
 }) => {
   return (
-    <Tabs defaultValue="overview" className="space-y-4">
-      <TabsList className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 lg:grid-cols-9 w-full">
-        <TabsTrigger value="overview">Overzicht</TabsTrigger>
-        <TabsTrigger value="leads">Leads</TabsTrigger>
-        <TabsTrigger value="appointments">Afspraken</TabsTrigger>
-        <TabsTrigger value="expenses">Kosten</TabsTrigger>
-        <TabsTrigger value="personnel">Personeel</TabsTrigger>
-        <TabsTrigger value="documents">Documenten</TabsTrigger>
-        <TabsTrigger value="photos">Foto's</TabsTrigger>
-        <TabsTrigger value="sales">Verkoop</TabsTrigger>
-        <TabsTrigger value="profit">Winstberekening</TabsTrigger>
+    <Tabs value={value} onValueChange={onValueChange} className="space-y-4">
+      <TabsList className="flex w-full flex-wrap gap-2 overflow-x-auto border-b bg-transparent p-0">
+        {[
+          { value: "overview", label: "Overzicht" },
+          { value: "leads", label: "Leads" },
+          { value: "appointments", label: "Afspraken" },
+          { value: "expenses", label: "Kosten" },
+          { value: "personnel", label: "Personeel" },
+          { value: "documents", label: "Documenten" },
+          { value: "photos", label: "Foto's" },
+          { value: "sales", label: "Verkoop" },
+          { value: "profit", label: "Winstberekening" },
+        ].map((tab) => (
+          <TabsTrigger
+            key={tab.value}
+            value={tab.value}
+            className="rounded-none border-b-2 border-transparent px-3 py-2 text-sm font-medium data-[state=active]:border-primary data-[state=active]:text-primary"
+          >
+            {tab.label}
+          </TabsTrigger>
+        ))}
       </TabsList>
 
       <TabsContent value="overview" className="space-y-4">
         <ProjectOverview
+          projectId={projectId}
           projectOverview={projectOverview}
         />
       </TabsContent>
 
       <TabsContent value="leads" className="space-y-4">
-        <ProjectLeadsTab />
+        <ProjectLeadsTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="appointments" className="space-y-4">
-        <ProjectAppointmentsTab />
+        <ProjectAppointmentsTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="expenses" className="space-y-4">
-        <ProjectExpensesTab />
+        <ProjectExpensesTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="personnel" className="space-y-4">
-        <ProjectPersonnelTab />
+        <ProjectPersonnelTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="documents" className="space-y-4">
-        <ProjectDocumentsTab />
+        <ProjectDocumentsTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="photos" className="space-y-4">
-        <ProjectPhotosTab />
+        <ProjectPhotosTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="sales" className="space-y-4">
-        <ProjectSalesTab />
+        <ProjectSalesTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="profit" className="space-y-4">
-        <ProjectProfitTab />
+        <ProjectProfitTab projectId={projectId} />
       </TabsContent>
     </Tabs>
   );

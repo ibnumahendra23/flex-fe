@@ -6,13 +6,15 @@ import { formatEuro } from "@/utils/format";
 import { ProjectEmployeeReq, ProjectEmployeeRes } from "@/zustand/types/projectT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { useCreateProjectEmployee, useDeleteProjectEmployees, useGetProjectEmployees } from "@/zustand/hooks/useProject";
-import { useParams } from "react-router-dom";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { FormProvider, useForm } from "react-hook-form";
 import { EmployeeDialog } from "./EmployeeDialog";
 
-export const ProjectPersonnelTab: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+interface ProjectPersonnelTabProps {
+  projectId: string;
+}
+
+export const ProjectPersonnelTab: React.FC<ProjectPersonnelTabProps> = ({ projectId }) => {
   const [isEmployeeDialogOpen, setIsEmployeeDialogOpen] = useState<boolean>(false);
 
   const formProjectEmployee = useForm<ProjectEmployeeReq>({
@@ -29,9 +31,9 @@ export const ProjectPersonnelTab: React.FC = () => {
     sorts: {},
   });
 
-  const getProjectEmployeesZ = useGetProjectEmployees(id || "", params);
-  const deleteProjectEmployeeZ = useDeleteProjectEmployees(id || "");
-  const createProjectEmployeeZ = useCreateProjectEmployee(id || "");
+  const getProjectEmployeesZ = useGetProjectEmployees(projectId, params);
+  const deleteProjectEmployeeZ = useDeleteProjectEmployees(projectId);
+  const createProjectEmployeeZ = useCreateProjectEmployee(projectId);
 
   const columns = useMemo<CustomColumnDef<ProjectEmployeeRes>[]>(() => [
     {

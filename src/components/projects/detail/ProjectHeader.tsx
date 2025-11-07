@@ -1,12 +1,11 @@
 
-import React from "react";
-import { Button } from "@/components/ui/button";
-// import { ProjectStatusBadge } from "../ProjectStatusBadge";
-import { Edit } from "lucide-react";
-import { formatEuro } from "@/utils/format";
+import React, { useMemo } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
 import { ProjectOverviewRes, ProjectSummaryRes } from "@/zustand/types/projectT";
 import ProjectStatusBadge from "../ProjectStatusBadge";
 import { AddressJSX } from "@/components/ui/address";
+import { Badge } from "@/components/ui/badge";
 
 interface ProjectHeaderProps {
   onAddTask?: () => void;
@@ -15,52 +14,69 @@ interface ProjectHeaderProps {
 }
 
 export const ProjectHeader: React.FC<ProjectHeaderProps> = ({ projectOverview, projectSummary }) => {
+  const metrics = useMemo(() => {
+    const revenue = projectSummary.revenue ?? projectSummary.income ?? 0;
+    const costs = projectSummary.costs ?? 0;
+    const profit = projectSummary.profit ?? revenue - costs;
+
+    return {
+      revenue,
+      costs,
+      profit,
+    };
+  }, [projectSummary]);
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            {projectOverview.name}
-            <ProjectStatusBadge status={projectOverview.status} />
-          </h1>
-          <AddressJSX address={projectOverview.address} />
+    <Card className="border-none bg-gradient-to-br from-background to-muted shadow-sm">
+      <CardContent className="space-y-6 p-6">
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-3xl font-bold tracking-tight">{projectOverview.name}</h1>
+              <ProjectStatusBadge status={projectOverview.status} />
+            </div>
+            {projectOverview.address && (
+              <div className="text-sm text-muted-foreground">
+                <AddressJSX address={projectOverview.address} />
+              </div>
+            )}
+            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+              {projectOverview.start_date && (
+                <Badge variant="outline">
+                  Start: {formatIsoToDate(projectOverview.start_date)}
+                </Badge>
+              )}
+              {projectOverview.end_date && (
+                <Badge variant="outline">
+                  Eind: {formatIsoToDate(projectOverview.end_date)}
+                </Badge>
+              )}
+              <Badge variant="outline">Project ID: {projectOverview.id}</Badge>
+            </div>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
-            <Edit className="h-4 w-4 mr-2" />
-            Bewerken
-          </Button>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="rounded-lg border p-4 text-center">
-          <p className="text-sm font-medium text-muted-foreground">Budget</p>
-          <p className="text-2xl font-bold mt-1">{formatEuro(projectSummary.budget)}</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-lg border bg-white/70 p-4 shadow-sm">
+            <p className="text-sm font-medium text-muted-foreground">Budget</p>
+            <p className="mt-1 text-2xl font-semibold">{formatEuro(projectSummary.budget)}</p>
+          </div>
+          <div className="rounded-lg border bg-white/70 p-4 shadow-sm">
+            <p className="text-sm font-medium text-muted-foreground">Inkomsten</p>
+            <p className="mt-1 text-2xl font-semibold">{formatEuro(metrics.revenue)}</p>
+          </div>
+          <div className="rounded-lg border bg-white/70 p-4 shadow-sm">
+            <p className="text-sm font-medium text-muted-foreground">Kosten</p>
+            <p className="mt-1 text-2xl font-semibold">{formatEuro(metrics.costs)}</p>
+          </div>
+          <div className="rounded-lg border bg-white/70 p-4 shadow-sm">
+            <p className="text-sm font-medium text-muted-foreground">Winst</p>
+            <p className={`mt-1 text-2xl font-semibold ${metrics.profit >= 0 ? "text-green-600" : "text-red-500"}`}>
+              {formatEuro(metrics.profit)}
+            </p>
+          </div>
         </div>
-        <div className="rounded-lg border p-4 text-center">
-          <p className="text-sm font-medium text-muted-foreground">Inkomsten</p>
-          <p className="text-2xl font-bold mt-1">
-            {/* {formatEuro(projectOverview.revenue)} */}
-            {formatEuro(projectSummary.income)}
-          </p>
-        </div>
-        <div className="rounded-lg border p-4 text-center">
-          <p className="text-sm font-medium text-muted-foreground">Kosten</p>
-          <p className="text-2xl font-bold mt-1">
-            {/* {formatEuro(projectOverview.revenue - projectOverview.profit)} */}
-            {formatEuro(projectSummary.costs)}
-          </p>
-        </div>
-        <div className="rounded-lg border p-4 text-center">
-          <p className="text-sm font-medium text-muted-foreground">Winst</p>
-          <p className={`text-2xl font-bold mt-1 ${projectSummary.profit >= 0 ? "text-green-500" : "text-red-500"}`}>
-            {/* {formatEuro(projectOverview.profit)} */}
-            {formatEuro(projectSummary.profit)}
-          </p>
-        </div>
-      </div>
-
-    </div>
+      </CardContent>
+    </Card>
   );
 };
