@@ -28,7 +28,7 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({ projectOverview, p
 
   return (
     <Card className="border-none bg-gradient-to-br from-background to-muted shadow-sm">
-      <CardContent className="space-y-6 p-6">
+      <CardContent className="space-y-6 p-0">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -51,7 +51,6 @@ export const ProjectHeader: React.FC<ProjectHeaderProps> = ({ projectOverview, p
                   Eind: {formatIsoToDate(projectOverview.end_date)}
                 </Badge>
               )}
-              <Badge variant="outline">Project ID: {projectOverview.id}</Badge>
             </div>
           </div>
         </div>

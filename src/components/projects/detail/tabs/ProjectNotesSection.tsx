@@ -200,15 +200,9 @@ export const ProjectNotesSection: React.FC<ProjectNotesSectionProps> = ({ projec
 
           {/* Empty */}
           {!initialLoading && notes.length === 0 && !isError && (
-            <div className="text-center py-12 text-muted-foreground">
+            <div className="text-center py-6 text-muted-foreground">
               <p className="font-medium">Geen openstaande notities</p>
               <p className="text-sm">Voeg notities toe om het project te beheren</p>
-              <div className="mt-4">
-                <Button size="sm" onClick={handleCreateNote}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Notitie toevoegen
-                </Button>
-              </div>
             </div>
           )}
 
