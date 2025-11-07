@@ -2,7 +2,7 @@
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { CircleDollarSign, Briefcase, BarChart } from "lucide-react";
-import { formatCurrency } from "@/utils/format";
+import { formatEuro } from "@/utils/format";
 import { ProjectListSummaryRes, ProjectRes } from "@/zustand/types/projectT";
 
 interface ProjectsKPIsProps {
@@ -63,7 +63,7 @@ export const ProjectsKPIs: React.FC<ProjectsKPIsProps> = ({ projects, summary, i
           </div>
           <div>
             <p className="text-sm font-medium text-gray-500">Gemiddelde projectwaarde</p>
-            <h3 className="text-2xl font-bold">{loadingState ? '-' : formatCurrency(averageProjectValue)}</h3>
+            <h3 className="text-2xl font-bold">{loadingState ? '-' : formatEuro(averageProjectValue)}</h3>
           </div>
         </CardContent>
       </Card>

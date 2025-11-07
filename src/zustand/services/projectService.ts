@@ -44,8 +44,15 @@ export const createProjectService = async (formData: FormData): Promise<ApiSucce
     return data;
 };
 
-export const updateProjectService = async ({ id, formData }: { id: string, formData: Partial<FormData> }): Promise<ApiSuccess<ProjectRes>> => {
-    const { data } = await mainApi.post(`/projects/${id}`, formData);
+export const updateProjectService = async ({
+    id,
+    formData,
+}: {
+    id: string;
+    formData: FormData | Record<string, unknown>;
+}): Promise<ApiSuccess<ProjectRes>> => {
+    const payload = formData instanceof FormData ? formData : formData;
+    const { data } = await mainApi.put(`/projects/${id}`, payload);
     if (!data.success) throw data;
     return data;
 };
