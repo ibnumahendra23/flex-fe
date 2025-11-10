@@ -426,16 +426,12 @@ export const PermissionsSettings: React.FC = () => {
 
             <div className="md:col-span-2">
               {selectedRole && selectedRoleForTable ? (
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">{selectedRole.name} Rechten</h3>
-
-                  <PermissionsTable
-                    selectedRole={selectedRoleForTable}
-                    onTogglePermission={togglePermission}
-                    availablePermissions={availablePermissionsForUI}
-                    disabled={isUpdatingPermissions}
-                  />
-                </div>
+                <PermissionsTable
+                  selectedRole={selectedRoleForTable}
+                  onTogglePermission={togglePermission}
+                  availablePermissions={availablePermissionsForUI}
+                  disabled={isUpdatingPermissions}
+                />
               ) : (
                 <div className="flex items-center justify-center h-full border rounded-md p-8">
                   <div className="text-center">

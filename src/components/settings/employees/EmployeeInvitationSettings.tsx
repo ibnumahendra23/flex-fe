@@ -2,12 +2,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { UserPlus, User, XIcon, MailIcon } from "lucide-react";
+import { UserPlus,  XIcon, MailIcon } from "lucide-react";
 import { useGetInvitedEmployees, useInviteEmployee, useResendInviteEmployee, useCancelInvitedEmployee } from "@/zustand/hooks/useSetting";
 import { EmployeeInvitationRes, EmployeeInvitationStatus, EmployeeInvitationStatusMap, EmployeeReq } from "@/zustand/types/employeeT";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
-import { formatIsoToDate } from "@/utils/format";
+import { formatCapitalizeEachWord, formatIsoToDate } from "@/utils/format";
 import { InviteEmployee } from "./InviteEmployee";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import EmployeeInvitationStatusBadge from "./EmployeeInvitationStatusBadge";
@@ -71,9 +71,18 @@ export const EmployeeInvitationSettings: React.FC = () => {
 
 
   const columns = useMemo<CustomColumnDef<EmployeeInvitationRes>[]>(() => [
-    { accessorKey: "name", header: "Name", cell: info => info.getValue() },
-    { accessorKey: "email", header: "Email", cell: info => info.getValue() },
-    { accessorKey: "phone", header: "Phone", cell: info => info.getValue() },
+    { accessorKey: "name", header: "Naam", cell: info => info.getValue() },
+    { accessorKey: "email", header: "E-mail", cell: info => info.getValue() },
+    { accessorKey: "phone", header: "Telefoon", cell: info => info.getValue() },
+    {
+      accessorKey: "role",
+      header: "Rol",
+      cell: info => (
+        <span>
+          {formatCapitalizeEachWord(info.getValue() as string)}
+        </span>
+      )
+    },
     {
       accessorKey: "status", header: "Status",
       meta: { className: "text-center align-middle" },
@@ -86,13 +95,13 @@ export const EmployeeInvitationSettings: React.FC = () => {
     },
     {
       accessorKey: "created_at",
-      header: "Invited At",
+      header: "Uitgenodigd op",
       meta: { className: "text-center align-middle" },
       cell: info => formatIsoToDate(info.row.original.created_at),
     },
     {
       id: "actions",
-      header: "Actions",
+      header: "Acties",
       meta: { className: "text-center align-middle" },
       cell: ({ row }) => {
         const { id, status } = row.original;
@@ -106,7 +115,10 @@ export const EmployeeInvitationSettings: React.FC = () => {
           <div className="flex justify-center items-center gap-2">
             <Button
               variant="link"
-              onClick={() => handleOpenModalResend(id)}
+              onClick={() => {
+                setEmployeeId(id);
+                setModal(prev => ({ ...prev, resend: true }));
+              }}
               className="py-0 px-1 text-black hover:text-blue-500"
               disabled={!!resendDelay[id]}
             >
@@ -120,7 +132,10 @@ export const EmployeeInvitationSettings: React.FC = () => {
             </Button>
             <Button
               variant="link"
-              onClick={() => handleOpenModalCancel(id)}
+              onClick={() => {
+                setEmployeeId(id);
+                setModal(prev => ({ ...prev, cancel: true }));
+              }}
               className="py-0 px-1 text-black hover:text-red-500"
             >
               <XIcon className="h-4 w-4" />
@@ -170,15 +185,15 @@ export const EmployeeInvitationSettings: React.FC = () => {
     setModal((prev) => ({ ...prev, member: true }));
   };
 
-  const handleOpenModalResend = (id: string) => {
-    setEmployeeId(id);
-    setModal((prev) => ({ ...prev, resend: true }));
-  };
+  // const handleOpenModalResend = (id: string) => {
+  //   setEmployeeId(id);
+  //   setModal((prev) => ({ ...prev, resend: true }));
+  // };
 
-  const handleOpenModalCancel = (id: string) => {
-    setEmployeeId(id);
-    setModal((prev) => ({ ...prev, cancel: true }));
-  };
+  // const handleOpenModalCancel = (id: string) => {
+  //   setEmployeeId(id);
+  //   setModal((prev) => ({ ...prev, cancel: true }));
+  // };
 
   const handleInviteEmployee = async (data: EmployeeReq) => {
     await inviteEmployeeZ.mutateAsync(data);

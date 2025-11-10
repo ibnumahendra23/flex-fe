@@ -50,7 +50,7 @@ export const CalendarColorSettings: React.FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {getMyAgendaColorSettingsZ.isSuccess &&
               getMyAgendaColorSettingsZ.data.result.data.map((colorSetting) => (
                 <div key={colorSetting.id} className="space-y-2">

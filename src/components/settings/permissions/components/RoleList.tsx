@@ -1,7 +1,7 @@
 
 import React from "react";
-import { Button } from "@/components/ui/button";
-import { Shield, Plus, PencilIcon } from "lucide-react";
+// import { Button } from "@/components/ui/button";
+import { Shield, } from "lucide-react";
 import { CompanyRoleRes } from "@/zustand/types/companyT";
 
 interface RoleListProps {
@@ -25,10 +25,11 @@ export const RoleList: React.FC<RoleListProps> = ({
         <h3 className="text-lg font-semibold flex items-center gap-2">
           <Shield className="h-5 w-5" /> Rollen
         </h3>
-        <Button size="sm" onClick={onAddRole}>
+        {/* TODO: Disable for now */}
+        {/* <Button size="sm" onClick={onAddRole}>
           <Plus className="h-4 w-4 mr-2" />
           Rol toevoegen
-        </Button>
+        </Button> */}
       </div>
 
       <div className="space-y-2">
@@ -39,13 +40,14 @@ export const RoleList: React.FC<RoleListProps> = ({
             onClick={() => onSelectRole(role)}
           >
             <div className="flex items-center justify-between">
-              <div>
+              <div className="space-y-0">
                 <h4 className="text-[16px] capitalize">{role.name}</h4>
                 {role.description && (
                   <p className="text-[12px]">{role.description}</p>
                 )}
               </div>
-              {role.name.toLowerCase() !== "admin" && (
+              {/* TODO: Disable for now */}
+              {/* {role.name.toLowerCase() !== "admin" && (
                 <PencilIcon
                   className="h-4 w-fit"
                   onClick={(e) => {
@@ -53,7 +55,7 @@ export const RoleList: React.FC<RoleListProps> = ({
                     onEditRole(role);
                   }}
                 />
-              )}
+              )} */}
             </div>
           </div>
         ))}

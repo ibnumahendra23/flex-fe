@@ -101,6 +101,7 @@ export type CompanyEmployeeRes = {
     user: EmployeeRes;
     company: CompanyRes;
     workdays: EmployeeWorkdaysRes;
+    role: EmployeeRole;
     created_at: string;
     updated_at: string;
 }

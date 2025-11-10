@@ -1,14 +1,16 @@
-
 import React from "react";
 import { useLocation } from "react-router-dom";
 import { NavLink } from "./NavLink";
 import { SidebarHeader } from "./SidebarHeader";
 import { SidebarFooter } from "./SidebarFooter";
 import { useSidebarItems } from "@/hooks/useSidebarItems";
+import { useProfileStore } from "@/zustand/stores/profileStore";
+import { AccEnum } from "@/zustand/types/authT";
 
 export const Sidebar: React.FC = () => {
   const location = useLocation();
   const items = useSidebarItems();
+  const {profile } = useProfileStore();
 
   return (
     <div className="h-full bg-sidebar flex flex-col text-sidebar-foreground">
@@ -25,7 +27,9 @@ export const Sidebar: React.FC = () => {
           );
         })}
       </nav>
-      <SidebarFooter />
+      {profile && profile.acc !== AccEnum.Admin && (
+        <SidebarFooter />
+      )}
     </div>
   );
 };

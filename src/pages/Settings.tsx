@@ -1,6 +1,4 @@
 
-// import { SettingsLayout } from "@/components/settings/layout/SettingsLayout";
-// import { SettingsTabContent } from "@/components/settings/tabs/SettingsTabContent";
 import { useMemo } from "react";
 import { TabsList, TabsTrigger, Tabs } from "@/components/ui/tabs";
 import {
@@ -183,13 +181,13 @@ const Settings = () => {
     },
   ], []);
 
-  const metaPermissions: RolePermissions | null = profile
+  const metaPermissions: RolePermissions | null = useMemo(() => profile
     ? {
       has_verified_email: profile.has_verified_email,
       has_payment_method: profile.has_payment_method,
       acc: profile.acc,
     }
-    : null;
+    : null, [profile]);
 
   const visibleTabs = useMemo(() => {
     if (permissionsLoading) return [];

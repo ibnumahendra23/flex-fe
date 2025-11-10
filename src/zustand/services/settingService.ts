@@ -9,6 +9,9 @@ import { AttachmentRes, AttachmentType } from "../types/attachmentT";
 import { MailRes } from "../types/mailT";
 import { SignatureRes } from "../types/signatureT";
 
+const config: AxiosCustomRequestConfig = {
+    silentToast: true,
+};
 // Company
 export const createMyCompanyService = async (formData: FormData): Promise<ApiSuccess<CompanyRes>> => {
     const { data } = await mainApi.post("/setting/company", formData);
@@ -187,10 +190,6 @@ export const updateMyPaymentService = async (formData: PaymentReq): Promise<ApiS
 
 // Intent
 export const createMyIntentService = async (): Promise<ApiSuccess<IntentRes>> => {
-    const config: AxiosCustomRequestConfig = {
-        silentToast: true,
-    };
-
     const { data } = await mainApi.post("/setting/intent", null, config);
     if (!data.success) throw data;
     return data;
@@ -199,7 +198,7 @@ export const createMyIntentService = async (): Promise<ApiSuccess<IntentRes>> =>
 
 // Customer Session 
 export const createMyCustomerSessionService = async (): Promise<ApiSuccess<IntentRes>> => {
-    const { data } = await mainApi.post("/setting/customer-session");
+    const { data } = await mainApi.post("/setting/customer-session", null, config);
     if (!data.success) throw data;
     return data;
 }

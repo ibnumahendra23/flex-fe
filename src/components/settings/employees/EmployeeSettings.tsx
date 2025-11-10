@@ -2,7 +2,7 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MoreHorizontal } from "lucide-react";
+import { MoreHorizontal, UserRound, UserRoundX } from "lucide-react";
 import { EmployeeInvitationStatusMap } from "@/zustand/types/employeeT";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { CompanyEmployeeRes } from "@/zustand/types/companyT";
-import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { formatCapitalizeEachWord, formatEuro, formatIsoToDate } from "@/utils/format";
 export const EmployeeSettings: React.FC = () => {
   const [modal, setModal] = useState({
     activate: false,
@@ -37,53 +37,72 @@ export const EmployeeSettings: React.FC = () => {
   const updateMyEmployeeZ = useUpdateMyEmployee();
 
   const columns = useMemo<CustomColumnDef<CompanyEmployeeRes>[]>(() => [
-    { accessorKey: "user.name", header: "Name", cell: info => info.getValue() },
-    { accessorKey: "user.email", header: "Email", cell: info => info.getValue() },
-    { accessorKey: "user.phone", header: "Phone", cell: info => info.getValue() },
+    { accessorKey: "user.name", header: "Naam", cell: info => info.getValue() },
+    { accessorKey: "user.email", header: "E-mail", cell: info => info.getValue() },
+    { accessorKey: "user.phone", header: "Telefoon", cell: info => info.getValue() },
     {
       accessorKey: "day_rate",
-      header: "Dag tarief",
+      header: "Dagta rief",
       cell: info => formatEuro(info.getValue() as string),
+    },
+    {
+      accessorKey: "role",
+      header: "Rol",
+      cell: info => (
+        <span>
+          {formatCapitalizeEachWord(info.getValue() as string)}
+        </span>
+      )
     },
     {
       accessorKey: "status", header: "Status",
       meta: { className: "text-center align-middle" },
       cell: info =>
       (
-        <EmployeeUserStatusBadge
-          status={info.row.original.status}
-        />
+      <EmployeeUserStatusBadge
+        status={info.row.original.status}
+      />
       )
     },
     {
       accessorKey: "joined_at",
-      header: "Joined At",
+      header: "Aangemeld op",
       meta: { className: "text-center align-middle" },
       cell: info => formatIsoToDate(info.getValue() as string)
     },
     {
       id: "actions",
-      header: "Actions",
+      header: "Acties",
       meta: { className: "text-center align-middle" },
       cell: ({ row }) => {
-        return (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-7 w-7">
-                <MoreHorizontal className="h-3.5 w-3.5" />
-                <span className="sr-only">Menu</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => handleOpenModalStatus(row.original)}>
-                {row.original.status === "active" ? "Deactivate" : "Activate"} Employee
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        );
+      return (
+        <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-7 w-7">
+          <MoreHorizontal className="h-3.5 w-3.5" />
+          <span className="sr-only">Open menu</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => handleOpenModalStatus(row.original)}>
+            {row.original.status === "active" ? (
+              <div className="flex items-center">
+                <UserRoundX className="mr-2 h-4 w-4" />
+                Inactiveren
+              </div>
+            ) : (
+              <div className="flex items-center">
+                <UserRound className="mr-2 h-4 w-4" />
+                Activeren
+              </div>
+            )}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+        </DropdownMenu>
+      );
       },
     },
-  ], []);
+    ], []);
 
 
   /**
