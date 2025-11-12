@@ -51,6 +51,7 @@ export default function AdminOverview() {
                             <SelectValue placeholder="Selecteer periode" />
                         </SelectTrigger>
                         <SelectContent>
+                            <SelectItem value="day">Vandaag</SelectItem>
                             <SelectItem value="week">Deze week</SelectItem>
                             <SelectItem value="month">Deze maand</SelectItem>
                             <SelectItem value="quarter">Dit kwartaal</SelectItem>

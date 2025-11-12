@@ -56,70 +56,63 @@ const EmployeeAdministratorDashboard = () => {
 
     return (
         <Layout>
-            <AdminHeader
-                title="Employee Administrator Dashboard"
-                description="Overzicht van alle belangrijke statistieken en gegevens."
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <AdminHeader
+                    title="Employee Administrator Dashboard"
+                    description="Overzicht van alle belangrijke statistieken en gegevens."
+                />
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <Select value={timeRange} onValueChange={setTimeRange}>
+                        <SelectTrigger>
+                            <SelectValue placeholder="Selecteer periode" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="day">Vandaag</SelectItem>
+                            <SelectItem value="week">Deze week</SelectItem>
+                            <SelectItem value="month">Deze maand</SelectItem>
+                            <SelectItem value="quarter">Dit kwartaal</SelectItem>
+                            <SelectItem value="year">Dit jaar</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </div>
+            <ShopifyStyleDashboard
+                timeRange={timeRange}
+                agreement={agreementOverview}
+                totalProfit={totalProfitOverview}
+                totalQuote={totalQuoteOverview}
+                customerReview={customerReviewOverview}
+                bestSellingServices={bestSellingServicesOverview}
+                conversionRate={conversionRateOverview}
+                reviews={reviewsOverview}
+                isLoading={{
+                    agreement: overviewLoadingStates.agreement,
+                    totalProfit: overviewLoadingStates.totalProfit,
+                    totalQuote: overviewLoadingStates.totalQuote,
+                    customerReview: overviewLoadingStates.customerReview,
+                    bestSellingServices: overviewLoadingStates.bestSellingServices,
+                    conversionRate: overviewLoadingStates.conversionRate,
+                    reviews: overviewLoadingStates.reviews,
+                }}
             />
-            <div className="mt-6 flex justify-end">
-                <Select value={timeRange} onValueChange={setTimeRange}>
-                    <SelectTrigger className="w-full sm:w-[180px]">
-                        <SelectValue placeholder="Selecteer periode" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="day">Vandaag</SelectItem>
-                        <SelectItem value="week">Deze week</SelectItem>
-                        <SelectItem value="month">Deze maand</SelectItem>
-                        <SelectItem value="quarter">Dit kwartaal</SelectItem>
-                        <SelectItem value="year">Dit jaar</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-
-            <div className="mt-6">
-                <ShopifyStyleDashboard
-                    timeRange={timeRange}
-                    agreement={agreementOverview}
-                    totalProfit={totalProfitOverview}
-                    totalQuote={totalQuoteOverview}
-                    customerReview={customerReviewOverview}
-                    bestSellingServices={bestSellingServicesOverview}
-                    conversionRate={conversionRateOverview}
-                    reviews={reviewsOverview}
-                    isLoading={{
-                        agreement: overviewLoadingStates.agreement,
-                        totalProfit: overviewLoadingStates.totalProfit,
-                        totalQuote: overviewLoadingStates.totalQuote,
-                        customerReview: overviewLoadingStates.customerReview,
-                        bestSellingServices: overviewLoadingStates.bestSellingServices,
-                        conversionRate: overviewLoadingStates.conversionRate,
-                        reviews: overviewLoadingStates.reviews,
-                    }}
-                />
-            </div>
-
-            <div className="mt-6">
-                <DashboardCharts
-                    timeRange={timeRange}
-                    totalProfit={totalProfitOverview}
-                    conversionRate={conversionRateOverview}
-                    customerReview={customerReviewOverview}
-                    reviews={reviewsOverview}
-                    isLoading={{
-                        totalProfit: overviewLoadingStates.totalProfit,
-                        conversionRate: overviewLoadingStates.conversionRate,
-                        customerReview: overviewLoadingStates.customerReview,
-                        reviews: overviewLoadingStates.reviews,
-                    }}
-                />
-            </div>
-
-            <div className="mt-6">
-                <UpcomingAppointments
-                    appointments={upcomingAppointmentsOverview}
-                    isLoading={overviewLoadingStates.upcomingAppointment}
-                    isError={!!upcomingAppointment.error}
-                />
-            </div>
+            <DashboardCharts
+                timeRange={timeRange}
+                totalProfit={totalProfitOverview}
+                conversionRate={conversionRateOverview}
+                customerReview={customerReviewOverview}
+                reviews={reviewsOverview}
+                isLoading={{
+                    totalProfit: overviewLoadingStates.totalProfit,
+                    conversionRate: overviewLoadingStates.conversionRate,
+                    customerReview: overviewLoadingStates.customerReview,
+                    reviews: overviewLoadingStates.reviews,
+                }}
+            />
+            <UpcomingAppointments
+                appointments={upcomingAppointmentsOverview}
+                isLoading={overviewLoadingStates.upcomingAppointment}
+                isError={!!upcomingAppointment.error}
+            />
         </Layout>
     );
 };

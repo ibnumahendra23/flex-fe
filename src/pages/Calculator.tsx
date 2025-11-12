@@ -41,11 +41,6 @@ const CalculatorPage = () => {
     {
       accessorKey: "title",
       header: "Naam",
-      cell: ({ row }) => (
-        <Link to={`/calculator/${row.original.id}`} className="text-blue-600 hover:underline">
-          {row.original.title}
-        </Link>
-      ),
     },
     {
       accessorKey: "description",

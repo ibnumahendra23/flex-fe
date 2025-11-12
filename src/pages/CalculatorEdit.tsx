@@ -187,7 +187,7 @@ const appendCalculator = (payload: CalculatorReq, isUpdate: boolean) => {
   appendIfExists(formData, "total_amount", payload.total_amount);
 
   payload.materials.forEach((item, index) => {
-    appendIfExists(formData, `materials[${index}][id]`, item.id);
+    // appendIfExists(formData, `materials[${index}][id]`, item.id);
     appendIfExists(formData, `materials[${index}][material]`, item.material);
     appendIfExists(formData, `materials[${index}][unit]`, item.unit);
     appendIfExists(formData, `materials[${index}][quantity]`, item.quantity);
@@ -196,7 +196,7 @@ const appendCalculator = (payload: CalculatorReq, isUpdate: boolean) => {
   });
 
   payload.material_rates.forEach((item, index) => {
-    appendIfExists(formData, `material_rates[${index}][id]`, item.id);
+    // appendIfExists(formData, `material_rates[${index}][id]`, item.id);
     appendIfExists(formData, `material_rates[${index}][material]`, item.material);
     appendIfExists(formData, `material_rates[${index}][price_per_day]`, item.price_per_day);
     appendIfExists(formData, `material_rates[${index}][days]`, item.days);
@@ -204,7 +204,7 @@ const appendCalculator = (payload: CalculatorReq, isUpdate: boolean) => {
   });
 
   payload.others.forEach((item, index) => {
-    appendIfExists(formData, `others[${index}][id]`, item.id);
+    // appendIfExists(formData, `others[${index}][id]`, item.id);
     appendIfExists(formData, `others[${index}][description]`, item.description);
     appendIfExists(formData, `others[${index}][costs]`, item.costs);
   });

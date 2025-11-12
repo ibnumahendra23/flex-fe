@@ -20,7 +20,6 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
   leadId,
   onSubmit,
 }) => {
-  const { t } = useTranslation("dashboard");
   const createLeadZ = useCreateLead();
   const updateLeadZ = useUpdateLead();
 
@@ -34,10 +33,10 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
   } = useFormContext<LeadReq>();
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <Input
-        label={t('register.label.name')}
-        placeholder={t('register.placeholder.name')}
+        label="Naam"
+        placeholder="Voer de naam van de lead in"
         id="name"
         type="text"
         icon={<UserIcon className="h-5 w-5 " />}
@@ -45,15 +44,15 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
           register,
           name: "name",
           options: {
-            required: t('register.error.required.name')
+            required: "Naam is verplicht",
           },
           errors,
         }}
       />
 
       <Input
-        label={t('login.label.email')}
-        placeholder={t('login.placeholder.email')}
+        label="Email"
+        placeholder="Voer het emailadres van de lead in"
         id={'email'}
         type="email"
         icon={<Mail className="h-5 w-5 " />}
@@ -61,7 +60,7 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
           register,
           name: "email",
           options: {
-            required: t('login.error.required.email'),
+            required: "Email is verplicht",
           },
           errors,
         }}
@@ -69,19 +68,19 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <PhoneNumber
-          label={t('companyCreate.label.phone')}
+          label="Telefoonnummer"
           rules={{
             control,
             name: "phone",
             options: {
-              required: t('companyCreate.error.required.phone')
+              required: "Telefoonnummer is verplicht",
             },
             errors,
           }}
         />
         <Input
-          label={t('login.label.source')}
-          placeholder={t('login.placeholder.source')}
+          label="Bron"
+          placeholder="Voer de bron van de lead in"
           id={'source'}
           type="text"
           icon={<Mail className="h-5 w-5 " />}
@@ -89,7 +88,7 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
             register,
             name: "source",
             options: {
-              required: t('login.error.required.source'),
+              required: "Bron is verplicht",
             },
             errors,
           }}

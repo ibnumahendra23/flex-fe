@@ -15,7 +15,7 @@ export const Sidebar: React.FC = () => {
   return (
     <div className="h-full bg-sidebar flex flex-col text-sidebar-foreground">
       <SidebarHeader />
-      <nav className="flex-1 p-4 space-y-1">
+      <nav className="flex-1 p-4 space-y-1 min-w-[248px]">
         {items.map((item) => {
           const isActive = location.pathname === item.href;
           return (

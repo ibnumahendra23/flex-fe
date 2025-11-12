@@ -34,7 +34,7 @@ export type CalculatorRes = {
 }
 
 export type CalculatorMaterial = {
-    id: string;
+    id?: string;
     material: string;
     unit: CalculatorUnit;
     quantity: number;
@@ -43,7 +43,7 @@ export type CalculatorMaterial = {
 }
 
 export type CalculatorMaterialRate = {
-    id: string;
+    id?: string;
     material: string;
     price_per_day: number;
     days: number;
@@ -51,7 +51,7 @@ export type CalculatorMaterialRate = {
 }
 
 export type CalculatorOther = {
-    id: string;
+    id?: string;
     description: string;
     costs: number;
 }

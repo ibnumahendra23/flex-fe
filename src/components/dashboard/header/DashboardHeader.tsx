@@ -1,10 +1,8 @@
 
 import React from "react";
-import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { format } from "date-fns";
-import { nl } from "date-fns/locale";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { AdminHeader } from "@/components/admin/AdminHeader";
 
 interface DashboardHeaderProps {
   timeRange: string;
@@ -21,25 +19,13 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div className="flex-1">
-        <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">Dashboard overzicht</h1>
-        <p className="text-muted-foreground">
-          Laatste update: {format(lastUpdated, "d MMM yyyy, HH:mm", { locale: nl })}
-        </p>
-      </div>
+      <AdminHeader
+        title="Dashboard overzicht"
+        description="Beheer en monitor uw bedrijfsactiviteiten in één oogopslag"
+      />
       <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-        {!isMobile && (
-          <>
-            <Button variant="outline" className="h-9 text-sm">
-              Vandaag
-            </Button>
-            <Button variant="outline" className="h-9 text-sm whitespace-nowrap">
-              Vgl. vorige dag
-            </Button>
-          </>
-        )}
         <Select value={timeRange} onValueChange={setTimeRange}>
-          <SelectTrigger className={`${isMobile ? 'w-full' : 'w-[150px]'} h-9 text-sm`}>
+          <SelectTrigger>
             <SelectValue placeholder="Selecteer periode" />
           </SelectTrigger>
           <SelectContent>
