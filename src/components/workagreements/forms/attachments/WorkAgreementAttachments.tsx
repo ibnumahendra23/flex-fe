@@ -12,10 +12,7 @@ interface WorkAgreementAttachmentsProps {
 }
 
 
-export const WorkAgreementAttachments: React.FC<WorkAgreementAttachmentsProps> = ({
-  defaultAttachments,
-  disabled = false,
-}) => {
+export const WorkAgreementAttachments: React.FC<WorkAgreementAttachmentsProps> = () => {
   const { t } = useTranslation();
   const {
     control,
@@ -33,7 +30,7 @@ export const WorkAgreementAttachments: React.FC<WorkAgreementAttachmentsProps> =
           options: {},
           errors: errors as FieldValues,
         }}
-        defaultAttachments={defaultAttachments}
+        // defaultAttachments={defaultAttachments}
         type={"agreement"}
       />
     </div>

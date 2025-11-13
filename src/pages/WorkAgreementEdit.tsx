@@ -313,7 +313,7 @@ const WorkAgreementEdit = () => {
                   <CardDescription>Voeg bestanden toe aan de werkovereenkomst</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <WorkAgreementAttachments defaultAttachments={defaultAttachments} />
+                  <WorkAgreementAttachments />
                 </CardContent>
               </Card>
             </div>

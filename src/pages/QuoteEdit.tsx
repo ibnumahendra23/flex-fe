@@ -227,7 +227,6 @@ const QuoteEdit = () => {
                     options: {},
                     errors: methods.formState.errors as FieldValues,
                   }}
-                  defaultAttachments={defaultAttachments}
                   type={"quotation"}
                 />
               </CardContent>

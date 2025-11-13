@@ -253,7 +253,6 @@ const InvoiceEdit = () => {
                       options: {},
                       errors: methods.formState.errors as FieldValues,
                     }}
-                    defaultAttachments={defaultAttachments}
                     type={"agreement"}
                   />
                 </CardContent>
