@@ -26,6 +26,7 @@ import { formatDateToPayload } from "@/utils/format";
 import { useGetQuotation, useGetQuotations } from "@/zustand/hooks/useQuotation";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { useGetLead } from "@/zustand/hooks/useLead";
+import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 
 const defaultWorkAgreement: WorkAgreementReq = {
   leads: "",
@@ -313,7 +314,18 @@ const WorkAgreementEdit = () => {
                   <CardDescription>Voeg bestanden toe aan de werkovereenkomst</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <WorkAgreementAttachments />
+                  <DropZoneAlpha
+                    label={"Upload bestanden"}
+                    multiple={true}
+                    rules={{
+                      name: "attachments",
+                      control: methods.control,
+                      options: {},
+                      errors: methods.formState.errors
+                    }}
+                    defaultAttachments={id ? undefined : defaultAttachments}
+                    type={"agreement"}
+                  />
                 </CardContent>
               </Card>
             </div>
