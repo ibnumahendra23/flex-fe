@@ -146,7 +146,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
     rules,
     label,
     accept = defaultAccept,
-    maxFiles = 5,
+    maxFiles,
     maxSize = 2 * 1024 * 1024,
     multiple = true,
     className,
@@ -174,9 +174,18 @@ export const DropZoneAlpha = <T extends FieldValues>({
         rules: rules?.options,
     });
     const fieldError = fieldState.error;
+    const currentFiles = useMemo<(File & { is_default?: boolean })[]>(
+        () => (Array.isArray(value) ? value : []),
+        [value]
+    );
+    const defaultAttachmentCount = defaultAttachments?.length ?? 0;
+    const hasMaxLimit = typeof maxFiles === "number" && maxFiles > 0;
+    const remainingSlots = hasMaxLimit ? Math.max(maxFiles - defaultAttachmentCount - currentFiles.length, 0) : Infinity;
+    const isMaxReached = hasMaxLimit && remainingSlots <= 0;
+    const dropzoneMaxFiles = hasMaxLimit ? Math.max(remainingSlots, 0) : undefined;
 
     const removeFile = (index: number) => {
-        const newFiles = [...value];
+        const newFiles = [...currentFiles];
         newFiles.splice(index, 1);
         onChange(newFiles);
         trigger(rules?.name as Path<T>);
@@ -197,9 +206,10 @@ export const DropZoneAlpha = <T extends FieldValues>({
     }, [accept]);
 
     const maxFilesText = useMemo(() => {
-        if (maxFiles === 1) return "1 file";
-        return `${maxFiles} files`;
-    }, [maxFiles]);
+        if (!hasMaxLimit) return " ";
+        if (maxFiles === 1) return remainingSlots === 0 ? "Max 1 file reached" : "Max 1 file";
+        return `Max ${maxFiles} files (${remainingSlots} remaining)`;
+    }, [hasMaxLimit, maxFiles, remainingSlots]);
 
     const maxSizeText = useMemo(() => {
         return `Max size: ${formatBytes(maxSize)} per file`;
@@ -230,16 +240,31 @@ export const DropZoneAlpha = <T extends FieldValues>({
             }
 
             clearDropErrors();
-            const existing = new Map(value.map((f: File) => [`${f.name}-${f.size}-${f.lastModified}`, true]));
+            const existing = new Map(currentFiles.map((f: File) => [`${f.name}-${f.size}-${f.lastModified}`, true]));
             const deduped = acceptedFiles.filter((f) => !existing.has(`${f.name}-${f.size}-${f.lastModified}`));
-            const newFiles = multiple ? [...value, ...deduped] : deduped.slice(0, 1);
-            const limited = newFiles.slice(0, maxFiles);
-            onChange(limited);
+            const availableSlots = hasMaxLimit ? Math.max(maxFiles - defaultAttachmentCount - currentFiles.length, 0) : Infinity;
+            if (hasMaxLimit && availableSlots <= 0) {
+                return;
+            }
+
+            const filesToAdd = (() => {
+                if (!multiple) {
+                    return availableSlots === 0 ? [] : deduped.slice(0, 1);
+                }
+                return hasMaxLimit ? deduped.slice(0, availableSlots) : deduped;
+            })();
+
+            if (filesToAdd.length === 0) {
+                return;
+            }
+
+            const newFiles = multiple ? [...currentFiles, ...filesToAdd] : filesToAdd;
+            onChange(newFiles);
             if (rules?.name) {
                 trigger(rules.name as Path<T>);
             }
         },
-        [clearDropErrors, onChange, value, maxFiles, multiple, trigger, rules]
+        [clearDropErrors, onChange, currentFiles, maxFiles, multiple, trigger, rules, hasMaxLimit, defaultAttachmentCount]
     );
 
 
@@ -272,10 +297,10 @@ export const DropZoneAlpha = <T extends FieldValues>({
         onDrop,
         multiple,
         accept,
-        maxFiles,
+        maxFiles: dropzoneMaxFiles,
         maxSize,
         onDropRejected,
-        disabled,
+        disabled: disabled || isMaxReached,
     });
 
     const handlePreview = (file: File | AttachmentRes) => {
@@ -319,7 +344,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 className={cn(
                     "border border-dashed rounded-md p-4 flex items-center justify-center text-muted-foreground cursor-pointer bg-muted/30 hover:bg-muted",
                     isDragActive && "bg-muted",
-                    disabled && "opacity-50 cursor-not-allowed"
+                    (disabled || isMaxReached) && "opacity-50 cursor-not-allowed"
                 )}
             >
                 <input  {...rest} {...getInputProps()} />
@@ -333,7 +358,7 @@ export const DropZoneAlpha = <T extends FieldValues>({
                     )}
 
                     <p className="text-xs text-muted-foreground mt-1">
-                        {maxSizeText}, {maxFilesText}
+                        {maxSizeText} {maxFilesText}
                     </p>
                 </div>
             </div>
@@ -354,9 +379,9 @@ export const DropZoneAlpha = <T extends FieldValues>({
                 </div>
             )}
 
-            {value.length > 0 && (
+            {currentFiles.length > 0 && (
                 <div className="space-y-2">
-                    {value.map((file: File & { is_default?: boolean }, index: number) => (
+                    {currentFiles.map((file: File & { is_default?: boolean }, index: number) => (
                         <ListFileItem key={index} file={file} onRemove={() => removeFile(index)}
                             onPreview={() => {
                                 handlePreview(file);

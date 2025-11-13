@@ -18,7 +18,7 @@ export default function errorHandler(error: AxiosError<ApiError>): string {
 
 export const errorHandlerDropzone = (
   code: string,
-  ctx: { file?: File; maxFiles: number; maxSize: number; allowed?: string }
+  ctx: { file?: File; maxFiles?: number; maxSize: number; allowed?: string }
 ) => {
   const name = ctx.file?.name ?? "bestand";
   switch (code) {
