@@ -1,19 +1,16 @@
-import { useForm } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useForm, Path } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Building2, Building2Icon, MailIcon, MapPin } from "lucide-react";
-import { Separator } from "@radix-ui/react-select";
-import PhoneNumber from "@/components/ui/phone-number";
-import PostalCode from "@/components/ui/postal-code";
+import { AnimatePresence, motion } from "framer-motion";
+import { Building2, Compass, Shield, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
+import PostalCode from "@/components/ui/postal-code";
 import { CompanyReq } from '@/zustand/types/companyT';
 import { useCreateMyCompany } from '@/zustand/hooks/useSetting';
 import { useLogout } from '@/zustand/hooks/useAuth';
 import { appendIfExists } from '@/utils/dataTransform';
+import { get } from 'lodash';
+import { Separator } from '@radix-ui/react-select';
 
 const defaultCompanyValues: CompanyReq = {
     name: '',
@@ -35,15 +32,47 @@ const defaultCompanyValues: CompanyReq = {
     },
     image: "",
 };
+const copy = {
+    labels: {
+        name: "Bedrijfsnaam",
+        tax: "BTW-nummer",
+        kvk: "KvK-nummer",
+        website: "Website",
+        description: "Beschrijving",
+        email: "E-mailadres",
+        phone: "Telefoonnummer",
+    },
+    placeholders: {
+        name: "Voer de bedrijfsnaam in",
+        tax: "Bijv. NL123456789B01",
+        kvk: "KvK-nummer",
+        website: "https://jouwdakbedrijf.nl",
+        description: "Beschrijf kort je diensten",
+        email: "info@jouwdakbedrijf.nl",
+    },
+    errors: {
+        name: "Bedrijfsnaam is verplicht",
+        tax: "BTW-nummer is verplicht",
+        kvk: "KvK-nummer is verplicht",
+        website: "Website is verplicht",
+        emailRequired: "E-mailadres is verplicht",
+        emailInvalid: "Voer een geldig e-mailadres in",
+        phoneRequired: "Telefoonnummer is verplicht",
+    },
+    buttons: {
+        logout: "Uitloggen",
+        submit: "Opslaan",
+    },
+};
 export default function CompanyCreateFullPage() {
-    const { t } = useTranslation('dashboard');
-
     const methods = useForm<CompanyReq>({
         defaultValues: defaultCompanyValues,
     });
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
     const createMyCompanyZ = useCreateMyCompany(methods);
     const logoutZ = useLogout();
+    const [activeStep, setActiveStep] = useState(0);
 
     /**
      * Function to handle form submission
@@ -88,184 +117,315 @@ export default function CompanyCreateFullPage() {
         logoutZ.mutate();
     }
 
-    return (
-        <div className='bg-primary'>
-            <div className="w-full max-w-3xl mx-auto px-4 py-8">
-                <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-3">
-                    <Card>
-                        <CardHeader>
-                            <div className="flex items-center gap-2">
-                                <Building2 className="h-5 w-5 text-muted-foreground" />
-                                <div>
-                                    <CardTitle>Bedrijfsgegevens</CardTitle>
-                                    <CardDescription>
-                                        Beheer je bedrijfsinformatie die wordt weergegeven op offertes en facturen
-                                    </CardDescription>
-                                </div>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                <Dropzone
-                                    previewUrl={methods.watch('logo_url')}
-                                    rules={{
-                                        name: "image",
-                                        control: methods.control,
-                                        errors: methods.formState.errors,
-                                    }}
-                                    label="Upload profielfoto"
-                                    multiple={false}
-                                    text="Upload een afbeelding"
-                                    dropText="Sleep hierheen of klik om te uploaden."
-                                />
-                            </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <Input
-                                    label={t('companyCreate.label.name')}
-                                    placeholder={t('companyCreate.placeholder.name')}
-                                    id="companyName"
-                                    type="text"
-                                    icon={<Building2Icon className="h-5 w-5 text-gray-400" />}
-                                    rules={{
-                                        register: methods.register,
-                                        name: "name",
-                                        options: {
-                                            required: t('companyCreate.error.required.name'),
-                                        },
-                                        errors: methods.formState.errors,
-                                    }}
-                                />
-                                <Input
-                                    label={t('companyCreate.label.tax')}
-                                    id="tax"
-                                    placeholder={t('companyCreate.placeholder.tax')}
-                                    type="text"
-                                    rules={{
-                                        register: methods.register,
-                                        name: "vat_number",
-                                        options: {
-                                            required: t('companyCreate.error.required.tax'),
-                                        },
-                                        errors: methods.formState.errors,
-                                    }}
-                                />
-                                <Input
-                                    label={t('companyCreate.label.kvk')}
-                                    id="kvk"
-                                    type="text"
-                                    placeholder={t('companyCreate.placeholder.kvk')}
-                                    rules={{
-                                        register: methods.register,
-                                        name: "kvk_number",
-                                        options: {
-                                            required: t('companyCreate.error.required.kvk'),
-                                        },
-                                        errors: methods.formState.errors,
-                                    }}
-                                />
-                                <Input
-                                    label={t('companyCreate.label.website')}
-                                    id="website"
-                                    type="text"
-                                    placeholder={t('companyCreate.placeholder.website')}
-                                    rules={{
-                                        register: methods.register,
-                                        name: "website",
-                                        options: {
-                                            required: t('companyCreate.error.required.website'),
-                                        },
-                                        errors: methods.formState.errors,
-                                    }}
-                                />
-                            </div>
-                            <Textarea
-                                label={t('companyCreate.label.description')}
-                                id="description"
-                                placeholder={t('companyCreate.placeholder.description')}
-                                rules={{
-                                    register: methods.register,
-                                    name: "description",
-                                    options: {
-                                        maxLength: 250,
-                                    },
-                                    errors: methods.formState.errors,
-                                }}
-                            />
-                        </CardContent>
+    const steps = useMemo(() => [
+        {
+            id: "company",
+            title: "Bedrijfsprofiel",
+            description: "Leg je dakidentiteit vast",
+            icon: Sparkles,
+            fields: ["image", "name", "vat_number", "kvk_number", "website", "description"],
+        },
+        {
+            id: "contact",
+            title: "Contact & Locatie",
+            description: "Bereikbaarheid van je dakteam",
+            icon: Compass,
+            fields: [
+                "email",
+                "phone",
+                "address.postal_code",
+                "address.house_number",
+                "address.street",
+                "address.city",
+                "address.province"
+            ],
+        }
+    ], []);
 
-                        <CardContent className="py-0">
-                            <Separator />
-                        </CardContent>
+    const getError = (field: string) => get(methods.formState.errors, field)?.message as string | undefined;
 
-                        <CardHeader>
-                            <div className="flex items-center gap-2">
-                                <MapPin className="h-5 w-5 text-muted-foreground" />
-                                <div>
-                                    <CardTitle>Contact & Locatie</CardTitle>
-                                    <CardDescription>
-                                        Contact- en adresgegevens van je bedrijf
-                                    </CardDescription>
-                                </div>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <Input
-                                    label={t('companyCreate.label.email')}
-                                    placeholder={t('companyCreate.placeholder.email')}
-                                    id={'companyEmail'}
-                                    type="text"
-                                    icon={<MailIcon className="h-5 w-5 " />}
-                                    rules={{
-                                        register: methods.register,
-                                        name: "email",
-                                        options: {
-                                            required: t('companyCreate.error.required.name'),
-                                            pattern: {
-                                                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                                                message: t('companyCreate.error.invalid.email')
-                                            }
-                                        },
-                                        errors: methods.formState.errors,
-                                    }}
-                                />
-                                <PhoneNumber
-                                    label={t('companyCreate.label.phone')}
-                                    rules={{
-                                        control: methods.control,
-                                        name: "phone",
-                                        options: {
-                                            required: t('companyCreate.error.required.phone')
-                                        },
-                                        errors: methods.formState.errors,
-                                    }}
-                                />
-                            </div>
+    const inputClasses = (field: string) =>
+        `w-full rounded-xl border px-4 py-2.5 text-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${getError(field) ? "border-red-400" : "border-slate-200"}`;
 
-                            <PostalCode
-                                register={methods.register}
-                                fieldPrefix="address"
-                                errors={methods.formState.errors}
-                                control={methods.control}
-                                watch={methods.watch}
-                                setValue={methods.setValue}
-                            />
+    const renderTextField = (
+        name: Path<CompanyReq>,
+        label: string,
+        placeholder?: string,
+        type = "text",
+        options?: Parameters<typeof methods.register>[1]
+    ) => {
+        const registerField = methods.register(name, options);
+        const { ref, onChange, ...rest } = registerField;
 
-                            <div className="flex justify-between items-center">
-                                <Button type="button" variant='destructive' onClick={handleLogout}>
-                                    {t("companyCreate.button.logout")}
-                                </Button>
-
-                                <Button type="submit"
-                                    loading={createMyCompanyZ.isPending}
-                                >
-                                    {t("companyCreate.button.submit")}
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </form>
+        return (
+            <div className="space-y-1">
+                <label htmlFor={name} className="text-sm font-medium text-slate-700">{label}</label>
+                <input
+                    id={name}
+                    type={type}
+                    placeholder={placeholder}
+                    className={inputClasses(name)}
+                    {...rest}
+                    ref={ref}
+                    onChange={(event) => {
+                        onChange(event);
+                        methods.clearErrors(name);
+                    }}
+                />
+                {getError(name) && <p className="text-sm text-red-500">{getError(name)}</p>}
             </div>
-        </div>
+        );
+    };
+
+    const renderTextareaField = (
+        name: Path<CompanyReq>,
+        label: string,
+        placeholder?: string,
+        options?: Parameters<typeof methods.register>[1]
+    ) => {
+        const registerField = methods.register(name, options);
+        const { ref, onChange, ...rest } = registerField;
+
+        return (
+            <div className="space-y-1">
+                <label htmlFor={name} className="text-sm font-medium text-slate-700">{label}</label>
+                <textarea
+                    id={name}
+                    placeholder={placeholder}
+                    className={`${inputClasses(name)} min-h-[120px]`}
+                    {...rest}
+                    ref={ref}
+                    onChange={(event) => {
+                        onChange(event);
+                        methods.clearErrors(name);
+                    }}
+                />
+                {getError(name) && <p className="text-sm text-red-500">{getError(name)}</p>}
+            </div>
+        );
+    };
+
+    useEffect(() => {
+        methods.register("image");
+        return () => methods.unregister("image");
+    }, [methods]);
+
+    const renderCompanyStep = () => (
+        <>
+            <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Bedrijfslogo</label>
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-6 text-center text-sm text-slate-500">
+                    {logoPreview ? (
+                        <img src={logoPreview} alt="Logo preview" className="mb-4 h-24 w-24 rounded-full object-cover shadow" />
+                    ) : (
+                        <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-inner">
+                            <Building2 className="h-8 w-8 text-primary" />
+                        </div>
+                    )}
+                    <p className="mb-2">Sleep een bestand hierheen of klik om te uploaden.</p>
+                    <label
+                        htmlFor="logoUpload"
+                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow hover:bg-primary/90"
+                    >
+                        Bestand kiezen
+                    </label>
+                    <input
+                        id="logoUpload"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            methods.setValue("image", file as any, { shouldDirty: true });
+                            setLogoPreview(file ? URL.createObjectURL(file) : null);
+                            methods.clearErrors("image");
+                        }}
+                    />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {renderTextField("name", copy.labels.name, copy.placeholders.name, "text", { required: copy.errors.name })}
+                {renderTextField("vat_number", copy.labels.tax, copy.placeholders.tax, "text", { required: copy.errors.tax })}
+                {renderTextField("kvk_number", copy.labels.kvk, copy.placeholders.kvk, "text", { required: copy.errors.kvk })}
+                {renderTextField("website", copy.labels.website, copy.placeholders.website, "text", { required: copy.errors.website })}
+            </div>
+
+            {renderTextareaField("description", copy.labels.description, copy.placeholders.description, { maxLength: 250 })}
+        </>
+    );
+
+    const renderContactStep = () => (
+        <>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                {renderTextField("email", copy.labels.email, copy.placeholders.email, "text", {
+                    required: copy.errors.emailRequired,
+                    pattern: {
+                        value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                        message: copy.errors.emailInvalid,
+                    },
+                })}
+                {renderTextField("phone", copy.labels.phone, undefined, "tel", { required: copy.errors.phoneRequired })}
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <PostalCode
+                    register={methods.register}
+                    fieldPrefix="address"
+                    errors={methods.formState.errors}
+                    control={methods.control}
+                    watch={methods.watch}
+                    setValue={methods.setValue}
+                />
+            </div>
+
+            <div className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-slate-600">
+                <p className="font-semibold text-primary">Dakdekker tip</p>
+                <p>Gebruik een exact adres, zo vinden klanten je sneller terug in het portaal.</p>
+            </div>
+        </>
+    );
+
+    const renderStepContent = () => (steps[activeStep].id === "company" ? renderCompanyStep() : renderContactStep());
+    const stepMotion = {
+        initial: { opacity: 0, x: 30, rotateX: -5 },
+        animate: { opacity: 1, x: 0, rotateX: 0, transition: { duration: 0.4, ease: "easeOut" } },
+        exit: { opacity: 0, x: -30, rotateX: 5, transition: { duration: 0.3, ease: "easeIn" } },
+    };
+
+    const handleNext = async () => {
+        const fields = steps[activeStep].fields;
+        const isValid = await methods.trigger(fields, { shouldFocus: true });
+        if (isValid) {
+            if (activeStep < steps.length - 1) {
+                setActiveStep((prev) => prev + 1);
+            } else {
+                await methods.handleSubmit(onSubmit)();
+            }
+        }
+    };
+
+    const handlePrev = () => {
+        setActiveStep((prev) => Math.max(prev - 1, 0));
+    };
+
+    return (
+        <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900">
+            <div className="absolute inset-x-0 top-0 h-48 bg-[url('/textures/roof-pattern.svg')] opacity-[0.05]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(92,104,226,0.08),_transparent_60%)]" />
+            <div className="relative z-10 mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-16">
+                <header className="mb-10 text-center">
+                    <div className="mx-auto flex w-fit items-center gap-2 rounded-full border border-primary/40 bg-primary/5 px-4 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-primary">
+                        <Shield className="h-4 w-4" /> Flexavi Roofer Suite
+                    </div>
+                    <h1 className="mt-6 text-3xl font-bold text-slate-900 sm:text-4xl">
+                        Bouw je digitale dakprofiel
+                    </h1>
+                    <p className="mt-3 text-sm text-slate-600">
+                        Vul stap voor stap je bedrijfsgegevens in zodat klanten je eenvoudig kunnen vinden op het portaal.
+                    </p>
+                </header>
+
+                    <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60 backdrop-blur">
+                        <div className="flex flex-col gap-6">
+                            <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                                {steps.map((step, index) => {
+                                    const StepIcon = step.icon;
+                                    const isCompleted = index < activeStep;
+                                    const isActive = index === activeStep;
+                                    return (
+                                        <div key={step.id} className="flex items-center gap-3">
+                                            <div className="relative">
+                                                <motion.div
+                                                    animate={{
+                                                        backgroundColor: isCompleted || isActive ? "hsl(var(--primary))" : "",
+                                                        color: isCompleted || isActive ? "#fff" : "#0f172a",
+                                                        scale: isActive ? 1.05 : 1,
+                                                    }}
+                                                    className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 shadow-lg"
+                                                >
+                                                    <StepIcon className="h-5 w-5" />
+                                                </motion.div>
+                                                {index < activeStep && (
+                                                    <motion.span
+                                                        layoutId="progress-dot"
+                                                        className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-primary"
+                                                    />
+                                                )}
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-semibold">{step.title}</p>
+                                                <p className="text-xs text-muted-foreground">{step.description}</p>
+                                            </div>
+                                            {index < steps.length - 1 && (
+                                                <div className="hidden flex-1 h-[1px] bg-gradient-to-r from-white/10 to-transparent md:block" />
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                        <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
+                            <Card className="border-slate-200 bg-white text-slate-900 shadow-sm shadow-slate-200/70">
+                                <CardHeader>
+                                    <div className="flex items-center gap-2">
+                                        <Building2 className="h-5 w-5 text-primary" />
+                                        <div>
+                                            <CardTitle>{steps[activeStep].title}</CardTitle>
+                                            <CardDescription>
+                                                {activeStep === 0 ? "Voeg je bedrijfsidentiteit toe inclusief omschrijving en logo." : "Contact- en adresgegevens waarmee klanten je bereiken."}
+                                            </CardDescription>
+                                        </div>
+                                    </div>
+                                </CardHeader>
+
+                                <CardContent className="space-y-6">
+                                    <AnimatePresence mode="wait">
+                                        <motion.div
+                                            key={steps[activeStep].id}
+                                            variants={stepMotion}
+                                            initial="initial"
+                                            animate="animate"
+                                            exit="exit"
+                                            className="space-y-6"
+                                        >
+                                            {renderStepContent()}
+                                        </motion.div>
+                                    </AnimatePresence>
+
+                                    <Separator className="bg-slate-100" />
+
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <Button
+                                            type="button"
+                                            variant='ghost'
+                                            onClick={handlePrev}
+                                            disabled={activeStep === 0}
+                                        >
+                                            Vorige stap
+                                        </Button>
+
+                                        <div className="flex items-center gap-3 justify-end">
+                                            <Button type="button" variant='destructive' onClick={handleLogout}>
+                                                {copy.buttons.logout}
+                                            </Button>
+
+                                            {activeStep < steps.length - 1 ? (
+                                                <Button type="button" onClick={handleNext}>
+                                                    Volgende stap
+                                                </Button>
+                                            ) : (
+                                                <Button type="submit" loading={createMyCompanyZ.isPending}>
+                                                    {copy.buttons.submit}
+                                                </Button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </form>
+                    </div>
+            </div>
+        </section>
     )
 }
