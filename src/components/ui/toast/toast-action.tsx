@@ -1,5 +1,5 @@
 import { ReactNode, useState } from "react";
-import { ArchiveIcon, ChevronDownIcon, TrashIcon } from "lucide-react";
+import { ChevronDownIcon, TrashIcon } from "lucide-react";
 import {
   Tooltip,
   TooltipContent,
@@ -13,7 +13,6 @@ export function ToastActionContent({
   description,
   suffix,
   onDelete,
-  onArchive,
   onDismiss,
   loading = false,
 }: {
@@ -22,15 +21,13 @@ export function ToastActionContent({
   suffix?: ReactNode;
   onDismiss?: () => void;
   onDelete?: () => void;
-  onArchive?: () => void;
   loading?: boolean;
 }) {
-  const [confirming, setConfirming] = useState<"delete" | "archive" | null>(null);
+  const [confirming, setConfirming] = useState(false);
 
   const handleConfirm = () => {
-    if (confirming === "delete" && onDelete) onDelete();
-    if (confirming === "archive" && onArchive) onArchive();
-    setConfirming(null);
+    if (onDelete) onDelete();
+    setConfirming(false);
   };
 
   return (
@@ -66,7 +63,7 @@ export function ToastActionContent({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
-                    onClick={() => setConfirming("delete")}
+                    onClick={() => setConfirming(true)}
                     className="p-0 bg-transparent text-white hover:text-red-500 transition-colors duration-200 ease-in-out"
                   >
                     <TrashIcon className="w-5 h-5" />
@@ -78,36 +75,17 @@ export function ToastActionContent({
               </Tooltip>
             </TooltipProvider>
           )}
-
-          {onArchive && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    // onClick={onArchive}
-                    onClick={() => setConfirming("archive")}
-                    className="p-0 bg-transparent text-white hover:text-yellow-500 transition-colors duration-200 ease-in-out"
-                  >
-                    <ArchiveIcon className="w-5 h-5 " />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  Archive
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
         </div>
       </div>
 
       <ConfirmDialog
-        open={!!confirming}
-        onCancel={() => setConfirming(null)}
+        open={confirming}
+        onCancel={() => setConfirming(false)}
         onConfirm={handleConfirm}
-        title={`Confirm ${confirming === "delete" ? "deletion" : "archiving"}?`}
-        description={`Are you sure you want to ${confirming} the selected item(s)? This action cannot be undone.`}
+        title="Confirm deletion?"
+        description="Are you sure you want to delete the selected item(s)? This action cannot be undone."
         loading={loading}
-        isConfirm={confirming === "archive"}
+        isConfirm={false}
       />
     </>
   );

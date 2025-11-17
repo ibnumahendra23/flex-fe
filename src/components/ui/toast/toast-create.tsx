@@ -11,7 +11,6 @@ export const toastCreate = (loading: boolean) => {
     suffix,
     onDelete,
     onDismiss,
-    onArchive,
     ...options
   }: {
     title?: string;
@@ -19,7 +18,6 @@ export const toastCreate = (loading: boolean) => {
     suffix?: ReactNode;
     onDelete?: () => void;
     onDismiss?: () => void;
-    onArchive?: () => void;
   } & ToastOptions) => {
     const content = (
       <ToastActionContent
@@ -34,7 +32,6 @@ export const toastCreate = (loading: boolean) => {
           }
         }}
         onDelete={onDelete}
-        // onArchive={onArchive}
         loading={loading}
       />
     );
