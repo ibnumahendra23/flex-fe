@@ -97,7 +97,7 @@ function useRowSelectionToast<TData>(
       title: `Selected ${selected.length} row(s)`,
       type: "info",
       onDelete: deletable.length > 0 ? () => onDelete?.(deletable) : undefined,
-      onArchive: archivable.length > 0 ? () => onArchive?.(archivable) : undefined,
+      // onArchive: archivable.length > 0 ? () => onArchive?.(archivable) : undefined,
       onDismiss: () => table.resetRowSelection(),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -148,8 +148,8 @@ export default function TableTanstack<TData>({
   const processedColumns = useMemo<CustomColumnDef<TData>[]>(() => {
     const base: CustomColumnDef<TData>[] = [];
 
-    const hasBulk = Boolean(onDelete || onArchive);
-    const anyRowEligible = hasBulk && data.some((row) => perms.delete(row) || perms.archive(row));
+    const hasBulk = Boolean(onDelete);
+    const anyRowEligible = hasBulk && data.some((row) => perms.delete(row));
 
     if (hasBulk && anyRowEligible) {
       base.push({
@@ -157,9 +157,11 @@ export default function TableTanstack<TData>({
         meta: { className: "text-center align-middle" },
         header: ({ table }) => {
           const pageRows = table.getRowModel().rows;
-          const eligible = pageRows.filter(r => perms.delete(r.original) || perms.archive(r.original));
+          const eligible = pageRows.filter(r => perms.delete(r.original));
           const allSelected = eligible.every(r => r.getIsSelected());
           const someSelected = eligible.some(r => r.getIsSelected());
+
+          if (!eligible.length) return null;
 
           return (
             <div className="flex justify-center items-center">
@@ -173,13 +175,13 @@ export default function TableTanstack<TData>({
           );
         },
         cell: ({ row }) => {
-          const canSelect = perms.delete(row.original) || perms.archive(row.original);
+          const canSelect = perms.delete(row.original);
+          if (!canSelect) return null;
           return (
             <div className="flex justify-center items-center">
               <Checkbox
                 checked={row.getIsSelected()}
-                onCheckedChange={(v) => canSelect && row.toggleSelected(!!v)}
-                disabled={!canSelect}
+                onCheckedChange={(v) => row.toggleSelected(!!v)}
               />
             </div>
           );
