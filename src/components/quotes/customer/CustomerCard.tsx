@@ -41,6 +41,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   } = useFormContext<QuotationReq>();
 
   const [defaultOptions, setDefaultOptions] = useState<LeadOption[]>([]);
+  const [hasAppliedInitialLead, setHasAppliedInitialLead] = useState(false);
 
   const loadOptions = useCallback(async (search: string): Promise<LeadOption[]> => {
     const response = await getLeadsService({
@@ -61,6 +62,10 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   useEffect(() => {
     loadOptions("").then(setDefaultOptions);
   }, [loadOptions]);
+
+  useEffect(() => {
+    setHasAppliedInitialLead(false);
+  }, [leadId]);
 
   const formatPostalCode = (postal?: AddressReq["postal_code"]) => {
     if (!postal) return "";
@@ -113,7 +118,7 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   const selectedLead = watch("leads");
 
   useEffect(() => {
-    if (!leadId || !getLeadZ.isSuccess || !getLeadZ.data?.result) return;
+    if (!leadId || !getLeadZ.isSuccess || !getLeadZ.data?.result || hasAppliedInitialLead) return;
 
     const alreadySelected =
       (typeof selectedLead === "string" && selectedLead === leadId) ||
@@ -135,7 +140,8 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
 
     setValue("leads", option as unknown as QuotationReq["leads"], { shouldValidate: true });
     handleLeadSelection(option);
-  }, [getLeadZ.data, getLeadZ.isSuccess, leadId, selectedLead, setValue, handleLeadSelection]);
+    setHasAppliedInitialLead(true);
+  }, [getLeadZ.data, getLeadZ.isSuccess, leadId, selectedLead, setValue, handleLeadSelection, hasAppliedInitialLead]);
   
   return isCard ? (
     <Card className={className}>
