@@ -31,7 +31,7 @@ export const EmployeePlanningHeader: React.FC<EmployeePlanningHeaderProps> = ({
             defaultOptions
             value={selectedTeam}
             onChange={(val) => setSelectedTeam(val as Option)}
-            placeholder="Load team..."
+            placeholder="Selecteer..."
             className="w-[200px]"
             isClearable={false}
           />

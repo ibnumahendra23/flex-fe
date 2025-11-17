@@ -9,7 +9,7 @@ import { ExpenseStatus, ExpenseStatusEnum, ExpenseStatusMap } from "@/zustand/ty
 import { useGetExpense, useGetExpenseAttachments, useUpdateExpense, useUploadExpenseAttachment } from "@/zustand/hooks/useExpense";
 
 import { Button } from "@/components/ui/button";
-import { Edit, Receipt, Download, FileText, ArrowLeft, Check } from "lucide-react";
+import { Edit, Receipt, Download, FileText, ArrowLeft, Check, XIcon } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ExpenseRes } from "@/zustand/types/expenseT";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
@@ -37,7 +37,8 @@ const placeholderExpense: ExpenseRes = {
   receipt_url: null,
   created_at: "",
   updated_at: "",
-  tags: []
+  tags: [],
+  note: ""
 };
 
 
@@ -272,20 +273,26 @@ const ExpenseDetailPage = () => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-sm text-muted-foreground">Bedrag (excl. BTW)</p>
-                      <p className="font-medium">{formatEuro(currentExpense.amount)}</p>
+                      <p className="font-medium text-[16px]">{formatEuro(currentExpense.amount)}</p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">BTW tarief</p>
-                      <p className="font-medium">{currentExpense.percentage}%</p>
+                      <p className="font-medium text-[16px]">{currentExpense.percentage}%</p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">BTW bedrag</p>
-                      <p className="font-medium">{formatEuro(currentExpense.vat_amount)}</p>
+                      <p className="font-medium text-[16px]">{formatEuro(currentExpense.vat_amount)}</p>
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Totaalbedrag (incl. BTW)</p>
-                      <p className="font-medium text-lg">{formatEuro(currentExpense.total_amount)}</p>
+                      <p className="font-medium text-[16px] text-primary">{formatEuro(currentExpense.total_amount)}</p>
                     </div>
+                    {currentExpense.project_id && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">Project</p>
+                        <p className="font-medium text-[16px]">{currentExpense.project?.name}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </CardContent>
@@ -299,7 +306,7 @@ const ExpenseDetailPage = () => {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {currentExpense.status === ExpenseStatusEnum.Concept && (
+                {/* {currentExpense.status === ExpenseStatusEnum.Concept && (
                   <>
                     <Button
                       variant="outline"
@@ -308,9 +315,9 @@ const ExpenseDetailPage = () => {
                       Ter goedkeuring indienen
                     </Button>
                   </>
-                )}
+                )} */}
 
-                {currentExpense.status === ExpenseStatusEnum.InTreatment && (
+                {currentExpense.status === ExpenseStatusEnum.Concept && (
                   <>
                     <Button
                       variant="default"
@@ -324,19 +331,20 @@ const ExpenseDetailPage = () => {
                       variant="destructive"
                       onClick={() => handleStatus(ExpenseStatusEnum.Rejected)}
                     >
+                      <XIcon className="h-4 w-4 mr-2" />
                       Afkeuren
                     </Button>
                   </>
                 )}
 
-                {currentExpense.status === "approved" && (
+                {/* {currentExpense.status === "approved" && (
                   <Button
                     variant="outline"
-                    onClick={() => handleStatus(ExpenseStatusEnum.Submitted)}
+                    onClick={() => handleStatus(ExpenseStatusEnum.Approved)}
                   >
                     Markeren als verwerkt
                   </Button>
-                )}
+                )} */}
 
                 {currentExpense.status === "rejected" && (
                   <Button

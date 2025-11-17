@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import { ExpenseReq, ExpenseStatusMap, ExpenseTypeMap } from "@/zustand/types/expenseT";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
@@ -16,25 +16,60 @@ import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
 import { InputCurrency } from "../ui/input-currency";
 import { InputTags } from "../ui/input-tags";
+import { SelectSearchAsync, Option } from "@/components/ui/react-select/select-search-async";
+import { getProjectsService } from "@/zustand/services/projectService";
+import { defaultParams } from "@/zustand/types/apiT";
 
 interface ExpenseFormProps {
   isEditing?: boolean;
+  initialProject?: Option | null;
 }
 
 export const ExpenseForm: React.FC<ExpenseFormProps> = ({
   isEditing = false,
+  initialProject = null,
 }) => {
-  const { t } = useTranslation();
   const {
     register,
     control,
-    watch,
     setValue,
     formState: { errors },
   } = useFormContext<ExpenseReq>();
 
   const watchedAmount = useWatch({ name: "amount", control });
   const watchedPercentage = useWatch({ name: "percentage", control });
+  const [selectedProject, setSelectedProject] = useState<Option | null>(initialProject);
+
+  const loadProjectOptions = useCallback(async (inputValue: string) => {
+    try {
+      const response = await getProjectsService({
+        ...defaultParams,
+        page: 1,
+        per_page: 10,
+        search: inputValue,
+      });
+      const projects = response.result?.data ?? [];
+      return projects.map((project) => ({
+        value: project.id,
+        label: project.name,
+      }));
+    } catch (error) {
+      console.error("Failed to fetch projects", error);
+      return [];
+    }
+  }, []);
+
+  useEffect(() => {
+    setSelectedProject(initialProject ?? null);
+    if (initialProject?.value) {
+      setValue("project_id", initialProject.value);
+    }
+  }, [initialProject, setValue]);
+
+  const handleProjectChange = (option: Option | null) => {
+    setSelectedProject(option);
+    setValue("project_id", option?.value ?? null);
+  };
 
   useEffect(() => {
     const amount = parseFloat(String(watchedAmount));
@@ -53,15 +88,6 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>
-            {isEditing ? "Uitgave bewerken" : "Nieuwe uitgave toevoegen"}
-          </CardTitle>
-          <CardDescription>
-            {isEditing ? "Wijzig uitgave" : "Nieuwe uitgave toevoegen"}
-            <span className="text-sm text-muted-foreground">
-              Vul de details van de uitgave in om deze toe te voegen of te bewerken.
-            </span>
-          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
@@ -74,7 +100,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
                   register,
                   name: "company",
                   options: {
-                    required: t('expense.error.required.company'),
+                    required: 'Bedrijf is verplicht',
                   },
                   errors,
                 }}
@@ -87,7 +113,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
                   register,
                   name: "due_date",
                   options: {
-                    required: t('expense.error.required.dueDate'),
+                    required: 'Geplande startdatum is verplicht',
                   },
                   errors,
                 }}
@@ -102,7 +128,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
                 rules={{
                   control,
                   name: "amount",
-                  options: { required: t('expense.error.required.amount') },
+                  options: { required: 'Bedrag is verplicht' },
                   errors,
                 }}
               />
@@ -114,11 +140,11 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
                   control,
                   name: "percentage",
                   options: {
-                    required: t('expense.error.required.vatPercentage'),
+                    required: 'BTW percentage is verplicht',
                     validate: {
                       range: value => {
                         const numValue = parseFloat(value as string);
-                        return (numValue >= 0 && numValue <= 100) || t('expense.error.range.vat');
+                        return (numValue >= 0 && numValue <= 100) || 'BTW percentage moet tussen 0 en 100 liggen';
                       }
                     }
                   },
@@ -132,7 +158,7 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
                 rules={{
                   control,
                   name: "vat_amount",
-                  options: { required: t('expense.error.required.vat') },
+                  options: { required: 'BTW bedrag is verplicht' },
                   errors,
                 }}
               />
@@ -143,30 +169,27 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
                 rules={{
                   control,
                   name: "total_amount",
-                  options: { required: t('expense.error.required.total') },
+                  options: { required: 'Totaalbedrag is verplicht' },
                   errors,
                 }}
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="">
-                <Label htmlFor="projectId">Project (optioneel)</Label>
-                <Select
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Koppel aan project" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Geen project</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <SelectSearchAsync
+                label="Project (optioneel)"
+                placeholder="Koppel aan project"
+                cacheOptions
+                defaultOptions
+                value={selectedProject}
+                loadOptions={loadProjectOptions}
+                onChange={(option) => handleProjectChange(option as Option | null)}
+              />
               <div>
                 <Label htmlFor="type">Type uitgave</Label>
                 <Controller
                   control={control}
                   name="type"
-                  rules={{ required: t('quotation.error.required.type') }}
+                  rules={{ required: 'Type uitgave is verplicht' }}
                   render={({ field }) => (
                     <Select
                       value={field.value}
@@ -186,50 +209,19 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
                     </Select>
                   )}
                 />
-              </div>
-              <div>
-                <Label htmlFor="status">Status</Label>
-                <Controller
-                  control={control}
-                  name="status"
-                  rules={{ required: t('quotation.error.required.status') }}
-                  render={({ field }) => (
-                    <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
-                      defaultValue={field.value || ""}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecteer een status" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.entries(ExpenseStatusMap).map(([value, option]) => (
-                          <SelectItem key={value} value={value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-
-                {errors.status && (
-                  <p className="text-red-500 text-sm mt-1">
-                    {errors.status.message}
-                  </p>
-                )}
-              </div>
+              </div>        
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Textarea
                 label="Omschrijving"
                 id="description"
                 name="description"
+                placeholder="Geef een gedetailleerde omschrijving van de uitgave..."
                 rules={{
                   register,
                   name: "description",
                   options: {
-                    required: t('expense.error.required.description'),
+                    required: 'Omschrijving is verplicht',
                   },
                   errors,
                 }}

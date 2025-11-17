@@ -7,22 +7,14 @@ import { ProjectsTable } from "./ProjectsTable";
 import { ProjectsKPIs } from "./ProjectsKPIs";
 import { ProjectWizard } from "./wizard/ProjectWizard";
 import { useDeleteProject, useGetProjectListSummary, useGetProjects } from "@/zustand/hooks/useProject";
-import { ParamGlobal } from "@/zustand/types/apiT";
+import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { ProjectRes } from "@/zustand/types/projectT";
 import { useNavigate } from "react-router-dom";
-
-
 
 export const ProjectsList: React.FC = () => {
   const navigate = useNavigate();
   const [currentView, setCurrentView] = useState<"table" | "card">("table");
-  const [params, setParams] = useState<ParamGlobal>({
-    page: 1,
-    per_page: 10,
-    search: "",
-    filters: {},
-    sorts: {},
-  });
+  const [params, setParams] = useState<ParamGlobal>(defaultParams);
   const [modal, setModal] = useState({
     create: false,
   })

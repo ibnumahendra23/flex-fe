@@ -83,7 +83,6 @@ export const CreateLeadForm: React.FC<CreateLeadFormProps> = ({
           placeholder="Voer de bron van de lead in"
           id={'source'}
           type="text"
-          icon={<Mail className="h-5 w-5 " />}
           rules={{
             register,
             name: "source",

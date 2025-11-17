@@ -31,11 +31,11 @@ export default function ProductCategoryCanvas({
     }, []);
 
     const columns = useMemo<CustomColumnDef<ProductCategoryRes>[]>(() => [
-        { accessorKey: "name", header: "Name", cell: info => info.getValue() },
-        { accessorKey: "description", header: "Description", cell: info => info.getValue() },
+        { accessorKey: "name", header: "Naam", cell: info => info.getValue() },
+        { accessorKey: "description", header: "Beschrijving", cell: info => info.getValue() },
         {
             accessorKey: "products_count",
-            header: "Product Count",
+            header: "Aantal producten",
         },
         {
             id: "actions",
@@ -60,7 +60,7 @@ export default function ProductCategoryCanvas({
                 </div>
             )
         }
-    ], []);
+    ], [handleEditCategory, handleDeleteCategory]);
 
     const data = useMemo(() => {
         return getProductCategoryZ.data?.result.data ?? [];
@@ -98,18 +98,15 @@ export default function ProductCategoryCanvas({
                     </span>
                 </button>
             </div>
-            <div className="offcanvas-body flex-grow overflow-y-auto p-4 space-y-4">
-                <Button
-                    variant={"outline"}
-                    onClick={handleCreateCategory}
-                    className="w-full flex items-center justify-center space-x-2 mb-4"
-                >
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    <span className="ml-2">Nieuwe Categorie</span>
-                </Button>
-
+            <div className="offcanvas-body flex-grow overflow-y-auto p-4 space-y-4">         
                 <TableTanstack
                     columns={columns}
+                    customHeader={
+                                <Button variant={"outline"} onClick={handleCreateCategory}>
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Nieuwe Categorie
+                                </Button>
+                                }
                     data={data}
                     meta={meta}
                     isLoading={getProductCategoryZ.isLoading}

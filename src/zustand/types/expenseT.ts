@@ -1,6 +1,8 @@
+import { ProjectRes } from "./projectT";
+
 export type ExpenseReq = {
     company: string;
-    //project_id:xxx
+    project_id: string | null;
     due_date: string;
     description: string;
     amount: number;
@@ -14,12 +16,13 @@ export type ExpenseReq = {
     tags: string[] | {
         text: string;
     }[];
-    attachments?: File[] | string[]; // File or string paths
+    attachments?: File[] | string[];
 };
 
 export type ExpenseRes = {
     id: string;
     project_id: string | null;
+    project?: ProjectRes;
     company: string;
     due_date: string;
     description: string;
@@ -30,6 +33,7 @@ export type ExpenseRes = {
     total_amount: number;
     status: ExpenseStatus;
     notes: string;
+    note: string;
     tags: string[];
     receipt_url: string | null;
     created_at: string;
@@ -42,7 +46,6 @@ export type ExpenseStatus =
     | "intreatment"
     | "approved"
     | "rejected"
-    | "submitted"
     | "incorporated";
 
 export const ExpenseStatusMap: Record<
@@ -56,7 +59,6 @@ export const ExpenseStatusMap: Record<
     intreatment: { label: "In behandeling", variant: "warning" },
     approved: { label: "Goedgekeurd", variant: "success" },
     rejected: { label: "Afgewezen", variant: "danger" },
-    submitted: { label: "Ingediend", variant: "primary" },
     incorporated: { label: "Opgenomen", variant: "primary" },
 };
 
@@ -65,7 +67,6 @@ export enum ExpenseStatusEnum {
     InTreatment = "intreatment",
     Approved = "approved",
     Rejected = "rejected",
-    Submitted = "submitted",
     Incorporated = "incorporated",
 }
 

@@ -4,10 +4,11 @@ import { Layout } from "@/components/layout/Layout";
 
 import { useNavigate } from "react-router-dom";
 import { FormProvider, useForm } from "react-hook-form";
-import { ExpenseReq } from "@/zustand/types/expenseT";
+import { ExpenseReq, ExpenseStatusEnum } from "@/zustand/types/expenseT";
 import { useCreateExpense, useGetExpense, useUpdateExpense } from "@/zustand/hooks/useExpense";
 
 import { ExpenseForm } from "@/components/expenses/ExpenseForm";
+import type { Option } from "@/components/ui/react-select/select-search-async";
 import { ExpenseHeader } from "@/components/expenses/ExpenseHeader";
 import { useEffect } from "react";
 import { formatDateToPayload, formatNormalizeCurrency } from "@/utils/format";
@@ -15,7 +16,9 @@ import { appendIfExists } from "@/utils/dataTransform";
 
 const defaultExpenseData: ExpenseReq = {
   company: "",
-  due_date: "",
+  project_id: null,
+  due_date: 
+    new Date().toISOString().split('T')[0],
   description: "",
   type: "material",
   amount: 0,
@@ -36,6 +39,7 @@ const appendExpenses = (data: ExpenseReq, isUpdate: boolean) => {
   }
 
   appendIfExists(formData, 'company', data.company);
+  appendIfExists(formData, 'project_id', data.project_id);
   appendIfExists(formData, 'due_date', formatDateToPayload(data.due_date));
   appendIfExists(formData, 'description', data.description);
   appendIfExists(formData, 'amount', String(formatNormalizeCurrency(data.amount)));
@@ -44,7 +48,7 @@ const appendExpenses = (data: ExpenseReq, isUpdate: boolean) => {
   appendIfExists(formData, 'total_amount', String(formatNormalizeCurrency(data.total_amount)));
   appendIfExists(formData, 'notes', data.notes || '');
   appendIfExists(formData, 'type', data.type);
-  appendIfExists(formData, 'status', data.status);
+  appendIfExists(formData, 'status', ExpenseStatusEnum.Concept);
   // appendIfExists(formData,'voucher', data.voucher || 'no_voucher');
 
   data.tags?.forEach((tag) => {
@@ -73,6 +77,13 @@ const ExpenseEdit = () => {
   const updateExpenseZ = useUpdateExpense();
   const getExpenseZ = useGetExpense(id || "");
 
+  const currentProjectOption: Option | null = getExpenseZ.data?.result?.project
+    ? {
+        value: getExpenseZ.data.result.project.id,
+        label: getExpenseZ.data.result.project.name,
+      }
+    : null;
+
 
   const handleStore = async (data: ExpenseReq) => {
     const formData = appendExpenses(data, false);
@@ -89,11 +100,13 @@ const ExpenseEdit = () => {
       const data = getExpenseZ.data.result;
       methods.reset({
         ...data,
+        project_id: data.project_id ?? null,
         amount: Number(data.amount),
         percentage: Number(data.percentage),
         vat_amount: Number(data.vat_amount),
         total_amount: Number(data.total_amount),
-        status: data.status || undefined,
+        status: data.status || "",
+        notes: data.note || "",
         type: data.type || "material",
         tags: data.tags?.length > 0 ? data.tags.map((tag) => {
           return typeof tag === 'string' ? {
@@ -113,7 +126,7 @@ const ExpenseEdit = () => {
           <ExpenseHeader
             isEditing={false} isReadOnly={false}
           />
-          <ExpenseForm />
+          <ExpenseForm initialProject={currentProjectOption} />
         </Layout>
       </form>
     </FormProvider>

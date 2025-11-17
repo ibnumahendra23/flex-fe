@@ -327,7 +327,7 @@ export default function TableTanstack<TData>({
         >
           <Input
             type="text"
-            placeholder="Search…"
+            placeholder="Zoeken..."
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
           />
