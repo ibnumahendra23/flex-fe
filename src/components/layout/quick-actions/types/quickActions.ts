@@ -9,11 +9,14 @@ export interface QuickAction {
 }
 
 export interface ReceiptData {
-  company: string;
-  description: string;
-  subtotal: string;
-  vat: string;
-  vatPaid: string;
-  total: string;
-  project: string;
+  file?: File | null;
+  company?: string;
+  description?: string;
+  subtotal?: string;
+  vat?: string;
+  vatPaid?: string;
+  total?: string;
+  project?: string;
+  fileName?: string;
+  uploadedAt?: string;
 }

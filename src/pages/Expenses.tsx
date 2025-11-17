@@ -5,13 +5,14 @@ import { ReceiptUploadDialog } from "@/components/layout/quick-actions/ReceiptUp
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { useNavigate } from "react-router-dom";
-import { useGetExpenses } from "@/zustand/hooks/useExpense";
+import { useCreateExpenseByAi, useGetExpenses } from "@/zustand/hooks/useExpense";
 import { ExpenseRes, ExpenseStatusMap, ExpenseTypeMap } from "@/zustand/types/expenseT";
 import { formatEuro, formatIsoToDate } from "@/utils/format";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
 import { ExpenseTypeIcon } from "@/components/expenses/ExpenseTypeIcon";
 import { exportExpensesService } from "@/zustand/services/expenseService";
 import { usePermission } from "@/hooks/usePermission";
+import { ReceiptData } from "@/components/layout/quick-actions/types/quickActions";
 
 const Expenses = () => {
   const navigate = useNavigate();
@@ -32,6 +33,7 @@ const Expenses = () => {
   });
 
   const useGetExpensesZ = useGetExpenses(params);
+  const createExpenseByAiZ = useCreateExpenseByAi();
   const data = useGetExpensesZ.data?.result.data ?? [];
   const meta = useGetExpensesZ.data?.result.meta;
 
@@ -153,7 +155,22 @@ const Expenses = () => {
     setModal((prev) => ({ ...prev, receipt: true }));
   };
 
-  const handleStoreReceipt = () => {
+  const handleStoreReceipt = async (data: ReceiptData) => {
+    if (!data.file) {
+      console.error("No receipt file provided");
+      return;
+    }
+    const formData = new FormData();
+    formData.append("attachments", data.file, data.file.name);
+    if (data.project) {
+      formData.append("project_id", data.project);
+    }
+    try {
+      await createExpenseByAiZ.mutateAsync(formData);
+    } catch (error) {
+      console.error("Failed to upload receipt via AI", error);
+      throw error;
+    }
   };
 
   /**

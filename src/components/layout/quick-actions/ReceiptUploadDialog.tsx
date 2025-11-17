@@ -1,145 +1,133 @@
-
-import React from 'react';
+import React from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-
-import { ReceiptData } from './types/quickActions';
-import { ReceiptUploadArea } from './receipt-upload/ReceiptUploadArea';
-import { ReceiptFilePreview } from './receipt-upload/ReceiptFilePreview';
-import { ReceiptFormFields } from './receipt-upload/ReceiptFormFields';
-import { ReceiptFormActions } from './receipt-upload/ReceiptFormActions';
+} from "@/components/ui/dialog";
+import { useForm } from "react-hook-form";
+import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
+import { AlertCircle } from "lucide-react";
+import { ReceiptData } from "./types/quickActions";
 
 interface ReceiptUploadDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onResult?: (data: ReceiptData) => void;
+  /**
+   * Called right after a file is selected. Implementations can call the AI upload endpoint here.
+   */
+  onResult?: (data: ReceiptData) => Promise<void> | void;
 }
+
+type ReceiptFormValues = {
+  receipt: File | null;
+};
 
 export const ReceiptUploadDialog: React.FC<ReceiptUploadDialogProps> = ({
   open,
   onOpenChange,
   onResult,
 }) => {
-  const [isProcessing, setIsProcessing] = React.useState(false);
-  const [uploadedImage, setUploadedImage] = React.useState<string | null>(null);
-  const [receiptData, setReceiptData] = React.useState<ReceiptData>({
-    company: '',
-    description: '',
-    subtotal: '',
-    vat: '',
-    vatPaid: '',
-    total: '',
-    project: '',
+  const form = useForm<ReceiptFormValues>({
+    defaultValues: { receipt: null },
   });
+  const {
+    control,
+    formState: { errors },
+    reset,
+    setValue,
+  } = form;
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setIsProcessing(true);
-      const file = e.target.files[0];
-      const reader = new FileReader();
+  const [uploading, setUploading] = React.useState(false);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
 
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          setUploadedImage(event.target.result as string);
-
-          // Simulate AI processing
-          setTimeout(() => {
-            setReceiptData({
-              company: 'Bouwmarkt Nederland',
-              description: 'Aanschaf bouwmaterialen',
-              subtotal: '245.50',
-              vat: '21',
-              vatPaid: '51.56',
-              total: '297.06',
-              project: '',
-            });
-            setIsProcessing(false);
-          }, 2000);
-        }
-      };
-
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setReceiptData(prev => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
-  const handleSave = () => {
-    // Call onResult callback if provided
-    if (onResult) {
-      onResult(receiptData);
-    }
-
+  const closeDialog = () => {
+    if (uploading) return;
+    reset();
+    setErrorMessage(null);
     onOpenChange(false);
-    setReceiptData({
-      company: '',
-      description: '',
-      subtotal: '',
-      vat: '',
-      vatPaid: '',
-      total: '',
-      project: '',
-    });
-    setUploadedImage(null);
-
-  
   };
 
-  const handleClearFile = () => {
-    setUploadedImage(null);
-    setIsProcessing(false);
-    setReceiptData({
-      company: '',
-      description: '',
-      subtotal: '',
-      vat: '',
-      vatPaid: '',
-      total: '',
-      project: '',
-    });
+  const handleDialogChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      closeDialog();
+    } else {
+      onOpenChange(true);
+    }
+  };
+
+  const handleUpload = async (file: File) => {
+    if (!onResult) {
+      closeDialog();
+      return;
+    }
+    setUploading(true);
+    setErrorMessage(null);
+    try {
+      await onResult({
+        file,
+        fileName: file.name,
+        uploadedAt: new Date().toISOString(),
+      });
+      reset();
+      onOpenChange(false);
+    } catch (error) {
+      console.error("Automatisch uploaden mislukt", error);
+      setErrorMessage("Upload mislukt. Probeer het opnieuw.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleFileSelected = async (files: File[] | File) => {
+    const file = Array.isArray(files) ? files[0] : files;
+    if (!file) return;
+    setValue("receipt", file, { shouldValidate: true });
+    await handleUpload(file);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[80vh] overflow-y-auto">
+    <Dialog open={open} onOpenChange={handleDialogChange}>
+      <DialogContent className="sm:max-w-[440px] max-h-[70vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Bon uploaden</DialogTitle>
+          <DialogTitle>Bon uploaden met AI</DialogTitle>
         </DialogHeader>
+
         <div className="space-y-4 py-2">
-          {!uploadedImage ? (
-            <ReceiptUploadArea onFileUpload={handleFileUpload} />
-          ) : (
-            <div className="space-y-4">
-              <ReceiptFilePreview imageSrc={uploadedImage} onClear={handleClearFile} />
-              {isProcessing ? (
-                <div className="flex flex-col items-center justify-center py-4">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                  <p className="mt-2 text-sm text-center text-muted-foreground">
-                    Bon wordt geanalyseerd...
-                  </p>
-                </div>
-              ) : (
-                <form className="space-y-3" onSubmit={e => { e.preventDefault(); handleSave(); }}>
-                  <ReceiptFormFields
-                    receiptData={receiptData}
-                    onInputChange={handleInputChange}
-                  />
-                  <ReceiptFormActions
-                    onCancel={() => onOpenChange(false)}
-                    onSave={handleSave}
-                  />
-                </form>
-              )}
+          <Dropzone
+            label="Sleep je bon hierheen of klik om te uploaden"
+            accept={{ "image/*": [], "application/pdf": [] }}
+            maxFiles={1}
+            multiple={false}
+            disabled={uploading}
+            rules={{
+              name: "receipt",
+              control,
+              options: {
+                required: "Een bon uploaden is verplicht",
+                validate: (file: File | null) => {
+                  if (!file) return "Bestand ontbreekt";
+                  const isValid =
+                    file.type.startsWith("image/") || file.type === "application/pdf";
+                  return isValid || "Alleen afbeeldingen of PDF toegestaan";
+                },
+              },
+              errors,
+            }}
+            onDrop={handleFileSelected}
+          />
+
+          {uploading && (
+            <div className="flex flex-col items-center justify-center gap-2 rounded-md border px-3 py-4 text-sm text-muted-foreground">
+              <div className="h-6 w-6 animate-spin rounded-full border-b-2 border-primary" />
+              <p>Bon wordt automatisch verwerkt...</p>
+            </div>
+          )}
+
+          {errorMessage && (
+            <div className="flex items-center gap-2 rounded-md border border-destructive/60 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <AlertCircle className="h-4 w-4" />
+              <span>{errorMessage}</span>
             </div>
           )}
         </div>

@@ -157,9 +157,9 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
           <div className="space-y-2 min-h-[250px] max-h-[250px] overflow-y-auto">
             {isLoadingComments ? (
               <p className="text-sm text-muted-foreground">Reacties laden...</p>
-            ) : comments.length > 0 ? (
+            ) : comments.length > 0 && (
               comments.map((comment, index) => (
-                <div key={comment.id} className="bg-muted p-3 rounded-md">
+                <div key={index} className="bg-muted p-3 rounded-md">
                   <div className="flex justify-between items-center mb-1">
                     <span className="font-medium text-sm">{comment.user.name}</span>
                     <span className="text-xs text-muted-foreground">
@@ -172,10 +172,6 @@ export const RequestDialog: React.FC<RequestDialogProps> = ({
                   <p className="text-sm whitespace-pre-line">{comment.comment}</p>
                 </div>
               ))
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                Nog geen reacties. Wees de eerste!
-              </p>
             )}
           </div>
         </div>
