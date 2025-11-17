@@ -22,9 +22,9 @@ export const ActiveQuotes: React.FC<ActiveQuotesProps> = ({ quotations }) => {
 
   return (
     <Card className="h-full">
-      <CardHeader className="pb-2">
+      <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
-          <Clock className="h-5 w-5 text-amber-500" />
+          <Clock className="h-5 w-5 text-primary" />
           Lopende Offertes
         </CardTitle>
       </CardHeader>

@@ -17,6 +17,7 @@ import Paginate from "@/components/ui/paginate";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { MediaList } from "@/components/ui/media-list-preview/media-list";
+import { ImageIcon } from "lucide-react";
 
 type MediaCategory = 'all' | 'photo' | 'document' | 'inspection';
 
@@ -133,14 +134,13 @@ export const LeadMedia: React.FC<LeadMediaProps> = ({ lead }) => {
   };
 
   return (
-    <Card className="mt-6">
-      <CardHeader className="pb-3">
-        <div className="flex justify-between items-center">
-          <div>
-            <CardTitle>Media</CardTitle>
-            <CardDescription>Foto's en documenten van deze lead</CardDescription>
-          </div>
-
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <ImageIcon className="h-5 w-5 text-primary" />
+            Media
+          </CardTitle>
           <FormProvider {...methods}>
             <LeadMediaDialog
               open={isUploadOpen}

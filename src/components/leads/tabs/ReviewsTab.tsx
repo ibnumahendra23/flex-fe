@@ -39,10 +39,10 @@ export const ReviewsTab: React.FC = () => {
   return (
     <div className="space-y-6 py-4">
       <Card>
-        <CardHeader>
+        {/* <CardHeader>
           <CardTitle>Reviews</CardTitle>
           <CardDescription>Feedback die aan deze lead is gekoppeld.</CardDescription>
-        </CardHeader>
+        </CardHeader> */}
         <CardContent>
           {leadReviewsZ.isLoading ? (
             <div className="py-6 text-center text-muted-foreground">Reviews laden...</div>

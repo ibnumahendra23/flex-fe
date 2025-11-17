@@ -22,7 +22,6 @@ import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { formatDateToPayload } from "@/utils/format";
 import { defaultParams } from "@/zustand/types/apiT";
-import { useGetLead } from "@/zustand/hooks/useLead";
 
 const defaultQuotationData: QuotationReq = {
   leads: "",
@@ -91,10 +90,8 @@ const QuoteEdit = () => {
   const { id } = useParams<{ id: string; }>();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
-  const leadId = searchParams.get("lead");
 
   const getMyAttachmentsZ = useGetMyAttachments({ ...defaultParams, type: "quotation" });
-  const getLeadZ = useGetLead(leadId ?? "");
   const createQuotationZ = useCreateQuotation();
   const updateQuotationZ = useUpdateQuotation();
   const getQuotationZ = useGetQuotation(id || "");
@@ -159,24 +156,6 @@ const QuoteEdit = () => {
       });
     }
   }, [getQuotationZ.isSuccess, getQuotationZ.data, methods]);
-
-  useEffect(() => {
-    if (leadId) {
-      const lead = getLeadZ.data?.result;
-      if (lead) {
-        methods.setValue("leads", { value: lead.id, label: lead.name });
-        methods.setValue("address", {
-          ...lead.address,
-          postal_code: typeof lead.address.postal_code === "string"
-            ? {
-              label: lead.address.postal_code,
-              value: lead.address.postal_code,
-            }
-            : lead.address.postal_code,
-        });
-      }
-    }
-  }, [leadId, methods]);
 
   return (
     <FormProvider {...methods}>

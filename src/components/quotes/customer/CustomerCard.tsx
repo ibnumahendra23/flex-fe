@@ -6,7 +6,9 @@ import { getLeadsService } from "@/zustand/services/leadService";
 import { useFormContext } from "react-hook-form";
 import { QuotationReq } from "@/zustand/types/quotationT";
 import PostalCode from "@/components/ui/postal-code";
-import { AddressRes } from "@/zustand/types/addressT";
+import { AddressRes, AddressReq } from "@/zustand/types/addressT";
+import { useSearchParams } from "react-router-dom";
+import { useGetLead } from "@/zustand/hooks/useLead";
 
 interface CustomerCardProps {
   disabled?: boolean;
@@ -19,6 +21,11 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   isCard = true,
   className = "",
 }) => {
+  const [searchParams] = useSearchParams();
+  const leadId = searchParams.get("lead");
+
+  const getLeadZ = useGetLead(leadId ?? "");
+  
   const {
     control,
     register,
@@ -37,10 +44,8 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
   const loadOptions = async (search: string): Promise<Option[]> => {
     const response = await getLeadsService({
       page: 1,
-      per_page: 20,
+      per_page: 10,
       search,
-      filters: {},
-      sorts: {},
     });
 
     return response.result.data.map((lead: LeadRes) => ({
@@ -53,6 +58,27 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
     }));
   };
 
+  // useEffect(() => {
+  //   if (leadId) {
+  //     const lead = getLeadZ.data?.result;
+  //     if (lead) {
+  //       setValue("leads", { value: lead.id, label: lead.name });        
+  //       setValue("address", {
+  //         ...lead.address,
+  //         postal_code: typeof lead.address.postal_code === "string"
+  //           ? {
+  //             label: lead.address.postal_code,
+  //             value: lead.address.postal_code,
+  //           }
+  //           : lead.address.postal_code,
+  //       });
+  //     }
+  //   }
+  // }, [leadId, setValue]);
+
+  console.log(watch('leads'));
+  
+  
   return isCard ? (
     <Card className={className}>
       <CardHeader>
@@ -61,7 +87,6 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
       </CardHeader>
       <CardContent className="space-y-4">
         <SelectSearchAsyncCreatable
-          // isMulti
           label="Klant"
           isClearable
           defaultOptions={defaultOptions}
@@ -75,20 +100,52 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             },
             errors
           }}
-          onChange={(value) => {
-            const address: AddressRes = value?.address as AddressRes;
-            reset((prev) => ({
-              ...prev,
-              address: {
-                ...address,
-                postal_code: typeof address.postal_code === "string"
-                  ? {
-                    label: address.postal_code,
-                    value: address.postal_code,
-                  }
-                  : address.postal_code,
-              },
-            }));
+          onChange={(newValue) => {
+            if (typeof newValue === "object" && newValue !== null && "address" in newValue) {
+              const address = (newValue as Option & { address?: AddressRes | AddressReq }).address;
+              if (address) {
+                // setValue("address", {
+                //   ...address,
+                //   postal_code: typeof address.postal_code === "string"
+                //     ? {
+                //       label: address.postal_code,
+                //       value: address.postal_code,
+                //     }
+                //     : address.postal_code,
+                // });
+                reset((prev) => ({
+                  ...prev,
+                  address: {
+                    ...address,
+                    postal_code: typeof address.postal_code === "string"
+                      ? {
+                        label: address.postal_code,
+                        value: address.postal_code,
+                      }
+                      : address.postal_code,
+                  },
+                }) );
+              }
+            }
+            // console.log(newValue?.label);
+            // const lead = {
+            //   label: newValue?.label,
+            //   value: newValue?.value,
+            // }
+            // setValue("leads", value);
+            // const address = value?.address;
+            // reset((prev) => ({
+            //   ...prev,
+            //   address: {
+            //     ...address,
+            //     postal_code: typeof address.postal_code === "string"
+            //       ? {
+            //         label: address.postal_code,
+            //         value: address.postal_code,
+            //       }
+            //       : address.postal_code,
+            //   },
+            // }));
           }}
         />
         <PostalCode
@@ -118,20 +175,21 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
         errors
       }}
       onChange={(value) => {
-        const address = value?.address;
+        // const address = value?.address;
+        
 
-        reset((prev) => ({
-          ...prev,
-          address: {
-            ...address,
-            postal_code: typeof address.postal_code === "string"
-              ? {
-                label: address.postal_code,
-                value: address.postal_code,
-              }
-              : address.postal_code,
-          },
-        }));
+        // reset((prev) => ({
+        //   ...prev,
+        //   address: {
+        //     ...address,
+        //     postal_code: typeof address.postal_code === "string"
+        //       ? {
+        //         label: address.postal_code,
+        //         value: address.postal_code,
+        //       }
+        //       : address.postal_code,
+        //   },
+        // }));
       }}
     />
   );

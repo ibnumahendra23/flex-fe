@@ -1,7 +1,7 @@
 
 import React, { useRef, useState } from "react";
-import { Card } from "@/components/ui/card";
-import { EllipsisVerticalIcon, NotepadTextIcon, TrashIcon } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Clock, EllipsisVerticalIcon, NotepadTextIcon, PlusCircle, TrashIcon } from "lucide-react";
 import { LeadNoteReq, LeadNoteRes } from "@/zustand/types/leadT";
 import { Button } from "@/components/ui/button";
 import { useCreateLeadNote, useDeleteLeadNote, useGetLeadNotes, useUpdateLeadNote } from "@/zustand/hooks/useLead";
@@ -109,85 +109,84 @@ export const LeadNote: React.FC = () => {
   };
 
   return (
-    <div>
-      <Card className="p-4">
-        <div className="flex justify-between items-center">
-          <h3 className="text-md font-medium flex items-center gap-2">
-            <NotepadTextIcon className="h-5 w-5 text-primary" />
-            Note
-          </h3>
-
-          <Button size="sm" onClick={() => setModal(prev => ({ ...prev, create: true }))}>
-            Voeg notitie toe
-          </Button>
-        </div>
-
-        <TooltipProvider>
-          <div
-            ref={refNote}
-            className="bg-white rounded-xl p-4 shadow-sm border border-[#F1F1F1] 
-              max-h-[180px] overflow-y-auto space-y-2">
-            {notes && notes.data.length > 0 ? (
-              notes.data.map((data) => (
-                <div
-                  key={data.id}
-                  className="bg-[#F9F8FF] p-2 rounded text-sm text-[#403E43] border-l-2 space-y-5 border-[#7E69AB]"
-                >
-                  <div className="flex justify-between items-center gap-2">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <p className="truncate max-w-[calc(100%-3rem)]">{data.notes}</p>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="max-w-xs">{data.notes}</p>
-                      </TooltipContent>
-                    </Tooltip>
-
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <EllipsisVerticalIcon role="button" className="min-w-4 h-4 w-4 text-gray-500" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {/* TODO: If can edit */}
-                        {/* <DropdownMenuItem
-                            onClick={() => handleEditNote(data)}
-                          >
-                            <PencilIcon className="h-4 w-4 mr-2" />
-                            <span className="text-sm">Bewerken</span>
-                          </DropdownMenuItem> */}
-                        <DropdownMenuItem
-                          onClick={() => handleDeleteNote(data)}
-                        >
-                          <TrashIcon className="h-4 w-4 mr-2" />
-                          <span className="text-sm">Verwijderen</span>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-
-                  <div className="flex justify-between items-center text-gray-500">
-                    <span className="text-[11px]">{formatIsoToDate(data.created_at, "dd/mm/yyyy HH:mm")}</span>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="text-gray-400 text-sm italic">
-                Geen notities beschikbaar
-              </p>
-            )}
-
-            {/* Show more */}
-            {getLeadNotesZ.isSuccess && getLeadNotesZ.data.result.meta.last_page > 1 && (
-              <div className="flex justify-center mt-2">
-                <Button type="button" onClick={handleMoreNote} variant="link" size="sm" className="">
-                  Meer notities laden
-                </Button>
-              </div>
-            )}
+    <TooltipProvider>
+      <Card className="h-full">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <NotepadTextIcon className="h-5 w-5 text-primary" />
+              Notities
+            </CardTitle>
+            <Button size="sm" onClick={() => setModal(prev => ({ ...prev, create: true }))}>
+              <PlusCircle className="h-4 w-4 mr-2" />
+              Nieuwe notitie
+            </Button>
           </div>
-        </TooltipProvider>
-      </Card>
+        </CardHeader>
 
+          <CardContent>
+            <div
+              ref={refNote}
+              className="max-h-[180px] overflow-y-auto space-y-2">
+              {notes && notes.data.length > 0 ? (
+                notes.data.map((data) => (
+                  <div
+                    key={data.id}
+                    className="bg-[#F9F8FF] p-2 rounded text-sm text-[#403E43] border-l-2 space-y-5 border-[#7E69AB]"
+                  >
+                    <div className="flex justify-between items-center gap-2">
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <p className="truncate max-w-[calc(100%-3rem)]">{data.notes}</p>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p className="max-w-xs">{data.notes}</p>
+                        </TooltipContent>
+                      </Tooltip>
+
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <EllipsisVerticalIcon role="button" className="min-w-4 h-4 w-4 text-gray-500" />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          {/* TODO: If can edit */}
+                          {/* <DropdownMenuItem
+                              onClick={() => handleEditNote(data)}
+                            >
+                              <PencilIcon className="h-4 w-4 mr-2" />
+                              <span className="text-sm">Bewerken</span>
+                            </DropdownMenuItem> */}
+                          <DropdownMenuItem
+                            onClick={() => handleDeleteNote(data)}
+                          >
+                            <TrashIcon className="h-4 w-4 mr-2" />
+                            <span className="text-sm">Verwijderen</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+
+                    <div className="flex justify-between items-center text-gray-500">
+                      <span className="text-[11px]">{formatIsoToDate(data.created_at, "dd/mm/yyyy HH:mm")}</span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-muted-foreground text-center py-8">
+                  Geen notities beschikbaar
+                </div>
+              )}
+
+              {getLeadNotesZ.isSuccess && getLeadNotesZ.data.result.meta.last_page > 1 && (
+                <div className="flex justify-center mt-2">
+                  <Button type="button" onClick={handleMoreNote} variant="link" size="sm" className="">
+                    Meer notities laden
+                  </Button>
+                </div>
+              )}
+            </div>
+          </CardContent>
+      </Card>
 
       <FormProvider {...methods}>
         <CreateLeadNoteDialog
@@ -205,6 +204,6 @@ export const LeadNote: React.FC = () => {
         onCancel={() => setModal((prev) => ({ ...prev, deleteNote: false }))}
         onConfirm={() => handleDestroyNote(selectedNote)}
       />
-    </div>
+    </TooltipProvider>
   );
 };

@@ -23,7 +23,6 @@ import { CreditInvoiceDialog } from "@/components/invoices/CreditInvoiceDialog";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
 import { useGetMyAttachments } from "@/zustand/hooks/useSetting";
 import { formatDateToPayload } from "@/utils/format";
-import { useGetLead } from "@/zustand/hooks/useLead";
 import { defaultParams } from "@/zustand/types/apiT";
 
 const defaultInvoiceData: InvoiceReq = {
@@ -99,7 +98,6 @@ const InvoiceEdit = () => {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
-  const leadId = searchParams.get("lead");
 
   const methods = useForm<InvoiceReq>({
     defaultValues: defaultInvoiceData,
@@ -184,25 +182,6 @@ const InvoiceEdit = () => {
       });
     }
   }, [getInvoiceZ.isSuccess, getInvoiceZ.data, methods]);
-
-  const getLeadZ = useGetLead(leadId ?? "");
-  useEffect(() => {
-    if (leadId) {
-      const lead = getLeadZ.data?.result;
-      if (lead) {
-        methods.setValue("leads", { value: lead.id, label: lead.name });
-        methods.setValue("address", {
-          ...lead.address,
-          postal_code: typeof lead.address.postal_code === "string"
-            ? {
-              label: lead.address.postal_code,
-              value: lead.address.postal_code,
-            }
-            : lead.address.postal_code,
-        });
-      }
-    }
-  }, [leadId, methods]);
 
   return (
     <>

@@ -124,17 +124,7 @@ export const LeadDetailActions = () => {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 w-full bg-white p-4 shadow-sm rounded-lg mb-6">
-      {canUpdateLead && (
-        <Button
-          onClick={handleCreateNote}
-          className="flex-shrink-0"
-        >
-          <PlusCircle className="mr-2 h-4 w-4" />
-          Notitie
-        </Button>
-      )}
-
+    <div className="flex flex-wrap items-center gap-2 w-full bg-white px-0 shadow-sm rounded-lg">
       {canCreateAppointment && (
         <Button
           onClick={handleCreateAppointment}
@@ -173,26 +163,6 @@ export const LeadDetailActions = () => {
           <Briefcase className="mr-2 h-4 w-4" />
           Werkovereenkomst
         </Button>
-      )}
-
-      {canUpdateLead && (
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="flex-shrink-0">
-              <Edit2 className="mr-2 h-4 w-4" />
-              Bewerken
-            </Button>
-          </DialogTrigger>
-          {/* <CreateLeadDialog
-            isOpen={isEditDialogOpen}
-            onOpenChange={setIsEditDialogOpen}
-            onSubmit={(data) => {
-
-              setIsEditDialogOpen(false);
-            }}
-            leadId={leadId}
-          /> */}
-        </Dialog>
       )}
     </div>
   );

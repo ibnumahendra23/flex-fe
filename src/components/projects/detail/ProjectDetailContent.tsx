@@ -113,7 +113,7 @@ export const ProjectDetailContent: React.FC = () => {
         <>
           <ProjectHeader projectOverview={projectOverview} projectSummary={projectSummary} />
 
-          {/* <ProjectDetailActions onSelectTab={setActiveTab} /> */}
+          <ProjectDetailActions onSelectTab={setActiveTab} />
 
           <ProjectTabs
             projectId={projectId}

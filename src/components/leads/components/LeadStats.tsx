@@ -34,9 +34,9 @@ export const LeadStats: React.FC<LeadStatsProps> = ({ summary, lead }) => {
         <CardHeader className="p-4">
           <CardDescription>Laatste Offerte</CardDescription>
           <CardTitle className="text-lg">
-            {summary?.last_quote &&
+            {summary?.last_quote ?
               <QuoteStatusBadge status={summary?.last_quote} />
-            }
+            : "Geen offertes"}
           </CardTitle>
         </CardHeader>
       </Card>
@@ -44,9 +44,9 @@ export const LeadStats: React.FC<LeadStatsProps> = ({ summary, lead }) => {
         <CardHeader className="p-4">
           <CardDescription>Laatste Factuur</CardDescription>
           <CardTitle className="text-lg">
-            {summary?.last_invoice &&
+            {summary?.last_invoice ?
               <InvoiceStatusBadge status={summary.last_invoice} />
-            }
+            : "Geen facturen"}
           </CardTitle>
         </CardHeader>
       </Card>

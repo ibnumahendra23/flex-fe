@@ -1,5 +1,3 @@
-
-import React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LeadOverview } from "./LeadOverview";
 import { QuotesTab } from "../tabs/QuotesTab";
@@ -30,7 +28,7 @@ export const LeadTabs = (props: LeadTabsProps) => {
   const tabEntries = Object.entries(mappingTab) as [LeadTabEnum, JSX.Element][];
 
   return (
-    <Tabs defaultValue="overview" className="mt-8">
+    <Tabs defaultValue="overview">
       <TabsList className="w-full justify-start border-b rounded-none px-0">
         {tabEntries.map(([key]) => (
           <TabsTrigger key={key} value={key} className="rounded-b-none data-[state=active]:border-b-2 data-[state=active]:border-primary">

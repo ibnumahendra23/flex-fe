@@ -391,8 +391,10 @@ export default function TableTanstack<TData>({
               ))
             ) : data.length === 0 ? (
               <tr>
-                <td colSpan={processedColumns.length} className="text-center py-6">
-                  No data found.
+                <td colSpan={processedColumns.length} className="">
+                  <span className="flex h-full items-center justify-center text-muted-foreground text-center pt-40">
+                    Geen gegevens gevonden.
+                  </span>
                 </td>
               </tr>
             ) : (

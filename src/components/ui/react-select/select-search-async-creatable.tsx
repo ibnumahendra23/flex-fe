@@ -23,10 +23,7 @@ interface SelectSearchAsyncCreatableProps<T extends FieldValues>
     };
     isLoading?: boolean;
     isDisabled?: boolean;
-    onChange?: (
-        newValue: SingleValue<Option> | MultiValue<Option>,
-        actionMeta: ActionMeta<Option>
-    ) => void;
+    onChange?: ((newValue: MultiValue<Option> | SingleValue<Option>, actionMeta: ActionMeta<Option>) => void) | undefined;
     onCreateOption?: (inputValue: string) => void;
     debounceTime?: number;
 }

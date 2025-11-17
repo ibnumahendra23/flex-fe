@@ -1,10 +1,12 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { LeadData } from "@/components/leads/LeadData";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ChevronLeft, Edit, ExternalLink } from "lucide-react";
 import { LeadDetailActions } from "@/components/leads/components/LeadActions";
 import { useGetLead, useGetLeadSummary, useGetLeadRecentActivities, useGetLeadRecentQuotations } from "@/zustand/hooks/useLead";
 import { Layout } from "@/components/layout/Layout";
+import { formatIsoToDate } from "@/utils/format";
+import LeadStatusBadge from "@/components/leads/LeadStatusBadge";
+import { LeadTabs } from "@/components/leads/components/LeadTabs";
 
 const LeadDetails = () => {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +23,10 @@ const LeadDetails = () => {
 
   const handleRedirectBack = () => {
     navigate('/leads');
+  };
+
+  const handleEdit = () => {
+    navigate(`/leads/edit/${id}`);
   };
 
   if (getLeadZ.isError) {
@@ -54,22 +60,41 @@ const LeadDetails = () => {
 
     return (
       <Layout>
-        <div className="flex items-center space-x-4">
-          <Button variant="ghost" onClick={() => navigate("/leads")}>
-            <ChevronLeft className="mr-2 h-4 w-4" />
-            Terug naar leads
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleRedirectPortal}
-          >
-            <ExternalLink className="mr-2 h-4 w-4" />
-            Bekijk klant portaal
-          </Button>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+              {lead.name}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+              <span>{lead.email}</span>
+              <span>•</span>
+              <span>{lead?.created_at && formatIsoToDate(lead?.created_at)}</span>
+              <LeadStatusBadge status={lead.status} />
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <Button variant="outline" size="sm" onClick={() => navigate('/leads')}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Terug naar overzicht
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleRedirectPortal}
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              Bekijk klant portaal
+            </Button>
+            <Button
+              onClick={handleEdit}
+            >
+              <Edit className="h-4 w-4 mr-2" />
+              Bewerken
+            </Button>
+          </div>
         </div>
 
         <LeadDetailActions />
-        <LeadData {...props} />
+        <LeadTabs {...props} />
       </Layout>
     );
   };

@@ -35,7 +35,7 @@ export const RecentActivities: React.FC<RecentActivitiesProps> = ({ activities }
 
   return (
     <Card className="h-full">
-      <CardHeader className="pb-2">
+      <CardHeader>
         <CardTitle className="text-lg flex items-center gap-2">
           <Activity className="h-5 w-5 text-blue-500" />
           Recente Activiteiten
