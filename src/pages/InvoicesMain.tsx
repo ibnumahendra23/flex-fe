@@ -3,7 +3,7 @@ import { Layout } from "@/components/layout/Layout";
 import { InvoicesHeader } from "@/components/invoices/InvoicesHeader";
 import { InvoiceTable } from "@/components/invoices/InvoiceTable";
 import { ParamGlobal } from "@/zustand/types/apiT";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useDeleteInvoice, useGetInvoices, useGetInvoiceSummary } from "@/zustand/hooks/useInvoice";
 import { InvoiceRes } from "@/zustand/types/invoiceT";
 import { useNavigate } from "react-router-dom";
@@ -31,21 +31,29 @@ const InvoicesMain = () => {
   const deleteInvoiceZ = useDeleteInvoice();
   const getInvoiceSummaryZ = useGetInvoiceSummary();
 
+  const isMutableStatus = useMemo(() => {
+    return (invoice: InvoiceRes | string) => {
+      const status = typeof invoice === "string" ? invoice : invoice.status;
+      return status === "concept" || status === "draft";
+    };
+  }, []);
+
   const handleCreate = () => {
     if (!canCreate) return;
     navigate("/invoices/create");
   };
 
   const handleEdit = (data: InvoiceRes) => {
-    if (!canUpdate) return;
+    if (!canUpdate || !isMutableStatus(data)) return;
     navigate(`/invoices/edit/${data.id}`);
   };
 
   const handleDelete = async (ids: InvoiceRes[]) => {
     if (!canDelete) throw new Error("Insufficient permission to delete invoice");
-    const invoiceIds = ids.map(id => id.id).filter((id): id is string => typeof id === "string");
+    const removableIds = ids.filter((invoice) => isMutableStatus(invoice)).map((invoice) => invoice.id);
+    if (!removableIds.length) return;
     await deleteInvoiceZ.mutateAsync({
-      ids: invoiceIds,
+      ids: removableIds,
       force: false
     });
   };
@@ -73,6 +81,7 @@ const InvoicesMain = () => {
         canDelete={canDelete}
         canShow={canRead}
         getInvoicesZ={getInvoicesZ}
+        isMutableStatus={isMutableStatus}
 
       />
       {/* <CreditInvoiceDialog

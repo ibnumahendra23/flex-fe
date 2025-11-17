@@ -243,8 +243,7 @@ const InvoiceEdit = () => {
         </form>
       </FormProvider>
 
-      {
-        getInvoiceZ.isSuccess && getInvoiceZ.data.result && (
+      {getInvoiceZ.isSuccess && getInvoiceZ.data.result && (
           <FormProvider {...methods}>
             <form onSubmit={methodsSend.handleSubmit(handleSendInvoice)}>
               <SendInvoiceDialog

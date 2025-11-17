@@ -17,9 +17,22 @@ interface InvoiceTableProps {
     canShow?: boolean;
     canEdit?: boolean;
     canDelete?: boolean;
+    isMutableStatus?: (row: InvoiceRes) => boolean;
 }
 
-export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getInvoicesZ, canShow = true, canEdit = true, canDelete = true }) => {
+export const InvoiceTable: React.FC<InvoiceTableProps> = ({
+    params,
+    setParams,
+    onEdit,
+    onDelete,
+    onArchive,
+    onShow,
+    getInvoicesZ,
+    canShow = true,
+    canEdit = true,
+    canDelete = true,
+    isMutableStatus = () => true,
+}) => {
     const data = getInvoicesZ.data?.result.data ?? [];
     const meta = getInvoicesZ.data?.result.meta;
 
@@ -92,9 +105,9 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({ params, setParams, o
 
     const rowPermission = useMemo(() => ({
         show: () => canShow,
-        edit: () => canEdit,
-        delete: () => canDelete,
-    }), [canShow, canEdit, canDelete]);
+        edit: (row: InvoiceRes) => canEdit && isMutableStatus(row),
+        delete: (row: InvoiceRes) => canDelete && isMutableStatus(row),
+    }), [canShow, canEdit, canDelete, isMutableStatus]);
 
     return (
         <div className="space-y-4">

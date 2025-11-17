@@ -31,7 +31,7 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({ isEditing, loading
           <ArrowLeft className="mr-2 h-4 w-4" />
           Terug
         </Button>
-        {isEditing && (
+        {/* {isEditing && (
           <>
             <Button type="button" variant="outline" onClick={() => handleOpenModal("credit")}>
               <RefreshCcw className="mr-2 h-4 w-4" />
@@ -42,7 +42,7 @@ export const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({ isEditing, loading
               Verzend factuur
             </Button>
           </>
-        )}
+        )} */}
         <Button type="submit" loading={loadingSubmit}>
           <Save className="mr-2 h-4 w-4" />
           Opslaan

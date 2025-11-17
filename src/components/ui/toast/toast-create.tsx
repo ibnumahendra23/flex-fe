@@ -34,7 +34,7 @@ export const toastCreate = (loading: boolean) => {
           }
         }}
         onDelete={onDelete}
-        onArchive={onArchive}
+        // onArchive={onArchive}
         loading={loading}
       />
     );
