@@ -102,7 +102,7 @@ export function FeaturesTable({ features, packages, handleUpdateFeature, handleC
         {/* <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
           <DialogTrigger asChild>
             <Button>
-              <Plus className="h-4 w-4 mr-2" />
+              <PlusCircle className="mr-2 h-4 w-4" />
               Nieuwe feature
             </Button>
           </DialogTrigger>

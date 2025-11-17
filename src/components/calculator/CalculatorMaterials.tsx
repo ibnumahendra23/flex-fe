@@ -3,7 +3,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash, Calculator } from "lucide-react";
+import { Plus, Trash, Calculator, PlusCircle } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -96,7 +96,7 @@ export const CalculatorMaterials: React.FC<CalculatorMaterialsProps> = ({
             size="sm"
             onClick={onAddMaterial}
           >
-            <Plus className="h-4 w-4 mr-1" />
+            <PlusCircle className="mr-2 h-4 w-4" />
             Materiaal toevoegen
           </Button>
         </div>

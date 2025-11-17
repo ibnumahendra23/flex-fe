@@ -7,7 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
+import { PlusCircle, PlusIcon } from "lucide-react";
 
 import { AddTeamMemberDialog } from "./AddTeamMemberDialog";
 import { AddTeamDialog } from "./components/AddTeamDialog";
@@ -207,7 +207,7 @@ export const TeamSettings: React.FC = () => {
           {canCreateTeam && (
             <Button onClick={handleCreateTeam}>
               <span className="flex flex-row items-center gap-2">
-                <PlusIcon className="h-4 w-4" />
+                <PlusCircle className="mr-2 h-4 w-4" />
                 Voeg team toe
               </span>
             </Button>

@@ -27,7 +27,7 @@ export const RoleList: React.FC<RoleListProps> = ({
         </h3>
         {/* TODO: Disable for now */}
         {/* <Button size="sm" onClick={onAddRole}>
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Rol toevoegen
         </Button> */}
       </div>

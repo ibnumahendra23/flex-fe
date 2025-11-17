@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, Clock } from "lucide-react";
+import { Plus, Clock, PlusCircle } from "lucide-react";
 import { ProjectTaskReq } from "@/zustand/types/projectT";
 import { formatIsoToDate } from "@/utils/format";
 import { useCreateProjectTask, useGetProjectTasks } from "@/zustand/hooks/useProject";
@@ -68,7 +68,7 @@ export const ProjectOpenTasksCard: React.FC<ProjectOpenTasksCardProps> = ({ proj
             <CardDescription>Taken die aandacht vereisen</CardDescription>
           </div>
           <Button size="sm" onClick={handleCreateTask}>
-            <Plus className="h-4 w-4 mr-2" />
+            <PlusCircle className="mr-2 h-4 w-4" />
             Taak toevoegen
           </Button>
         </CardHeader>

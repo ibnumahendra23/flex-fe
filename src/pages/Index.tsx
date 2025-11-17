@@ -121,7 +121,7 @@ const Dashboard = () => {
             </span>
           </TabsTrigger>
           <TabsTrigger value="leads" className="flex items-center gap-1 md:gap-2">
-            <PlusCircle className="h-3 md:h-4 w-3 md:w-4" />
+            <PlusCircle className="mr-2 h-4 w-4" />
             <span className="text-xs md:text-sm">Recente leads</span>
           </TabsTrigger>
         </TabsList>

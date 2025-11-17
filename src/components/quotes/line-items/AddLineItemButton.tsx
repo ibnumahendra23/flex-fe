@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 
 interface AddLineItemButtonProps {
   onClick: () => void;
@@ -20,7 +20,7 @@ export const AddLineItemButton: React.FC<AddLineItemButtonProps> = ({
       className="w-full"
       disabled={disabled}
     >
-      <Plus className="h-4 w-4 mr-2" />
+      <PlusCircle className="mr-2 h-4 w-4" />
       Regel toevoegen
     </Button>
   );

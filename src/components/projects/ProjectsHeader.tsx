@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, PlusCircle } from "lucide-react";
 import { ProjectsViewToggle } from "./ProjectsViewToggle";
 
 interface ProjectsHeaderProps {
@@ -25,15 +25,15 @@ export const ProjectsHeader: React.FC<ProjectsHeaderProps> = ({
         </p>
       </div>
       <div className="flex items-center gap-3">
-        <ProjectsViewToggle
+        {/* <ProjectsViewToggle
           currentView={currentView}
           onViewChange={onViewChange}
-        />
+        /> */}
         <Button
           onClick={onCreateClick}
           data-create-project-button
         >
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Nieuw project
         </Button>
       </div>

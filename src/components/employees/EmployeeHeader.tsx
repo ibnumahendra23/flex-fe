@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Users } from "lucide-react";
+import { Plus, PlusCircle, Users } from "lucide-react";
 import { useEmployeeDialog } from "./useEmployeeDialog";
 
 export const EmployeeHeader = () => {
@@ -19,7 +19,7 @@ export const EmployeeHeader = () => {
         <h1 className="text-2xl font-semibold">Medewerkers</h1>
       </div>
       <Button onClick={handleAddEmployee}>
-        <Plus className="h-4 w-4 mr-2" />
+        <PlusCircle className="mr-2 h-4 w-4" />
         Nieuwe Medewerker
       </Button>
     </div>

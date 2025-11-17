@@ -2,7 +2,7 @@ import { useFieldArray, useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Trash2, Plus } from "lucide-react";
+import { Trash2, Plus, PlusCircle } from "lucide-react";
 import { useState } from "react";
 import { WorkAgreementReq } from "@/zustand/types/workAgreementT";
 
@@ -56,7 +56,7 @@ export const WorkAgreementExclusionsForm: React.FC<WorkAgreementExclusionsFormPr
           />
         </div>
         <Button type="button" onClick={handleAddExclusion} disabled={disabled || !newExclusion.trim()}>
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Toevoegen
         </Button>
       </div>

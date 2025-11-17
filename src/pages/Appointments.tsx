@@ -277,7 +277,7 @@ const Appointments = () => {
     <TooltipProvider>
       <Layout>
         <AppointmentsHeader
-          teams={[]}
+          // teams={[]}
           handleOpenCreateDialog={setIsDialogCreateOpen}
         />
 

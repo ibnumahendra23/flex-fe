@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import { Controller, FormProvider, useFieldArray, useForm } from "react-hook-form";
-import { ArrowLeft, Plus, Save, Trash } from "lucide-react";
+import { ArrowLeft, Plus, PlusCircle, Save, Trash } from "lucide-react";
 import CurrencyInputCore from "react-currency-input-field";
 
 import { Layout } from "@/components/layout/Layout";
@@ -767,7 +767,7 @@ const CalculatorEdit = () => {
                   <div className="flex justify-between items-center">
                     <h2 className="text-lg font-semibold">Materialen</h2>
                     <Button type="button" size="sm" onClick={() => materialsFieldArray.append(createEmptyMaterial())}>
-                      <Plus className="h-4 w-4 mr-1" />
+                      <PlusCircle className="mr-2 h-4 w-4" />
                       Materiaal toevoegen
                     </Button>
                   </div>
@@ -922,7 +922,7 @@ const CalculatorEdit = () => {
                       size="sm"
                       onClick={() => materialRatesFieldArray.append(createEmptyMaterialRate())}
                     >
-                      <Plus className="h-4 w-4 mr-1" />
+                      <PlusCircle className="mr-2 h-4 w-4" />
                       Regel toevoegen
                     </Button>
                   </div>
@@ -1050,7 +1050,7 @@ const CalculatorEdit = () => {
                       size="sm"
                       onClick={() => othersFieldArray.append(createEmptyOther())}
                     >
-                      <Plus className="h-4 w-4 mr-1" />
+                      <PlusCircle className="mr-2 h-4 w-4" />
                       Kostenpost toevoegen
                     </Button>
                   </div>

@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Upload, Plus, FileText, FileImage, Download } from "lucide-react";
+import { Upload, Plus, FileText, FileImage, Download, PlusCircle } from "lucide-react";
 import { ReceiptUploadDialog } from "@/components/layout/quick-actions/ReceiptUploadDialog";
 
 import { useNavigate } from "react-router-dom";
@@ -37,20 +37,20 @@ export const ExpensesHeader: React.FC<ExpensesHeaderProps> = ({
       </div>
       <div className="flex flex-wrap gap-2">
         {canUploadReceipt && (
-          <Button variant="outline" size="sm" onClick={handleOpenModalReceipt}>
+          <Button variant="outline" onClick={handleOpenModalReceipt}>
             <Upload className="mr-2 h-4 w-4" />
             Bon uploaden
           </Button>
         )}
         {canExport && (
-          <Button variant="outline" size="sm" onClick={handleExportExpenses}>
+          <Button variant="outline" onClick={handleExportExpenses}>
             <Download className="mr-2 h-4 w-4" />
             Exporteren
           </Button>
         )}
         {canCreate && (
-          <Button size="sm" onClick={handleCreateExpense}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button onClick={handleCreateExpense}>
+            <PlusCircle className="mr-2 h-4 w-4" />
             Nieuwe uitgave
           </Button>
         )}

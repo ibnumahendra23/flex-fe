@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Plus, Edit, Trash, GripVertical, Save, X } from 'lucide-react';
+import { Edit, Trash, GripVertical, Save, X, PlusCircle } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
 
@@ -96,7 +96,7 @@ export function CommunityRules() {
           Beheer de regels en richtlijnen voor je community. Deze regels worden weergegeven voor gebruikers bij het aanmaken van een account en bij het plaatsen van berichten.
         </p>
         <Button onClick={handleAddRule}>
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Nieuwe regel
         </Button>
       </div>

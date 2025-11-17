@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Integration } from "@/types";
 import { IntegrationDialog } from "./IntegrationDialog";
 
-import { Plus, Webhook } from "lucide-react";
+import { Plus, PlusCircle, Webhook } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -81,7 +81,7 @@ export const IntegrationsSettings = () => {
           </p>
         </div>
         <Button onClick={() => setIsDialogOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Nieuwe Koppeling
         </Button>
       </div>

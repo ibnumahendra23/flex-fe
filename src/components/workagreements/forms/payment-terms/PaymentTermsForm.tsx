@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useFieldArray, useFormContext, Controller } from "react-hook-form";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, PlusCircle, Trash2 } from "lucide-react";
 import {
   WorkAgreementDueTypeMap,
   WorkAgreementPaymentMethod,
@@ -171,7 +171,8 @@ export const PaymentTermsForm: React.FC<PaymentTermsFormProps> = ({
               size="sm"
               onClick={handleAddInstallment}
             >
-              <Plus className="h-4 w-4 mr-1" /> Termijn toevoegen
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Termijn toevoegen
             </Button>
           )}
         </div>

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, AlertCircle } from "lucide-react";
+import { Plus, AlertCircle, PlusCircle } from "lucide-react";
 import { ProjectNoteReq, ProjectNoteRes } from "@/zustand/types/projectT";
 import { formatIsoToDate } from "@/utils/format";
 import { defaultParams, Meta, ParamGlobal } from "@/zustand/types/apiT";
@@ -163,7 +163,7 @@ export const ProjectNotesSection: React.FC<ProjectNotesSectionProps> = ({ projec
             </CardDescription>
           </div>
           <Button size="sm" onClick={handleCreateNote}>
-            <Plus className="h-4 w-4 mr-2" />
+            <PlusCircle className="mr-2 h-4 w-4" />
             Notitie toevoegen
           </Button>
         </CardHeader>

@@ -1,6 +1,6 @@
 import { useGetProductCategories } from "@/zustand/hooks/useProduct";
 import { ProductCategoryRes } from "@/zustand/types/productT";
-import { PencilIcon, PlusIcon, TrashIcon, XIcon } from "lucide-react";
+import { PencilIcon, PlusCircle, PlusIcon, TrashIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo } from "react";
 import { Offcanvas, initTWE } from "tw-elements";
 import { Button } from "../ui/button";
@@ -104,7 +104,7 @@ export default function ProductCategoryCanvas({
                     onClick={handleCreateCategory}
                     className="w-full flex items-center justify-center space-x-2 mb-4"
                 >
-                    <PlusIcon className="h-4 w-4" />
+                    <PlusCircle className="mr-2 h-4 w-4" />
                     <span className="ml-2">Nieuwe Categorie</span>
                 </Button>
 

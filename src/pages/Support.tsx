@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, PlusCircle } from "lucide-react";
 import { Layout } from "@/components/layout/Layout";
 import { defaultParams, FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { useNavigate } from "react-router-dom";
@@ -110,7 +110,7 @@ const Support = () => {
           </p>
         </div>
         <Button onClick={() => setShowCreateDialog(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Nieuw ticket
         </Button>
       </div>

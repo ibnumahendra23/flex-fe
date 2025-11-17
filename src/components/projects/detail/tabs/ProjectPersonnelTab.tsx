@@ -1,7 +1,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, PlusCircle } from "lucide-react";
 import { formatEuro } from "@/utils/format";
 import { ProjectEmployeeReq, ProjectEmployeeRes } from "@/zustand/types/projectT";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
@@ -116,7 +116,7 @@ export const ProjectPersonnelTab: React.FC<ProjectPersonnelTabProps> = ({ projec
           </span>
         </h2>
         <Button onClick={handleCreateEmployee} >
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Personeel toevoegen
         </Button>
       </div>

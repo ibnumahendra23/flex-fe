@@ -9,7 +9,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Plus, Edit, Trash, Shield } from 'lucide-react';
+import { Plus, Edit, Trash, Shield, PlusCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -103,7 +103,7 @@ export function ModeratorsList() {
           Beheer moderators die verantwoordelijk zijn voor het handhaven van community regels.
         </p>
         <Button onClick={handleAddModerator}>
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Nieuwe moderator
         </Button>
       </div>

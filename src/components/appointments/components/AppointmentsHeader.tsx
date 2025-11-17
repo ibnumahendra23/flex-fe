@@ -1,17 +1,17 @@
 
 import React from "react";
-import { AppointmentActions } from "./AppointmentActions";
-import { TeamRes } from "@/zustand/types/teamT";
+// import { AppointmentActions } from "./AppointmentActions";
+// import { TeamRes } from "@/zustand/types/teamT";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Settings } from "lucide-react";
 
 interface AppointmentsHeaderProps {
-  teams: TeamRes[];
+  // teams: TeamRes[];
   handleOpenCreateDialog: (open: boolean) => void;
 }
 
 export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
-  teams,
+  // teams,
   handleOpenCreateDialog
 }) => {
   return (
@@ -22,7 +22,6 @@ export const AppointmentsHeader: React.FC<AppointmentsHeaderProps> = ({
           Planning & beschikbaarheid overzicht
         </p>
       </div>
-
         <Button
           className="bg-primary hover:bg-primary/90"
           onClick={() => handleOpenCreateDialog(true)}

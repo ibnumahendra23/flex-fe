@@ -1,5 +1,5 @@
 
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Layout } from "@/components/layout/Layout";
 import { PipelineBoard } from "@/components/pipeline/PipelineBoard";
 import {
@@ -10,7 +10,7 @@ import {
   useGetPipelineCategories,
 } from "@/zustand/hooks/usePipeline";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Info, Plus } from "lucide-react";
+import { Info, Plus, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PipelineCardFormDialog } from "@/components/pipeline/PipelineCardFormDialog";
 import { PipelineCardReq, PipelineCardRes, PipelineCategoryValue } from "@/zustand/types/pipelineT";
@@ -31,7 +31,7 @@ const Pipeline = () => {
   const isMobile = useIsMobile();
 
   const categoriesQuery = useGetPipelineCategories();
-  const categories = categoriesQuery.data?.result ?? [];
+  const categories = useMemo(() => categoriesQuery.data?.result ?? [], [categoriesQuery.data?.result]);
   const activeCategory = selectedCategory;
 
   useEffect(() => {
@@ -122,85 +122,82 @@ const Pipeline = () => {
 
   return (
     <Layout>
-      <div className="flex flex-col gap-3 md:gap-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight">Pijplijn</h1>
-            <p className="text-sm text-muted-foreground max-w-2xl">
-              Beheer je werkprocessen met vaste pijplijnen en houd de voortgang van taken eenvoudig bij.
-            </p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <Select
-              value={selectedCategory ?? categories[0]?.value}
-              onValueChange={handleCategoryChange}
-              disabled={categoriesQuery.isLoading || categories.length === 0}
-            >
-              <SelectTrigger className="w-full sm:w-[220px]">
-                <SelectValue placeholder="Selecteer categorie" />
-              </SelectTrigger>
-              <SelectContent>
-                {categories.map((category) => (
-                  <SelectItem key={category.value} value={category.value}>
-                    {category.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Button
-              size="sm"
-              onClick={() => setCardDialogState({ open: true, card: null })}
-              disabled={isCardMutationPending}
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Nieuwe fase
-            </Button>
-          </div>
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Pijplijn</h1>
+          <p className="text-muted-foreground">
+            Beheer je werkprocessen met vaste pijplijnen en houd de voortgang van taken eenvoudig bij.
+          </p>
         </div>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Select
+            value={selectedCategory ?? categories[0]?.value}
+            onValueChange={handleCategoryChange}
+            disabled={categoriesQuery.isLoading || categories.length === 0}
+          >
+            <SelectTrigger className="w-full sm:w-[178px]">
+              <SelectValue placeholder="Selecteer categorie" />
+            </SelectTrigger>
+            <SelectContent>
+              {categories.map((category) => (
+                <SelectItem key={category.value} value={category.value}>
+                  {category.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <Card className="p-3 md:p-4">
-          <div className="space-y-3 md:space-y-4">
-            <Alert className={`${isMobile ? "p-3" : "p-4"}`}>
+          <Button
+            onClick={() => setCardDialogState({ open: true, card: null })}
+            disabled={isCardMutationPending}
+          >
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Nieuwe fase
+          </Button>
+        </div>
+      </div>
+
+      <Card className="p-3 md:p-4">
+        <div className="space-y-3 md:space-y-4">
+          <Alert className={`${isMobile ? "p-3" : "p-4"}`}>
+            <Info className="h-4 w-4" />
+            <AlertTitle className={isMobile ? "text-sm" : undefined}>Vaste pijplijnen</AlertTitle>
+            <AlertDescription className={isMobile ? "text-xs" : "text-sm"}>
+              Dit systeem gebruikt vaste pijplijnen voor uiteenlopende werkprocessen. Sleep items naar een andere fase
+              of wijzig hun volgorde binnen een fase om de voortgang actueel te houden.
+            </AlertDescription>
+          </Alert>
+
+          {isError && (
+            <Alert variant="destructive">
               <Info className="h-4 w-4" />
-              <AlertTitle className={isMobile ? "text-sm" : undefined}>Vaste pijplijnen</AlertTitle>
-              <AlertDescription className={isMobile ? "text-xs" : "text-sm"}>
-                Dit systeem gebruikt vaste pijplijnen voor uiteenlopende werkprocessen. Sleep items naar een andere fase
-                of wijzig hun volgorde binnen een fase om de voortgang actueel te houden.
+              <AlertTitle>Kon pijplijngegevens niet laden</AlertTitle>
+              <AlertDescription>
+                Probeer het later opnieuw of neem contact op met de beheerder.
               </AlertDescription>
             </Alert>
+          )}
 
-            {isError && (
-              <Alert variant="destructive">
-                <Info className="h-4 w-4" />
-                <AlertTitle>Kon pijplijngegevens niet laden</AlertTitle>
-                <AlertDescription>
-                  Probeer het later opnieuw of neem contact op met de beheerder.
-                </AlertDescription>
-              </Alert>
+          <div className="relative">
+            <PipelineBoard
+              stages={cards}
+              items={items}
+              itemsByStage={itemsByStage}
+              onItemMove={handleItemMove}
+              onItemReorder={handleItemReorder}
+              onStageUpdate={handleUpdateStage}
+              onStageEdit={handleEditStage}
+              onStageDelete={handleDeleteStage}
+            />
+
+            {isLoading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm text-sm text-muted-foreground rounded-lg">
+                Gegevens laden...
+              </div>
             )}
-
-            <div className="relative">
-              <PipelineBoard
-                stages={cards}
-                items={items}
-                itemsByStage={itemsByStage}
-                onItemMove={handleItemMove}
-                onItemReorder={handleItemReorder}
-                onStageUpdate={handleUpdateStage}
-                onStageEdit={handleEditStage}
-                onStageDelete={handleDeleteStage}
-              />
-
-              {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-background/70 backdrop-blur-sm text-sm text-muted-foreground rounded-lg">
-                  Gegevens laden...
-                </div>
-              )}
-            </div>
           </div>
-        </Card>
-      </div>
+        </div>
+      </Card>
 
       <PipelineCardFormDialog
         open={cardDialogState.open}

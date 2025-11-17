@@ -46,7 +46,7 @@ export const companyMenu: NavItem[] = [
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
       { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
-      { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
+      { name: "Dag planning", href: "/employee", permission: "planning.day_planning" },
     ],
   },
   {
@@ -130,7 +130,7 @@ export const employeeSalesMenu: NavItem[] = [
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
       { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
-      { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
+      { name: "Dag planning", href: "/employee", permission: "planning.day_planning" },
     ],
   },
   {
@@ -198,7 +198,7 @@ export const employeeAdministratorMenu: NavItem[] = [
     allow: (ctx) => ctx.has_verified_email && ctx.has_payment_method,
     children: [
       { name: "Agenda", href: "/appointments", permission: "planning.agenda" },
-      { name: "Dag planning", href: "/employee/planning", permission: "planning.day_planning" },
+      { name: "Dag planning", href: "/employee", permission: "planning.day_planning" },
     ],
   },
   {

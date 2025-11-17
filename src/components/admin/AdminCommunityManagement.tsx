@@ -9,7 +9,7 @@ import { CommunityPostRes } from "@/zustand/types/communityT";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { CommunityPostDialog } from "./community/CommunityPostDialog";
-import { MessageSquare, Plus } from "lucide-react";
+import { MessageSquare, PlusCircle } from "lucide-react";
 import { Layout } from "../layout/Layout";
 
 const defaultParams: ParamGlobal = {
@@ -105,7 +105,7 @@ export function AdminCommunityManagement() {
             Community beheer
           </CardTitle>
           <Button onClick={() => setCreateDialogOpen(true)} disabled={groups.length === 0}>
-            <Plus className="h-4 w-4 mr-2" />
+            <PlusCircle className="mr-2 h-4 w-4" />
             Nieuw bericht
           </Button>
         </CardHeader>

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import { PartnerBenefit, PartnerReq } from "@/zustand/types/partnerT";
 import { Button } from "@/components/ui/button";
-import { Plus, X } from "lucide-react";
+import { Plus, PlusCircle, X } from "lucide-react";
 import { be } from "date-fns/locale";
 
 const PartnerDialog: React.FC<{
@@ -138,7 +138,7 @@ const PartnerDialog: React.FC<{
                         <div className="flex items-center justify-between">
                             <Label>Voordelen</Label>
                             <Button type="button" variant="outline" size="sm" onClick={addBenefit}>
-                                <Plus className="h-4 w-4 mr-2" />
+                                <PlusCircle className="mr-2 h-4 w-4" />
                                 Voordeel toevoegen
                             </Button>
                         </div>

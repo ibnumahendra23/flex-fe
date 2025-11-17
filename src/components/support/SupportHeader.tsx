@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, PlusCircle } from "lucide-react";
 
 interface SupportHeaderProps {
   onNewTicket: () => void;
@@ -16,7 +16,7 @@ export const SupportHeader = ({ onNewTicket }: SupportHeaderProps) => {
           <p className="text-muted-foreground">Stel een vraag aan ons support team</p>
         </div>
         <Button onClick={onNewTicket}>
-          <Plus className="mr-2 h-4 w-4" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Nieuw Ticket
         </Button>
       </div>

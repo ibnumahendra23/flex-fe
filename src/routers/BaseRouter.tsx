@@ -402,7 +402,7 @@ const baseRouter = createBrowserRouter([
                                         handle: { title: "Requests" },
                                     },
                                     {
-                                        path: "employee/planning",
+                                        path: "employee",
                                         element: (
                                             <RequirePermission permission={PERMISSIONS.planning}>
                                                 <EmployeePlanning />

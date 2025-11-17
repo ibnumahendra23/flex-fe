@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Minus } from "lucide-react";
+import { Plus, Minus, PlusCircle } from "lucide-react";
 import { UseQueryResult } from "@tanstack/react-query";
 import { ApiError, ApiSuccessPaginated } from "@/zustand/types/apiT";
 import { AgendaSettingReq, AgendaSettingRes } from "@/zustand/types/agendaT";
@@ -199,7 +199,8 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                 });
               }}
             >
-              <Plus className="h-4 w-4 mr-2" /> Voeg tijdblok toe
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Voeg tijdblok toe
             </Button>
           )}
         </CardContent>

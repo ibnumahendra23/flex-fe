@@ -18,8 +18,8 @@ export const LeadActions: React.FC<LeadActionsProps> = ({ onCreateClick, canCrea
         </p>
       </div>
       {canCreate && (
-        <Button size="sm" onClick={onCreateClick}>
-          <PlusCircle className="mr-2 h-3.5 w-3.5" />
+        <Button onClick={onCreateClick}>
+          <PlusCircle className="mr-2 h-4 w-4" />
           Nieuwe Lead
         </Button>
       )}

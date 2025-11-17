@@ -3,7 +3,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Plus, Trash } from "lucide-react";
+import { Plus, PlusCircle, Trash } from "lucide-react";
 import { formatEuro } from "@/utils/format";
 import { CalculatorOther } from "@/zustand/types/calculatorT";
 
@@ -53,7 +53,7 @@ export const CalculatorMiscellaneous: React.FC<CalculatorMiscellaneousProps> = (
           size="sm"
           onClick={onAddMisc}
         >
-          <Plus className="h-4 w-4 mr-1" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Kostenpost toevoegen
         </Button>
       </div>

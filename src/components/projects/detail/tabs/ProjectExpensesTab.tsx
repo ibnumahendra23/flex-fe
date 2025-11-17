@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Plus, PlusCircle } from "lucide-react";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import {
   useCreateProjectCost,
@@ -130,7 +130,7 @@ export const ProjectExpensesTab: React.FC<ProjectExpensesTabProps> = ({ projectI
           <p className="text-sm text-muted-foreground">Totaal: {formatEuro(totalAmount)}</p>
         </div>
         <Button onClick={() => setIsAddOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Kosten toevoegen
         </Button>
       </div>

@@ -40,9 +40,9 @@ export const RequestCard: React.FC<RequestCardProps> = ({
       <CardContent className="pt-2">
         <p className="text-sm text-muted-foreground line-clamp-3">{request.description}</p>
       </CardContent>
-      <CardFooter className="flex justify-between">
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-1">
+      <CardFooter>
+        <div className="flex items-center justify-between w-full">
+          <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
@@ -52,8 +52,6 @@ export const RequestCard: React.FC<RequestCardProps> = ({
               <ThumbsUp className="h-4 w-4 mr-1" />
               <span>{request.likes}</span>
             </Button>
-          </div>
-          <div className="flex items-center space-x-1">
             <Button
               variant="ghost"
               size="sm"

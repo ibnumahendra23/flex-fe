@@ -2,7 +2,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Filter, Plus, CalendarDays } from "lucide-react";
+import { Filter, Plus, CalendarDays, PlusCircle } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Employee } from "@/types/employee-management";
 import { EmployeeTable } from "../tables/EmployeeTable";
@@ -41,7 +41,7 @@ export const EmployeesSection: React.FC<EmployeesSectionProps> = ({
       <div className="flex flex-col sm:flex-row justify-between gap-4 mb-4">
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => onEdit({} as Employee)}>
-            <Plus className="h-4 w-4 mr-2" />
+            <PlusCircle className="mr-2 h-4 w-4" />
             Nieuwe Medewerker
           </Button>
           <Button variant="outline" onClick={() => navigate("/employees/schedule")}>

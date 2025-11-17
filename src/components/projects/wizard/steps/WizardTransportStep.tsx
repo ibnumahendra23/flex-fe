@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useFormContext, useFieldArray } from 'react-hook-form';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, PlusCircle, Trash2 } from 'lucide-react';
 import { ProjectReq } from '@/zustand/types/projectT';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -102,7 +102,7 @@ export const WizardTransportStep: React.FC = () => {
         </div>
 
         <Button type="button" onClick={handleAddTransport} className="w-fit">
-          <Plus className="h-4 w-4 mr-2" />
+          <PlusCircle className="mr-2 h-4 w-4" />
           Toevoegen
         </Button>
       </div>
