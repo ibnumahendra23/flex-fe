@@ -207,12 +207,12 @@ export const DropZoneAlpha = <T extends FieldValues>({
 
     const maxFilesText = useMemo(() => {
         if (!hasMaxLimit) return " ";
-        if (maxFiles === 1) return remainingSlots === 0 ? "Max 1 file reached" : "Max 1 file";
-        return `Max ${maxFiles} files (${remainingSlots} remaining)`;
+        if (maxFiles === 1) return remainingSlots === 0 ? "Maximaal 1 bestand bereikt" : "Maximaal 1 bestand";
+        return `Maximaal ${maxFiles} bestanden (${remainingSlots} beschikbaar)`;
     }, [hasMaxLimit, maxFiles, remainingSlots]);
 
     const maxSizeText = useMemo(() => {
-        return `Max size: ${formatBytes(maxSize)} per file`;
+        return `Maximale grootte: ${formatBytes(maxSize)} per bestand`;
     }, [maxSize]);
 
     const clearDropErrors = useCallback(() => {
@@ -349,11 +349,11 @@ export const DropZoneAlpha = <T extends FieldValues>({
             >
                 <input  {...rest} {...getInputProps()} />
                 <div className="text-center">
-                    <p>{isDragActive ? "Drop the files here ..." : "Drag & drop files here, or click to browse."}</p>
+                    <p>{isDragActive ? "Sleep de bestanden hierheen…" : "Sleep en zet bestanden hier neer of klik om te bladeren."}</p>
 
                     {accept && (
                         <p className="text-xs text-muted-foreground mt-1">
-                            Allowed file types: {allowedFileTypes}
+                            Toegestane bestandstypen: {allowedFileTypes}
                         </p>
                     )}
 

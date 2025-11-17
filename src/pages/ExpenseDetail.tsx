@@ -9,17 +9,21 @@ import { ExpenseStatus, ExpenseStatusEnum, ExpenseStatusMap } from "@/zustand/ty
 import { useGetExpense, useGetExpenseAttachments, useUpdateExpense, useUploadExpenseAttachment } from "@/zustand/hooks/useExpense";
 
 import { Button } from "@/components/ui/button";
-import { Edit, Receipt, Download, FileText, ArrowLeft, Check, XIcon, ExternalLink } from "lucide-react";
+import { ArrowLeft, Calendar, Check, Download, Edit, Eye, ExternalLink, FileText, Trash2, XIcon } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ExpenseRes } from "@/zustand/types/expenseT";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
 import { ExpenseTypeIcon, getTypeLabel } from "@/components/expenses/ExpenseTypeIcon";
 import { formatDateToPayload, formatEuro, formatIsoToDate, formatStringToDate } from "@/utils/format";
 import { Badge } from "@/components/ui/badge";
-import DropZoneBeta from "@/components/ui/drop-zone-beta/DropZoneBeta";
-import { useEffect, useState } from "react";
-import { ParamGlobal } from "@/zustand/types/apiT";
+import { ReactNode, useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { useDropzone } from "react-dropzone";
+import { ApiError, defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { appendIfExists } from "@/utils/dataTransform";
+import DocViewer, { DocViewerRenderers, IDocument } from "react-doc-viewer";
+import ImageZoom from "react-image-zooom";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FileExcelOutlined, FileImageOutlined, FileOutlined, FilePdfOutlined, FileTextOutlined, FileWordOutlined } from "@/components/ui/svg-icons";
 
 const placeholderExpense: ExpenseRes = {
   id: "",
@@ -42,24 +46,127 @@ const placeholderExpense: ExpenseRes = {
   note: ""
 };
 
+type ReceiptMediaItem = {
+  id: string;
+  name: string;
+  title: string;
+  url: string;
+  created_at: string;
+  updated_at: string;
+  source: "primary" | "attachment";
+};
+
+type PendingReceiptUpload = {
+  id: string;
+  fileName: string;
+  preview: string;
+  status: "uploading" | "error";
+  errorMessage?: string;
+};
 
 const ExpenseDetailPage = () => {
   const { id } = useParams<{ id: string }>();
 
-  const [paramsAttachments, setParamsAttachments] = useState<ParamGlobal>({
-    page: 1,
-    per_page: 10,
-    search: "",
-    filters: {},
-    sorts: {},
-  });
-
+  const [paramsAttachments, setParamsAttachments] = useState<ParamGlobal>(defaultParams);
 
   const getExpenseZ = useGetExpense(id || "");
   const updateExpenseZ = useUpdateExpense();
   const uploadExpenseAttachmentZ = useUploadExpenseAttachment();
   const getExpenseAttachmentsZ = useGetExpenseAttachments(id || "", paramsAttachments);
   const currentExpense = getExpenseZ.data?.result || placeholderExpense;
+  const expenseAttachments = getExpenseAttachmentsZ.data?.result.data ?? [];
+  const refetchExpense = getExpenseZ.refetch;
+  const refetchExpenseAttachments = getExpenseAttachmentsZ.refetch;
+
+  const receiptItems = useMemo<ReceiptMediaItem[]>(() => {
+    const items: ReceiptMediaItem[] = [];
+    if (currentExpense.receipt_url) {
+      items.push({
+        id: `receipt-${currentExpense.id}`,
+        name: currentExpense.receipt_url.split("/").pop() ?? "bon",
+        title: currentExpense.description || currentExpense.company || "Bon",
+        url: currentExpense.receipt_url,
+        created_at: currentExpense.created_at,
+        updated_at: currentExpense.updated_at,
+        source: "primary",
+      });
+    }
+
+    expenseAttachments.forEach((attachment) => {
+      items.push({
+        id: attachment.id,
+        name: attachment.name,
+        title: attachment.name,
+        url: attachment.url,
+        created_at: attachment.created_at,
+        updated_at: attachment.updated_at,
+        source: "attachment",
+      });
+    });
+
+    return items;
+  }, [currentExpense, expenseAttachments]);
+
+  type ReceiptMediaFormat = "image" | "pdf" | "word" | "excel" | "text" | "other";
+
+  const formatIconMap: Record<ReceiptMediaFormat, React.ReactNode> = {
+    image: <FileImageOutlined width={54} height={54} />,
+    pdf: <FilePdfOutlined width={54} height={54} color="red" />,
+    word: <FileWordOutlined width={54} height={54} color="blue" />,
+    excel: <FileExcelOutlined width={54} height={54} color="green" />,
+    text: <FileTextOutlined width={54} height={54} color="gray" />,
+    other: <FileOutlined width={54} height={54} />,
+  };
+
+  const getReceiptFormat = (url: string): ReceiptMediaFormat => {
+    const extension = url.split(".").pop()?.toLowerCase();
+    switch (extension) {
+      case "jpg":
+      case "jpeg":
+      case "png":
+      case "gif":
+      case "webp":
+        return "image";
+      case "pdf":
+        return "pdf";
+      case "doc":
+      case "docx":
+        return "word";
+      case "xls":
+      case "xlsx":
+        return "excel";
+      case "txt":
+        return "text";
+      default:
+        return "other";
+    }
+  };
+
+  const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false);
+  const [receiptPreviewItem, setReceiptPreviewItem] = useState<ReceiptMediaItem | null>(null);
+  const [receiptDocuments, setReceiptDocuments] = useState<IDocument[]>([]);
+  const [pendingReceiptUploads, setPendingReceiptUploads] = useState<PendingReceiptUpload[]>([]);
+  const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
+  const [dropError, setDropError] = useState<string | null>(null);
+  const [deletingReceiptIds, setDeletingReceiptIds] = useState<string[]>([]);
+  const pendingReceiptPreviewMap = useRef<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    return () => {
+      pendingReceiptPreviewMap.current.forEach((preview) => {
+        if (preview?.startsWith("blob:")) {
+          URL.revokeObjectURL(preview);
+        }
+      });
+      pendingReceiptPreviewMap.current.clear();
+    };
+  }, []);
+
+  const handleOpenReceiptPreview = (item: ReceiptMediaItem) => {
+    setReceiptPreviewItem(item);
+    setReceiptDocuments([{ uri: item.url }]);
+    setReceiptPreviewOpen(true);
+  };
 
   const methods = useForm({
     defaultValues: {
@@ -70,12 +177,6 @@ const ExpenseDetailPage = () => {
   const navigate = useNavigate();
 
   const handleStatus = (newStatus: ExpenseStatus) => {
-    // updateExpenseZ.mutate({ id ||"", status: newStatus }, {
-    //   onSuccess: () => {
-    //     getExpenseZ.refetch();
-    //   },
-    // });
-
     const formData = new FormData();
     appendIfExists(formData, "_method", "PATCH");
     appendIfExists(formData, "status", newStatus);
@@ -123,60 +224,176 @@ const ExpenseDetailPage = () => {
     navigate(`/expenses/edit/${id}`);
   };
 
-  const handleUploadAttachment = async (file: File) => {
-    if (!id) return;
-
-    const formData = new FormData();
-    appendIfExists(formData, "file", file);
-    uploadExpenseAttachmentZ.mutate({ id, formData }, {
-      onSuccess: () => {
-        getExpenseZ.refetch();
-      },
-    });
+  const handleDownloadReceipt = (item: ReceiptMediaItem) => {
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.download = item.name;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
-  const onSubmit = (data: {
-    attachments: (File | string)[];
-  }) => {
-    if (!id) return;
-    const formData = new FormData();
-    const files = data.attachments || [];
+  const resolveUploadError = (error: unknown): string => {
+    const apiError = error as ApiError | undefined;
+    if (apiError?.errors) {
+      if (Array.isArray(apiError.errors) && apiError.errors.length > 0) {
+        return String(apiError.errors[0]);
+      }
+      if (!Array.isArray(apiError.errors)) {
+        const firstKey = Object.keys(apiError.errors)[0];
+        if (firstKey) {
+          const message = apiError.errors[firstKey];
+          if (Array.isArray(message) && message.length > 0) {
+            return String(message[0]);
+          }
+        }
+      }
+    }
+    return "Upload mislukt. Probeer het opnieuw.";
+  };
 
-    const urls = files.filter((f) => typeof f === "string");
-    const newFiles = files.filter((f) => f instanceof File);
+  const removePendingUpload = useCallback((uploadId: string) => {
+    const preview = pendingReceiptPreviewMap.current.get(uploadId);
+    if (preview?.startsWith("blob:")) {
+      URL.revokeObjectURL(preview);
+    }
+    pendingReceiptPreviewMap.current.delete(uploadId);
+    setPendingReceiptUploads((prev) => prev.filter((item) => item.id !== uploadId));
+  }, []);
 
-    urls.forEach((url: string) => appendIfExists(formData, "urls[]", url));
-    newFiles.forEach((file: File) => appendIfExists(formData, "attachments[]", file));
+  const handleRemovePendingUpload = useCallback(
+    (uploadId: string) => {
+      removePendingUpload(uploadId);
+      setDropError(null);
+    },
+    [removePendingUpload]
+  );
 
-    uploadExpenseAttachmentZ.mutate({ id, formData }, {
-      onSuccess: () => {
-        getExpenseZ.refetch();
+  const getUrlsToKeep = useCallback(() => {
+    const urls: string[] = [];
+    expenseAttachments.forEach((attachment) => {
+      if (attachment.url) {
+        urls.push(attachment.url);
       }
     });
-  };
+    return urls;
+  }, [expenseAttachments]);
+
+  const uploadReceiptFile = useCallback(
+    async (file: File, uploadId: string) => {
+      if (!id) return;
+      const formData = new FormData();
+      const urlsToKeep = getUrlsToKeep();
+      urlsToKeep.forEach((url) => formData.append("urls[]", url));
+      formData.append("attachments", file, file.name);
+      await uploadExpenseAttachmentZ.mutateAsync({ id, formData });
+      removePendingUpload(uploadId);
+      await Promise.all([refetchExpense(), refetchExpenseAttachments()]);
+    },
+    [getUrlsToKeep, id, uploadExpenseAttachmentZ, removePendingUpload, refetchExpense, refetchExpenseAttachments]
+  );
+
+  const startReceiptUpload = useCallback(
+    (file: File) => {
+      const uploadId = `${file.name}-${Date.now()}`;
+      const preview = URL.createObjectURL(file);
+      pendingReceiptPreviewMap.current.set(uploadId, preview);
+      setDropError(null);
+      setPendingReceiptUploads((prev) => [
+        ...prev,
+        { id: uploadId, fileName: file.name, preview, status: "uploading" },
+      ]);
+      setIsUploadingReceipt(true);
+      (async () => {
+        try {
+          await uploadReceiptFile(file, uploadId);
+        } catch (error) {
+          setPendingReceiptUploads((prev) =>
+            prev.map((item) =>
+              item.id === uploadId
+                ? { ...item, status: "error", errorMessage: resolveUploadError(error) }
+                : item
+            )
+          );
+        } finally {
+          setIsUploadingReceipt(false);
+        }
+      })();
+    },
+    [uploadReceiptFile]
+  );
+
+  const handleDropReceipts = useCallback(
+    (acceptedFiles: File[]) => {
+      if (!acceptedFiles.length) return;
+      if (isUploadingReceipt) {
+        setDropError("Wacht tot de huidige upload is afgerond.");
+        return;
+      }
+      const file = acceptedFiles[0];
+      startReceiptUpload(file);
+    },
+    [isUploadingReceipt, startReceiptUpload]
+  );
+
+  const isDeletingReceipt = useCallback(
+    (attachmentId: string) => deletingReceiptIds.includes(attachmentId),
+    [deletingReceiptIds]
+  );
+
+  const handleDeleteReceipt = useCallback(
+    async (item: ReceiptMediaItem) => {
+      if (!id || item.source !== "attachment") return;
+      setDeletingReceiptIds((prev) => [...prev, item.id]);
+      try {
+        const remainingUrls = expenseAttachments
+          .filter((attachment) => attachment.id !== item.id)
+          .map((attachment) => attachment.url)
+          .filter((url): url is string => Boolean(url));
+        const formData = new FormData();
+        remainingUrls.forEach((url) => formData.append("urls[]", url));
+        await uploadExpenseAttachmentZ.mutateAsync({ id, formData });
+        await refetchExpenseAttachments();
+      } catch (error) {
+        console.error("Failed to delete receipt", error);
+      } finally {
+        setDeletingReceiptIds((prev) => prev.filter((currentId) => currentId !== item.id));
+      }
+    },
+    [id, expenseAttachments, uploadExpenseAttachmentZ, refetchExpenseAttachments]
+  );
+
+  const { getRootProps: receiptRootProps, getInputProps: receiptInputProps, isDragActive: isReceiptDragActive } = useDropzone({
+    onDrop: handleDropReceipts,
+    accept: { "image/*": [], "application/pdf": [] },
+    multiple: false,
+    maxFiles: 1,
+    disabled: isUploadingReceipt,
+  });
 
 
-  useEffect(() => {
-    if (getExpenseAttachmentsZ.isSuccess && getExpenseAttachmentsZ.data.result) {
-      const data = getExpenseAttachmentsZ.data.result.data;
-      methods.reset({
-        attachments: data.map((attachment) => {
-          return attachment.url; // Assuming attachment.url is the URL of the attachment
-          // if (typeof attachment === "string") {
-          //   return attachment;
-          // } else if (attachment instanceof File) {
-          //   return attachment;
-          // } else {
-          //   return new File([], attachment.name || "attachment.pdf", { type: attachment.mime_type });
-          // }
-        }),
-      });
-    }
-  }, [getExpenseAttachmentsZ.isSuccess, getExpenseAttachmentsZ.data, methods]);
+  // useEffect(() => {
+  //   if (getExpenseAttachmentsZ.isSuccess && getExpenseAttachmentsZ.data.result) {
+  //     const data = getExpenseAttachmentsZ.data.result.data;
+  //     methods.reset({
+  //       attachments: data.map((attachment) => {
+  //         return attachment.url; // Assuming attachment.url is the URL of the attachment
+  //         // if (typeof attachment === "string") {
+  //         //   return attachment;
+  //         // } else if (attachment instanceof File) {
+  //         //   return attachment;
+  //         // } else {
+  //         //   return new File([], attachment.name || "attachment.pdf", { type: attachment.mime_type });
+  //         // }
+  //       }),
+  //     });
+  //   }
+  // }, [getExpenseAttachmentsZ.isSuccess, getExpenseAttachmentsZ.data, methods]);
 
 
   return (
-    <Layout>
+    <FormProvider {...methods}>
+      <Layout>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex-1">
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
@@ -369,51 +586,153 @@ const ExpenseDetailPage = () => {
         </TabsContent>
 
         <TabsContent value="receipt" className="space-y-6 pt-4">
-          <FormProvider {...methods}>
-            <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-4">
-              {currentExpense.receipt_url ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Bon details</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="border rounded-md p-4 flex flex-col items-center">
-                      <img
-                        src={currentExpense.receipt_url}
-                        alt="Receipt"
-                        className="max-w-full max-h-96 object-contain mb-4"
-                      />
-                      <div className="flex space-x-2">
-                        <Button variant="outline" size="sm">
-                          <Download className="h-4 w-4 mr-2" />
-                          Download
-                        </Button>
+          <Card>
+            <CardHeader>
+              {/* <CardTitle className="text-lg">Bonnen</CardTitle> */}
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="border rounded-md p-4 bg-muted/30 space-y-4">
+                <div
+                  {...receiptRootProps()}
+                  className={`p-4 border-2 border-dashed rounded-md py-[50px] text-center cursor-pointer bg-white transition ${
+                    isUploadingReceipt ? "opacity-60 pointer-events-none" : ""
+                  } ${isReceiptDragActive ? "border-primary bg-primary/10" : ""}`}
+                >
+                  <input {...receiptInputProps()} />
+                  <p className="text-sm text-muted-foreground">
+                  Sleep je bon (afbeelding of PDF) hierheen of klik om te kiezen. De upload start automatisch en wordt
+                    direct verwerkt.
+                  </p>
+                  {isUploadingReceipt && (
+                    <p className="text-xs text-muted-foreground mt-2">Bezig met uploaden...</p>
+                  )}
+                </div>
+                {dropError && (
+                  <p className="text-sm text-destructive">
+                    {dropError}
+                  </p>
+                )}
+                {pendingReceiptUploads.length > 0 && (
+                  <div className="flex flex-wrap gap-3">
+                    {pendingReceiptUploads.map((upload) => {
+                      const format = getReceiptFormat(upload.fileName);
+                      return (
+                        <div
+                          key={upload.id}
+                          className="relative w-32 h-32 border rounded flex items-center justify-center bg-white overflow-hidden"
+                        >
+                          {format === "image" ? (
+                            <img src={upload.preview} alt={upload.fileName} className="object-cover w-full h-full" />
+                          ) : (
+                            <div className="flex flex-col items-center gap-2 p-2">
+                              {formatIconMap[format]}
+                              <span className="text-xs text-center truncate px-2">{upload.fileName}</span>
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-black/70 text-white flex flex-col items-center justify-center gap-2 px-2 text-center">
+                            {upload.status === "uploading" ? (
+                              <>
+                                <div className="h-6 w-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                <span className="text-xs">Uploaden...</span>
+                              </>
+                            ) : (
+                              <>
+                                <span className="text-xs font-semibold">Upload mislukt</span>
+                                {upload.errorMessage && (
+                                  <span className="text-xs">{upload.errorMessage}</span>
+                                )}
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="destructive"
+                                  onClick={() => handleRemovePendingUpload(upload.id)}
+                                >
+                                  Verwijderen
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {receiptItems.length ? (
+                  receiptItems.map((item) => {
+                    const format = getReceiptFormat(item.url);
+                    return (
+                      <div
+                        key={item.id}
+                        className="aspect-square bg-gray-100 rounded-md flex flex-col items-center justify-center relative group gap-2"
+                      >
+                        {format === "image" ? (
+                          <img src={item.url} alt={item.name} className="w-full h-full object-cover rounded-md" />
+                        ) : (
+                          <div className="flex flex-col items-center gap-2 py-4">
+                            <div>{formatIconMap[format]}</div>
+                            <span className="text-sm font-medium text-center truncate w-40">
+                              {item.name}
+                            </span>
+                          </div>
+                        )}
+                        <div className="absolute inset-0 p-2 bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <div className="flex flex-col gap-2 items-center text-white">
+                            <div className="text-center space-y-1">
+                              <p className="text-sm truncate w-44">{item.name}</p>
+                              <div className="text-xs flex items-center gap-1 justify-center">
+                                <Calendar className="h-3.5 w-3.5" />
+                                <span>{formatIsoToDate(item.created_at)}</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Button
+                                type="button"
+                                variant="secondary"
+                                size="icon"
+                                className="bg-white/90 text-gray-900 hover:bg-white"
+                                onClick={() => handleDownloadReceipt(item)}
+                              >
+                                <Download className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="default"
+                                size="icon"
+                                onClick={() => handleOpenReceiptPreview(item)}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              {item.source === "attachment" && (
+                              <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="icon"
+                                  onClick={() => handleDeleteReceipt(item)}
+                                  disabled={isDeletingReceipt(item.id)}
+                                >
+                                  {isDeletingReceipt(item.id) ? (
+                                    <div className="h-4 w-4 border-2 border-gray-500 border-t-transparent rounded-full animate-spin" />
+                                  ) : (
+                                    <Trash2 className="h-4 w-4" />
+                                  )}
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-
-                    <div className="text-sm text-center text-muted-foreground">
-                      Ontvangstbewijs geüpload op {currentExpense?.created_at && formatIsoToDate(currentExpense?.created_at)}
-                    </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="text-lg">Bon toevoegen</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <DropZoneBeta name="attachments" defaultUrls={
-                      methods.getValues("attachments") || []}
-                    />
-                    <Button variant="outline">
-                      <Receipt className="h-4 w-4 mr-2" />
-                      Update bon
-                    </Button>
-                  </CardContent>
-                </Card>
-              )}
-            </form>
-          </FormProvider>
+                    );
+                  })
+                ) : (
+                  <div className="text-center text-sm text-muted-foreground border rounded-md py-10">
+                    Geen bon beschikbaar. Upload een bon om deze hier te bekijken.
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {currentExpense.project_id && (
@@ -498,7 +817,39 @@ const ExpenseDetailPage = () => {
           </TabsContent>
         )}
       </Tabs>
-    </Layout>
+      </Layout>
+
+      <Dialog open={receiptPreviewOpen} onOpenChange={setReceiptPreviewOpen}>
+        <DialogContent className="w-[900px]">
+          <DialogHeader>
+            <DialogTitle>
+              {receiptPreviewItem?.title}
+            </DialogTitle>
+          </DialogHeader>
+          {receiptPreviewItem && (
+            <div className="flex flex-col items-center gap-4">
+              {getReceiptFormat(receiptPreviewItem.url) === "image" ? (
+                <div className="w-full">
+                  <ImageZoom src={receiptPreviewItem.url} alt={receiptPreviewItem.name} fullWidth />
+                </div>
+              ) : (
+                <DocViewer
+                  documents={receiptDocuments}
+                  pluginRenderers={DocViewerRenderers}
+                  config={{
+                    header: {
+                      disableHeader: true,
+                      disableFileName: true,
+                    },
+                  }}
+                  className="!bg-white w-full h-[70vh]"
+                />
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </FormProvider>
   );
 };
 

@@ -153,20 +153,20 @@ export const RenderMedia = ({
                         <div className="flex items-center gap-2">
                             <Button
                                 type="button"
-                                variant="destructive"
-                                size="icon"
-                                onClick={() => handleDelete(item.id)}
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
-                            <Button
-                                type="button"
                                 variant="default"
                                 size="icon"
                                 onClick={() => handleOpenPreview(item)}
                                 className=""
                             >
                                 <ViewIcon className="h-4 w-4" />
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                size="icon"
+                                onClick={() => handleDelete(item.id)}
+                            >
+                                <Trash2 className="h-4 w-4" />
                             </Button>
                         </div>
                     </div>

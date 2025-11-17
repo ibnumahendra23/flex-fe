@@ -99,7 +99,7 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
           />
 
           <div className="flex justify-end">
-            <Button type="submit">Upload</Button>
+            <Button type="submit">Uploaden</Button>
           </div>
         </form>
       </DialogContent>
