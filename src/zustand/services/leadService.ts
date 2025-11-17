@@ -1,6 +1,6 @@
 import { mainApi } from "@/utils/axios";
 import { ApiSuccess, ApiSuccessPaginated, ParamGlobal } from "../types/apiT";
-import { LeadReq, LeadRes, LeadMediaRes, LeadNoteRes, LeadWozRes, LeadSummaryRes, LeadActivityRes } from "../types/leadT";
+import { LeadReq, LeadRes, LeadMediaRes, LeadNoteRes, LeadWozRes, LeadSummaryRes, LeadActivityRes, LeadReviewRes } from "../types/leadT";
 
 export const getLeadsService = async (params: ParamGlobal): Promise<ApiSuccessPaginated<LeadRes>> => {
     const { data } = await mainApi.get("/lead", { params });
@@ -105,3 +105,8 @@ export const getLeadRecentActivitiesService = async (id: string, params: ParamGl
     return data;
 };
 
+export const getLeadReviewsService = async (id: string, params: ParamGlobal): Promise<ApiSuccessPaginated<LeadReviewRes>> => {
+    const { data } = await mainApi.get(`/lead/${id}/review`, { params });
+    if (!data.success) throw data;
+    return data;
+};

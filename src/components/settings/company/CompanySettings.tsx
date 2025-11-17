@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ export const CompanySettings: React.FC = () => {
   const updateMyCompanyZ = useUpdateMyCompany();
   const companyPermissions = useCrudPermission("settings.company");
   const canUpdate = companyPermissions.update;
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
   const {
     control,
@@ -31,6 +32,7 @@ export const CompanySettings: React.FC = () => {
     watch,
     setValue,
     reset,
+    clearErrors,
     formState: { errors }
   } = useForm<CompanyReq>({
     defaultValues: {
@@ -74,6 +76,7 @@ export const CompanySettings: React.FC = () => {
           },
         });
       }
+      setLogoPreview(result.logo_url || null); 
     }
   }, [showMyCompanyZ.isSuccess, showMyCompanyZ.data, reset]);
 
@@ -108,6 +111,17 @@ export const CompanySettings: React.FC = () => {
     updateMyCompanyZ.mutateAsync(formData)
   };
 
+  const handleLogoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    // Extract first file
+    const file = event.target.files?.[0];
+    // Sync with RHF
+    setValue("image", file as File, { shouldDirty: true });
+    // Create preview URL
+    setLogoPreview(file ? URL.createObjectURL(file) : null);
+    // Clear validation error for image
+    clearErrors("image");
+  };
+
   return (
     <div className="space-y-6">
       <form onSubmit={handleSubmit(handleUpdate)} className="space-y-3">
@@ -119,8 +133,7 @@ export const CompanySettings: React.FC = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-              <Dropzone
+              {/* <Dropzone
                 previewUrl={watch('logo_url')}
                 rules={{
                   name: "image",
@@ -132,7 +145,38 @@ export const CompanySettings: React.FC = () => {
                 text="Upload een afbeelding"
                 dropText="Sleep hierheen of klik om te uploaden."
                 disabled={!canUpdate}
-              />
+              /> */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-slate-700">Bedrijfslogo</label>
+                <label
+                  htmlFor="logoUpload"
+                  className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-6 text-center text-sm text-slate-500 transition hover:border-primary hover:bg-primary/10 hover:shadow-sm focus-within:ring-2 focus-within:ring-primary/40 focus-within:ring-offset-2"
+                >
+                  {logoPreview ? (
+                    <img
+                      src={logoPreview}
+                      alt="Logo preview"
+                      className="mb-3 h-24 w-24 rounded-full object-cover shadow"
+                    />
+                  ) : (
+                    <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-inner">
+                      <Building2 className="h-8 w-8 text-primary" />
+                    </div>
+                  )}
+                  <p className="text-xs text-slate-500">
+                    Ondersteunt PNG, JPG, SVG tot 2&nbsp;MB
+                  </p>
+                </label>
+
+                <input
+                  id="logoUpload"
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={handleLogoChange}
+                />
+              </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Input

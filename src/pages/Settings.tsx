@@ -191,10 +191,17 @@ const Settings = () => {
 
   const visibleTabs = useMemo(() => {
     if (permissionsLoading) return [];
+    const hasBaseMeta =
+      Boolean(metaPermissions?.has_verified_email) && Boolean(metaPermissions?.has_payment_method);
+
     return tabs.filter((tab) => {
-      if (tab.permission) {
-        return can(tab.permission);
+      const hasPermission = tab.permission ? can(tab.permission) : true;
+      if (!hasPermission) return false;
+
+      if (!hasBaseMeta) {
+        return tab.value === "company" || tab.value === "account";
       }
+
       if (tab.metaGuard) {
         if (!metaPermissions) return false;
         return tab.metaGuard(metaPermissions);

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, Path } from 'react-hook-form';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, Variants } from "framer-motion";
 import { Building2, Compass, Shield, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import PostalCode from "@/components/ui/postal-code";
@@ -145,7 +145,7 @@ export default function CompanyCreateFullPage() {
     const getError = (field: string) => get(methods.formState.errors, field)?.message as string | undefined;
 
     const inputClasses = (field: string) =>
-        `w-full rounded-xl border px-4 py-2.5 text-sm transition focus:border-primary focus:ring-2 focus:ring-primary/20 ${getError(field) ? "border-red-400" : "border-slate-200"}`;
+        `w-full rounded-md min-h-[40px] bg-background border border-input px-3 py-2 text-sm transition focus:border-primary outline-none ${getError(field) ? "border-red-400" : "border-slate-200"}`;
 
     const renderTextField = (
         name: Path<CompanyReq>,
@@ -210,38 +210,49 @@ export default function CompanyCreateFullPage() {
         return () => methods.unregister("image");
     }, [methods]);
 
+    const handleLogoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        // Extract first file
+        const file = event.target.files?.[0];
+        // Sync with RHF
+        methods.setValue("image", file as File, { shouldDirty: true });
+        // Create preview URL
+        setLogoPreview(file ? URL.createObjectURL(file) : null);
+        // Clear validation error for image
+        methods.clearErrors("image");
+    };
+
     const renderCompanyStep = () => (
         <>
             <div className="space-y-2">
                 <label className="text-sm font-medium text-slate-700">Bedrijfslogo</label>
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-6 text-center text-sm text-slate-500">
+                <label
+                    htmlFor="logoUpload"
+                    className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-6 text-center text-sm text-slate-500 transition hover:border-primary hover:bg-primary/10 hover:shadow-sm focus-within:ring-2 focus-within:ring-primary/40 focus-within:ring-offset-2"
+                >
                     {logoPreview ? (
-                        <img src={logoPreview} alt="Logo preview" className="mb-4 h-24 w-24 rounded-full object-cover shadow" />
-                    ) : (
-                        <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-inner">
-                            <Building2 className="h-8 w-8 text-primary" />
-                        </div>
-                    )}
-                    <p className="mb-2">Sleep een bestand hierheen of klik om te uploaden.</p>
-                    <label
-                        htmlFor="logoUpload"
-                        className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow hover:bg-primary/90"
-                    >
-                        Bestand kiezen
-                    </label>
-                    <input
-                        id="logoUpload"
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(event) => {
-                            const file = event.target.files?.[0];
-                            methods.setValue("image", file as any, { shouldDirty: true });
-                            setLogoPreview(file ? URL.createObjectURL(file) : null);
-                            methods.clearErrors("image");
-                        }}
+                    <img
+                        src={logoPreview}
+                        alt="Logo preview"
+                        className="mb-3 h-24 w-24 rounded-full object-cover shadow"
                     />
-                </div>
+                    ) : (
+                    <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-inner">
+                        <Building2 className="h-8 w-8 text-primary" />
+                    </div>
+                    )}
+
+                    <p className="text-xs text-slate-500">
+                    Ondersteunt PNG, JPG, SVG tot 2&nbsp;MB
+                    </p>
+                </label>
+
+                <input
+                    id="logoUpload"
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={handleLogoChange}
+                />
             </div>
 
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -383,7 +394,7 @@ export default function CompanyCreateFullPage() {
                                     <AnimatePresence mode="wait">
                                         <motion.div
                                             key={steps[activeStep].id}
-                                            variants={stepMotion}
+                                            variants={stepMotion as Variants}
                                             initial="initial"
                                             animate="animate"
                                             exit="exit"
@@ -396,20 +407,20 @@ export default function CompanyCreateFullPage() {
                                     <Separator className="bg-slate-100" />
 
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                        <Button
-                                            type="button"
-                                            variant='ghost'
-                                            onClick={handlePrev}
-                                            disabled={activeStep === 0}
-                                        >
-                                            Vorige stap
+                                        <Button type="button" variant='destructive' onClick={handleLogout}>
+                                            {copy.buttons.logout}
                                         </Button>
 
-                                        <div className="flex items-center gap-3 justify-end">
-                                            <Button type="button" variant='destructive' onClick={handleLogout}>
-                                                {copy.buttons.logout}
-                                            </Button>
 
+                                        <div className="flex items-center gap-3 justify-end">
+                                            <Button
+                                                type="button"
+                                                variant='ghost'
+                                                onClick={handlePrev}
+                                                disabled={activeStep === 0}
+                                            >
+                                                Vorige stap
+                                            </Button>
                                             {activeStep < steps.length - 1 ? (
                                                 <Button type="button" onClick={handleNext}>
                                                     Volgende stap

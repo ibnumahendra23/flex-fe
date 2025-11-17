@@ -7,7 +7,8 @@ import {
     LeadNoteRes,
     LeadWozRes,
     LeadSummaryRes,
-    LeadActivityRes
+    LeadActivityRes,
+    LeadReviewRes
 } from "../types/leadT";
 import {
     createLeadService,
@@ -24,7 +25,8 @@ import {
     updateLeadNoteService,
     deleteLeadNoteService,
     getLeadSummaryService,
-    getLeadRecentActivitiesService
+    getLeadRecentActivitiesService,
+    getLeadReviewsService
 } from "../services/leadService";
 import { QuotationRes } from "../types/quotationT";
 import { getQuotationsService } from "../services/quotationService";
@@ -172,6 +174,14 @@ export const useGetLeadRecentActivities = (id: string) => {
             page: 1,
             per_page: 3,
         }),
+        enabled: !!id,
+    });
+};
+
+export const useGetLeadReviews = (id: string, params: ParamGlobal) => {
+    return useQuery<ApiSuccessPaginated<LeadReviewRes>, ApiError>({
+        queryKey: ['leadReviews', id, params],
+        queryFn: () => getLeadReviewsService(id, params),
         enabled: !!id,
     });
 };

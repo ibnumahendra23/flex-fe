@@ -1,6 +1,7 @@
 import { AddressReq, AddressRes } from "./addressT";
 import { CompanyRes } from "./companyT";
 import { InvoiceStatus } from "./invoiceT";
+import type { InvoiceRes } from "./invoiceT";
 import { QuotationStatus } from "./quotationT";
 import { WorkAgreementStatus } from "./workAgreementT";
 
@@ -136,8 +137,17 @@ export type LeadActivityRes = {
 
 export type LeadActivityType = 'quote' | 'agreement' | 'invoice';
 
+export type LeadReviewRes = {
+    id: string;
+    stars: number | null;
+    review: string | null;
+    reviewed_at: string | null;
+    created_at: string;
+    updated_at: string;
+    invoice?: InvoiceRes | null;
+};
 
-export type LeadTabEnum = "overview" | "quotations" | "invoices" | "workAgreements" | "appointments" | "projects" | "notes";
+export type LeadTabEnum = "overview" | "quotations" | "invoices" | "workAgreements" | "appointments" | "projects" | "notes" | "reviews";
 
 export const leadTabMap: Record<LeadTabEnum, {
     label: string;
@@ -149,5 +159,6 @@ export const leadTabMap: Record<LeadTabEnum, {
     workAgreements: { label: "Werkovereenkomsten", value: "workAgreements" },
     appointments: { label: "Afspraken", value: "appointments" },
     projects: { label: "Projecten", value: "projects" },
-    notes: { label: "Notities", value: "notes" }
+    notes: { label: "Notities", value: "notes" },
+    reviews: { label: "Reviews", value: "reviews" }
 };
