@@ -1,5 +1,3 @@
-import { ProjectRes } from "./projectT";
-
 export type ExpenseReq = {
     company: string;
     project_id: string | null;
@@ -19,10 +17,25 @@ export type ExpenseReq = {
     attachments?: File[] | string[];
 };
 
+export type ExpenseProjectRes = {
+    id: string;
+    project_number?: string;
+    company_id?: string;
+    name: string;
+    description?: string | null;
+    status?: string;
+    start_date?: string | null;
+    end_date?: string | null;
+    budget?: number | null;
+    created_at?: string;
+    updated_at?: string;
+    deleted_at?: string | null;
+};
+
 export type ExpenseRes = {
     id: string;
     project_id: string | null;
-    project?: ProjectRes;
+    project?: ExpenseProjectRes | null;
     company: string;
     due_date: string;
     description: string;

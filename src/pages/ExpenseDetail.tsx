@@ -9,7 +9,7 @@ import { ExpenseStatus, ExpenseStatusEnum, ExpenseStatusMap } from "@/zustand/ty
 import { useGetExpense, useGetExpenseAttachments, useUpdateExpense, useUploadExpenseAttachment } from "@/zustand/hooks/useExpense";
 
 import { Button } from "@/components/ui/button";
-import { Edit, Receipt, Download, FileText, ArrowLeft, Check, XIcon } from "lucide-react";
+import { Edit, Receipt, Download, FileText, ArrowLeft, Check, XIcon, ExternalLink } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ExpenseRes } from "@/zustand/types/expenseT";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
@@ -24,6 +24,7 @@ import { appendIfExists } from "@/utils/dataTransform";
 const placeholderExpense: ExpenseRes = {
   id: "",
   project_id: null,
+  project: null,
   company: "",
   due_date: "",
   description: "",
@@ -422,55 +423,76 @@ const ExpenseDetailPage = () => {
                 <CardTitle className="text-lg">Project details</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                {/* {linkedProject ? (
+                {currentExpense.project ? (
                   <div className="space-y-4">
-                    <div className="flex justify-between items-center">
+                    <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div>
-                        <h3 className="text-xl font-semibold">{linkedProject.name}</h3>
-                        <p className="text-muted-foreground">{linkedProject.description}</p>
+                        <h3 className="text-xl font-semibold">{currentExpense.project.name}</h3>
+                        {currentExpense.project.description && (
+                          <p className="text-muted-foreground">{currentExpense.project.description}</p>
+                        )}
                       </div>
                       <Button
                         variant="outline"
-                        onClick={() => navigate(`/projects/${linkedProject.id}`)}
+                        onClick={() => navigate(`/projects/${currentExpense.project?.id}`)}
                       >
-                        <Link className="h-4 w-4 mr-2" />
+                        <ExternalLink className="h-4 w-4 mr-2" />
                         Project openen
                       </Button>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <p className="text-sm text-muted-foreground">Startdatum</p>
+                        <p className="text-sm text-muted-foreground">Projectnummer</p>
                         <p className="font-medium">
-                          {format(new Date(linkedProject.startDate), 'dd MMM yyyy', { locale: nl })}
+                          {currentExpense.project.project_number ?? "Onbekend"}
                         </p>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Status</p>
-                        <p className="font-medium capitalize">{linkedProject.status}</p>
+                        <p className="font-medium capitalize">
+                          {currentExpense.project.status?.replace(/_/g, " ") ?? "Onbekend"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Startdatum</p>
+                        <p className="font-medium">
+                          {currentExpense.project.start_date
+                            ? formatIsoToDate(currentExpense.project.start_date)
+                            : "-"}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Einddatum</p>
+                        <p className="font-medium">
+                          {currentExpense.project.end_date
+                            ? formatIsoToDate(currentExpense.project.end_date)
+                            : "-"}
+                        </p>
                       </div>
                       <div>
                         <p className="text-sm text-muted-foreground">Budget</p>
-                        <p className="font-medium">{formatEuro(linkedProject.budget)}</p>
+                        <p className="font-medium">
+                          {typeof currentExpense.project.budget === "number"
+                            ? formatEuro(currentExpense.project.budget)
+                            : "-"}
+                        </p>
                       </div>
                       <div>
-                        <p className="text-sm text-muted-foreground">Locatie</p>
-                        <p className="font-medium">{linkedProject.location}</p>
+                        <p className="text-sm text-muted-foreground">Aangemaakt op</p>
+                        <p className="font-medium">
+                          {currentExpense.project.created_at
+                            ? formatIsoToDate(currentExpense.project.created_at)
+                            : "-"}
+                        </p>
                       </div>
                     </div>
                   </div>
                 ) : (
                   <div className="text-center text-muted-foreground">
-                    <p>Project niet gevonden of is verwijderd.</p>
-                    <Button
-                      variant="link"
-                      className="mt-2"
-                      onClick={() => setCurrentExpense({ ...currentExpense, project_id: "" })}
-                    >
-                      Koppeling verwijderen
-                    </Button>
+                    <p>Projectgegevens konden niet worden geladen.</p>
                   </div>
-                )} */}
+                )}
               </CardContent>
             </Card>
           </TabsContent>
