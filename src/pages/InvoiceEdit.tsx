@@ -193,9 +193,11 @@ const InvoiceEdit = () => {
               loadingSubmit={createInvoiceZ.isPending || updateInvoiceZ.isPending}
               handleOpenModal={handleOpenModal}
             />
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+              <div className="lg:col-span-2">
               <CustomerCard />
-              <Card className="lg:col-span-2">
+              </div>
+              <Card className="lg:col-span-3">
                 <CardHeader>
                   <CardTitle>Factuur details</CardTitle>
                   <CardDescription>Vul de details van de factuur in</CardDescription>
@@ -204,7 +206,7 @@ const InvoiceEdit = () => {
                   <InvoiceDetailsForm />
                 </CardContent>
               </Card>
-              <Card className="lg:col-span-3">
+              <Card className="lg:col-span-5">
                 <CardHeader>
                   <CardTitle>Factuurregels</CardTitle>
                   <CardDescription>Voeg producten en diensten toe aan de factuur</CardDescription>
@@ -215,7 +217,7 @@ const InvoiceEdit = () => {
                 </CardContent>
               </Card>
 
-              <Card className="lg:col-span-3">
+              <Card className="lg:col-span-5">
                 <CardHeader>
                   <CardTitle>Factuur bijlagen</CardTitle>
                   <CardDescription>
