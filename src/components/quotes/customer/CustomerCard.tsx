@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { SelectSearchAsyncCreatable, Option } from "@/components/ui/react-select/select-search-async-creatable";
 import { LeadRes } from "@/zustand/types/leadT";
 import { getLeadsService } from "@/zustand/services/leadService";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, Path } from "react-hook-form";
 import { QuotationReq } from "@/zustand/types/quotationT";
 import PostalCode from "@/components/ui/postal-code";
 import { AddressRes, AddressReq } from "@/zustand/types/addressT";
@@ -15,6 +15,12 @@ interface CustomerCardProps {
   isCard?: boolean;
   className?: string;
 }
+
+type LeadOption = Option & {
+  email?: string;
+  phone?: string;
+  address?: AddressReq | AddressRes;
+};
 
 export const CustomerCard: React.FC<CustomerCardProps> = ({
   disabled = false,
@@ -31,17 +37,12 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
     register,
     setValue,
     watch,
-    reset,
     formState: { errors },
   } = useFormContext<QuotationReq>();
 
-  const [defaultOptions, setDefaultOptions] = useState<Option[]>([]);
+  const [defaultOptions, setDefaultOptions] = useState<LeadOption[]>([]);
 
-  useEffect(() => {
-    loadOptions("").then(setDefaultOptions);
-  }, []);
-
-  const loadOptions = async (search: string): Promise<Option[]> => {
+  const loadOptions = useCallback(async (search: string): Promise<LeadOption[]> => {
     const response = await getLeadsService({
       page: 1,
       per_page: 10,
@@ -51,33 +52,90 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
     return response.result.data.map((lead: LeadRes) => ({
       label: `${lead.name} (${lead.email})`,
       value: lead.id,
-      name: lead.name,
       email: lead.email,
       phone: lead.phone,
       address: lead.address,
     }));
+  }, []);
+
+  useEffect(() => {
+    loadOptions("").then(setDefaultOptions);
+  }, [loadOptions]);
+
+  const formatPostalCode = (postal?: AddressReq["postal_code"]) => {
+    if (!postal) return "";
+    if (typeof postal === "string") {
+      return { label: postal, value: postal };
+    }
+    return postal;
   };
 
-  // useEffect(() => {
-  //   if (leadId) {
-  //     const lead = getLeadZ.data?.result;
-  //     if (lead) {
-  //       setValue("leads", { value: lead.id, label: lead.name });        
-  //       setValue("address", {
-  //         ...lead.address,
-  //         postal_code: typeof lead.address.postal_code === "string"
-  //           ? {
-  //             label: lead.address.postal_code,
-  //             value: lead.address.postal_code,
-  //           }
-  //           : lead.address.postal_code,
-  //       });
-  //     }
-  //   }
-  // }, [leadId, setValue]);
+  const setAddressField = useCallback(
+    (field: keyof AddressReq, value: AddressReq[typeof field]) => {
+      setValue(`address.${field}` as Path<QuotationReq>, value as never, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    },
+    [setValue]
+  );
 
-  console.log(watch('leads'));
-  
+  const applyAddress = useCallback(
+    (address?: AddressReq | AddressRes | null) => {
+      if (!address) {
+        setAddressField("street", "");
+        setAddressField("postal_code", "");
+        setAddressField("house_number", "");
+        setAddressField("house_number_addition", "");
+        setAddressField("city", "");
+        setAddressField("province", "");
+        return;
+      }
+
+      setAddressField("street", address.street ?? "");
+      setAddressField("postal_code", formatPostalCode(address.postal_code) ?? "");
+      setAddressField("house_number", address.house_number ?? "");
+      setAddressField("house_number_addition", address.house_number_addition ?? "");
+      setAddressField("city", address.city ?? "");
+      setAddressField("province", address.province ?? "");
+    },
+    [setAddressField]
+  );
+
+  const handleLeadSelection = useCallback((leadOption: LeadOption | null) => {
+    if (leadOption?.address) {
+      applyAddress(leadOption.address);
+    } else {
+      applyAddress(null);
+    }
+  }, [applyAddress]);
+
+  const selectedLead = watch("leads");
+
+  useEffect(() => {
+    if (!leadId || !getLeadZ.isSuccess || !getLeadZ.data?.result) return;
+
+    const alreadySelected =
+      (typeof selectedLead === "string" && selectedLead === leadId) ||
+      (selectedLead &&
+        typeof selectedLead === "object" &&
+        "value" in selectedLead &&
+        (selectedLead as LeadOption).value === leadId);
+
+    if (alreadySelected) return;
+
+    const lead = getLeadZ.data.result;
+    const option: LeadOption = {
+      value: lead.id,
+      label: `${lead.name} (${lead.email})`,
+      email: lead.email,
+      phone: lead.phone,
+      address: lead.address,
+    };
+
+    setValue("leads", option as unknown as QuotationReq["leads"], { shouldValidate: true });
+    handleLeadSelection(option);
+  }, [getLeadZ.data, getLeadZ.isSuccess, leadId, selectedLead, setValue, handleLeadSelection]);
   
   return isCard ? (
     <Card className={className}>
@@ -101,51 +159,11 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
             errors
           }}
           onChange={(newValue) => {
-            if (typeof newValue === "object" && newValue !== null && "address" in newValue) {
-              const address = (newValue as Option & { address?: AddressRes | AddressReq }).address;
-              if (address) {
-                // setValue("address", {
-                //   ...address,
-                //   postal_code: typeof address.postal_code === "string"
-                //     ? {
-                //       label: address.postal_code,
-                //       value: address.postal_code,
-                //     }
-                //     : address.postal_code,
-                // });
-                reset((prev) => ({
-                  ...prev,
-                  address: {
-                    ...address,
-                    postal_code: typeof address.postal_code === "string"
-                      ? {
-                        label: address.postal_code,
-                        value: address.postal_code,
-                      }
-                      : address.postal_code,
-                  },
-                }) );
-              }
+            if (!newValue || Array.isArray(newValue)) {
+              handleLeadSelection(null);
+              return;
             }
-            // console.log(newValue?.label);
-            // const lead = {
-            //   label: newValue?.label,
-            //   value: newValue?.value,
-            // }
-            // setValue("leads", value);
-            // const address = value?.address;
-            // reset((prev) => ({
-            //   ...prev,
-            //   address: {
-            //     ...address,
-            //     postal_code: typeof address.postal_code === "string"
-            //       ? {
-            //         label: address.postal_code,
-            //         value: address.postal_code,
-            //       }
-            //       : address.postal_code,
-            //   },
-            // }));
+            handleLeadSelection(newValue as LeadOption);
           }}
         />
         <PostalCode
@@ -175,21 +193,11 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
         errors
       }}
       onChange={(value) => {
-        // const address = value?.address;
-        
-
-        // reset((prev) => ({
-        //   ...prev,
-        //   address: {
-        //     ...address,
-        //     postal_code: typeof address.postal_code === "string"
-        //       ? {
-        //         label: address.postal_code,
-        //         value: address.postal_code,
-        //       }
-        //       : address.postal_code,
-        //   },
-        // }));
+        if (!value || Array.isArray(value)) {
+          handleLeadSelection(null);
+          return;
+        }
+        handleLeadSelection(value as LeadOption);
       }}
     />
   );
