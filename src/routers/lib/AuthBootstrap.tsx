@@ -7,6 +7,7 @@ import { useProfilePermissionsStore, useProfileStore } from '@/zustand/stores/pr
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { AccEnum } from '@/zustand/types/authT';
 import { PERMISSIONED_ACCOUNTS } from '@/hooks/usePermission';
+import RooferStageLoader from '@/components/loading/RooferStageLoader';
 
 export default function AuthBootstrap() {
     const { profile } = useProfileStore();
@@ -44,7 +45,7 @@ export default function AuthBootstrap() {
         }
     }, [shouldEnforcePermissions, permissions, setPermissions, clearPermissions]);
 
-    if (!profile) return <div>Loading Profile</div>;
-    if (shouldEnforcePermissions && !permissions) return <div>Loading Permissions</div>;
+    if (!profile) return <RooferStageLoader stage="profile" />;
+    if (shouldEnforcePermissions && !permissions) return <RooferStageLoader stage="permission" />;
     return <Outlet />;
 }

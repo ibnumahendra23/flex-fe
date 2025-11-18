@@ -27,8 +27,8 @@ export function FaqHeader({
 
       <div className="flex flex-col sm:flex-row gap-2">
         <Input
-          placeholder="Zoek in veelgestelde vragen..."
-          className="min-w-[250px] max-w-sm"
+          placeholder="Zoeken..."
+          className="w-[250px] max-w-sm"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           />

@@ -166,12 +166,12 @@ export default function Requests() {
         onStatusChange={setSelectedStatus}
       /> */}
 
-      <Input
+      {/* <Input
           placeholder="Zoeken..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-[200px]"
-      />
+      /> */}
 
       {isInitialLoading ? (
         <div className="text-center py-10 text-muted-foreground">
