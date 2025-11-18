@@ -76,6 +76,5 @@ export const useGetWebhookLogs = (params: ParamGlobal & { webhook_id?: string },
     queryKey: ["webhook-logs", params.webhook_id, params.page, params.per_page],
     queryFn: () => getWebhookLogsService(params),
     enabled,
-    keepPreviousData: true,
   });
 };

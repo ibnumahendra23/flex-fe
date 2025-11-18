@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -12,14 +11,14 @@ import Paginate from "@/components/ui/paginate";
 import { useShowMyCompany } from "@/zustand/hooks/useSetting";
 import { useGetWebhookLogs, useGetWebhooks, useRegenerateSecret, useSaveWebhook, useUpdateWebhook } from "@/zustand/hooks/useWebhook";
 import { WebhookRes } from "@/zustand/types/webhookT";
-import { CopyIcon, Loader2, RefreshCw, Webhook } from "lucide-react";
+import { CopyIcon, Loader2, RefreshCw, Webhook, XIcon } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/utils/format";
 import { toastShow } from "@/components/ui/toast/toast-helper";
 
 type FormValues = {
   name: string;
-  allowed_domains_text: string;
+  allowed_domains: string[];
 };
 
 export const IntegrationsSettings = () => {
@@ -31,9 +30,12 @@ export const IntegrationsSettings = () => {
   const form = useForm<FormValues>({
     defaultValues: {
       name: "WordPress Leads",
-      allowed_domains_text: "",
+      allowed_domains: [],
     },
   });
+  const domains = form.watch("allowed_domains");
+  const [domainInput, setDomainInput] = useState("");
+  const [domainError, setDomainError] = useState<string | null>(null);
 
   const [logParams, setLogParams] = useState({ page: 1, per_page: 10 });
   const logsQuery = useGetWebhookLogs({ ...logParams, webhook_id: wordpressWebhook?.id }, Boolean(wordpressWebhook?.id));
@@ -51,6 +53,18 @@ export const IntegrationsSettings = () => {
   const endpointBase = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || `${window.location.origin}/api`;
   const endpoint = companyId ? `${endpointBase}/public/webhooks/${companyId}/wordpress-lead` : `${endpointBase}/public/webhooks/{company_uuid}/wordpress-lead`;
   const secretPlaceholder = wordpressWebhook?.secret_token ?? "<secret>";
+
+  const sanitizeDomain = (domain: string): string => {
+    let value = domain.trim().toLowerCase();
+    value = value.replace(/^https?:\/\//, "");
+    value = value.replace(/\/.*$/, "");
+    return value;
+  };
+
+  const isValidDomain = (domain: string): boolean => {
+    const regex = /^(?!-)(?:[a-z0-9-]{1,63}\.)+[a-z]{2,}$/;
+    return regex.test(domain);
+  };
 
   const jsonSnippet = `POST ${endpoint}
 Headers:
@@ -91,6 +105,18 @@ Body:
   ]),
 ]);`;
 
+  useEffect(() => {
+    if (wordpressWebhook) {
+      form.reset({
+        name: wordpressWebhook.name,
+        allowed_domains: wordpressWebhook.allowed_domains ?? [],
+      });
+      setDomainInput("");
+      setDomainError(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wordpressWebhook?.id]);
+
   const handleBootstrapIntegration = () => {
     saveMutation.mutate({
       name: "WordPress Leads",
@@ -102,16 +128,11 @@ Body:
 
   const handleSave = (values: FormValues) => {
     if (!wordpressWebhook) return;
-    const domains = values.allowed_domains_text
-      .split(/\n|,/)
-      .map((domain) => domain.trim())
-      .filter(Boolean);
-
     updateMutation.mutate({
       id: wordpressWebhook.id,
       payload: {
         name: values.name,
-        allowed_domains: domains,
+        allowed_domains: values.allowed_domains,
       },
     });
   };
@@ -124,6 +145,34 @@ Body:
   const handleRegenerateSecret = () => {
     if (!wordpressWebhook) return;
     regenerateMutation.mutate(wordpressWebhook.id);
+  };
+
+  const handleAddDomain = () => {
+    const rawValue = domainInput.trim();
+    if (!rawValue) {
+      setDomainError("Vul een domein in.");
+      return;
+    }
+    const sanitized = sanitizeDomain(rawValue);
+    if (!isValidDomain(sanitized)) {
+      setDomainError("Gebruik een geldig domein (bijv. voorbeeld.nl).");
+      return;
+    }
+    if (domains.includes(sanitized)) {
+      setDomainError("Domein staat al in de lijst.");
+      return;
+    }
+    setDomainError(null);
+    form.setValue("allowed_domains", [...domains, sanitized], { shouldDirty: true });
+    setDomainInput("");
+  };
+
+  const handleRemoveDomain = (domain: string) => {
+    form.setValue(
+      "allowed_domains",
+      domains.filter((item) => item !== domain),
+      { shouldDirty: true }
+    );
   };
 
   const copyToClipboard = (value: string, label: string) => {
@@ -149,8 +198,10 @@ Body:
     if (wordpressWebhook) {
       form.reset({
         name: wordpressWebhook.name,
-        allowed_domains_text: (wordpressWebhook.allowed_domains ?? []).join("\n"),
+        allowed_domains: wordpressWebhook.allowed_domains ?? [],
       });
+      setDomainInput("");
+      setDomainError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wordpressWebhook?.id]);
@@ -208,7 +259,7 @@ Body:
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4">
             <div>
               <label className="text-sm font-medium">Webhook naam</label>
               <Input {...form.register("name")} disabled={isWorking} />
@@ -216,7 +267,7 @@ Body:
             <div>
               <label className="text-sm font-medium">Secret token</label>
               <div className="flex flex-col gap-2 md:flex-row">
-                <Input value={wordpressWebhook.secret_token} readOnly className="font-mono" />
+                <Input type="password" value={wordpressWebhook.secret_token} readOnly outerClassName="w-full" className="font-mono" />
                 <div className="flex gap-2">
                   <Button type="button" variant="ghost" onClick={() => copyToClipboard(wordpressWebhook.secret_token, "Secret token")}>
                     <CopyIcon className="h-4 w-4" />
@@ -229,16 +280,43 @@ Body:
             </div>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-3">
             <label className="text-sm font-medium">Allowed domains</label>
-            <Textarea rows={4} placeholder="example.com\nroofers.nl" {...form.register("allowed_domains_text")} disabled={isWorking} />
-            <p className="text-xs text-muted-foreground">Eén domein per regel. Laat leeg om alle domeinen toe te staan.</p>
+            <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
+              {domains.length ? (
+                <div className="space-y-2">
+                  {domains.map((domain) => (
+                    <div key={domain} className="flex items-center justify-between rounded-md border bg-background px-3 py-2 text-sm">
+                      <span>{domain}</span>
+                      <Button type="button" variant="ghost" size="sm" onClick={() => handleRemoveDomain(domain)} disabled={isWorking}>
+                        <XIcon className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Nog geen domeinen toegevoegd.</p>
+              )}
+
+              <div className="flex flex-col gap-2 md:flex-row">
+                <Input
+                  value={domainInput}
+                  onChange={(e) => setDomainInput(e.target.value)}
+                  placeholder="example.com"
+                  disabled={isWorking}
+                  className="flex-1"
+                />
+                <Button type="button" variant="outline" onClick={handleAddDomain} disabled={isWorking}>Voeg toe</Button>
+              </div>
+              {domainError && <p className="text-xs text-destructive">{domainError}</p>}
+              <p className="text-xs text-muted-foreground">Voer alleen domeinnamen in (zonder https://). Laat leeg om alle domeinen toe te staan.</p>
+            </div>
           </div>
 
           <div className="space-y-2">
             <label className="text-sm font-medium">Inbound endpoint</label>
             <div className="flex flex-col gap-2 md:flex-row">
-              <Input value={`POST ${endpoint}`} readOnly className="font-mono" />
+              <Input value={`POST ${endpoint}`} readOnly className="font-mono" outerClassName="w-full" />
               <Button type="button" variant="ghost" onClick={() => copyToClipboard(endpoint, "Endpoint URL")}>
                 <CopyIcon className="h-4 w-4" />
               </Button>
