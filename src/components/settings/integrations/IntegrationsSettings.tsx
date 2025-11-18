@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -6,12 +6,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Paginate from "@/components/ui/paginate";
+import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { useShowMyCompany } from "@/zustand/hooks/useSetting";
 import { useGetWebhookLogs, useGetWebhooks, useRegenerateSecret, useSaveWebhook, useUpdateWebhook } from "@/zustand/hooks/useWebhook";
-import { WebhookRes } from "@/zustand/types/webhookT";
-import { CopyIcon, Loader2, RefreshCw, Webhook, XIcon } from "lucide-react";
+import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
+import { WebhookLogRes, WebhookRes } from "@/zustand/types/webhookT";
+import { CopyIcon, Loader2, RefreshCw, Webhook, X } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/utils/format";
 import { toastShow } from "@/components/ui/toast/toast-helper";
@@ -37,11 +37,23 @@ export const IntegrationsSettings = () => {
   const [domainInput, setDomainInput] = useState("");
   const [domainError, setDomainError] = useState<string | null>(null);
 
-  const [logParams, setLogParams] = useState({ page: 1, per_page: 10 });
+  const [logParams, setLogParams] = useState<ParamGlobal>({
+    page: 1,
+    per_page: 10,
+    search: "",
+    filters: {},
+    sorts: {},
+  });
   const logsQuery = useGetWebhookLogs({ ...logParams, webhook_id: wordpressWebhook?.id }, Boolean(wordpressWebhook?.id));
 
   useEffect(() => {
-    setLogParams((prev) => ({ ...prev, page: 1 }));
+    setLogParams((prev) => ({
+      ...prev,
+      page: 1,
+      search: "",
+      filters: {},
+      sorts: {},
+    }));
   }, [wordpressWebhook?.id]);
 
   const saveMutation = useSaveWebhook();
@@ -125,6 +137,65 @@ Body:
       allowed_domains: [],
     });
   };
+
+  const logColumns = useMemo<CustomColumnDef<WebhookLogRes>[]>(() => [
+    {
+      accessorKey: "created_at",
+      header: "Tijdstip",
+      meta: { className: "whitespace-nowrap" },
+      cell: ({ row }) => format(new Date(row.original.created_at), "dd-MM-yyyy HH:mm"),
+    },
+    {
+      accessorKey: "origin_domain",
+      header: "Domein",
+      cell: ({ row }) => row.original.origin_domain ?? "—",
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      cell: ({ row }) => (
+        <Badge variant={row.original.status === "success" ? "default" : "destructive"}>{row.original.status}</Badge>
+      ),
+    },
+    {
+      accessorKey: "http_code",
+      header: "HTTP",
+      meta: { className: "whitespace-nowrap" },
+      cell: ({ row }) => row.original.http_code ?? "—",
+    },
+    {
+      accessorKey: "message",
+      header: "Bericht",
+      cell: ({ row }) => {
+        const { error_message, response_body } = row.original;
+        return (
+          <span className="text-muted-foreground block truncate max-w-sm">
+            {error_message || response_body || "—"}
+          </span>
+        );
+      },
+    },
+  ], []);
+
+  const logFilterOptions = useMemo(() => ({
+    status: {
+      label: "Status",
+      type: FilterType.SELECT,
+      options: [
+        { value: "success", label: "Succes" },
+        { value: "failed", label: "Mislukt" },
+      ],
+    },
+  }), []);
+
+  const handleLogParamsChange = useCallback(
+    (changed: Partial<ParamGlobal>) =>
+      setLogParams((prev) => ({
+        ...prev,
+        ...changed,
+      })),
+    []
+  );
 
   const handleSave = (values: FormValues) => {
     if (!wordpressWebhook) return;
@@ -289,7 +360,7 @@ Body:
                     <div key={domain} className="flex items-center justify-between rounded-md border bg-background px-3 py-2 text-sm">
                       <span>{domain}</span>
                       <Button type="button" variant="ghost" size="sm" onClick={() => handleRemoveDomain(domain)} disabled={isWorking}>
-                        <XIcon className="h-4 w-4" />
+                        <X className="h-4 w-4" />
                       </Button>
                     </div>
                   ))}
@@ -338,55 +409,15 @@ Body:
           <CardDescription>Volledige audit trail van iedere webhook-aanroep.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Tijdstip</TableHead>
-                <TableHead>Domein</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>HTTP</TableHead>
-                <TableHead>Bericht</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {logsQuery.data?.result?.data?.map((log) => (
-                <TableRow key={log.id}>
-                  <TableCell>{format(new Date(log.created_at), "dd-MM-yyyy HH:mm")}</TableCell>
-                  <TableCell>{log.origin_domain || "—"}</TableCell>
-                  <TableCell>
-                    <Badge variant={log.status === "success" ? "default" : "destructive"}>{log.status}</Badge>
-                  </TableCell>
-                  <TableCell>{log.http_code ?? "—"}</TableCell>
-                  <TableCell className="max-w-sm truncate text-muted-foreground">
-                    {log.error_message || log.response_body || "—"}
-                  </TableCell>
-                </TableRow>
-              )) || (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground">
-                    Geen logs beschikbaar.
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-          {logsQuery.data?.result?.meta && (
-            <Paginate
-              current_page={logsQuery.data.result.meta.current_page}
-              last_page={logsQuery.data.result.meta.last_page}
-              total={logsQuery.data.result.meta.total}
-              from={logsQuery.data.result.meta.from}
-              to={logsQuery.data.result.meta.to}
-              per_page={logsQuery.data.result.meta.per_page}
-              onParamsChange={({ page, per_page }) =>
-                setLogParams((prev) => ({
-                  ...prev,
-                  page: page ?? prev.page,
-                  per_page: per_page ?? prev.per_page,
-                }))
-              }
-            />
-          )}
+          <TableTanstack
+            columns={logColumns}
+            data={logsQuery.data?.result.data ?? []}
+            meta={logsQuery.data?.result.meta}
+            isLoading={logsQuery.isLoading}
+            params={logParams}
+            onParamsChange={handleLogParamsChange}
+            filterOptions={logFilterOptions}
+          />
         </CardContent>
       </Card>
 

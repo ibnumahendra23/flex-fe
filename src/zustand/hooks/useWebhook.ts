@@ -73,7 +73,15 @@ export const useRegenerateSecret = () => {
 
 export const useGetWebhookLogs = (params: ParamGlobal & { webhook_id?: string }, enabled = true) => {
   return useQuery<ApiSuccessPaginated<WebhookLogRes>, ApiError>({
-    queryKey: ["webhook-logs", params.webhook_id, params.page, params.per_page],
+    queryKey: [
+      "webhook-logs",
+      params.webhook_id,
+      params.page,
+      params.per_page,
+      params.search ?? "",
+      JSON.stringify(params.filters ?? {}),
+      JSON.stringify(params.sorts ?? {}),
+    ],
     queryFn: () => getWebhookLogsService(params),
     enabled,
   });
