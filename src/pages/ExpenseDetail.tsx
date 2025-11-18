@@ -14,16 +14,19 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ExpenseRes } from "@/zustand/types/expenseT";
 import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
 import { ExpenseTypeIcon, getTypeLabel } from "@/components/expenses/ExpenseTypeIcon";
-import { formatDateToPayload, formatEuro, formatIsoToDate, formatStringToDate } from "@/utils/format";
+import { formatBytes, formatDateToPayload, formatEuro, formatIsoToDate, formatStringToDate } from "@/utils/format";
 import { Badge } from "@/components/ui/badge";
-import { ReactNode, useEffect, useMemo, useState, useCallback, useRef } from "react";
-import { useDropzone } from "react-dropzone";
+import { ReactNode, useMemo, useState, useCallback } from "react";
+import { useDropzone, Accept, FileRejection } from "react-dropzone";
 import { ApiError, defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import { appendIfExists } from "@/utils/dataTransform";
 import DocViewer, { DocViewerRenderers, IDocument } from "react-doc-viewer";
 import ImageZoom from "react-image-zooom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FileExcelOutlined, FileImageOutlined, FileOutlined, FilePdfOutlined, FileTextOutlined, FileWordOutlined } from "@/components/ui/svg-icons";
+import { errorHandlerDropzone } from "@/utils/errorHandler";
+import Paginate from "@/components/ui/paginate";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 const placeholderExpense: ExpenseRes = {
   id: "",
@@ -56,12 +59,21 @@ type ReceiptMediaItem = {
   source: "primary" | "attachment";
 };
 
-type PendingReceiptUpload = {
-  id: string;
-  fileName: string;
-  preview: string;
-  status: "uploading" | "error";
-  errorMessage?: string;
+const RECEIPT_MAX_SIZE = 2 * 1024 * 1024;
+const RECEIPT_ACCEPT: Accept = {
+  "image/*": [".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".heic", ".heif"],
+  "application/pdf": [".pdf"],
+  "application/msword": [".doc"],
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+  "application/vnd.ms-excel": [".xls"],
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": [".xlsx"],
+};
+
+const getAcceptLabel = (accept: Accept): string => {
+  return Object.values(accept)
+    .flatMap((extList) => (Array.isArray(extList) ? extList : []))
+    .map((ext) => ext.replace(".", "").toUpperCase())
+    .join(", ");
 };
 
 const ExpenseDetailPage = () => {
@@ -75,8 +87,26 @@ const ExpenseDetailPage = () => {
   const getExpenseAttachmentsZ = useGetExpenseAttachments(id || "", paramsAttachments);
   const currentExpense = getExpenseZ.data?.result || placeholderExpense;
   const expenseAttachments = getExpenseAttachmentsZ.data?.result.data ?? [];
+  const attachmentsMeta = getExpenseAttachmentsZ.data?.result.meta || {
+    current_page: 1,
+    last_page: 1,
+    total: 0,
+    from: 0,
+    to: 0,
+    per_page: 10,
+  };
+  const {
+    current_page: attachmentsPage,
+    last_page: attachmentsLastPage,
+    total: attachmentsTotal,
+    from: attachmentsFrom,
+    to: attachmentsTo,
+    per_page: attachmentsPerPage,
+  } = attachmentsMeta;
   const refetchExpense = getExpenseZ.refetch;
   const refetchExpenseAttachments = getExpenseAttachmentsZ.refetch;
+  const receiptAllowedTypesText = useMemo(() => getAcceptLabel(RECEIPT_ACCEPT), []);
+  const receiptMaxSizeText = useMemo(() => formatBytes(RECEIPT_MAX_SIZE), []);
 
   const receiptItems = useMemo<ReceiptMediaItem[]>(() => {
     const items: ReceiptMediaItem[] = [];
@@ -145,22 +175,11 @@ const ExpenseDetailPage = () => {
   const [receiptPreviewOpen, setReceiptPreviewOpen] = useState(false);
   const [receiptPreviewItem, setReceiptPreviewItem] = useState<ReceiptMediaItem | null>(null);
   const [receiptDocuments, setReceiptDocuments] = useState<IDocument[]>([]);
-  const [pendingReceiptUploads, setPendingReceiptUploads] = useState<PendingReceiptUpload[]>([]);
   const [isUploadingReceipt, setIsUploadingReceipt] = useState(false);
   const [dropError, setDropError] = useState<string | null>(null);
   const [deletingReceiptIds, setDeletingReceiptIds] = useState<string[]>([]);
-  const pendingReceiptPreviewMap = useRef<Map<string, string>>(new Map());
-
-  useEffect(() => {
-    return () => {
-      pendingReceiptPreviewMap.current.forEach((preview) => {
-        if (preview?.startsWith("blob:")) {
-          URL.revokeObjectURL(preview);
-        }
-      });
-      pendingReceiptPreviewMap.current.clear();
-    };
-  }, []);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [pendingDeleteReceipt, setPendingDeleteReceipt] = useState<ReceiptMediaItem | null>(null);
 
   const handleOpenReceiptPreview = (item: ReceiptMediaItem) => {
     setReceiptPreviewItem(item);
@@ -175,6 +194,14 @@ const ExpenseDetailPage = () => {
   });
 
   const navigate = useNavigate();
+
+  const handleReceiptPagination = useCallback((params: { page?: number; per_page?: number }) => {
+    setParamsAttachments((prev) => ({
+      ...prev,
+      page: params.page ?? prev.page,
+      per_page: params.per_page ?? prev.per_page,
+    }));
+  }, []);
 
   const handleStatus = (newStatus: ExpenseStatus) => {
     const formData = new FormData();
@@ -252,69 +279,26 @@ const ExpenseDetailPage = () => {
     return "Upload mislukt. Probeer het opnieuw.";
   };
 
-  const removePendingUpload = useCallback((uploadId: string) => {
-    const preview = pendingReceiptPreviewMap.current.get(uploadId);
-    if (preview?.startsWith("blob:")) {
-      URL.revokeObjectURL(preview);
-    }
-    pendingReceiptPreviewMap.current.delete(uploadId);
-    setPendingReceiptUploads((prev) => prev.filter((item) => item.id !== uploadId));
-  }, []);
-
-  const handleRemovePendingUpload = useCallback(
-    (uploadId: string) => {
-      removePendingUpload(uploadId);
-      setDropError(null);
-    },
-    [removePendingUpload]
-  );
-
-  const getUrlsToKeep = useCallback(() => {
-    const urls: string[] = [];
-    expenseAttachments.forEach((attachment) => {
-      if (attachment.url) {
-        urls.push(attachment.url);
-      }
-    });
-    return urls;
-  }, [expenseAttachments]);
-
   const uploadReceiptFile = useCallback(
-    async (file: File, uploadId: string) => {
+    async (file: File) => {
       if (!id) return;
       const formData = new FormData();
-      const urlsToKeep = getUrlsToKeep();
-      urlsToKeep.forEach((url) => formData.append("urls[]", url));
       formData.append("attachments", file, file.name);
       await uploadExpenseAttachmentZ.mutateAsync({ id, formData });
-      removePendingUpload(uploadId);
       await Promise.all([refetchExpense(), refetchExpenseAttachments()]);
     },
-    [getUrlsToKeep, id, uploadExpenseAttachmentZ, removePendingUpload, refetchExpense, refetchExpenseAttachments]
+    [id, uploadExpenseAttachmentZ, refetchExpense, refetchExpenseAttachments]
   );
 
   const startReceiptUpload = useCallback(
     (file: File) => {
-      const uploadId = `${file.name}-${Date.now()}`;
-      const preview = URL.createObjectURL(file);
-      pendingReceiptPreviewMap.current.set(uploadId, preview);
       setDropError(null);
-      setPendingReceiptUploads((prev) => [
-        ...prev,
-        { id: uploadId, fileName: file.name, preview, status: "uploading" },
-      ]);
       setIsUploadingReceipt(true);
       (async () => {
         try {
-          await uploadReceiptFile(file, uploadId);
+          await uploadReceiptFile(file);
         } catch (error) {
-          setPendingReceiptUploads((prev) =>
-            prev.map((item) =>
-              item.id === uploadId
-                ? { ...item, status: "error", errorMessage: resolveUploadError(error) }
-                : item
-            )
-          );
+          setDropError(resolveUploadError(error));
         } finally {
           setIsUploadingReceipt(false);
         }
@@ -331,9 +315,35 @@ const ExpenseDetailPage = () => {
         return;
       }
       const file = acceptedFiles[0];
+      if (file.size > RECEIPT_MAX_SIZE) {
+        setDropError(
+          errorHandlerDropzone("file-too-large", { file, maxSize: RECEIPT_MAX_SIZE, allowed: receiptAllowedTypesText })
+        );
+        return;
+      }
       startReceiptUpload(file);
     },
-    [isUploadingReceipt, startReceiptUpload]
+    [isUploadingReceipt, startReceiptUpload, receiptAllowedTypesText]
+  );
+
+  const handleDropReceiptsRejected = useCallback(
+    (fileRejections: FileRejection[]) => {
+      if (!fileRejections.length) return;
+      const messages = fileRejections.flatMap((rejection) =>
+        rejection.errors.map((err) =>
+          errorHandlerDropzone(err.code, {
+            file: rejection.file,
+            maxFiles: 1,
+            maxSize: RECEIPT_MAX_SIZE,
+            allowed: receiptAllowedTypesText,
+          })
+        )
+      );
+      if (messages.length) {
+        setDropError(messages[0]);
+      }
+    },
+    [receiptAllowedTypesText]
   );
 
   const isDeletingReceipt = useCallback(
@@ -341,33 +351,50 @@ const ExpenseDetailPage = () => {
     [deletingReceiptIds]
   );
 
-  const handleDeleteReceipt = useCallback(
-    async (item: ReceiptMediaItem) => {
-      if (!id || item.source !== "attachment") return;
-      setDeletingReceiptIds((prev) => [...prev, item.id]);
-      try {
-        const remainingUrls = expenseAttachments
-          .filter((attachment) => attachment.id !== item.id)
-          .map((attachment) => attachment.url)
-          .filter((url): url is string => Boolean(url));
-        const formData = new FormData();
+  const openDeleteReceiptDialog = useCallback((item: ReceiptMediaItem) => {
+    if (item.source !== "attachment") return;
+    setPendingDeleteReceipt(item);
+    setIsDeleteDialogOpen(true);
+  }, []);
+
+  const handleConfirmDeleteReceipt = useCallback(async () => {
+    if (!id || !pendingDeleteReceipt) return;
+    const targetId = pendingDeleteReceipt.id;
+    setDeletingReceiptIds((prev) => [...prev, targetId]);
+    try {
+      const remainingUrls = expenseAttachments
+        .filter((attachment) => attachment.id !== targetId)
+        .map((attachment) => attachment.url)
+        .filter((url): url is string => Boolean(url));
+      const formData = new FormData();
+      if (remainingUrls.length === 0) {
+        formData.append("urls[]", "");
+      } else {
         remainingUrls.forEach((url) => formData.append("urls[]", url));
-        await uploadExpenseAttachmentZ.mutateAsync({ id, formData });
-        await refetchExpenseAttachments();
-      } catch (error) {
-        console.error("Failed to delete receipt", error);
-      } finally {
-        setDeletingReceiptIds((prev) => prev.filter((currentId) => currentId !== item.id));
       }
-    },
-    [id, expenseAttachments, uploadExpenseAttachmentZ, refetchExpenseAttachments]
-  );
+      await uploadExpenseAttachmentZ.mutateAsync({ id, formData });
+      await refetchExpenseAttachments();
+      setIsDeleteDialogOpen(false);
+      setPendingDeleteReceipt(null);
+    } catch (error) {
+      console.error("Failed to delete receipt", error);
+    } finally {
+      setDeletingReceiptIds((prev) => prev.filter((currentId) => currentId !== targetId));
+    }
+  }, [id, pendingDeleteReceipt, expenseAttachments, uploadExpenseAttachmentZ, refetchExpenseAttachments]);
+
+  const handleCancelDeleteReceipt = useCallback(() => {
+    setIsDeleteDialogOpen(false);
+    setPendingDeleteReceipt(null);
+  }, []);
 
   const { getRootProps: receiptRootProps, getInputProps: receiptInputProps, isDragActive: isReceiptDragActive } = useDropzone({
     onDrop: handleDropReceipts,
-    accept: { "image/*": [], "application/pdf": [] },
+    onDropRejected: handleDropReceiptsRejected,
+    accept: RECEIPT_ACCEPT,
     multiple: false,
     maxFiles: 1,
+    maxSize: RECEIPT_MAX_SIZE,
     disabled: isUploadingReceipt,
   });
 
@@ -600,8 +627,10 @@ const ExpenseDetailPage = () => {
                 >
                   <input {...receiptInputProps()} />
                   <p className="text-sm text-muted-foreground">
-                  Sleep je bon (afbeelding of PDF) hierheen of klik om te kiezen. De upload start automatisch en wordt
-                    direct verwerkt.
+                    Sleep je bon hierheen of klik om te kiezen. De upload start automatisch en wordt direct verwerkt.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    Toegestane bestandstypen: {receiptAllowedTypesText}. Maximale grootte per bestand: {receiptMaxSizeText}.
                   </p>
                   {isUploadingReceipt && (
                     <p className="text-xs text-muted-foreground mt-2">Bezig met uploaden...</p>
@@ -612,51 +641,9 @@ const ExpenseDetailPage = () => {
                     {dropError}
                   </p>
                 )}
-                {pendingReceiptUploads.length > 0 && (
-                  <div className="flex flex-wrap gap-3">
-                    {pendingReceiptUploads.map((upload) => {
-                      const format = getReceiptFormat(upload.fileName);
-                      return (
-                        <div
-                          key={upload.id}
-                          className="relative w-32 h-32 border rounded flex items-center justify-center bg-white overflow-hidden"
-                        >
-                          {format === "image" ? (
-                            <img src={upload.preview} alt={upload.fileName} className="object-cover w-full h-full" />
-                          ) : (
-                            <div className="flex flex-col items-center gap-2 p-2">
-                              {formatIconMap[format]}
-                              <span className="text-xs text-center truncate px-2">{upload.fileName}</span>
-                            </div>
-                          )}
-                          <div className="absolute inset-0 bg-black/70 text-white flex flex-col items-center justify-center gap-2 px-2 text-center">
-                            {upload.status === "uploading" ? (
-                              <>
-                                <div className="h-6 w-6 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                                <span className="text-xs">Uploaden...</span>
-                              </>
-                            ) : (
-                              <>
-                                <span className="text-xs font-semibold">Upload mislukt</span>
-                                {upload.errorMessage && (
-                                  <span className="text-xs">{upload.errorMessage}</span>
-                                )}
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="destructive"
-                                  onClick={() => handleRemovePendingUpload(upload.id)}
-                                >
-                                  Verwijderen
-                                </Button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+                <p className="text-sm text-muted-foreground">
+                  {isUploadingReceipt ? "Upload wordt uitgevoerd..." : "Nog geen nieuwe uploads actief."}
+                </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {receiptItems.length ? (
@@ -692,24 +679,25 @@ const ExpenseDetailPage = () => {
                                 variant="secondary"
                                 size="icon"
                                 className="bg-white/90 text-gray-900 hover:bg-white"
-                                onClick={() => handleDownloadReceipt(item)}
-                              >
-                                <Download className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="default"
-                                size="icon"
                                 onClick={() => handleOpenReceiptPreview(item)}
                               >
                                 <Eye className="h-4 w-4" />
                               </Button>
-                              {item.source === "attachment" && (
                               <Button
+                                type="button"
+                                variant="secondary"
+                                size="icon"
+                                className="bg-white/90 text-gray-900 hover:bg-white"
+                                onClick={() => handleDownloadReceipt(item)}
+                              >
+                                <Download className="h-4 w-4" />
+                              </Button>
+                              {item.source === "attachment" && (
+                                <Button
                                   type="button"
                                   variant="destructive"
                                   size="icon"
-                                  onClick={() => handleDeleteReceipt(item)}
+                                  onClick={() => openDeleteReceiptDialog(item)}
                                   disabled={isDeletingReceipt(item.id)}
                                 >
                                   {isDeletingReceipt(item.id) ? (
@@ -731,6 +719,15 @@ const ExpenseDetailPage = () => {
                   </div>
                 )}
               </div>
+              <Paginate
+                current_page={attachmentsPage}
+                last_page={attachmentsLastPage}
+                total={attachmentsTotal}
+                from={attachmentsFrom}
+                to={attachmentsTo}
+                per_page={attachmentsPerPage}
+                onParamsChange={handleReceiptPagination}
+              />
             </CardContent>
           </Card>
         </TabsContent>
@@ -849,6 +846,14 @@ const ExpenseDetailPage = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={isDeleteDialogOpen}
+        onCancel={handleCancelDeleteReceipt}
+        onConfirm={handleConfirmDeleteReceipt}
+        title="Bon verwijderen?"
+        description="Weet je zeker dat je deze bon definitief wilt verwijderen?"
+      />
     </FormProvider>
   );
 };
