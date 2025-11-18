@@ -11,9 +11,9 @@ import { useShowMyCompany } from "@/zustand/hooks/useSetting";
 import { useGetWebhookLogs, useGetWebhooks, useRegenerateSecret, useSaveWebhook, useUpdateWebhook } from "@/zustand/hooks/useWebhook";
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { WebhookLogRes, WebhookRes } from "@/zustand/types/webhookT";
-import { CopyIcon, Loader2, RefreshCw, Webhook, X } from "lucide-react";
+import { CirclePlus, CopyIcon, Loader2, RefreshCw, Webhook, X } from "lucide-react";
 import { format } from "date-fns";
-import { cn } from "@/utils/format";
+import { cn, formatIsoToDate } from "@/utils/format";
 import { toastShow } from "@/components/ui/toast/toast-helper";
 
 type FormValues = {
@@ -74,8 +74,11 @@ export const IntegrationsSettings = () => {
   };
 
   const isValidDomain = (domain: string): boolean => {
-    const regex = /^(?!-)(?:[a-z0-9-]{1,63}\.)+[a-z]{2,}$/;
-    return regex.test(domain);
+    const standardDomain = /^(?!-)(?:[a-z0-9-]{1,63}\.)+[a-z]{2,}$/;
+    const localhostDomain = /^localhost(?:\:\d{1,5})?$/;
+    const ipv4Domain = /^(?:\d{1,3}\.){3}\d{1,3}(?::\d{1,5})?$/;
+
+    return standardDomain.test(domain) || localhostDomain.test(domain) || ipv4Domain.test(domain);
   };
 
   const jsonSnippet = `POST ${endpoint}
@@ -143,7 +146,7 @@ Body:
       accessorKey: "created_at",
       header: "Tijdstip",
       meta: { className: "whitespace-nowrap" },
-      cell: ({ row }) => format(new Date(row.original.created_at), "dd-MM-yyyy HH:mm"),
+      cell: ({ row }) => formatIsoToDate(row.original.created_at, "dd/MM/yyyy HH:mm"),
     },
     {
       accessorKey: "origin_domain",
@@ -354,7 +357,7 @@ Body:
           <div className="space-y-3">
             <label className="text-sm font-medium">Allowed domains</label>
             <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
-              {domains.length ? (
+              {domains.length > 0 && (
                 <div className="space-y-2">
                   {domains.map((domain) => (
                     <div key={domain} className="flex items-center justify-between rounded-md border bg-background px-3 py-2 text-sm">
@@ -365,8 +368,6 @@ Body:
                     </div>
                   ))}
                 </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">Nog geen domeinen toegevoegd.</p>
               )}
 
               <div className="flex flex-col gap-2 md:flex-row">
@@ -377,7 +378,9 @@ Body:
                   disabled={isWorking}
                   className="flex-1"
                 />
-                <Button type="button" variant="outline" onClick={handleAddDomain} disabled={isWorking}>Voeg toe</Button>
+                <Button type="button" variant="outline" onClick={handleAddDomain} disabled={isWorking}>
+                  <CirclePlus className="h-4 w-4" />
+                  Voeg toe</Button>
               </div>
               {domainError && <p className="text-xs text-destructive">{domainError}</p>}
               <p className="text-xs text-muted-foreground">Voer alleen domeinnamen in (zonder https://). Laat leeg om alle domeinen toe te staan.</p>
