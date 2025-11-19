@@ -142,7 +142,7 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:w-[600px]">
+      <DialogContent className="w-[600px] h-auto">
         <DialogHeader>
           <DialogTitle>{titleByType[type] || "E-mail verzenden"}</DialogTitle>
           <DialogDescription>
@@ -151,7 +151,7 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="space-y-4 py-4">
+          <div className="space-y-4 pb-4">
             <Input
               id="emails"
               name="emails"
@@ -177,7 +177,7 @@ export const SendEmailDialog: React.FC<SendEmailDialogProps> = ({
             <Textarea
               id="body"
               label="Bericht"
-              rows={5}
+              rows={14}
               rules={{
                 register,
                 name: "body",

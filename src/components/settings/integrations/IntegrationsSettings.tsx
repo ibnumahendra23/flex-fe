@@ -12,7 +12,6 @@ import { useGetWebhookLogs, useGetWebhooks, useRegenerateSecret, useSaveWebhook,
 import { FilterType, ParamGlobal } from "@/zustand/types/apiT";
 import { WebhookLogRes, WebhookRes } from "@/zustand/types/webhookT";
 import { CirclePlus, CopyIcon, Loader2, RefreshCw, Webhook, X } from "lucide-react";
-import { format } from "date-fns";
 import { cn, formatIsoToDate } from "@/utils/format";
 import { toastShow } from "@/components/ui/toast/toast-helper";
 

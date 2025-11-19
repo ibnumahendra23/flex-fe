@@ -46,11 +46,11 @@ export const QuotePortalContent = ({
 
         <CardContent className="py-8 space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CompanyInfo company={company} />
             <CustomerInfoCard leads={quote.leads} address={quote.address} />
-            <QuoteInfo quote={quote} />
           </div>
 
-          <CompanyInfo company={company} />
+          <QuoteInfo quote={quote} />
 
           <PortalLineItems items={quote.items}
             summary={{

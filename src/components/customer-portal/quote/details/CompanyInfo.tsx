@@ -10,8 +10,8 @@ export const CompanyInfo = ({ company }: CompanyInfoProps) => {
   return (
     <Card className="p-4">
       <div className="grid grid-cols-12 gap-4 text-[14px]">
-        <div className="col-span-12 sm:col-span-12">
-          <p className="text-muted-foreground">Bedrijfsnaam</p>
+        <div className="col-span-12 sm:col-span-6">
+          <p className="text-muted-foreground">Bedrijf</p>
           <p className="font-medium">{company?.name || "-"}</p>
         </div>
 
@@ -25,15 +25,6 @@ export const CompanyInfo = ({ company }: CompanyInfoProps) => {
         </div>
 
         <div className="col-span-12 sm:col-span-6">
-          <p className="text-muted-foreground">BTW</p>
-          <p className="font-medium">{company?.vat_number || "-"}</p>
-        </div>
-        <div className="col-span-12 sm:col-span-6">
-          <p className="text-muted-foreground">KVK</p>
-          <p className="font-medium">{company?.kvk_number || "-"}</p>
-        </div>
-
-        <div className="col-span-12 sm:col-span-12">
           <p className="text-muted-foreground">Adres</p>
           <p className="font-medium">{formatAddressToString(company?.address)}</p>
         </div>

@@ -147,7 +147,9 @@ export const CustomerCard: React.FC<CustomerCardProps> = ({
     <Card className={className}>
       <CardHeader>
         <CardTitle>Klant</CardTitle>
-        <CardDescription>Selecteer meerdere klanten</CardDescription>
+        <CardDescription>
+          Informatie over de klant gekoppeld aan deze offerte.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <SelectSearchAsyncCreatable

@@ -26,15 +26,15 @@ export const CustomerInfoCard = ({ leads, address }: CustomerInfoCardProps) => {
           </div>
         </div>
         <div className="col-span-12 sm:col-span-6">
-          <h3 className="text-muted-foreground">Email</h3>
+          <h3 className="text-muted-foreground">E-mail</h3>
           <p className="font-medium">{leads?.[0]?.email || "-"}</p>
         </div>
         <div className="col-span-12 sm:col-span-6">
-          <h3 className="text-muted-foreground">Phone</h3>
+          <h3 className="text-muted-foreground">Telefoon</h3>
           <p className="font-medium">{leads?.[0]?.phone || "-"}</p>
         </div>
         <div className="col-span-12 sm:col-span-6">
-          <h3 className="text-muted-foreground">Address</h3>
+          <h3 className="text-muted-foreground">Adres</h3>
           <p className="font-medium">{formatAddressToString(address)}</p>
         </div>
       </div>

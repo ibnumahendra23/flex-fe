@@ -20,7 +20,9 @@ export default function LeadResDetail({ leads, address }: LeadResDetailProps) {
         <Card>
             <CardHeader>
                 <CardTitle>Klant</CardTitle>
-                <CardDescription>Selecteer meerdere klanten</CardDescription>
+                <CardDescription>
+                    Informatie over de klant gekoppeld aan deze offerte.
+                </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-12 gap-4 text-[14px]">
                 <div className="col-span-12 sm:col-span-6">
@@ -36,15 +38,15 @@ export default function LeadResDetail({ leads, address }: LeadResDetailProps) {
                     ))}
                 </div>
                 <div className="col-span-12 sm:col-span-6">
-                    <h3 className="text-muted-foreground">Email</h3>
+                    <h3 className="text-muted-foreground">E-mail</h3>
                     <p className="font-medium">{leads[0]?.email || "-"}</p>
                 </div>
                 <div className="col-span-12 sm:col-span-6">
-                    <h3 className="text-muted-foreground">Phone</h3>
+                    <h3 className="text-muted-foreground">Telefoon</h3>
                     <p className="font-medium">{leads[0]?.phone || "-"}</p>
                 </div>
                 <div className="col-span-12 sm:col-span-6">
-                    <h3 className="text-muted-foreground">Address</h3>
+                    <h3 className="text-muted-foreground">Adres</h3>
                     <p className="font-medium">{formatAddressToString(address)}</p>
                 </div>
             </CardContent>
