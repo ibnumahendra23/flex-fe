@@ -63,20 +63,18 @@ export const CompanySettings: React.FC = () => {
       if (Array.isArray(address)) {
         address = address[0] || {};
       }
-      if (typeof address === "object" && address !== null) {
-        reset({
-          ...result,
-          image: typeof result.image === "string" ? result.image : undefined,
-          address: {
-            ...address,
-            postal_code:
-              typeof address.postal_code === "string"
-                ? { label: address.postal_code, value: address.postal_code }
-                : address.postal_code,
-          },
-        });
-      }
-      setLogoPreview(result.logo_url || null); 
+      reset({
+        ...result,
+        image: typeof result.image === "string" ? result.image : undefined,
+        address: {
+          ...address,
+          postal_code:
+            typeof address.postal_code === "string"
+              ? { label: address.postal_code, value: address.postal_code }
+              : address.postal_code,
+        },
+      });
+      setLogoPreview(result.logo_url || null);
     }
   }, [showMyCompanyZ.isSuccess, showMyCompanyZ.data, reset]);
 
@@ -133,7 +131,7 @@ export const CompanySettings: React.FC = () => {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-              {/* <Dropzone
+            {/* <Dropzone
                 previewUrl={watch('logo_url')}
                 rules={{
                   name: "image",
@@ -157,7 +155,7 @@ export const CompanySettings: React.FC = () => {
                     <img
                       src={logoPreview}
                       alt="Logo preview"
-                      className="mb-3 h-24 w-24 rounded-full object-cover shadow"
+                      className="mb-3 w-full h-24 object-contain"
                     />
                   ) : (
                     <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-inner">

@@ -230,19 +230,19 @@ export default function CompanyCreateFullPage() {
                     className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-6 text-center text-sm text-slate-500 transition hover:border-primary hover:bg-primary/10 hover:shadow-sm focus-within:ring-2 focus-within:ring-primary/40 focus-within:ring-offset-2"
                 >
                     {logoPreview ? (
-                    <img
-                        src={logoPreview}
-                        alt="Logo preview"
-                        className="mb-3 h-24 w-24 rounded-full object-cover shadow"
-                    />
+                        <img
+                            src={logoPreview}
+                            alt="Logo preview"
+                            className="mb-3 w-full h-24 object-contain"
+                        />
                     ) : (
-                    <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-inner">
-                        <Building2 className="h-8 w-8 text-primary" />
-                    </div>
+                        <div className="mb-3 flex h-24 w-24 items-center justify-center rounded-full bg-white shadow-inner">
+                            <Building2 className="h-8 w-8 text-primary" />
+                        </div>
                     )}
 
                     <p className="text-xs text-slate-500">
-                    Ondersteunt PNG, JPG, SVG tot 2&nbsp;MB
+                        Ondersteunt PNG, JPG, SVG tot 2&nbsp;MB
                     </p>
                 </label>
 
@@ -337,105 +337,105 @@ export default function CompanyCreateFullPage() {
                     </p>
                 </header>
 
-                    <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60 backdrop-blur">
-                        <div className="flex flex-col gap-6">
-                            <div className="flex flex-col gap-4 md:flex-row md:items-center">
-                                {steps.map((step, index) => {
-                                    const StepIcon = step.icon;
-                                    const isCompleted = index < activeStep;
-                                    const isActive = index === activeStep;
-                                    return (
-                                        <div key={step.id} className="flex items-center gap-3">
-                                            <div className="relative">
-                                                <motion.div
-                                                    animate={{
-                                                        backgroundColor: isCompleted || isActive ? "hsl(var(--primary))" : "",
-                                                        color: isCompleted || isActive ? "#fff" : "#0f172a",
-                                                        scale: isActive ? 1.05 : 1,
-                                                    }}
-                                                    className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 shadow-lg"
-                                                >
-                                                    <StepIcon className="h-5 w-5" />
-                                                </motion.div>
-                                                {index < activeStep && (
-                                                    <motion.span
-                                                        layoutId="progress-dot"
-                                                        className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-primary"
-                                                    />
-                                                )}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-semibold">{step.title}</p>
-                                                <p className="text-xs text-muted-foreground">{step.description}</p>
-                                            </div>
-                                            {index < steps.length - 1 && (
-                                                <div className="hidden flex-1 h-[1px] bg-gradient-to-r from-white/10 to-transparent md:block" />
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                        <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
-                            <Card className="border-slate-200 bg-white text-slate-900 shadow-sm shadow-slate-200/70">
-                                <CardHeader>
-                                    <div className="flex items-center gap-2">
-                                        <Building2 className="h-5 w-5 text-primary" />
-                                        <div>
-                                            <CardTitle>{steps[activeStep].title}</CardTitle>
-                                            <CardDescription>
-                                                {activeStep === 0 ? "Voeg je bedrijfsidentiteit toe inclusief omschrijving en logo." : "Contact- en adresgegevens waarmee klanten je bereiken."}
-                                            </CardDescription>
-                                        </div>
-                                    </div>
-                                </CardHeader>
-
-                                <CardContent className="space-y-6">
-                                    <AnimatePresence mode="wait">
-                                        <motion.div
-                                            key={steps[activeStep].id}
-                                            variants={stepMotion as Variants}
-                                            initial="initial"
-                                            animate="animate"
-                                            exit="exit"
-                                            className="space-y-6"
-                                        >
-                                            {renderStepContent()}
-                                        </motion.div>
-                                    </AnimatePresence>
-
-                                    <Separator className="bg-slate-100" />
-
-                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                        <Button type="button" variant='destructive' onClick={handleLogout}>
-                                            {copy.buttons.logout}
-                                        </Button>
-
-
-                                        <div className="flex items-center gap-3 justify-end">
-                                            <Button
-                                                type="button"
-                                                variant='ghost'
-                                                onClick={handlePrev}
-                                                disabled={activeStep === 0}
+                <div className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60 backdrop-blur">
+                    <div className="flex flex-col gap-6">
+                        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+                            {steps.map((step, index) => {
+                                const StepIcon = step.icon;
+                                const isCompleted = index < activeStep;
+                                const isActive = index === activeStep;
+                                return (
+                                    <div key={step.id} className="flex items-center gap-3">
+                                        <div className="relative">
+                                            <motion.div
+                                                animate={{
+                                                    backgroundColor: isCompleted || isActive ? "hsl(var(--primary))" : "",
+                                                    color: isCompleted || isActive ? "#fff" : "#0f172a",
+                                                    scale: isActive ? 1.05 : 1,
+                                                }}
+                                                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-slate-200 shadow-lg"
                                             >
-                                                Vorige stap
-                                            </Button>
-                                            {activeStep < steps.length - 1 ? (
-                                                <Button type="button" onClick={handleNext}>
-                                                    Volgende stap
-                                                </Button>
-                                            ) : (
-                                                <Button type="submit" loading={createMyCompanyZ.isPending}>
-                                                    {copy.buttons.submit}
-                                                </Button>
+                                                <StepIcon className="h-5 w-5" />
+                                            </motion.div>
+                                            {index < activeStep && (
+                                                <motion.span
+                                                    layoutId="progress-dot"
+                                                    className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-primary"
+                                                />
                                             )}
                                         </div>
+                                        <div>
+                                            <p className="text-sm font-semibold">{step.title}</p>
+                                            <p className="text-xs text-muted-foreground">{step.description}</p>
+                                        </div>
+                                        {index < steps.length - 1 && (
+                                            <div className="hidden flex-1 h-[1px] bg-gradient-to-r from-white/10 to-transparent md:block" />
+                                        )}
                                     </div>
-                                </CardContent>
-                            </Card>
-                        </form>
+                                );
+                            })}
+                        </div>
                     </div>
+                    <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
+                        <Card className="border-slate-200 bg-white text-slate-900 shadow-sm shadow-slate-200/70">
+                            <CardHeader>
+                                <div className="flex items-center gap-2">
+                                    <Building2 className="h-5 w-5 text-primary" />
+                                    <div>
+                                        <CardTitle>{steps[activeStep].title}</CardTitle>
+                                        <CardDescription>
+                                            {activeStep === 0 ? "Voeg je bedrijfsidentiteit toe inclusief omschrijving en logo." : "Contact- en adresgegevens waarmee klanten je bereiken."}
+                                        </CardDescription>
+                                    </div>
+                                </div>
+                            </CardHeader>
+
+                            <CardContent className="space-y-6">
+                                <AnimatePresence mode="wait">
+                                    <motion.div
+                                        key={steps[activeStep].id}
+                                        variants={stepMotion as Variants}
+                                        initial="initial"
+                                        animate="animate"
+                                        exit="exit"
+                                        className="space-y-6"
+                                    >
+                                        {renderStepContent()}
+                                    </motion.div>
+                                </AnimatePresence>
+
+                                <Separator className="bg-slate-100" />
+
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <Button type="button" variant='destructive' onClick={handleLogout}>
+                                        {copy.buttons.logout}
+                                    </Button>
+
+
+                                    <div className="flex items-center gap-3 justify-end">
+                                        <Button
+                                            type="button"
+                                            variant='ghost'
+                                            onClick={handlePrev}
+                                            disabled={activeStep === 0}
+                                        >
+                                            Vorige stap
+                                        </Button>
+                                        {activeStep < steps.length - 1 ? (
+                                            <Button type="button" onClick={handleNext}>
+                                                Volgende stap
+                                            </Button>
+                                        ) : (
+                                            <Button type="submit" loading={createMyCompanyZ.isPending}>
+                                                {copy.buttons.submit}
+                                            </Button>
+                                        )}
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </form>
+                </div>
             </div>
         </section>
     )

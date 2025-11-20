@@ -2,7 +2,8 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Pencil, Share } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Download, ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetWorkAgreement } from "@/zustand/hooks/useWorkAgreement";
 import { useState } from "react";
 import { SendEmailDialog } from "@/components/dashboard/SendEmailDialog";
@@ -21,6 +22,7 @@ import ExclusionResDetail from "@/components/detail/ExclusionResDetail";
 import PaymentTermsResDetail from "@/components/detail/PaymentTermsResDetail";
 import AgreementResDetail from "@/components/detail/AgreementResDetail";
 import { usePermission } from "@/hooks/usePermission";
+import { downloadWorkAgreementPdf } from "@/utils/downloadWorkAgreementPdf";
 
 const WorkAgreementDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -32,6 +34,7 @@ const WorkAgreementDetail = () => {
 
   const getWorkAgreementZ = useGetWorkAgreement(id || "");
   const agreement = getWorkAgreementZ.data?.result;
+  const primaryLeadId = agreement?.leads?.[0]?.id;
 
   const [modal, setModal] = useState({
     email: false,
@@ -47,11 +50,20 @@ const WorkAgreementDetail = () => {
     setModal((prev) => ({ ...prev, email: true }));
   };
 
+  const handleDownload = async () => {
+    if (!primaryLeadId || !agreement?.id) return;
+    try {
+      await downloadWorkAgreementPdf(primaryLeadId, agreement.id);
+    } catch (error) {
+      console.error("Error downloading work agreement:", error);
+    }
+  };
+
+  const canOpenPortal = agreement?.status !== WorkAgreementStatusMap.concept.value;
+
   const handleRedirectPortal = () => {
-    window.open(
-      `/portal/${getWorkAgreementZ?.data?.result.leads[0].id}/work-agreements/${id}`,
-      "_blank"
-    );
+    if (!primaryLeadId || !id || !canOpenPortal) return;
+    window.open(`/portal/${primaryLeadId}/work-agreements/${id}`, "_blank");
   };
 
   if (getWorkAgreementZ.isPending) return <DetailSkeleton />;
@@ -67,16 +79,25 @@ const WorkAgreementDetail = () => {
           redirectBack={'/work-agreements'}
           extraButtons={
             <>
-              {agreement.status !== WorkAgreementStatusMap.concept.value && (
+              {canOpenPortal && (
                 <Button
                   variant="outline"
                   onClick={handleRedirectPortal}
+                  disabled={!primaryLeadId}
                 >
                   <ExternalLink className="mr-2 h-4 w-4" />
                   Naar klantportaal
                 </Button>
               )}
-              {canUpdate && agreement.status === WorkAgreementStatusMap.concept.value && (
+              <Button
+                variant="outline"
+                onClick={handleDownload}
+                disabled={!primaryLeadId}
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Download overeenkomst
+              </Button>
+              {canUpdate && ![WorkAgreementStatusMap.accepted.value, WorkAgreementStatusMap.rejected.value].includes(agreement.status) && (
                 <Button variant="outline" onClick={handleEdit}>
                   <Pencil className="mr-2 h-4 w-4" />
                   Bewerken
@@ -103,6 +124,8 @@ const WorkAgreementDetail = () => {
             discount_type: agreement.discount_type,
             discount_amount: agreement.discount_amount
           }}
+          customer_signature={agreement.customer_signature}
+          customer_name={agreement.leads?.[0]?.name}
         />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <ExclusionResDetail exclusions={agreement.exclusions} />
@@ -115,6 +138,26 @@ const WorkAgreementDetail = () => {
           />
           <VisitResDetail id="" />
         </div>
+
+        {(agreement.revisions?.length ?? 0) > 0 && (
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>Laatste revisies</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {agreement.revisions?.map((revision) => (
+                <div key={revision.id} className="border rounded-md p-3 bg-muted/20">
+                  <p className="text-xs text-muted-foreground mb-1">
+                    {revision.created_at
+                      ? formatIsoToDate(revision.created_at)
+                      : "Onbekende datum"}
+                  </p>
+                    <p className="text-sm whitespace-pre-wrap">{revision.note}</p>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         <SendEmailDialog
           open={modal.email}

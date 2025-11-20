@@ -1,5 +1,5 @@
 import { RefObject } from "react";
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Printer, Download } from "lucide-react";
@@ -15,6 +15,8 @@ import { CompanyInfo } from "../quote/details/CompanyInfo";
 import { PortalLineItems } from "../PortalLineItems";
 import { PaymentTermsCard } from "@/components/workagreements/customer-portal/components/ProvisionsCard";
 import { WarrantySection } from "../quote/WarrantySection";
+import SignaturePreview from "@/components/detail/SignaturePreview";
+import { formatIsoToDate } from "@/utils/format";
 
 interface WorkAgreementPortalContentProps {
   agreement: WorkAgreementRes;
@@ -30,6 +32,7 @@ export const WorkAgreementPortalContent = ({
   printRef,
 }: WorkAgreementPortalContentProps) => {
   const company = useCompanyStore((s) => s.company);
+  const primaryLeadId = agreement.leads?.[0]?.id;
 
   return (
     <Card className="border shadow-md bg-white">
@@ -53,6 +56,29 @@ export const WorkAgreementPortalContent = ({
               discount_amount: agreement.discount_amount
             }}
           />
+          <SignaturePreview
+            customer_signature={agreement.customer_signature}
+            customer_name={agreement.leads?.[0]?.name}
+          />
+          {(agreement.revisions?.length ?? 0) > 0 && (
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base">Revisieverzoeken</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {agreement.revisions?.map((revision) => (
+                  <div key={revision.id} className="border rounded-md p-3 bg-gray-50">
+                    <p className="text-xs text-muted-foreground mb-1">
+                      {revision.created_at
+                        ? formatIsoToDate(revision.created_at)
+                        : "Onbekende datum"}
+                    </p>
+                    <p className="text-sm whitespace-pre-wrap">{revision.note}</p>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
           <Separator className="my-8" />
           <ExclusionsCard exclusions={agreement.exclusions} />
           <PaymentTermsCard payment={agreement.payment} />
@@ -60,7 +86,7 @@ export const WorkAgreementPortalContent = ({
           <Separator className="my-8" />
 
           <Attachments attachments={agreement.attachments} />
-          <WarrantySection warranty="Op alle installatie werkzaamheden geven wij 5 jaar garantie. Op de gebruikte materialen is de fabrieksgarantie van toepassing." />
+          <WarrantySection warranty={`Op alle werkzaamheden geven wij ${agreement.warranty || 0} jaar garantie. Op de gebruikte materialen is de fabrieksgarantie van toepassing.`} />
         </CardContent>
       </div>
 
@@ -69,7 +95,11 @@ export const WorkAgreementPortalContent = ({
           <Printer className="mr-2 h-4 w-4" />
           Afdrukken
         </Button>
-        <Button variant="default" onClick={() => onDownload(agreement.leads[0].id, agreement.id)}>
+        <Button
+          variant="default"
+          onClick={() => primaryLeadId && onDownload(primaryLeadId, agreement.id)}
+          disabled={!primaryLeadId}
+        >
           <Download className="mr-2 h-4 w-4" />
           Download overeenkomst
         </Button>

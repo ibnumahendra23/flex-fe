@@ -6,7 +6,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { formatIsoToDate } from "@/utils/format";
-import { WorkAgreementRes } from "@/zustand/types/workAgreementT";
+import { WorkAgreementRes, WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
 import WorkAgreementStatusBadge from "../workagreements/WorkAgreementStatusBadge";
 import { Link } from "react-router-dom";
 
@@ -53,6 +53,12 @@ export default function WorkAgreementResDetail({ workAgreement }: WorkAgreementR
                     <p className="text-muted-foreground">Omschrijving werk</p>
                     <p className="font-medium whitespace-pre-wrap">{workAgreement.description_work || "-"}</p>
                 </div>
+                {workAgreement.status === WorkAgreementStatusMap.rejected.value && (
+                    <div className="col-span-12">
+                        <p className="text-muted-foreground">Reden afwijzing</p>
+                        <p className="font-medium whitespace-pre-wrap">{workAgreement.reject_reason || "-"}</p>
+                    </div>
+                )}
             </CardContent>
         </Card>
     )

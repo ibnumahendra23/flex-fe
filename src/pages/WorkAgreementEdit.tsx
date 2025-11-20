@@ -1,4 +1,4 @@
-import { useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import {
   Card,
@@ -104,6 +104,7 @@ const appendWorkContract = (data: WorkAgreementReq, isUpdate: boolean, appointme
 
 const WorkAgreementEdit = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
 
@@ -134,9 +135,11 @@ const WorkAgreementEdit = () => {
   };
 
   const handleUpdate = async (data: WorkAgreementReq) => {
+    const currentId = id || "";
     const formData = appendWorkContract(data, true, null);
     appendIfExists(formData, "_method", "PATCH");
-    await updateWorkAgreementZ.mutateAsync({ id: id || "", formData });
+    await updateWorkAgreementZ.mutateAsync({ id: currentId, formData });
+    navigate(`/work-agreements/${currentId}`);
   };
 
   useEffect(() => {

@@ -5,6 +5,8 @@ import { ApiError, ApiSuccessPaginated, FilterType, ParamGlobal } from "@/zustan
 import { UseQueryResult } from "@tanstack/react-query";
 import WorkAgreementStatusBadge from "./WorkAgreementStatusBadge";
 import { WorkAgreementRes, WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
+import { Download } from "lucide-react";
+import { downloadWorkAgreementPdf } from "@/utils/downloadWorkAgreementPdf";
 
 interface WorkAgreementsTableProps {
   params: ParamGlobal;
@@ -18,6 +20,8 @@ interface WorkAgreementsTableProps {
   canEdit?: boolean;
   canDelete?: boolean;
 }
+
+const DOWNLOAD_LABEL = "Download overeenkomst";
 
 export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getWorkAgreementsZ, canShow = true, canEdit = true, canDelete = true }) => {
   const data = getWorkAgreementsZ.data?.result.data ?? [];
@@ -81,10 +85,30 @@ export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params
   );
 
 
+  const handleDownload = useCallback(async (row: WorkAgreementRes) => {
+    const leadId = row.leads?.[0]?.id;
+    if (!leadId) {
+      console.error("Cannot download work agreement without lead information.");
+      return;
+    }
+
+    try {
+      await downloadWorkAgreementPdf(leadId, row.id);
+    } catch (error) {
+      console.error("Error downloading work agreement:", error);
+    }
+  }, []);
+
   const rowPermission = useMemo(() => ({
     show: () => canShow,
-    edit: (row: WorkAgreementRes) => canEdit && (WorkAgreementStatusMap.concept.value === row.status || WorkAgreementStatusMap.revision.value === row.status),
+    edit: (row: WorkAgreementRes) => canEdit && ![WorkAgreementStatusMap.accepted.value, WorkAgreementStatusMap.rejected.value].includes(row.status),
     delete: (row: WorkAgreementRes) => canDelete && WorkAgreementStatusMap.concept.value === row.status,
+    dropdownItemVisible: (label: string, row: WorkAgreementRes) => {
+      if (label === DOWNLOAD_LABEL) {
+        return Boolean(row.leads?.[0]?.id);
+      }
+      return true;
+    }
   }), [canShow, canEdit, canDelete]);
 
   return (
@@ -100,6 +124,13 @@ export const WorkAgreementsTable: React.FC<WorkAgreementsTableProps> = ({ params
         onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
+        onDropdown={[
+          {
+            label: DOWNLOAD_LABEL,
+            icon: Download,
+            onClick: handleDownload
+          }
+        ]}
         permission={rowPermission}
         filterOptions={{
           status: {

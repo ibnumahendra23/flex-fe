@@ -45,6 +45,9 @@ export type WorkAgreementRes = {
     attachments: WorkAgreementAttachmentsRes[];
     created_at: string;
     updated_at: string;
+    customer_signature?: string | null;
+    reject_reason?: string | null;
+    revisions?: WorkAgreementRevisionRes[];
 };
 
 export type WorkAgreementTemplateReq = {
@@ -117,6 +120,12 @@ export type WorkAgreementPaymentTermRes = WorkAgreementPaymentTermReq & {
     id: string;
     created_at: string;
     updated_at: string;
+};
+
+export type WorkAgreementRevisionRes = {
+    id: string;
+    note: string;
+    created_at?: string;
 };
 
 export type WorkAgreementStatus =
