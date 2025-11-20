@@ -132,9 +132,6 @@ export const InvoiceTable: React.FC<InvoiceTableProps> = ({
                     expiration_date: {
                         type: FilterType.DATE_RANGE
                     },
-                    // created_at: {
-                    //     type: FilterType.DATE
-                    // },
                 }}
             />
         </div>

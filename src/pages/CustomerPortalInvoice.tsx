@@ -105,10 +105,9 @@ const CustomerPortalInvoice = () => {
           type: FilterType.SELECT,
           options: statusFilterOptions,
         },
-        issue_date: {
-          placeholder: "Datum Uitgifte",
-          type: FilterType.DATE
-        }
+        expiration_date: {
+          type: FilterType.DATE_RANGE
+        },
       }}
     />
   );
