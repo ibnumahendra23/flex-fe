@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ExternalLink, Pencil, Share } from "lucide-react";
+import { Download, ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetQuotation } from "@/zustand/hooks/useQuotation";
 import { formatIsoToDate } from "@/utils/format";
 import { emailSendTypeMap } from "@/zustand/types/emailT";
@@ -18,6 +18,7 @@ import { DetailHeader } from "./DetailHeader";
 import { VisitResDetail } from "@/components/detail/VisitResDetail";
 import AttachmentResDetail from "@/components/detail/AttachmentResDetail";
 import { usePermission } from "@/hooks/usePermission";
+import { downloadQuotationPdf } from "@/utils/downloadQuotationPdf";
 
 const QuoteDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -31,10 +32,20 @@ const QuoteDetail = () => {
 
   const getQuoteZ = useGetQuotation(id || "");
   const quote = getQuoteZ.data?.result;
+  const primaryLeadId = quote?.leads?.[0]?.id;
 
   const handleEdit = () => {
     if (!canUpdate) return;
     navigate(`/quotes/edit/${id}`);
+  };
+
+  const handleDownload = async () => {
+    if (!primaryLeadId || !quote?.id) return;
+    try {
+      await downloadQuotationPdf(primaryLeadId, quote.id);
+    } catch (error) {
+      console.error("Error downloading quotation:", error);
+    }
   };
 
   const handleSendEmailModal = () => {
@@ -71,7 +82,15 @@ const QuoteDetail = () => {
                   Naar klantportaal
                 </Button>
               )}
-              {canUpdate && (quote.status === quotationStatusMap.concept.value || quote.status === quotationStatusMap.revised.value) && (
+              <Button
+                variant="outline"
+                onClick={handleDownload}
+                disabled={!primaryLeadId}
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Download offerte
+              </Button>
+              {canUpdate && ![quotationStatusMap.accepted.value, quotationStatusMap.rejected.value].includes(quote.status) && (
                 <Button variant="outline" onClick={handleEdit}>
                   <Pencil className="mr-2 h-4 w-4" />
                   Bewerken

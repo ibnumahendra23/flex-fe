@@ -5,6 +5,8 @@ import { ApiError, ApiSuccessPaginated, FilterType, ParamGlobal } from "@/zustan
 import { UseQueryResult } from "@tanstack/react-query";
 import { QuotationRes, quotationStatusMap } from "@/zustand/types/quotationT";
 import QuoteStatusBadge from "../leads/badges/QuoteStatusBadge";
+import { Download } from "lucide-react";
+import { downloadQuotationPdf } from "@/utils/downloadQuotationPdf";
 
 interface QuotesTableProps {
   params: ParamGlobal;
@@ -18,6 +20,8 @@ interface QuotesTableProps {
   canEdit?: boolean;
   canDelete?: boolean;
 }
+
+const DOWNLOAD_LABEL = "Download offerte";
 
 export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onEdit, onDelete, onArchive, onShow, getQuotationsZ, canShow = true, canEdit = true, canDelete = true }) => {
   const data = getQuotationsZ.data?.result.data ?? [];
@@ -81,11 +85,30 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
     ([value, { label }]) => ({ value, label })
   );
 
+  const handleDownload = useCallback(async (row: QuotationRes) => {
+    const leadId = row.leads?.[0]?.id;
+    if (!leadId) {
+      console.error("Cannot download quotation without lead information.");
+      return;
+    }
+
+    try {
+      await downloadQuotationPdf(leadId, row.id);
+    } catch (error) {
+      console.error("Error downloading quotation:", error);
+    }
+  }, []);
 
   const rowPermission = useMemo(() => ({
     show: () => canShow,
-    edit: (row: QuotationRes) => canEdit && (quotationStatusMap.concept.value === row.status || quotationStatusMap.revised.value === row.status),
+    edit: (row: QuotationRes) => canEdit && ![quotationStatusMap.accepted.value, quotationStatusMap.rejected.value].includes(row.status),
     delete: (row: QuotationRes) => canDelete && quotationStatusMap.concept.value === row.status,
+    dropdownItemVisible: (label: string, row: QuotationRes) => {
+      if (label === DOWNLOAD_LABEL) {
+        return Boolean(row.leads?.[0]?.id);
+      }
+      return true;
+    },
   }), [canShow, canEdit, canDelete]);
 
   return (
@@ -101,6 +124,13 @@ export const QuotesTable: React.FC<QuotesTableProps> = ({ params, setParams, onE
         onShow={onShow}
         onDelete={onDelete}
         onArchive={onArchive}
+        onDropdown={[
+          {
+            label: DOWNLOAD_LABEL,
+            icon: Download,
+            onClick: handleDownload
+          }
+        ]}
         permission={rowPermission}
         filterOptions={{
           status: {
