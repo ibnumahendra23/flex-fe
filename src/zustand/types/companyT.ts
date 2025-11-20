@@ -25,6 +25,7 @@ export type CompanyRes = {
     website: string;
     email: string;
     phone: string;
+    latest_address: AddressRes;
     logo_url?: string;
     logo_public_id?: string;
     image?: File | string;

@@ -26,7 +26,7 @@ export const CompanyInfo = ({ company }: CompanyInfoProps) => {
 
         <div className="col-span-12 sm:col-span-6">
           <p className="text-muted-foreground">Adres</p>
-          <p className="font-medium">{formatAddressToString(company?.address)}</p>
+          <p className="font-medium">{formatAddressToString(company?.latest_address)}</p>
         </div>
       </div>
     </Card>

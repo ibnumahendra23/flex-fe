@@ -86,7 +86,8 @@ const CustomerPortalInvoiceDetail = () => {
     }
 
     setIsRedirectingPayment(true);
-    window.location.href = paymentUrl;
+    window.open(paymentUrl, '_blank');
+    setIsRedirectingPayment(false);
   };
 
   if (getInvoicePortalZ.isLoading) {
