@@ -33,9 +33,9 @@ export const ProjectTabs: React.FC<ProjectTabsProps> = ({
           { value: "appointments", label: "Afspraken" },
           { value: "expenses", label: "Kosten" },
           { value: "personnel", label: "Personeel" },
+          { value: "sales", label: "Verkoop" },
           { value: "documents", label: "Documenten" },
           { value: "photos", label: "Foto's" },
-          { value: "sales", label: "Verkoop" },
           { value: "profit", label: "Winstberekening" },
         ].map((tab) => (
           <TabsTrigger
@@ -71,16 +71,16 @@ export const ProjectTabs: React.FC<ProjectTabsProps> = ({
         <ProjectPersonnelTab projectId={projectId} />
       </TabsContent>
 
+      <TabsContent value="sales" className="space-y-4">
+        <ProjectSalesTab projectId={projectId} />
+      </TabsContent>
+
       <TabsContent value="documents" className="space-y-4">
         <ProjectDocumentsTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="photos" className="space-y-4">
         <ProjectPhotosTab projectId={projectId} />
-      </TabsContent>
-
-      <TabsContent value="sales" className="space-y-4">
-        <ProjectSalesTab projectId={projectId} />
       </TabsContent>
 
       <TabsContent value="profit" className="space-y-4">

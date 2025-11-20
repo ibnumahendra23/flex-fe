@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, PlusCircle } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 import { defaultParams, ParamGlobal } from "@/zustand/types/apiT";
 import {
   useCreateProjectCost,
@@ -12,9 +12,10 @@ import { FormProvider, useForm } from "react-hook-form";
 import { CostDialog } from "./CostDialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
-import { format, parseISO } from "date-fns";
-import { nl } from "date-fns/locale";
-import { formatEuro } from "@/utils/format";
+import { formatEuro, formatIsoToDate } from "@/utils/format";
+import { ExpenseTypeIcon } from "@/components/expenses/ExpenseTypeIcon";
+import ExpenseStatusBadge from "@/components/expenses/ExpenseStatusBadge";
+import { ExpenseTypeMap } from "@/zustand/types/expenseT";
 
 const defaultProjectCost: ProjectCostReq = {
   costs: [],
@@ -40,47 +41,65 @@ export const ProjectExpensesTab: React.FC<ProjectExpensesTabProps> = ({ projectI
     defaultValues: defaultProjectCost,
   });
 
-  const totalAmount = expenses.reduce((sum, expense) => sum + Number(expense.amount ?? 0), 0);
-
   const columns = useMemo<CustomColumnDef<ProjectCostRes>[]>(() => [
     {
-      accessorKey: "name",
-      header: "Omschrijving",
-      cell: ({ row }) => {
-        const title = row.original.name || row.original.description || "Onbekende kost";
-        return (
-          <div className="flex flex-col">
-            <span className="font-medium">{title}</span>
-            {row.original.description && row.original.description !== title && (
-              <span className="text-xs text-muted-foreground">{row.original.description}</span>
-            )}
-          </div>
-        );
-      },
+      accessorKey: "created_at",
+      header: "Datum",
+      cell: info => formatIsoToDate(info.row.original.created_at),
     },
     {
-      accessorKey: "date",
-      header: "Datum",
-      cell: ({ row }) => {
-        const rawDate = row.original.date ?? (row.original as unknown as { due_date?: string }).due_date;
-        if (!rawDate) return "-";
-        try {
-          return format(parseISO(rawDate), "d MMM yyyy", { locale: nl });
-        } catch {
-          return rawDate;
-        }
-      },
+      accessorKey: "company",
+      header: "Bedrijf",
+      cell: info => (
+        <span className="text-sm text-gray-700">
+          {info.getValue() as string}
+        </span>
+      )
+    },
+    {
+      accessorKey: "description",
+      header: "Omschrijving",
+      cell: info => (
+        <span className="text-sm text-gray-700">
+          {info.getValue() as string}
+        </span>
+      )
+    },
+    {
+      accessorKey: "type",
+      header: "Type",
+      cell: info => (
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-700 flex items-center">
+            {ExpenseTypeIcon({
+              type: info.row.original.type,
+              className: "inline-block",
+              size: 16
+            })}
+          </span>
+          <span>
+            {ExpenseTypeMap[info.row.original.type]?.label ? `${ExpenseTypeMap[info.row.original.type].label}` : ""}
+          </span>
+        </div>
+      )
     },
     {
       accessorKey: "amount",
       header: "Bedrag",
-      cell: ({ row }) => formatEuro(Number(row.original.amount ?? 0)),
-      meta: { className: "text-right" },
+      cell: info => formatEuro(info.getValue() as string)
     },
     {
-      accessorKey: "created_at",
-      header: "Gekoppeld op",
-      cell: ({ row }) => (row.original.created_at ? format(parseISO(row.original.created_at), "d MMM yyyy", { locale: nl }) : "-"),
+      accessorKey: "total_amount",
+      header: "Incl. BTW",
+      cell: info => formatEuro(info.getValue() as string),
+    },
+    {
+      accessorKey: "status", header: "Status", cell: info =>
+      (
+        <ExpenseStatusBadge
+          status={info.row.original.status ?? "concept"}
+        />
+      )
     },
   ], []);
 
@@ -127,7 +146,6 @@ export const ProjectExpensesTab: React.FC<ProjectExpensesTabProps> = ({ projectI
       <div className="flex items-center justify-between">
         <div className="space-y-1">
           <h2 className="text-xl font-semibold">Kosten</h2>
-          <p className="text-sm text-muted-foreground">Totaal: {formatEuro(totalAmount)}</p>
         </div>
         <Button onClick={() => setIsAddOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />

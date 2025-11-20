@@ -86,7 +86,10 @@ const ExpenseDetailPage = () => {
   const uploadExpenseAttachmentZ = useUploadExpenseAttachment();
   const getExpenseAttachmentsZ = useGetExpenseAttachments(id || "", paramsAttachments);
   const currentExpense = getExpenseZ.data?.result || placeholderExpense;
-  const expenseAttachments = getExpenseAttachmentsZ.data?.result.data ?? [];
+  const expenseAttachments = useMemo(
+    () => getExpenseAttachmentsZ.data?.result.data ?? [],
+    [getExpenseAttachmentsZ.data?.result?.data]
+  );
   const attachmentsMeta = getExpenseAttachmentsZ.data?.result.meta || {
     current_page: 1,
     last_page: 1,
@@ -208,43 +211,7 @@ const ExpenseDetailPage = () => {
     appendIfExists(formData, "_method", "PATCH");
     appendIfExists(formData, "status", newStatus);
 
-    // company
-    if (getExpenseZ.data?.result?.company) {
-      appendIfExists(formData, "company", getExpenseZ.data.result.company);
-    }
-
-    // description
-    if (getExpenseZ.data?.result?.description) {
-      appendIfExists(formData, "description", getExpenseZ.data.result.description);
-    }
-
-    // type
-    if (getExpenseZ.data?.result?.type) {
-      appendIfExists(formData, "type", getExpenseZ.data.result.type);
-    }
-
-    // due_date
-    if (getExpenseZ.data?.result?.due_date) {
-      appendIfExists(formData, "due_date", formatDateToPayload(getExpenseZ.data.result.due_date));
-    }
-
-    // amount
-    if (getExpenseZ.data?.result?.amount) {
-      appendIfExists(formData, "amount", String(getExpenseZ.data.result.amount));
-    }
-
-
-    // for (const [key, value] of Object.entries(getExpenseZ.data?.result || {})) {
-    //   if (value !== undefined && value !== null && key !== "id") {
-    //     appendIfExists(formData,key, String(value));
-    //   }
-    // }
-
-    updateExpenseZ.mutate({ id: id || "", formData }, {
-      onSuccess: () => {
-        // getExpenseZ.refetch();
-      },
-    });
+    updateExpenseZ.mutate({ id: id || "", formData });
   };
 
   const handleEdit = () => {
@@ -421,137 +388,137 @@ const ExpenseDetailPage = () => {
   return (
     <FormProvider {...methods}>
       <Layout>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex-1">
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            {currentExpense.description}
-          </h1>
-          <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
-            <span>{currentExpense.company}</span>
-            <span>•</span>
-            <span>{currentExpense?.created_at && formatIsoToDate(currentExpense?.created_at)}</span>
-            <ExpenseStatusBadge status={currentExpense.status || "concept"} />
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex-1">
+            <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
+              {currentExpense.description}
+            </h1>
+            <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
+              <span>{currentExpense.company}</span>
+              <span>•</span>
+              <span>{currentExpense?.created_at && formatIsoToDate(currentExpense?.created_at)}</span>
+              <ExpenseStatusBadge status={currentExpense.status || "concept"} />
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <Button variant="outline" size="sm" onClick={() => navigate('/expenses')}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Terug naar overzicht
+            </Button>
+            <Button
+              onClick={handleEdit}
+            >
+              <Edit className="h-4 w-4 mr-2" />
+              Bewerken
+            </Button>
           </div>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-          <Button variant="outline" size="sm" onClick={() => navigate('/expenses')}>
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Terug naar overzicht
-          </Button>
-          <Button
-            onClick={handleEdit}
-          >
-            <Edit className="h-4 w-4 mr-2" />
-            Bewerken
-          </Button>
-        </div>
-      </div>
 
-      <Tabs defaultValue="details">
-        <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="receipt">Bon</TabsTrigger>
-          {currentExpense.project_id && (
-            <TabsTrigger value="project">Project</TabsTrigger>
-          )}
-        </TabsList>
+        <Tabs defaultValue="details">
+          <TabsList>
+            <TabsTrigger value="details">Details</TabsTrigger>
+            <TabsTrigger value="receipt">Bon</TabsTrigger>
+            {currentExpense.project_id && (
+              <TabsTrigger value="project">Project</TabsTrigger>
+            )}
+          </TabsList>
 
-        <TabsContent value="details" className="space-y-6 pt-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Algemene informatie</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Bedrijf</p>
-                    <p className="font-medium">{currentExpense.company}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Vervaldatum</p>
-                    <p className="font-medium">
-                      {currentExpense.due_date && formatIsoToDate(currentExpense.due_date)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Type</p>
-                    <div className="flex items-center">
-                      <ExpenseTypeIcon type={currentExpense.type} className="mr-2" />
-                      <span className="font-medium">{getTypeLabel(currentExpense.type)}</span>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Status</p>
-                    <ExpenseStatusBadge status={currentExpense.status || "concept"} />
-                  </div>
-                </div>
-
-                {currentExpense.tags && currentExpense.tags.length > 0 && (
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">Tags</p>
-                    <div className="flex flex-wrap gap-1">
-                      {currentExpense.tags.map(tag => (
-                        <Badge key={tag} variant="outline" className="text-xs">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {currentExpense.notes && (
-                  <div>
-                    <p className="text-sm text-muted-foreground">Notities</p>
-                    <p>{currentExpense.notes}</p>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Financiële details</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
+          <TabsContent value="details" className="space-y-6 pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Algemene informatie</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Bedrag (excl. BTW)</p>
-                      <p className="font-medium text-[16px]">{formatEuro(currentExpense.amount)}</p>
+                      <p className="text-sm text-muted-foreground">Bedrijf</p>
+                      <p className="font-medium">{currentExpense.company}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">BTW tarief</p>
-                      <p className="font-medium text-[16px]">{currentExpense.percentage}%</p>
+                      <p className="text-sm text-muted-foreground">Vervaldatum</p>
+                      <p className="font-medium">
+                        {currentExpense.due_date && formatIsoToDate(currentExpense.due_date)}
+                      </p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">BTW bedrag</p>
-                      <p className="font-medium text-[16px]">{formatEuro(currentExpense.vat_amount)}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Totaalbedrag (incl. BTW)</p>
-                      <p className="font-medium text-[16px] text-primary">{formatEuro(currentExpense.total_amount)}</p>
-                    </div>
-                    {currentExpense.project_id && (
-                      <div>
-                        <p className="text-sm text-muted-foreground">Project</p>
-                        <p className="font-medium text-[16px]">{currentExpense.project?.name}</p>
+                      <p className="text-sm text-muted-foreground">Type</p>
+                      <div className="flex items-center">
+                        <ExpenseTypeIcon type={currentExpense.type} className="mr-2" />
+                        <span className="font-medium">{getTypeLabel(currentExpense.type)}</span>
                       </div>
-                    )}
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">Status</p>
+                      <ExpenseStatusBadge status={currentExpense.status || "concept"} />
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
 
-          {/* Status change actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg">Acties</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-wrap gap-2">
-                {/* {currentExpense.status === ExpenseStatusEnum.Concept && (
+                  {currentExpense.tags && currentExpense.tags.length > 0 && (
+                    <div>
+                      <p className="text-sm text-muted-foreground mb-1">Tags</p>
+                      <div className="flex flex-wrap gap-1">
+                        {currentExpense.tags.map(tag => (
+                          <Badge key={tag} variant="outline" className="text-xs">
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {currentExpense.notes && (
+                    <div>
+                      <p className="text-sm text-muted-foreground">Notities</p>
+                      <p>{currentExpense.notes}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Financiële details</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <p className="text-sm text-muted-foreground">Bedrag (excl. BTW)</p>
+                        <p className="font-medium text-[16px]">{formatEuro(currentExpense.amount)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">BTW tarief</p>
+                        <p className="font-medium text-[16px]">{currentExpense.percentage}%</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">BTW bedrag</p>
+                        <p className="font-medium text-[16px]">{formatEuro(currentExpense.vat_amount)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Totaalbedrag (incl. BTW)</p>
+                        <p className="font-medium text-[16px] text-primary">{formatEuro(currentExpense.total_amount)}</p>
+                      </div>
+                      {currentExpense.project_id && (
+                        <div>
+                          <p className="text-sm text-muted-foreground">Project</p>
+                          <p className="font-medium text-[16px]">{currentExpense.project?.name}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Status change actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Acties</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2">
+                  {/* {currentExpense.status === ExpenseStatusEnum.Concept && (
                   <>
                     <Button
                       variant="outline"
@@ -562,27 +529,27 @@ const ExpenseDetailPage = () => {
                   </>
                 )} */}
 
-                {currentExpense.status === ExpenseStatusEnum.Concept && (
-                  <>
-                    <Button
-                      variant="default"
-                      className="bg-green-600 hover:bg-green-700"
-                      onClick={() => handleStatus(ExpenseStatusEnum.Approved)}
-                    >
-                      <Check className="h-4 w-4 mr-2" />
-                      Goedkeuren
-                    </Button>
-                    <Button
-                      variant="destructive"
-                      onClick={() => handleStatus(ExpenseStatusEnum.Rejected)}
-                    >
-                      <XIcon className="h-4 w-4 mr-2" />
-                      Afkeuren
-                    </Button>
-                  </>
-                )}
+                  {currentExpense.status === ExpenseStatusEnum.Concept && (
+                    <>
+                      <Button
+                        variant="default"
+                        className="bg-green-600 hover:bg-green-700"
+                        onClick={() => handleStatus(ExpenseStatusEnum.Approved)}
+                      >
+                        <Check className="h-4 w-4 mr-2" />
+                        Goedkeuren
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        onClick={() => handleStatus(ExpenseStatusEnum.Rejected)}
+                      >
+                        <XIcon className="h-4 w-4 mr-2" />
+                        Afkeuren
+                      </Button>
+                    </>
+                  )}
 
-                {/* {currentExpense.status === "approved" && (
+                  {/* {currentExpense.status === "approved" && (
                   <Button
                     variant="outline"
                     onClick={() => handleStatus(ExpenseStatusEnum.Approved)}
@@ -591,229 +558,228 @@ const ExpenseDetailPage = () => {
                   </Button>
                 )} */}
 
-                {currentExpense.status === "rejected" && (
+                  {currentExpense.status === "rejected" && (
+                    <Button
+                      variant="outline"
+                      onClick={() => handleStatus(ExpenseStatusEnum.Incorporated)}
+                    >
+                      Opnieuw bewerken
+                    </Button>
+                  )}
+
                   <Button
                     variant="outline"
-                    onClick={() => handleStatus(ExpenseStatusEnum.Incorporated)}
+
                   >
-                    Opnieuw bewerken
+                    <FileText className="h-4 w-4 mr-2" />
+                    Exporteren als PDF
                   </Button>
-                )}
-
-                <Button
-                  variant="outline"
-
-                >
-                  <FileText className="h-4 w-4 mr-2" />
-                  Exporteren als PDF
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="receipt" className="space-y-6 pt-4">
-          <Card>
-            <CardHeader>
-              {/* <CardTitle className="text-lg">Bonnen</CardTitle> */}
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="border rounded-md p-4 bg-muted/30 space-y-4">
-                <div
-                  {...receiptRootProps()}
-                  className={`p-4 border-2 border-dashed rounded-md py-[50px] text-center cursor-pointer bg-white transition ${
-                    isUploadingReceipt ? "opacity-60 pointer-events-none" : ""
-                  } ${isReceiptDragActive ? "border-primary bg-primary/10" : ""}`}
-                >
-                  <input {...receiptInputProps()} />
-                  <p className="text-sm text-muted-foreground">
-                    Sleep je bon hierheen of klik om te kiezen. De upload start automatisch en wordt direct verwerkt.
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Toegestane bestandstypen: {receiptAllowedTypesText}. Maximale grootte per bestand: {receiptMaxSizeText}.
-                  </p>
-                  {isUploadingReceipt && (
-                    <p className="text-xs text-muted-foreground mt-2">Bezig met uploaden...</p>
-                  )}
                 </div>
-                {dropError && (
-                  <p className="text-sm text-destructive">
-                    {dropError}
-                  </p>
-                )}
-                <p className="text-sm text-muted-foreground">
-                  {isUploadingReceipt ? "Upload wordt uitgevoerd..." : "Nog geen nieuwe uploads actief."}
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {receiptItems.length ? (
-                  receiptItems.map((item) => {
-                    const format = getReceiptFormat(item.url);
-                    return (
-                      <div
-                        key={item.id}
-                        className="aspect-square bg-gray-100 rounded-md flex flex-col items-center justify-center relative group gap-2"
-                      >
-                        {format === "image" ? (
-                          <img src={item.url} alt={item.name} className="w-full h-full object-cover rounded-md" />
-                        ) : (
-                          <div className="flex flex-col items-center gap-2 py-4">
-                            <div>{formatIconMap[format]}</div>
-                            <span className="text-sm font-medium text-center truncate w-40">
-                              {item.name}
-                            </span>
-                          </div>
-                        )}
-                        <div className="absolute inset-0 p-2 bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                          <div className="flex flex-col gap-2 items-center text-white">
-                            <div className="text-center space-y-1">
-                              <p className="text-sm truncate w-44">{item.name}</p>
-                              <div className="text-xs flex items-center gap-1 justify-center">
-                                <Calendar className="h-3.5 w-3.5" />
-                                <span>{formatIsoToDate(item.created_at)}</span>
-                              </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Button
-                                type="button"
-                                variant="secondary"
-                                size="icon"
-                                className="bg-white/90 text-gray-900 hover:bg-white"
-                                onClick={() => handleOpenReceiptPreview(item)}
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                type="button"
-                                variant="secondary"
-                                size="icon"
-                                className="bg-white/90 text-gray-900 hover:bg-white"
-                                onClick={() => handleDownloadReceipt(item)}
-                              >
-                                <Download className="h-4 w-4" />
-                              </Button>
-                              {item.source === "attachment" && (
-                                <Button
-                                  type="button"
-                                  variant="destructive"
-                                  size="icon"
-                                  onClick={() => openDeleteReceiptDialog(item)}
-                                  disabled={isDeletingReceipt(item.id)}
-                                >
-                                  {isDeletingReceipt(item.id) ? (
-                                    <div className="h-4 w-4 border-2 border-gray-500 border-t-transparent rounded-full animate-spin" />
-                                  ) : (
-                                    <Trash2 className="h-4 w-4" />
-                                  )}
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })
-                ) : (
-                  <div className="text-center text-sm text-muted-foreground border rounded-md py-10">
-                    Geen bon beschikbaar. Upload een bon om deze hier te bekijken.
-                  </div>
-                )}
-              </div>
-              <Paginate
-                current_page={attachmentsPage}
-                last_page={attachmentsLastPage}
-                total={attachmentsTotal}
-                from={attachmentsFrom}
-                to={attachmentsTo}
-                per_page={attachmentsPerPage}
-                onParamsChange={handleReceiptPagination}
-              />
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {currentExpense.project_id && (
-          <TabsContent value="project" className="space-y-6 pt-4">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Project details</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {currentExpense.project ? (
-                  <div className="space-y-4">
-                    <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                      <div>
-                        <h3 className="text-xl font-semibold">{currentExpense.project.name}</h3>
-                        {currentExpense.project.description && (
-                          <p className="text-muted-foreground">{currentExpense.project.description}</p>
-                        )}
-                      </div>
-                      <Button
-                        variant="outline"
-                        onClick={() => navigate(`/projects/${currentExpense.project?.id}`)}
-                      >
-                        <ExternalLink className="h-4 w-4 mr-2" />
-                        Project openen
-                      </Button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Projectnummer</p>
-                        <p className="font-medium">
-                          {currentExpense.project.project_number ?? "Onbekend"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Status</p>
-                        <p className="font-medium capitalize">
-                          {currentExpense.project.status?.replace(/_/g, " ") ?? "Onbekend"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Startdatum</p>
-                        <p className="font-medium">
-                          {currentExpense.project.start_date
-                            ? formatIsoToDate(currentExpense.project.start_date)
-                            : "-"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Einddatum</p>
-                        <p className="font-medium">
-                          {currentExpense.project.end_date
-                            ? formatIsoToDate(currentExpense.project.end_date)
-                            : "-"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Budget</p>
-                        <p className="font-medium">
-                          {typeof currentExpense.project.budget === "number"
-                            ? formatEuro(currentExpense.project.budget)
-                            : "-"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-sm text-muted-foreground">Aangemaakt op</p>
-                        <p className="font-medium">
-                          {currentExpense.project.created_at
-                            ? formatIsoToDate(currentExpense.project.created_at)
-                            : "-"}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center text-muted-foreground">
-                    <p>Projectgegevens konden niet worden geladen.</p>
-                  </div>
-                )}
               </CardContent>
             </Card>
           </TabsContent>
-        )}
-      </Tabs>
+
+          <TabsContent value="receipt" className="space-y-6 pt-4">
+            <Card>
+              <CardHeader>
+                {/* <CardTitle className="text-lg">Bonnen</CardTitle> */}
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="border rounded-md p-4 bg-muted/30 space-y-4">
+                  <div
+                    {...receiptRootProps()}
+                    className={`p-4 border-2 border-dashed rounded-md py-[50px] text-center cursor-pointer bg-white transition ${isUploadingReceipt ? "opacity-60 pointer-events-none" : ""
+                      } ${isReceiptDragActive ? "border-primary bg-primary/10" : ""}`}
+                  >
+                    <input {...receiptInputProps()} />
+                    <p className="text-sm text-muted-foreground">
+                      Sleep je bon hierheen of klik om te kiezen. De upload start automatisch en wordt direct verwerkt.
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      Toegestane bestandstypen: {receiptAllowedTypesText}. Maximale grootte per bestand: {receiptMaxSizeText}.
+                    </p>
+                    {isUploadingReceipt && (
+                      <p className="text-xs text-muted-foreground mt-2">Bezig met uploaden...</p>
+                    )}
+                  </div>
+                  {dropError && (
+                    <p className="text-sm text-destructive">
+                      {dropError}
+                    </p>
+                  )}
+                  <p className="text-sm text-muted-foreground">
+                    {isUploadingReceipt ? "Upload wordt uitgevoerd..." : "Nog geen nieuwe uploads actief."}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {receiptItems.length ? (
+                    receiptItems.map((item) => {
+                      const format = getReceiptFormat(item.url);
+                      return (
+                        <div
+                          key={item.id}
+                          className="aspect-square bg-gray-100 rounded-md flex flex-col items-center justify-center relative group gap-2"
+                        >
+                          {format === "image" ? (
+                            <img src={item.url} alt={item.name} className="w-full h-full object-cover rounded-md" />
+                          ) : (
+                            <div className="flex flex-col items-center gap-2 py-4">
+                              <div>{formatIconMap[format]}</div>
+                              <span className="text-sm font-medium text-center truncate w-40">
+                                {item.name}
+                              </span>
+                            </div>
+                          )}
+                          <div className="absolute inset-0 p-2 bg-black/40 rounded-md opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <div className="flex flex-col gap-2 items-center text-white">
+                              <div className="text-center space-y-1">
+                                <p className="text-sm truncate w-44">{item.name}</p>
+                                <div className="text-xs flex items-center gap-1 justify-center">
+                                  <Calendar className="h-3.5 w-3.5" />
+                                  <span>{formatIsoToDate(item.created_at)}</span>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="icon"
+                                  className="bg-white/90 text-gray-900 hover:bg-white"
+                                  onClick={() => handleOpenReceiptPreview(item)}
+                                >
+                                  <Eye className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  size="icon"
+                                  className="bg-white/90 text-gray-900 hover:bg-white"
+                                  onClick={() => handleDownloadReceipt(item)}
+                                >
+                                  <Download className="h-4 w-4" />
+                                </Button>
+                                {item.source === "attachment" && (
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    onClick={() => openDeleteReceiptDialog(item)}
+                                    disabled={isDeletingReceipt(item.id)}
+                                  >
+                                    {isDeletingReceipt(item.id) ? (
+                                      <div className="h-4 w-4 border-2 border-gray-500 border-t-transparent rounded-full animate-spin" />
+                                    ) : (
+                                      <Trash2 className="h-4 w-4" />
+                                    )}
+                                  </Button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="text-center text-sm text-muted-foreground border rounded-md py-10">
+                      Geen bon beschikbaar. Upload een bon om deze hier te bekijken.
+                    </div>
+                  )}
+                </div>
+                <Paginate
+                  current_page={attachmentsPage}
+                  last_page={attachmentsLastPage}
+                  total={attachmentsTotal}
+                  from={attachmentsFrom}
+                  to={attachmentsTo}
+                  per_page={attachmentsPerPage}
+                  onParamsChange={handleReceiptPagination}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {currentExpense.project_id && (
+            <TabsContent value="project" className="space-y-6 pt-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Project details</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {currentExpense.project ? (
+                    <div className="space-y-4">
+                      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+                        <div>
+                          <h3 className="text-xl font-semibold">{currentExpense.project.name}</h3>
+                          {currentExpense.project.description && (
+                            <p className="text-muted-foreground">{currentExpense.project.description}</p>
+                          )}
+                        </div>
+                        <Button
+                          variant="outline"
+                          onClick={() => navigate(`/projects/${currentExpense.project?.id}`)}
+                        >
+                          <ExternalLink className="h-4 w-4 mr-2" />
+                          Project openen
+                        </Button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Projectnummer</p>
+                          <p className="font-medium">
+                            {currentExpense.project.project_number ?? "Onbekend"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Status</p>
+                          <p className="font-medium capitalize">
+                            {currentExpense.project.status?.replace(/_/g, " ") ?? "Onbekend"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Startdatum</p>
+                          <p className="font-medium">
+                            {currentExpense.project.start_date
+                              ? formatIsoToDate(currentExpense.project.start_date)
+                              : "-"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Einddatum</p>
+                          <p className="font-medium">
+                            {currentExpense.project.end_date
+                              ? formatIsoToDate(currentExpense.project.end_date)
+                              : "-"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Budget</p>
+                          <p className="font-medium">
+                            {typeof currentExpense.project.budget === "number"
+                              ? formatEuro(currentExpense.project.budget)
+                              : "-"}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-sm text-muted-foreground">Aangemaakt op</p>
+                          <p className="font-medium">
+                            {currentExpense.project.created_at
+                              ? formatIsoToDate(currentExpense.project.created_at)
+                              : "-"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center text-muted-foreground">
+                      <p>Projectgegevens konden niet worden geladen.</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+          )}
+        </Tabs>
       </Layout>
 
       <Dialog open={receiptPreviewOpen} onOpenChange={setReceiptPreviewOpen}>

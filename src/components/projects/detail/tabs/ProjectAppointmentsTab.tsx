@@ -123,12 +123,7 @@ export const ProjectAppointmentsTab: React.FC<ProjectAppointmentsTabProps> = ({ 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h2 className="text-xl font-semibold">Afspraken</h2>
-          <p className="text-sm text-muted-foreground">
-            Overzicht van afspraken gekoppeld aan dit project
-          </p>
-        </div>
+        <h2 className="text-xl font-semibold">Afspraken</h2>
         <Button onClick={() => setIsAddOpen(true)}>
           <PlusCircle className="h-4 w-4 mr-2" />
           Afspraak toevoegen

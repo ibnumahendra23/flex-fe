@@ -88,13 +88,8 @@ export const ProjectDocumentsTab: React.FC<ProjectDocumentsTabProps> = ({ projec
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1">
         <h2 className="text-xl font-semibold">Documenten</h2>
-          <p className="text-sm text-muted-foreground">
-            Beheer alle gekoppelde documenten per categorie
-          </p>
-        </div>
-        <Button variant="outline" onClick={() => setIsUploadOpen(true)}>
+        <Button onClick={() => setIsUploadOpen(true)}>
           <UploadCloud className="h-4 w-4 mr-2" />
           Document uploaden
         </Button>
@@ -102,7 +97,7 @@ export const ProjectDocumentsTab: React.FC<ProjectDocumentsTabProps> = ({ projec
 
       <div className="flex flex-wrap gap-2">
         {DOCUMENT_TABS.map((tab) => (
-                      <Button
+          <Button
             key={tab.value}
             size="sm"
             variant={tab.value === activeType ? "default" : "outline"}
@@ -113,9 +108,9 @@ export const ProjectDocumentsTab: React.FC<ProjectDocumentsTabProps> = ({ projec
           >
             <FolderOpen className="mr-2 h-4 w-4" />
             {tab.label}
-                      </Button>
+          </Button>
         ))}
-                    </div>
+      </div>
 
       <TableTanstack
         columns={columns}
@@ -126,23 +121,23 @@ export const ProjectDocumentsTab: React.FC<ProjectDocumentsTabProps> = ({ projec
         isLoading={documentsQuery.isLoading}
         isLoadingAction={deleteDocumentMutation.isPending}
         onDelete={handleDeleteRows}
-        />
+      />
 
-        <ProjectDocumentUploadDialog
+      <ProjectDocumentUploadDialog
         open={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}
         projectId={projectId}
         defaultType={activeType}
       />
 
-        <ConfirmDialog
+      <ConfirmDialog
         open={pendingDelete.length > 0}
         onCancel={() => setPendingDelete([])}
         onConfirm={handleConfirmDelete}
         title="Document verwijderen"
         description="Weet je zeker dat je de geselecteerde documenten wilt verwijderen?"
         loading={deleteDocumentMutation.isPending}
-        />
-      </div>
+      />
+    </div>
   );
 };

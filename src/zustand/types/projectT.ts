@@ -1,6 +1,10 @@
 import { AddressReq, AddressRes } from "./addressT";
 import { AppointmentTeamRes } from "./appointmentT";
+import { ExpenseStatus, ExpenseType } from "./expenseT";
+import { InvoiceStatus } from "./invoiceT";
 import { LeadRes } from "./leadT";
+import { QuotationStatus } from "./quotationT";
+import { WorkAgreementStatus } from "./workAgreementT";
 
 export interface ProjectReq {
     name: string;
@@ -324,13 +328,18 @@ export type ProjectCostReq = {
 
 export type ProjectCostRes = {
     id: string;
+    project_number: string;
+    company_id: string;
     name: string;
-    description: string;
-    amount: number | string;
-    date?: string;
-    receipt_url?: string | null;
+    description: string | null;
+    status: ExpenseStatus;
+    start_date: string | null;
+    end_date: string | null;
+    budget: number | null;
+    type: ExpenseType;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type ProjectLeadReq = {
@@ -351,11 +360,18 @@ export type ProjectSellType = "quote" | "invoice" | "agreement";
 export type ProjectSellRes = {
     id: string;
     quotation_number?: string;
+    quote_number?: string;
+    planned_start_date?: string;
     invoice_number?: string;
     agreement_number?: string;
+    amount?: number;
+    start_date?: string;
     name: string;
     total_price: number;
-    status: string;
+    total_amount?: number;
+    payment_date?: string;
+    expiration_date?: string;
+    status: QuotationStatus | WorkAgreementStatus | InvoiceStatus;
     created_at: string;
     updated_at: string;
 };

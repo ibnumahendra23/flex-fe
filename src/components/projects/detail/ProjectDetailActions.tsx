@@ -49,7 +49,6 @@ export const ProjectDetailActions = ({ onSelectTab }: ProjectDetailActionsProps)
         return (
           <Button
             key={action.label}
-            variant="secondary"
             size="sm"
             className="flex items-center gap-2"
             onClick={() => handleAction(action)}

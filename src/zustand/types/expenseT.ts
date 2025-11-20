@@ -23,10 +23,11 @@ export type ExpenseProjectRes = {
     company_id?: string;
     name: string;
     description?: string | null;
-    status?: string;
+    status?: ExpenseStatus;
     start_date?: string | null;
     end_date?: string | null;
     budget?: number | null;
+    type?: ExpenseType;
     created_at?: string;
     updated_at?: string;
     deleted_at?: string | null;

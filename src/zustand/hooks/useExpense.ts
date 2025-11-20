@@ -58,8 +58,9 @@ export const useUpdateExpense = () => {
     const queryClient = useQueryClient();
     return useMutation<ApiSuccess<ExpenseRes>, ApiError, { id: string; formData: Partial<FormData> }>({
         mutationFn: updateExpenseService,
-        onSuccess: () => {
+        onSuccess: (res, { id }) => {
             queryClient.invalidateQueries({ queryKey: ['expenses'] });
+            queryClient.invalidateQueries({ queryKey: ['expense', id] });
         },
     });
 };

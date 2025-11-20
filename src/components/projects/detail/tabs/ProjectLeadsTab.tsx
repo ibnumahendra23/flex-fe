@@ -12,6 +12,7 @@ import { ProjectLeadsDialog } from "./ProjectLeadsDialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import TableTanstack, { CustomColumnDef } from "@/components/ui/table-tanstack";
 import { formatIsoToDate } from "@/utils/format";
+import { PlusCircle } from "lucide-react";
 
 const defaultLeadValues: ProjectLeadReq = {
   leads: [],
@@ -99,13 +100,13 @@ export const ProjectLeadsTab: React.FC<ProjectLeadsTabProps> = ({ projectId }) =
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold">Gekoppelde Leads</h2>
-        <p className="text-sm text-muted-foreground">
-          Beheer welke leads aan dit project gekoppeld zijn
-        </p>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-semibold">Leads</h2>
+        <Button onClick={() => setIsDialogOpen(true)}>
+          <PlusCircle className="h-4 w-4 mr-2" />
+          Lead koppelen
+        </Button>
       </div>
-
       <TableTanstack
         columns={columns}
         data={leads}
@@ -115,13 +116,6 @@ export const ProjectLeadsTab: React.FC<ProjectLeadsTabProps> = ({ projectId }) =
         isLoading={leadsQuery.isLoading}
         isLoadingAction={deleteLeadMutation.isPending}
         onDelete={handleDeleteRows}
-        customHeader={
-          <div className="flex justify-end">
-            <Button size="sm" onClick={() => setIsDialogOpen(true)}>
-              Leads koppelen
-            </Button>
-          </div>
-        }
       />
 
       <FormProvider {...methods}>
