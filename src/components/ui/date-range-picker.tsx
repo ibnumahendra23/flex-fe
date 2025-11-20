@@ -74,9 +74,8 @@ export const DateRangePicker = <T extends FieldValues>({
                             className={cn("w-full min-h-[40px] rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm", className)}
                             wrapperClassName={cn("min-w-[230px]", wrapperClassName)}
                             placeholderText={`${placeholder[0]} - ${placeholder[1]}`}
-                            // isClearable={false}
-                            // clearButtonClassName="bg-red-500"
-                            showIcon
+                            isClearable
+                            showIcon={false}
                             {...props}
                         />
                     )}
@@ -95,8 +94,8 @@ export const DateRangePicker = <T extends FieldValues>({
                     className={cn("w-full min-h-[40px] rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-50 md:text-sm", className)}
                     wrapperClassName={cn("min-w-[230px]", wrapperClassName)}
                     placeholderText={`${placeholder[0]} - ${placeholder[1]}`}
-                    // isClearable
-                    // showIcon
+                    isClearable
+                    showIcon={false}
                     toggleCalendarOnIconClick
                     {...props}
                 />
