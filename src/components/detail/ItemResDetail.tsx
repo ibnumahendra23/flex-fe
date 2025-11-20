@@ -8,6 +8,7 @@ import {
 import { formatEuro } from "@/utils/format";
 import { computeVatGroups, formatVatLabel, toNum } from "@/utils/productItemsUtils";
 import { QuotationItemRes } from "@/zustand/types/quotationT";
+import SignaturePreview from "./SignaturePreview";
 
 interface ItemResDetailProps {
     items: QuotationItemRes[];
@@ -16,9 +17,11 @@ interface ItemResDetailProps {
         discount_type: string;
         discount_amount: string;
     }
+    customer_signature?: string | null | undefined;
+    customer_name?: string | null | undefined;
 }
 
-export default function ItemResDetail({ items, summary }: ItemResDetailProps) {
+export default function ItemResDetail({ items, summary, customer_signature, customer_name }: ItemResDetailProps) {
     const subtotalItems = items.reduce((acc, it) => acc + toNum(it.total), 0);
     const subtotal = items.length > 0 ? subtotalItems : toNum(summary.subtotal);
 
@@ -124,6 +127,11 @@ export default function ItemResDetail({ items, summary }: ItemResDetailProps) {
                         <span>{formatEuro(grand)}</span>
                     </div>
                 </div>
+
+                <SignaturePreview
+                    customer_signature={customer_signature}
+                    customer_name={customer_name}
+                />
             </CardContent>
         </Card>
     )

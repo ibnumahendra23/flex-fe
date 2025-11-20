@@ -41,6 +41,8 @@ export type QuotationRes = {
     attachments: QuotationAttachmentsRes[];
     created_at: string;
     updated_at: string;
+    customer_signature?: string | null;
+    revisions?: QuoteRevisionRes[];
 };
 
 export type QuotationItemReq = {
@@ -169,6 +171,11 @@ export interface QuoteAttachment {
     path: string;
     created_at?: string;
     updated_at?: string;
+};
+export interface QuoteRevisionRes {
+    id: string;
+    note: string;
+    created_at?: string;
 };
 export interface QuoteDetailRes {
     id: string;

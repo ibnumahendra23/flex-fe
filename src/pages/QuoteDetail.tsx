@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ExternalLink, Pencil, Share } from "lucide-react";
 import { useGetQuotation } from "@/zustand/hooks/useQuotation";
 import { formatIsoToDate } from "@/utils/format";
@@ -96,6 +97,8 @@ const QuoteDetail = () => {
             discount_type: quote.discount_type,
             discount_amount: quote.discount_amount
           }}
+          customer_signature={quote.customer_signature}
+          customer_name={quote.leads?.[0]?.name}
         />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <AttachmentResDetail
@@ -104,6 +107,26 @@ const QuoteDetail = () => {
           />
           <VisitResDetail id="" />
         </div>
+
+        {(quote.revisions?.length ?? 0) > 0 && (
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>Laatste revisies</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {quote.revisions?.map((revision) => (
+                <div key={revision.id} className="border rounded-md p-3 bg-muted/20">
+                  <p className="text-xs text-muted-foreground mb-1">
+                    {revision.created_at
+                      ? formatIsoToDate(revision.created_at)
+                      : "Onbekende datum"}
+                  </p>
+                  <p className="text-sm whitespace-pre-wrap">{revision.note}</p>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         <SendEmailDialog
           open={modal.email}
