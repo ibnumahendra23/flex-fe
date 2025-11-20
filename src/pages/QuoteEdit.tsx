@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Layout } from "@/components/layout/Layout";
 import {
   Card,
@@ -88,6 +88,7 @@ const appendQuotation = (data: QuotationReq, isUpdate: boolean, appointmentId: s
 
 const QuoteEdit = () => {
   const { id } = useParams<{ id: string; }>();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const appointmentId = searchParams.get("appointment");
 
@@ -108,7 +109,9 @@ const QuoteEdit = () => {
   };
 
   const handleUpdate = async (data: QuotationReq) => {
-    await updateQuotationZ.mutateAsync({ id: id || "", formData: appendQuotation(data, true, null) });
+    const currentId = id || "";
+    await updateQuotationZ.mutateAsync({ id: currentId, formData: appendQuotation(data, true, null) });
+    navigate(`/quotes/${currentId}`);
   }
 
   useEffect(() => {
