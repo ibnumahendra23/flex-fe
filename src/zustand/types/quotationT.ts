@@ -42,6 +42,7 @@ export type QuotationRes = {
     created_at: string;
     updated_at: string;
     customer_signature?: string | null;
+    reject_reason?: string | null;
     revisions?: QuoteRevisionRes[];
 };
 
