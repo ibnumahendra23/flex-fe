@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { CardContent, CardFooter } from "@/components/ui/card";
 import { LockIcon, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { useResetPassword, useVerifyResetPassword } from "@/zustand/hooks/useAuth";
 import { ResetPasswordReq } from "@/zustand/types/authT";
@@ -16,7 +15,6 @@ const ResetPassword = () => {
   const email = searchParams.get("email");
 
   const navigate = useNavigate();
-  const { t } = useTranslation();
   const { setEmail } = useResetPasswordStore();
   const resetPasswordZ = useResetPassword();
   const verifyResetPasswordZ = useVerifyResetPassword({
@@ -86,14 +84,14 @@ const ResetPassword = () => {
         {verifyResetPasswordZ.isSuccess && (
           <p className="text-[14px]">
             Hii <b>{verifyResetPasswordZ.data.result.name}</b>,{" "}
-            {t('resetPassword.text.subDescription')}
+            {"Voer hieronder uw nieuwe wachtwoord in."}
           </p>
         )}
 
         {/* Email */}
         <Input
-          label={t('registerEmployee.label.email')}
-          placeholder={t('registerEmployee.placeholder.email')}
+          label={"E-mailadres medewerker"}
+          placeholder={"Vul het e-mailadres van de medewerker in"}
           id="email"
           type="email"
           icon={<LockIcon className="h-5 w-5 " />}
@@ -102,15 +100,15 @@ const ResetPassword = () => {
             register,
             name: "email",
             options: {
-              required: t('registerEmployee.error.required.email')
+              required: "E-mailadres van medewerker is verplicht"
             },
             errors,
           }}
         />
 
         <Input
-          label={t('resetPassword.label.password')}
-          placeholder={t('resetPassword.placeholder.password')}
+          label={"Nieuw wachtwoord"}
+          placeholder={"Vul uw nieuwe wachtwoord in"}
           id="password"
           type="password"
           icon={<LockIcon className="h-5 w-5 " />}
@@ -118,14 +116,14 @@ const ResetPassword = () => {
             register,
             name: "password",
             options: {
-              required: t('resetPassword.error.required.password')
+              required: "Nieuw wachtwoord is verplicht"
             },
             errors,
           }}
         />
         <Input
-          label={t('resetPassword.label.passwordConfirmation')}
-          placeholder={t('resetPassword.placeholder.passwordConfirmation')}
+          label={"Bevestig nieuw wachtwoord"}
+          placeholder={"Bevestig uw nieuwe wachtwoord"}
           id="password_confirmation"
           type="password"
           icon={<LockIcon className="h-5 w-5 " />}
@@ -133,10 +131,10 @@ const ResetPassword = () => {
             register,
             name: "password_confirmation",
             options: {
-              required: t('resetPassword.error.required.passwordConfirmation'),
+              required: "Bevestiging van nieuw wachtwoord is verplicht",
               validate: (value) => {
                 if (value !== watch("password")) {
-                  return t('resetPassword.error.required.passwordConfirmationMismatch')
+                  return "Wachtwoordbevestiging komt niet overeen"
                 }
               },
             },
@@ -149,15 +147,15 @@ const ResetPassword = () => {
           loading={resetPasswordZ.isPending}
         >
           <UserPlus className="mr-2 h-4 w-4" />
-          {t('resetPassword.button.submit')}
+          {"Wachtwoord resetten"}
         </Button>
         <p className="text-sm text-muted-foreground text-center">
-          {t('resetPassword.text.alreadyHaveAccount')}
+          {"Heeft u al een account?"}
           <Link
             to="/login"
             className="text-primary hover:text-primary/90 hover:underline"
           >
-            {t('resetPassword.link.login')}
+            {"Log hier in"}
           </Link>
         </p>
       </CardFooter>

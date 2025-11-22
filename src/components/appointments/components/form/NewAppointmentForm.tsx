@@ -5,7 +5,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { DateRangeField } from "./DateRangeField";
 import { AppointmentReq } from "@/zustand/types/appointmentT";
 import { useFormContext } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { CustomerCard } from "@/components/quotes/customer/CustomerCard";
 import { AppointmentTypeField } from "./AppointmentTypeField";
 import { Input } from "@/components/ui/input";
@@ -22,7 +21,6 @@ export const NewAppointmentForm: React.FC<NewAppointmentFormProps> = ({
   onSubmit,
   isLoading = false,
 }) => {
-  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -42,7 +40,7 @@ export const NewAppointmentForm: React.FC<NewAppointmentFormProps> = ({
         rules={{
           register,
           name: "title",
-          options: { required: t('appointment.error.required.title') },
+          options: { required: "Titel is verplicht" },
           errors,
         }}
       />

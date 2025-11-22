@@ -3,7 +3,6 @@ import { Navigate, Outlet, useMatches } from 'react-router-dom';
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Logo } from "@/components/ui/logo";
 import LocalizationToggle from "@/components/ui/localization-toggle";
-import { useTranslation } from 'react-i18next';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useAuthStore } from '@/zustand/stores/authStore';
 import { LoginPath } from '@/zustand/types/authT';
@@ -16,7 +15,6 @@ type Handle = {
 
 const AuthLayout: React.FC = () => {
     usePageTitle();
-    const { t } = useTranslation();
     const { acc } = useAuthStore();
     const token = Cookies.get(import.meta.env.VITE_TOKEN_NAME);
 
@@ -26,8 +24,8 @@ const AuthLayout: React.FC = () => {
     const resolveHandleValue = (value?: string | (() => string)) =>
         typeof value === "function" ? value() : value || "";
 
-    const titleKey = resolveHandleValue(currentHandle?.title || "login.text.title");
-    const descriptionKey = resolveHandleValue(currentHandle?.description || "login.text.description");
+    const title = resolveHandleValue(currentHandle?.title || "Inloggen");
+    const description = resolveHandleValue(currentHandle?.description || "Voer uw gegevens in om in te loggen.");
 
     if (token) {
         if (acc) return <Navigate to={LoginPath[acc]} replace />;
@@ -43,10 +41,10 @@ const AuthLayout: React.FC = () => {
                         <Logo />
                     </div>
                     <CardTitle>
-                        {t(titleKey as never)}
+                        {title}
                     </CardTitle>
                     <CardDescription>
-                        {t(descriptionKey as never)}
+                        {description}
                     </CardDescription>
                 </CardHeader>
                 <Outlet />

@@ -5,10 +5,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { ProjectReq } from "@/zustand/types/projectT";
 import { useEffect } from "react";
 import { useFormContext } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 
 export const WizardInformation: React.FC = () => {
-  const { t } = useTranslation();
   const {
     register,
     control,
@@ -62,13 +60,13 @@ export const WizardInformation: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Input
             id="plannedStartDate"
-            label="Geplande startdatum"
-            type="date"
-            rules={{
-              register,
-              name: "start_date",
-              options: {
-                required: t("project.error.required.startDate"),
+          label="Geplande startdatum"
+          type="date"
+          rules={{
+            register,
+            name: "start_date",
+            options: {
+                required: "Geplande startdatum is verplicht",
                 validate: (value) => {
                   const endDate = watch("end_date");
                   if (endDate && value && value > endDate) {
@@ -82,13 +80,13 @@ export const WizardInformation: React.FC = () => {
           />
           <Input
             id="plannedStartDate"
-            label="Geplande einddatum"
-            type="date"
-            rules={{
-              register,
-              name: "end_date",
-              options: {
-                required: t("project.error.required.endDate"),
+          label="Geplande einddatum"
+          type="date"
+          rules={{
+            register,
+            name: "end_date",
+            options: {
+                required: "Geplande einddatum is verplicht",
                 validate: (value) => {
                   const startDate = watch("start_date");
                   if (startDate && value && value < startDate) {

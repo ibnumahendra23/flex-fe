@@ -1,15 +1,12 @@
 import { fullpageApi } from "@fullpage/react-fullpage";
-import { TFunction } from "i18next";
 import '../style.css';
 
 export default function WelcomeUser({
     state,
     fullpageApi,
-    t
 }: {
     state: unknown;
     fullpageApi: fullpageApi;
-    t: TFunction<"dashboard", undefined>
 }) {
     return (
         <div className="section" id="section-welcome">
@@ -19,9 +16,9 @@ export default function WelcomeUser({
             <div className="layer">
                 <div className="w-full flex flex-col items-center justify-center text-white px-6">
                     <div className="max-w-md text-center">
-                        <h1 className="text-4xl font-extrabold mb-4">{t('companyCreate.text.welcome')}</h1>
+                        <h1 className="text-4xl font-extrabold mb-4">Welkom bij Flexavi</h1>
                         <p className="text-lg mb-8 text-blue-100">
-                            {t('companyCreate.text.excited')}
+                            We zijn blij dat je erbij bent. Laten we aan de slag gaan!
                         </p>
 
                         <button
@@ -31,7 +28,7 @@ export default function WelcomeUser({
                             }}
                             type="button"
                         >
-                            {t('companyCreate.button.start')}
+                            Aan de slag
                         </button>
                     </div>
                 </div>

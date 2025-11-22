@@ -8,7 +8,6 @@ import {
 } from '@/components/ui/dialog';
 import { DialogDescription } from '@radix-ui/react-dialog';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { useTranslation } from 'react-i18next';
 
 interface ReceiptUploadDialogProps {
     open: boolean;
@@ -26,7 +25,6 @@ export default function VerifyEmailDialog({
     handleResendOtp,
     handleSubmitOtp,
 }: ReceiptUploadDialogProps) {
-    const { t } = useTranslation('dashboard');
     const [otp, setOtp] = useState('');
     const [secondsLeft, setSecondsLeft] = useState(0);
 
@@ -73,9 +71,9 @@ export default function VerifyEmailDialog({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-lg overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>{t('banner.otp.title')}</DialogTitle>
+                    <DialogTitle>{"Verifieer je e-mailadres"}</DialogTitle>
                     <DialogDescription>
-                        {t('banner.otp.description')}
+                        {"Voer de OTP-code in die naar je e-mailadres is gestuurd om je account te verifiëren. Als je de OTP niet hebt ontvangen, controleer dan je spamfolder of vraag een nieuwe aan."}
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex flex-col items-center gap-4 py-6">
@@ -93,7 +91,7 @@ export default function VerifyEmailDialog({
                 </div>
                 <DialogFooter className="!justify-center">
                     <span className="text-center text-sm text-gray-600">
-                        {t("banner.otp.dontHaveOtp")}{" "}
+                        {"Geen OTP ontvangen?"}{" "}
                         <span
                             role="button"
                             aria-disabled={secondsLeft > 0}
@@ -105,7 +103,7 @@ export default function VerifyEmailDialog({
                         >
                             {secondsLeft > 0
                                 ? new Date(secondsLeft * 1000).toISOString().substring(14, 19) // format mm:ss
-                                : t("banner.otp.requestNewOtp")}
+                                : "Vraag een nieuwe OTP aan"}
                         </span>
                     </span>
                 </DialogFooter>

@@ -3,7 +3,6 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import PhoneNumber from "@/components/ui/phone-number";
 import PostalCode from "@/components/ui/postal-code";
-import { useTranslation } from "react-i18next";
 import { Mail, UserIcon } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { useCreateLead, useUpdateLead } from "@/zustand/hooks/useLead";

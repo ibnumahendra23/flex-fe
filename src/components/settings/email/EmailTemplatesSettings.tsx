@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { PenLine } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,7 +22,6 @@ const defaultMailTemplate: MailReq = {
 };
 
 export const EmailTemplatesSettings = () => {
-  const { t } = useTranslation();
   const [params, setParams] = useState<ParamGlobal>({
     page: 1,
     per_page: 10,
@@ -129,7 +127,7 @@ export const EmailTemplatesSettings = () => {
 
                     <div className="flex justify-end items-center">
                       <Button type="submit" disabled={updateMailTemplateZ.isPending}>
-                        {updateMailTemplateZ.isPending ? t("common.loading") : "Opslaan"}
+                        {updateMailTemplateZ.isPending ? "Bezig met opslaan..." : "Opslaan"}
                       </Button>
                     </div>
                   </div>

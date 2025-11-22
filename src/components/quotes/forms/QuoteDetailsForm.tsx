@@ -3,11 +3,9 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useFormContext } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { QuotationReq } from "@/zustand/types/quotationT";
 
 export const QuoteDetailsForm: React.FC = () => {
-  const { t } = useTranslation();
   const {
     register,
     formState: { errors },
@@ -24,7 +22,7 @@ export const QuoteDetailsForm: React.FC = () => {
             register,
             name: "planned_start_date",
             options: {
-              required: t('quotation.error.required.plannedStartDate'),
+              required: "Geplande startdatum is verplicht",
             },
             errors,
           }}
@@ -37,7 +35,7 @@ export const QuoteDetailsForm: React.FC = () => {
             register,
             name: "expiration_date",
             options: {
-              required: t('quotation.error.required.expirationDate'),
+              required: "Vervaldatum is verplicht",
             },
             errors,
           }}
@@ -52,7 +50,7 @@ export const QuoteDetailsForm: React.FC = () => {
             register,
             name: "description",
             options: {
-              required: t('quotation.error.required.description'),
+              required: "Omschrijving is verplicht",
             },
             errors,
           }}

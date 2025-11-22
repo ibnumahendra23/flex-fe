@@ -7,14 +7,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormDescription } fr
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Textarea } from "@/components/ui/textarea";
-import { useTranslation } from "react-i18next";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 import { TeamReq, TeamRes, TeamTypeEnum } from "@/zustand/types/teamT";
-import { useGetMyTeams } from "@/zustand/hooks/useSetting";
 
 // const teamSchema = z.object({
 //   name: z.string().min(1, "Team naam is verplicht"),
@@ -28,6 +24,11 @@ const defaultTeam: TeamReq = {
   description: "",
   color: "#3b82f6",
   type: TeamTypeEnum.SALES,
+};
+
+const teamTypeLabels: Record<TeamTypeEnum, string> = {
+  [TeamTypeEnum.SALES]: "Verkoop",
+  [TeamTypeEnum.EXECUTIVE]: "Directie",
 };
 
 interface AddTeamDialogProps {
@@ -49,9 +50,6 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
   team,
   readOnly = false
 }) => {
-  const { t } = useTranslation("dashboard");
-  // const getMyTeamsZ = useGetMyTeams();
-
   const form = useForm<TeamReq>({
     defaultValues: defaultTeam,
   });
@@ -91,12 +89,12 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {teamId ? t('settings.team.edit') : t('settings.team.create')}
+            {teamId ? "Teamlid bewerken" : "Teamlid aanmaken"}
           </DialogTitle>
           <DialogDescription>
             {teamId
-              ? t('settings.team.description.edit')
-              : t('settings.team.description.create')}
+              ? "Bewerk de details van het teamlid"
+              : "Maak een nieuw teamlid aan"}
           </DialogDescription>
         </DialogHeader>
 
@@ -104,15 +102,15 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
           <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
 
             <Input
-              label={t('settings.team.label.name')}
-              placeholder={t('settings.team.placeholder.name')}
+              label={"Naam"}
+              placeholder={"Voer de naam van het teamlid in"}
               id="name"
               type="text"
               rules={{
                 register: form.register,
                 name: "name",
                 options: {
-                  required: t('settings.team.error.required.name'),
+                  required: "Naam is verplicht",
                 },
                 errors: form.formState.errors,
               }}
@@ -120,8 +118,8 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
             />
 
             <Textarea
-              label={t('settings.team.label.description')}
-              placeholder={t('settings.team.placeholder.description')}
+              label={"Beschrijving"}
+              placeholder={"Voer een korte beschrijving van het teamlid in"}
               id="description"
               maxLength={250}
               rules={{
@@ -138,7 +136,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
               name="color"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('settings.team.label.color')}</FormLabel>
+                  <FormLabel>{"Kleur"}</FormLabel>
                   <FormControl>
                     <div className="flex gap-2 items-center">
                       <Input type="color" {...field} className="w-12 h-10 p-1" disabled={readOnly} />
@@ -148,7 +146,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
                     </div>
                   </FormControl>
                   <FormDescription>
-                    {t('settings.team.description.color')}
+                    {"Selecteer een kleur voor het teamlid"}
                   </FormDescription>
                 </FormItem>
               )}
@@ -159,7 +157,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
               name="type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('settings.team.label.type')}</FormLabel>
+                  <FormLabel>{"Type"}</FormLabel>
                   <FormControl>
                     <Select
                       onValueChange={field.onChange}
@@ -168,12 +166,12 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
                       disabled={readOnly}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder={t('settings.team.placeholder.type')} />
+                        <SelectValue placeholder={"Selecteer een type voor het teamlid"} />
                       </SelectTrigger>
                       <SelectContent>
                         {Object.values(TeamTypeEnum).map((type) => (
                           <SelectItem key={type} value={type}>
-                            {t(`settings.team.type.${type.toLowerCase()}`)}
+                            {teamTypeLabels[type]}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -185,7 +183,7 @@ export const AddTeamDialog: React.FC<AddTeamDialogProps> = ({
 
             <DialogFooter>
               <Button type="submit">
-                {t('settings.team.button.submit')}
+                {"Verzenden"}
               </Button>
             </DialogFooter>
           </form>

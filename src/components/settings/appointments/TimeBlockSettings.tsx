@@ -7,7 +7,6 @@ import { ApiError, ApiSuccessPaginated } from "@/zustand/types/apiT";
 import { AgendaSettingReq, AgendaSettingRes } from "@/zustand/types/agendaT";
 import { Input } from "@/components/ui/input";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { useUpdateMyAgendaSettings } from "@/zustand/hooks/useSetting";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCrudPermission } from "@/hooks/usePermission";
@@ -17,7 +16,6 @@ interface TimeBlockSettingsProps {
 }
 
 export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgendaSettingsZ }) => {
-  const { t } = useTranslation();
   const updateMyAgendaZ = useUpdateMyAgendaSettings();
   const agendaPermissions = useCrudPermission("settings.agenda");
 
@@ -107,7 +105,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                   <Controller
                     control={control}
                     name={`blocks.${index}.title`}
-                    rules={{ required: t('settings.appointments.error.requiredTitle') }}
+                    rules={{ required: "Titel is verplicht" }}
                     render={({ field, fieldState }) => (
                       <Input label="Titel" type="text" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                     )}
@@ -118,7 +116,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                       control={control}
                       name={`blocks.${index}.start_time`}
                       rules={{
-                        required: t('settings.appointments.error.requiredStartTime'),
+                        required: "Starttijd is verplicht",
                         validate: (value) => {
                           if (!agendaPermissions.update) return true;
                           const endTime = getValues(`blocks.${index}.end_time`);
@@ -126,7 +124,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                             const [startHour, startMinute] = value.split(':').map(Number);
                             const [endHour, endMinute] = endTime.split(':').map(Number);
                             if (endHour < startHour || (endHour === startHour && endMinute <= startMinute)) {
-                              return t('settings.appointments.error.startTimeBeforeEndTime');
+                              return "Starttijd moet voor de eindtijd liggen";
                             }
                           }
                           return true;
@@ -141,7 +139,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                       control={control}
                       name={`blocks.${index}.end_time`}
                       rules={{
-                        required: t('settings.appointments.error.requiredEndTime'),
+                        required: "Eindtijd is verplicht",
                         validate: (value) => {
                           if (!agendaPermissions.update) return true;
                           const startTime = getValues(`blocks.${index}.start_time`);
@@ -149,7 +147,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                             const [startHour, startMinute] = startTime.split(':').map(Number);
                             const [endHour, endMinute] = value.split(':').map(Number);
                             if (endHour < startHour || (endHour === startHour && endMinute <= startMinute)) {
-                              return t('settings.appointments.error.endTimeAfterStartTime');
+                              return "Eindtijd moet na de starttijd liggen";
                             }
                           }
                           return true;
@@ -164,7 +162,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                   <Controller
                     control={control}
                     name={`blocks.${index}.sales_appointment`}
-                    rules={{ required: t('settings.appointments.error.requiredSalesAppointment') }}
+                    rules={{ required: "Aantal verkoopafspraken is verplicht" }}
                     render={({ field, fieldState }) => (
                       <Input label="Verkoop afspraken" type="number" min="0" max="10" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                     )}
@@ -173,7 +171,7 @@ export const TimeBlockSettings: React.FC<TimeBlockSettingsProps> = ({ getMyAgend
                   <Controller
                     control={control}
                     name={`blocks.${index}.executor_appointment`}
-                    rules={{ required: t('settings.appointments.error.requiredExecutorAppointment') }}
+                    rules={{ required: "Aantal uitvoeringsafspraken is verplicht" }}
                     render={({ field, fieldState }) => (
                       <Input label="Uitvoering afspraken" type="number" min="0" max="10" {...field} error={fieldState.error} disabled={!agendaPermissions.update} />
                     )}

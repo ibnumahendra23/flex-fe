@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { AppointmentUpdateReq } from "@/zustand/types/appointmentT";
 import { Controller, useFormContext } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { CustomerCard } from "@/components/quotes/customer/CustomerCard";
 import { AppointmentTypeField } from "./AppointmentTypeField";
 import { Input } from "@/components/ui/input";
@@ -25,7 +24,6 @@ export const UpdateAppointmentForm: React.FC<UpdateAppointmentFormProps> = ({
   isLoading = false,
   isReschedule = false,
 }) => {
-  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -82,7 +80,7 @@ export const UpdateAppointmentForm: React.FC<UpdateAppointmentFormProps> = ({
             rules={{
               register,
               name: "title",
-              options: { required: t('appointment.error.required.title') },
+              options: { required: "Titel is verplicht" },
               errors,
             }}
           />

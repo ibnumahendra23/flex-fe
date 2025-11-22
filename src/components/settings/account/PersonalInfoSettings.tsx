@@ -5,13 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
 import { ProfileReq } from "@/zustand/types/profileT";
-import { useTranslation } from "react-i18next";
 import { UserIcon, Mail } from "lucide-react";
 import PhoneNumber from "@/components/ui/phone-number";
 import { useShowMyProfile, useUpdateMyProfile } from "@/zustand/hooks/useProfile";
 
 export const PersonalInfoSettings: React.FC = () => {
-  const { t } = useTranslation();
   const showMyProfileZ = useShowMyProfile();
   const updateMyProfileZ = useUpdateMyProfile();
 
@@ -58,8 +56,8 @@ export const PersonalInfoSettings: React.FC = () => {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
-              label={t('register.label.name')}
-              placeholder={t('register.placeholder.name')}
+              label={"Naam"}
+              placeholder={"Vul uw naam in"}
               id="name"
               type="text"
               icon={<UserIcon className="h-5 w-5 " />}
@@ -67,14 +65,14 @@ export const PersonalInfoSettings: React.FC = () => {
                 register,
                 name: "name",
                 options: {
-                  required: t('register.error.required.name')
+                  required: "Naam is verplicht"
                 },
                 errors,
               }}
             />
             <Input
-              label={t('register.label.email')}
-              placeholder={t('register.placeholder.email')}
+              label={"E-mailadres"}
+              placeholder={"Vul uw e-mailadres in"}
               id={'email'}
               type="email"
               icon={<Mail className="h-5 w-5 " />}
@@ -82,19 +80,19 @@ export const PersonalInfoSettings: React.FC = () => {
                 register,
                 name: "email",
                 options: {
-                  required: t('register.error.required.email')
+                  required: "E-mailadres is verplicht"
                 },
                 errors,
               }}
               disabled
             />
             <PhoneNumber
-              label={t('register.label.phone')}
+              label={"Telefoonnummer"}
               rules={{
                 control,
                 name: "phone",
                 options: {
-                  required: t('register.error.required.phone')
+                  required: "Telefoonnummer is verplicht"
                 },
                 errors,
               }}

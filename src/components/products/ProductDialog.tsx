@@ -13,7 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { ProductReq } from "@/zustand/types/productT";
 import { Option } from "../ui/react-select/select-search-async";
 import { useFormContext } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { createProductCategoryService, getProductCategoriesService } from "@/zustand/services/productService";
 import { InputCurrency } from "../ui/input-currency";
 import { SelectSearchAsyncCreatable } from "../ui/react-select/select-search-async-creatable";
@@ -31,7 +30,6 @@ export function ProductDialog({
   productId,
   onSave,
 }: ProductDialogProps) {
-  const { t } = useTranslation();
   const [defaultOptions, setDefaultOptions] = useState<Option[]>([]);
 
   const {
@@ -95,7 +93,7 @@ export function ProductDialog({
               rules={{
                 register,
                 name: "title",
-                options: { required: t('product.error.required.name') },
+                options: { required: "Titel is verplicht" },
                 errors,
               }}
             />
@@ -118,7 +116,7 @@ export function ProductDialog({
               rules={{
                 name: "category_id",
                 control,
-                options: { required: t('product.error.required.category') },
+                options: { required: "Categorie is verplicht" },
                 errors,
               }}
             />
@@ -130,7 +128,7 @@ export function ProductDialog({
                 rules={{
                   register,
                   name: "unit",
-                  options: { required: t('product.error.required.unit') },
+                  options: { required: "Eenheid is verplicht" },
                   errors,
                 }}
               />
@@ -152,17 +150,17 @@ export function ProductDialog({
               rules={{
                 control,
                 name: "btw_percentage",
-                options: {
-                  required: t('product.error.required.vat'),
-                  validate: {
-                    range: value => {
-                      const numValue = parseFloat(value as string);
-                      return (numValue >= 0 && numValue <= 100) || t('product.error.range.vat');
-                    }
+              options: {
+                required: "BTW-percentage is verplicht",
+                validate: {
+                  range: value => {
+                    const numValue = parseFloat(value as string);
+                    return (numValue >= 0 && numValue <= 100) || "BTW-percentage moet tussen 0 en 100 liggen";
                   }
-                },
-                errors,
-              }}
+                }
+              },
+              errors,
+            }}
             />
           </div>
           <DialogFooter>

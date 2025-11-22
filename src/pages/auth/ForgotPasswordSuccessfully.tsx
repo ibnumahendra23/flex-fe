@@ -1,13 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { useTranslation } from "react-i18next";
 import { useForgotPasswordStore } from "@/zustand/stores/authStore";
 import { useEffect } from "react";
 
 const ForgotPasswordSuccessfully = () => {
   const { clearEmail, email } = useForgotPasswordStore();
-  const { t } = useTranslation();
   const navigate = useNavigate();
 
   /**
@@ -33,13 +31,13 @@ const ForgotPasswordSuccessfully = () => {
           <span className="font-bold text-primary">
             {email}{" "}
           </span>
-          {t("forgotPasswordSuccessfully.text.success")}
-          {t("forgotPasswordSuccessfully.text.checkEmail")}
+          {"U kunt nu uw wachtwoord resetten."}
+          {"Controleer uw e-mail en volg de instructies om uw wachtwoord te resetten."}
         </p>
       </div>
       <Button
         onClick={handleRedirectLogin}
-        className="w-full">{t("forgotPasswordSuccessfully.button.login")}</Button>
+        className="w-full">{"Inloggen"}</Button>
     </CardContent>
   );
 };

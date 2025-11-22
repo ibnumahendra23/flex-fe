@@ -9,7 +9,6 @@ import { PaymentTermsForm } from "@/components/workagreements/forms/payment-term
 
 import { WorkAgreementPaymentMethod, WorkAgreementsExclusionsReq, WorkAgreementTemplateReq } from "@/zustand/types/workAgreementT";
 import { FormProvider, useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { useGetWorkAgreementTemplate, useUpdateWorkAgreementTemplate } from "@/zustand/hooks/useWorkAgreement";
 import { GeneralTerms } from "@/components/workagreements/customer-portal/components/GeneralTerms";
 
@@ -28,7 +27,6 @@ const defaultWorkAgreement: WorkAgreementTemplateReq = {
 
 
 export const WorkAgreementSettingsForm = () => {
-  const { t } = useTranslation();
   const methods = useForm<WorkAgreementTemplateReq>({
     defaultValues: defaultWorkAgreement,
   });
@@ -75,15 +73,15 @@ export const WorkAgreementSettingsForm = () => {
               type="number"
               min="0"
               max="30"
-              rules={{
-                register: methods.register,
-                name: "warranty",
-                options: {
-                  required: t('workAgreement.error.required.warranty'),
-                },
-                errors: methods.formState.errors,
-              }}
-            />
+            rules={{
+              register: methods.register,
+              name: "warranty",
+              options: {
+                required: "Garantie is verplicht",
+              },
+              errors: methods.formState.errors,
+            }}
+          />
             <div>
               <Label>Standaard betaalvoorwaarden</Label>
               <div className="mt-2">

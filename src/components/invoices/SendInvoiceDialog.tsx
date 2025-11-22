@@ -13,7 +13,6 @@ import { Textarea } from "../ui/textarea";
 import { Input } from "../ui/input";
 import { InvoiceRes, InvoiceSendReq } from "@/zustand/types/invoiceT";
 import { useFormContext } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 
 interface SendInvoiceDialogProps {
   open: boolean;
@@ -26,7 +25,6 @@ export const SendInvoiceDialog: React.FC<SendInvoiceDialogProps> = ({
   onOpenChange,
   invoice,
 }) => {
-  const { t } = useTranslation();
 
   const {
     register,
@@ -54,7 +52,7 @@ export const SendInvoiceDialog: React.FC<SendInvoiceDialogProps> = ({
               register,
               name: "email",
               options: {
-                required: t('invoice.error.required.email'),
+                required: "E-mailadres is verplicht",
               },
               errors,
             }}
@@ -68,7 +66,7 @@ export const SendInvoiceDialog: React.FC<SendInvoiceDialogProps> = ({
               register,
               name: "cc",
               options: {
-                required: t('invoice.error.required.cc'),
+                required: "CC is verplicht",
               },
               errors,
             }}
@@ -82,7 +80,7 @@ export const SendInvoiceDialog: React.FC<SendInvoiceDialogProps> = ({
               register,
               name: "subject",
               options: {
-                required: t('invoice.error.required.subject'),
+                required: "Onderwerp is verplicht",
               },
               errors,
             }}
@@ -97,7 +95,7 @@ export const SendInvoiceDialog: React.FC<SendInvoiceDialogProps> = ({
               register,
               name: "message",
               options: {
-                required: t('invoice.error.required.message'),
+                required: "Bericht is verplicht",
               },
               errors,
             }}

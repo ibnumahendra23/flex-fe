@@ -6,7 +6,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { WorkAgreementReq, WorkAgreementStatusMap } from "@/zustand/types/workAgreementT";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useTranslation } from "react-i18next";
 import { useGetQuotation, useGetQuotations } from "@/zustand/hooks/useQuotation";
 import { ParamGlobal } from "@/zustand/types/apiT";
 import { useDebounce } from "use-debounce";
@@ -33,7 +32,6 @@ export const WorkAgreementDetailsForm = ({
     getValues,
     formState: { errors },
   } = useFormContext<WorkAgreementReq>();
-  const { t } = useTranslation();
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch] = useDebounce(searchInput, 500);
 
@@ -65,7 +63,7 @@ export const WorkAgreementDetailsForm = ({
             register,
             name: "description",
             options: {
-              required: t('workAgreement.error.required.description'),
+              required: "Omschrijving is verplicht",
             },
             errors,
           }}
@@ -79,7 +77,7 @@ export const WorkAgreementDetailsForm = ({
             register,
             name: "description_work",
             options: {
-              required: t('workAgreement.error.required.workDescription'),
+              required: "Beschrijving van de werkzaamheden is verplicht",
             },
             errors,
           }}
@@ -92,29 +90,29 @@ export const WorkAgreementDetailsForm = ({
             type="number"
             min="0"
             max="30"
-            rules={{
-              register,
-              name: "warranty",
-              options: {
-                required: t('workAgreement.error.required.warranty'),
-              },
-              errors,
-            }}
-          />
+          rules={{
+            register,
+            name: "warranty",
+            options: {
+              required: "Garantie is verplicht",
+            },
+            errors,
+          }}
+        />
 
           <Input
             label="Startdatum"
             id="startDate"
             type="date"
-            rules={{
-              register,
-              name: "start_date",
-              options: {
-                required: t('workAgreement.error.required.plannedStartDate'),
-              },
-              errors,
-            }}
-          />
+          rules={{
+            register,
+            name: "start_date",
+            options: {
+              required: "Startdatum is verplicht",
+            },
+            errors,
+          }}
+        />
         </div>
       </div>
 

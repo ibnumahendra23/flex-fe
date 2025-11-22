@@ -11,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ProductCategoryReq } from "@/zustand/types/productT";
 import { useFormContext } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 
 interface CategoryDialogProps {
   open: boolean;
@@ -26,7 +25,6 @@ export function CategoryDialog({
   productCategoryId,
   onSave,
 }: CategoryDialogProps) {
-  const { t } = useTranslation();
 
   const {
     register,
@@ -51,7 +49,7 @@ export function CategoryDialog({
                 register,
                 name: "name",
                 options: {
-                  required: t('productCategory.error.required.name')
+                  required: "Titel is verplicht"
                 },
                 errors,
               }}

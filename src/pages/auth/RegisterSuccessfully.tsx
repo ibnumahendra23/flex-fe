@@ -1,13 +1,11 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { useTranslation } from "react-i18next";
 import { useRegisterStore } from "@/zustand/stores/authStore";
 import { useEffect } from "react";
 
 const RegisterSuccessfully = () => {
   const { clearEmail, email } = useRegisterStore();
-  const { t } = useTranslation();
   const navigate = useNavigate();
 
   /**
@@ -30,16 +28,16 @@ const RegisterSuccessfully = () => {
   return (
     <CardContent className="space-y-4">
       <div className="text-[14px]">
-        <p className="">{t("registerSuccessfully.text.welcome")}
+        <p className="">{"Welkom op ons platform!"}
           <span className="font-bold text-primary">
             {" "}{email}
           </span>
         </p>
-        <p className="">{t("registerSuccessfully.text.activate")}</p>
+        <p className="">{"Om uw proefperiode te activeren, log in en voeg uw creditcardgegevens toe."}</p>
       </div>
       <Button
         onClick={handleRedirectLogin}
-        className="w-full">{t("registerSuccessfully.button.login")}</Button>
+        className="w-full">{"Inloggen"}</Button>
     </CardContent>
   );
 };

@@ -46,7 +46,6 @@ import AuthLayout from '../layouts/AuthLayout';
 // import DashboardLayout from '../layouts/DashboardLayout';
 import CompanyCreateFullPage from '@/components/company/CompanyCreateFullPage';
 import PaymentConfirm from '@/pages/payment/PaymentConfirm';
-import i18n from '@/lib/i18n';
 import RegisterEmployee from '@/pages/auth/RegisterEmployee';
 import ForgotPasswordSuccessfully from '@/pages/auth/ForgotPasswordSuccessfully';
 import ResetPassword from '@/pages/auth/ResetPassword';
@@ -497,64 +496,64 @@ const baseRouter = createBrowserRouter([
                 path: "login",
                 element: <Login />,
                 handle: {
-                    title: () => i18n.t("login.text.title"),
-                    description: () => i18n.t("login.text.description"),
+                    title: "Inloggen",
+                    description: "Voer uw gegevens in om in te loggen.",
                 },
             },
             {
                 path: "register",
                 element: <Register />,
                 handle: {
-                    title: () => i18n.t("register.text.title"),
-                    description: () => i18n.t("register.text.description"),
+                    title: "Registreren",
+                    description: "Maak een nieuw account aan.",
                 },
             },
             {
                 path: "register/employee",
                 element: <RegisterEmployee />,
                 handle: {
-                    title: () => i18n.t("registerEmployee.text.title"),
-                    description: () => i18n.t("registerEmployee.text.description"),
+                    title: "Medewerker registreren",
+                    description: "Maak een nieuw medewerkersaccount aan.",
                 },
             },
             {
                 path: "register/success",
                 element: <RegisterSuccessfully />,
                 handle: {
-                    title: () => i18n.t("registerSuccessfully.text.title"),
-                    description: () => i18n.t("registerSuccessfully.text.description"),
+                    title: "Registratie succesvol",
+                    description: "U bent succesvol geregistreerd.",
                 },
             },
             {
                 path: "forgot-password",
                 element: <ForgotPassword />,
                 handle: {
-                    title: () => i18n.t("forgotPassword.text.title"),
-                    description: () => i18n.t("forgotPassword.text.description"),
+                    title: "Wachtwoord vergeten",
+                    description: "Vul uw e-mailadres in om uw wachtwoord te resetten.",
                 },
             },
             {
                 path: "forgot-password/success",
                 element: <ForgotPasswordSuccessfully />,
                 handle: {
-                    title: () => i18n.t("forgotPasswordSuccessfully.text.title"),
-                    description: () => i18n.t("forgotPasswordSuccessfully.text.description"),
+                    title: "Wachtwoord reset link verzonden",
+                    description: "Er is een link naar uw e-mail gestuurd om uw wachtwoord te resetten.",
                 },
             },
             {
                 path: "reset-password",
                 element: <ResetPassword />,
                 handle: {
-                    title: () => i18n.t("resetPassword.text.title"),
-                    description: () => i18n.t("resetPassword.text.description"),
+                    title: "Wachtwoord resetten",
+                    description: "Vul uw e-mailadres in om uw wachtwoord te resetten.",
                 },
             },
             {
                 path: "reset-password/success",
                 element: <ResetPasswordSuccessfully />,
                 handle: {
-                    title: () => i18n.t("resetPasswordSuccessfully.text.title"),
-                    description: () => i18n.t("resetPasswordSuccessfully.text.description"),
+                    title: "Wachtwoord succesvol gereset",
+                    description: "Uw wachtwoord is succesvol gereset.",
                 },
             }
         ],
@@ -567,8 +566,8 @@ const baseRouter = createBrowserRouter([
                 index: true,
                 element: <CustomerPortal />,
                 handle: {
-                    title: () => "Customer Portal",
-                    description: () => i18n.t("customerPortal.text.description"),
+                    title: "Klantportaal",
+                    description: "Bekijk uw offertes, werkafspraken en facturen.",
                 }
             },
             // Quotation
@@ -576,15 +575,15 @@ const baseRouter = createBrowserRouter([
                 path: "quotes",
                 element: <CustomerPortalQuote />,
                 handle: {
-                    title: () => i18n.t("customerPortalQuote.text.title"),
-                    description: () => i18n.t("customerPortalQuote.text.description"),
+                    title: "Offertes",
+                    description: "Bekijk uw offertes en statusupdates.",
                 }
             },
             {
                 path: "quotes/:quoteId", element: <CustomerPortalQuoteDetail />,
                 handle: {
-                    title: () => i18n.t("customerPortalQuoteDetail.text.title"),
-                    description: () => i18n.t("customerPortalQuoteDetail.text.description"),
+                    title: "Offertedetail",
+                    description: "Details van uw geselecteerde offerte.",
                 }
             },
             // Work Agreement
@@ -592,15 +591,15 @@ const baseRouter = createBrowserRouter([
                 path: "work-agreements",
                 element: <CustomerPortalWorkAgreement />,
                 handle: {
-                    title: () => i18n.t("customerPortalWorkAgreement.text.title"),
-                    description: () => i18n.t("customerPortalWorkAgreement.text.description"),
+                    title: "Werkovereenkomsten",
+                    description: "Bekijk uw werkovereenkomsten en status.",
                 }
             },
             {
                 path: "work-agreements/:agreementId", element: <CustomerPortalWorkAgreementDetail />,
                 handle: {
-                    title: () => i18n.t("customerPortalWorkAgreement.text.title"),
-                    description: () => i18n.t("customerPortalWorkAgreement.text.description"),
+                    title: "Werkovereenkomst detail",
+                    description: "Details van uw geselecteerde werkovereenkomst.",
                 }
             },
             // Invoice
@@ -608,28 +607,28 @@ const baseRouter = createBrowserRouter([
                 path: "invoices",
                 element: <CustomerPortalInvoice />,
                 handle: {
-                    title: () => i18n.t("customerPortalInvoice.text.title"),
-                    description: () => i18n.t("customerPortalInvoice.text.description"),
+                    title: "Facturen",
+                    description: "Bekijk en betaal uw facturen.",
                 }
             },
             {
                 path: "invoices/:invoiceId", element: <CustomerPortalInvoiceDetail />,
                 handle: {
-                    title: () => i18n.t("customerPortalInvoice.text.title"),
-                    description: () => i18n.t("customerPortalInvoice.text.description"),
+                    title: "Factuurdetail",
+                    description: "Details van uw geselecteerde factuur.",
                 }
             },
             // {
             //     path: "work-orders/:id", element: <CustomerPortalWorkOrder />,
             //     handle: {
-            //         title: () => i18n.t("customerPortalWorkOrder.text.title"),
-            //         description: () => i18n.t("customerPortalWorkOrder.text.description"),
+            //         title: "Werkbonnen",
+            //         description: "Overzicht van werkbonnen",
             //     }
             // },
             // {
             //     path: "dashboard", element: <CustomerDashboard />,
             //     handle: {
-            //         title: () => i18n.t("customerDashboard.text.title")
+            //         title: "Klantdashboard"
             //     }
             // },
         ],
@@ -637,25 +636,25 @@ const baseRouter = createBrowserRouter([
     {
         path: "/pricing", element: <Pricing />,
         handle: {
-            title: () => i18n.t("pricing.text.title")
+            title: "Prijzen"
         }
     },
     {
         path: "/landing", element: <Landing />,
         handle: {
-            title: () => i18n.t("landing.text.title")
+            title: "Landing"
         }
     },
     {
         path: "/404", element: <NotFound />,
         handle: {
-            title: () => i18n.t("notFound.text.title")
+            title: "Pagina niet gevonden"
         }
     },
     {
         path: "*", element: <NotFound />,
         handle: {
-            title: () => i18n.t("notFound.text.title")
+            title: "Pagina niet gevonden"
         }
     },
     { path: "/403", element: <div>403</div>, handle: { title: "Geen toegang" } }

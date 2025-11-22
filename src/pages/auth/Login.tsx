@@ -4,14 +4,12 @@ import { Input } from "@/components/ui/input";
 import { CardContent, CardFooter } from "@/components/ui/card";
 import { LogIn, Mail, Lock } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { LoginReq } from "@/zustand/types/authT";
 import { useLogin } from "@/zustand/hooks/useAuth";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const Login = () => {
   const loginZ = useLogin();
-  const { t } = useTranslation();
   const {
     register,
     handleSubmit,
@@ -39,8 +37,8 @@ const Login = () => {
     <form onSubmit={handleSubmit(onSubmit)}>
       <CardContent className="space-y-4">
         <Input
-          label={t('login.label.email')}
-          placeholder={t('login.placeholder.email')}
+          label={"E-mailadres"}
+          placeholder={"Vul uw e-mailadres in"}
           id={'email'}
           type="email"
           icon={<Mail className="h-5 w-5 " />}
@@ -48,14 +46,14 @@ const Login = () => {
             register,
             name: "email",
             options: {
-              required: t('login.error.required.email'),
+              required: "E-mailadres is verplicht",
             },
             errors,
           }}
         />
         <Input
-          label={t('login.label.password')}
-          placeholder={t('login.placeholder.password')}
+          label={"Wachtwoord"}
+          placeholder={"Vul uw wachtwoord in"}
           id={'password'}
           type="password"
           icon={<Lock className="h-5 w-5 " />}
@@ -63,7 +61,7 @@ const Login = () => {
             register,
             name: "password",
             options: {
-              required: t('login.error.required.password'),
+              required: "Wachtwoord is verplicht",
             },
             errors,
           }}
@@ -82,7 +80,7 @@ const Login = () => {
             )}
           />
           <label htmlFor="remember_me" className="text-sm">
-            {t("login.label.rememberMe")}
+            {"Onthoud mij"}
           </label>
         </div>
 
@@ -90,7 +88,7 @@ const Login = () => {
           to="/forgot-password"
           className="inline-block text-sm text-primary hover:text-primary/90 hover:underline"
         >
-          {t('login.link.forgotPassword')}
+          {"Wachtwoord vergeten?"}
         </Link>
       </CardContent>
       <CardFooter className="flex flex-col space-y-4">
@@ -98,15 +96,15 @@ const Login = () => {
           loading={loginZ.isPending}
         >
           <LogIn className="mr-2 h-4 w-4" />
-          {t('login.button.submit')}
+          {"Inloggen"}
         </Button>
         <p className="text-sm text-muted-foreground text-center">
-          {t('login.text.notHaveAccount')}{" "}
+          {"Heeft u nog geen account?"}{" "}
           <Link
             to="/register"
             className="text-primary hover:text-primary/90 hover:underline"
           >
-            {t('login.link.register')}
+            {"Registreer hier"}
           </Link>
         </p>
       </CardFooter>

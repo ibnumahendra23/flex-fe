@@ -4,21 +4,18 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
-import { Building2, MapPin, Ban, Building2Icon, MailIcon } from "lucide-react";
+import { Building2, Building2Icon, MailIcon } from "lucide-react";
 
-import { useTranslation } from "react-i18next";
 import StripeWrapper from "@/components/ui/payment-stripe/wrapper";
 import { useForm } from "react-hook-form";
 import PhoneNumber from "@/components/ui/phone-number";
 import PostalCode from "@/components/ui/postal-code";
-import { Dropzone } from "@/components/ui/drop-zone/Dropzone";
 import { useShowMyCompany, useUpdateMyCompany } from "@/zustand/hooks/useSetting";
 import { CompanyReq } from "@/zustand/types/companyT";
 import { appendIfExists } from "@/utils/dataTransform";
 import { useCrudPermission } from "@/hooks/usePermission";
 
 export const CompanySettings: React.FC = () => {
-  const { t } = useTranslation('dashboard');
   const showMyCompanyZ = useShowMyCompany();
   const updateMyCompanyZ = useUpdateMyCompany();
   const companyPermissions = useCrudPermission("settings.company");
@@ -178,8 +175,8 @@ export const CompanySettings: React.FC = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Input
-                label={t('companyCreate.label.name')}
-                placeholder={t('companyCreate.placeholder.name')}
+                label={"Bedrijfsnaam"}
+                placeholder={"Bijv. Mijn Dakbedrijf B.V."}
                 id="companyName"
                 type="text"
                 icon={<Building2Icon className="h-5 w-5 text-gray-400" />}
@@ -187,52 +184,52 @@ export const CompanySettings: React.FC = () => {
                   register,
                   name: "name",
                   options: {
-                    required: t('companyCreate.error.required.name'),
+                    required: "Bedrijfsnaam is verplicht",
                   },
                   errors,
                 }}
                 disabled={!canUpdate}
               />
               <Input
-                label={t('companyCreate.label.tax')}
+                label={"BTW-nummer bedrijf"}
                 id="tax"
-                placeholder={t('companyCreate.placeholder.tax')}
+                placeholder={"NL123456789B01"}
                 type="text"
                 rules={{
                   register,
                   name: "vat_number",
                   options: {
-                    required: t('companyCreate.error.required.tax'),
+                    required: "BTW-nummer van het bedrijf is verplicht",
                   },
                   errors,
                 }}
                 disabled={!canUpdate}
               />
               <Input
-                label={t('companyCreate.label.kvk')}
+                label={"KVK-nummer bedrijf"}
                 id="kvk"
                 type="text"
-                placeholder={t('companyCreate.placeholder.kvk')}
+                placeholder={"Bijv. 12345678"}
                 rules={{
                   register,
                   name: "kvk_number",
                   options: {
-                    required: t('companyCreate.error.required.kvk'),
+                    required: "KVK-nummer van het bedrijf is verplicht",
                   },
                   errors,
                 }}
                 disabled={!canUpdate}
               />
               <Input
-                label={t('companyCreate.label.website')}
+                label={"Website bedrijf"}
                 id="website"
                 type="text"
-                placeholder={t('companyCreate.placeholder.website')}
+                placeholder={"https://jouwbedrijf.nl"}
                 rules={{
                   register,
                   name: "website",
                   options: {
-                    required: t('companyCreate.error.required.website'),
+                    required: "Website van het bedrijf is verplicht",
                   },
                   errors,
                 }}
@@ -240,9 +237,9 @@ export const CompanySettings: React.FC = () => {
               />
             </div>
             <Textarea
-              label={t('companyCreate.label.description')}
+              label={"Bedrijfsbeschrijving"}
               id="description"
-              placeholder={t('companyCreate.placeholder.description')}
+              placeholder={"Voer een korte beschrijving van je bedrijf in"}
               rules={{
                 register,
                 name: "description",
@@ -268,8 +265,8 @@ export const CompanySettings: React.FC = () => {
           <CardContent className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <Input
-                label={t('companyCreate.label.email')}
-                placeholder={t('companyCreate.placeholder.email')}
+                label={"Bedrijfsemail"}
+                placeholder={"dakbedrijf@bedrijf.nl"}
                 id={'companyEmail'}
                 type="text"
                 icon={<MailIcon className="h-5 w-5 " />}
@@ -277,18 +274,18 @@ export const CompanySettings: React.FC = () => {
                   register,
                   name: "email",
                   options: {
-                    required: t('companyCreate.error.required.name'),
+                    required: "Bedrijfsnaam is verplicht",
                   },
                   errors,
                 }}
               />
               <PhoneNumber
-                label={t('companyCreate.label.phone')}
+                label={"Telefoonnummer bedrijf"}
                 rules={{
                   control,
                   name: "phone",
                   options: {
-                    required: t('companyCreate.error.required.phone')
+                    required: "Telefoonnummer van het bedrijf is verplicht"
                   },
                   errors,
                 }}
@@ -310,7 +307,7 @@ export const CompanySettings: React.FC = () => {
               loading={updateMyCompanyZ.isPending}
               disabled={!canUpdate}
             >
-              {t("settings.company.button.submit")}
+              {"Bedrijf bijwerken"}
             </Button>
           </CardContent>
         </Card>
@@ -318,9 +315,9 @@ export const CompanySettings: React.FC = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>{t("settings.payment.title")}</CardTitle>
+          <CardTitle>{"Betaalmethode"}</CardTitle>
           <CardDescription>
-            {t("settings.payment.description")}
+            {"Voeg een betaalmethode toe om toegang tot alle functies te krijgen."}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

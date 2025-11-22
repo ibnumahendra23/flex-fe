@@ -2,11 +2,9 @@ import React from "react";
 import { useFormContext } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useTranslation } from "react-i18next";
 import { InvoiceReq } from "@/zustand/types/invoiceT";
 
 export const InvoiceDetailsForm: React.FC = () => {
-  const { t } = useTranslation();
   const {
     register,
     getValues,
@@ -23,7 +21,7 @@ export const InvoiceDetailsForm: React.FC = () => {
           register,
           name: "description",
           options: {
-            required: t("invoice.error.required.description"),
+            required: "Omschrijving is verplicht",
           },
           errors,
         }}
@@ -38,12 +36,12 @@ export const InvoiceDetailsForm: React.FC = () => {
             register,
             name: "payment_date",
             options: {
-              required: t("invoice.error.required.paymentDate"),
+              required: "Betaaldatum is verplicht",
               // tidak bisa melebihi due date
               validate: (value) => {
                 const dueDate = getValues("expiration_date");
                 if (dueDate && new Date(value as string) > new Date(dueDate)) {
-                  return t("invoice.error.invalid.paymentDate");
+                  return "Betaaldatum kan niet na de vervaldatum liggen";
                 }
                 return true;
               },
@@ -59,11 +57,11 @@ export const InvoiceDetailsForm: React.FC = () => {
             register,
             name: "expiration_date",
             options: {
-              required: t("invoice.error.required.dueDate"),
+              required: "Vervaldatum is verplicht",
               validate: (value) => {
                 const paymentDate = getValues("payment_date");
                 if (paymentDate && new Date(value as string) < new Date(paymentDate)) {
-                  return t("invoice.error.invalid.dueDate");
+                  return "Vervaldatum moet na de betaaldatum liggen";
                 }
                 return true;
               },

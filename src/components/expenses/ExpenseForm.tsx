@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react";
 
 import { ExpenseReq, ExpenseStatusMap, ExpenseTypeMap } from "@/zustand/types/expenseT";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../ui/card";
-import { useTranslation } from "react-i18next";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Input } from "../ui/input";
 import {
@@ -266,15 +265,15 @@ export const ExpenseForm: React.FC<ExpenseFormProps> = ({
               rules={{
                 name: "attachments",
                 control: control as unknown as Control<FieldValues>,
-                options: {
-                  required: t('expense.error.required.attachments'),
-                  validate: {
-                    maxFiles: (value) => {
-                      const files = value as File[];
-                      return files.length <= 2 || t('expense.error.maxFiles.attachments');
+                  options: {
+                    required: "Bestanden uploaden is verplicht",
+                    validate: {
+                      maxFiles: (value) => {
+                        const files = value as File[];
+                        return files.length <= 2 || "Maximaal 2 bestanden toegestaan";
+                      },
                     },
                   },
-                },
                 errors: errors as FieldErrors<FieldValues>,
               }}
               type={"agreement"}

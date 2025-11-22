@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { CardContent, CardFooter } from "@/components/ui/card";
 import { Key, Mail } from "lucide-react";
 import { useForgotPassword } from "@/zustand/hooks/useAuth";
-import { useTranslation } from "react-i18next";
 import { ForgotPasswordReq } from "@/zustand/types/authT";
 import { useForm } from "react-hook-form";
 import { useForgotPasswordStore } from "@/zustand/stores/authStore";
@@ -14,7 +13,6 @@ const ForgotPassword = () => {
   const forgotPasswordZ = useForgotPassword();
   const { setEmail } = useForgotPasswordStore();
 
-  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const {
@@ -41,8 +39,8 @@ const ForgotPassword = () => {
     <form onSubmit={handleSubmit(onSubmit)}>
       <CardContent className="space-y-4">
         <Input
-          label={t('forgotPassword.label.email')}
-          placeholder={t('forgotPassword.placeholder.email')}
+          label={"E-mailadres"}
+          placeholder={"Vul uw e-mailadres in"}
           id={'email'}
           type="email"
           icon={<Mail className="h-5 w-5 " />}
@@ -50,7 +48,7 @@ const ForgotPassword = () => {
             register,
             name: "email",
             options: {
-              required: t('forgotPassword.error.required.email'),
+              required: "E-mailadres is verplicht",
             },
             errors,
           }}
@@ -59,15 +57,15 @@ const ForgotPassword = () => {
       <CardFooter className="flex flex-col space-y-4">
         <Button type="submit" className="w-full">
           <Key className="mr-2 h-4 w-4" />
-          {t('forgotPassword.button.submit')}
+          {"Reset link versturen"}
         </Button>
         <p className="text-sm text-muted-foreground text-center">
-          {t('forgotPassword.text.haveAccount')}{" "}
+          {"Heeft u al een account?"}{" "}
           <Link
             to="/login"
             className="text-primary hover:text-primary/90 hover:underline"
           >
-            {t('forgotPassword.link.loginHere')}
+            {"Log hier in"}
           </Link>
         </p>
       </CardFooter>

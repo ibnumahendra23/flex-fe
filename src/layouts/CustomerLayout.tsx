@@ -8,7 +8,6 @@ import { Bell, ChevronRight, Menu, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MainFooter } from '@/components/layout/MainFooter';
 import { useGetLead } from '@/zustand/hooks/useLead';
-import { get } from 'http';
 import { useCompanyStore } from '@/zustand/stores/companyStore';
 
 type Handle = {

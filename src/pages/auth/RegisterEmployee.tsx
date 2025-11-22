@@ -4,7 +4,6 @@ import { Input } from "@/components/ui/input";
 import { CardContent, CardFooter } from "@/components/ui/card";
 import { LockIcon, UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { useLocalization } from "@/hooks/useLocalization";
 import { useRegisterEmployee, useVerifyRegisterEmployee } from "@/zustand/hooks/useAuth";
 import { useSearchParams } from "react-router-dom";
@@ -12,7 +11,6 @@ import { RegisterEmployeeReq } from "@/zustand/types/authT";
 import PhoneNumber from "@/components/ui/phone-number";
 
 const RegisterEmployee = () => {
-  const { t } = useTranslation();
   const { currentLocal } = useLocalization();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") || "";
@@ -52,20 +50,20 @@ const RegisterEmployee = () => {
           <div>
             <p className="text-[14px]">
               Hii <b>{verifyRegisterEmployeeZ.data.result.name}</b>,
-              {t('registerEmployee.text.subDescription')}{" "}
+              {"U heeft een medewerker uitgenodigd om deel te nemen"}{" "}
               <span className="text-primary font-semibold">
                 {verifyRegisterEmployeeZ.data.result.company_name}.
               </span>
             </p>
 
             <p className="text-[14px]">
-              {t('registerEmployee.text.subDescription2')}
+              {"Vul hieronder de gegevens in om het account aan te maken."}
             </p>
           </div>
         )}
         <Input
-          label={t('registerEmployee.label.name')}
-          placeholder={t('registerEmployee.placeholder.name')}
+          label={"Naam medewerker"}
+          placeholder={"Vul de naam van de medewerker in"}
           id="name"
           type="text"
           icon={<LockIcon className="h-5 w-5 " />}
@@ -74,14 +72,14 @@ const RegisterEmployee = () => {
             register: methods.register,
             name: "name",
             options: {
-              required: t('registerEmployee.error.required.name')
+              required: "Naam van medewerker is verplicht"
             },
             errors: methods.formState.errors,
           }}
         />
         <Input
-          label={t('registerEmployee.label.email')}
-          placeholder={t('registerEmployee.placeholder.email')}
+          label={"E-mailadres medewerker"}
+          placeholder={"Vul het e-mailadres van de medewerker in"}
           id="email"
           type="email"
           icon={<LockIcon className="h-5 w-5 " />}
@@ -90,27 +88,27 @@ const RegisterEmployee = () => {
             register: methods.register,
             name: "email",
             options: {
-              required: t('registerEmployee.error.required.email')
+              required: "E-mailadres van medewerker is verplicht"
             },
             errors: methods.formState.errors,
           }}
         />
         <PhoneNumber
-          label={t('registerEmployee.label.phone')}
+          label={"Telefoon medewerker"}
           disabled
           rules={{
             control: methods.control,
             name: "phone",
             options: {
-              required: t('registerEmployee.error.required.phone')
+              required: "Telefoonnummer van medewerker is verplicht"
             },
             errors: methods.formState.errors,
           }}
         />
 
         <Input
-          label={t('registerEmployee.label.password')}
-          placeholder={t('registerEmployee.placeholder.password')}
+          label={"Wachtwoord medewerker"}
+          placeholder={"Vul het wachtwoord van de medewerker in"}
           id="password"
           type="password"
           icon={<LockIcon className="h-5 w-5 " />}
@@ -118,14 +116,14 @@ const RegisterEmployee = () => {
             register: methods.register,
             name: "password",
             options: {
-              required: t('registerEmployee.error.required.password')
+              required: "Wachtwoord van medewerker is verplicht"
             },
             errors: methods.formState.errors,
           }}
         />
         <Input
-          label={t('registerEmployee.label.passwordConfirmation')}
-          placeholder={t('registerEmployee.placeholder.passwordConfirmation')}
+          label={"Bevestig wachtwoord medewerker"}
+          placeholder={"Bevestig het wachtwoord van de medewerker"}
           id="password-confirmation"
           type="password"
           icon={<LockIcon className="h-5 w-5 " />}
@@ -133,10 +131,10 @@ const RegisterEmployee = () => {
             register: methods.register,
             name: "password_confirmation",
             options: {
-              required: t('registerEmployee.error.required.passwordConfirmation'),
+              required: "Wachtwoordbevestiging van medewerker is verplicht",
               validate: (value) => {
                 if (value !== methods.watch("password")) {
-                  return t('registerEmployee.error.required.passwordConfirmationMismatch')
+                  return "Wachtwoordbevestiging van medewerker komt niet overeen"
                 }
               },
             },
@@ -149,15 +147,15 @@ const RegisterEmployee = () => {
           loading={registerEmployeeZ.isPending}
         >
           <UserPlus className="mr-2 h-4 w-4" />
-          {t('registerEmployee.button.submit')}
+          {"Medewerker registreren"}
         </Button>
         <p className="text-sm text-muted-foreground text-center">
-          {t('registerEmployee.text.alreadyHaveAccount')}
+          {"Heeft de medewerker al een account?"}
           <Link
             to="/login"
             className="text-primary hover:text-primary/90 hover:underline"
           >
-            {t('registerEmployee.link.login')}
+            {"Log hier in"}
           </Link>
         </p>
       </CardFooter>

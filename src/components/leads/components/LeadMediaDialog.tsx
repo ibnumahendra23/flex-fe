@@ -9,7 +9,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { LeadMediaCategoryMap, LeadMediaReq, LeadMediaType } from "@/zustand/types/leadT";
 import { Control, Controller, FieldValues, useFormContext } from "react-hook-form";
 import { DropZoneAlpha } from "@/components/ui/drop-zone-alpha/DropZoneAlpha";
-import { useTranslation } from "react-i18next";
 
 interface LeadMediaProps {
   open: boolean;
@@ -23,7 +22,6 @@ export const LeadMediaDialog: React.FC<LeadMediaProps> = (
     onSubmit
   }
 ) => {
-  const { t } = useTranslation();
   const {
     register,
     control,

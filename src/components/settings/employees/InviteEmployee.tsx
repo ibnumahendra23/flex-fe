@@ -21,7 +21,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Checkbox } from "@/components/ui/checkbox";
 import { EmployeeReq, EmployeeRoleMap } from "@/zustand/types/employeeT";
 import { UserIcon, Mail } from "lucide-react";
-import { useTranslation } from "react-i18next";
 import PhoneNumber from "@/components/ui/phone-number";
 import {
   useGetCompanyRoles,
@@ -47,7 +46,6 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
   onSubmit,
   methods,
 }) => {
-  const { t } = useTranslation("dashboard");
 
   const getCompanyRolesZ = useGetCompanyRoles({ page: 1, per_page: 100 });
   const getMyWorkDaysZ = useGetMyWorkDays({ page: 1, per_page: 100 });
@@ -68,8 +66,8 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
         <FormProvider {...methods}>
           <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-3">
             <Input
-              label={t("settings.teamMember.label.name")}
-              placeholder={t("settings.teamMember.placeholder.name")}
+              label={"Naam"}
+              placeholder={"Voer de naam van het teamlid in"}
               id="name"
               type="text"
               icon={<UserIcon className="h-5 w-5" />}
@@ -77,15 +75,15 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                 register: methods.register,
                 name: "name",
                 options: {
-                  required: t("settings.teamMember.error.required.name"),
+                  required: "Naam is verplicht",
                 },
                 errors: methods.formState.errors,
               }}
             />
 
             <Input
-              label={t("settings.teamMember.label.email")}
-              placeholder={t("settings.teamMember.placeholder.email")}
+              label={"E-mail"}
+              placeholder={"Voer het e-mailadres van het teamlid in"}
               id="email"
               type="email"
               icon={<Mail className="h-5 w-5" />}
@@ -93,19 +91,19 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                 register: methods.register,
                 name: "email",
                 options: {
-                  required: t("settings.teamMember.error.required.email"),
+                  required: "E-mail is verplicht",
                 },
                 errors: methods.formState.errors,
               }}
             />
 
             <PhoneNumber
-              label={t("settings.teamMember.label.phone")}
+              label={"Telefoonnummer"}
               rules={{
                 control: methods.control,
                 name: "phone",
                 options: {
-                  required: t("settings.teamMember.error.required.phone"),
+                  required: "Telefoonnummer is verplicht",
                 },
                 errors: methods.formState.errors,
               }}
@@ -115,7 +113,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
               control={methods.control}
               name="company_user_role_id"
               rules={{
-                required: t("settings.teamMember.error.required.role"),
+                required: "Rol is verplicht",
               }}
               render={({ field }) => (
                 <FormItem>
@@ -150,7 +148,7 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
               control={methods.control}
               name="company_user_role_id"
               rules={{
-                required: t("settings.teamMember.error.required.role"),
+                required: "Rol is verplicht",
               }}
               render={({ field }) => (
                 <Select onValueChange={field.onChange} value={field.value}>
@@ -179,10 +177,10 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
               control={methods.control}
               name="work_days"
               rules={{
-                required: t("settings.teamMember.error.required.workingDays"),
+                required: "Werkdagen zijn verplicht",
                 validate: (value) =>
                   (Array.isArray(value) && value.length > 0) ||
-                  t("settings.teamMember.error.required.workingDays"),
+                  "Werkdagen zijn verplicht",
               }}
               render={({ field }) => (
                 <FormItem>
@@ -227,12 +225,12 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                 name: "day_rate",
                 control: methods.control,
                 options: {
-                  required: t("settings.teamMember.error.required.dayRate"),
+                  required: "Dagtarief is verplicht",
                 },
                 errors: methods.formState.errors,
               }}
               label={"Dagtarief"}
-              placeholder={t("settings.teamMember.placeholder.dayRate")}
+              placeholder="Voer het dagtarief in"
               id="day_rate"
               type="text"
             />
@@ -242,14 +240,14 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                 control={methods.control}
                 name="start_time"
                 rules={{
-                  required: t("settings.teamMember.error.required.startTime"),
+                  required: "Starttijd is verplicht",
                   validate: (value) =>
                     value < watchEnd ||
-                    t("settings.teamMember.error.startTimeLessThanEndTime"),
+                    "Starttijd moet voor de eindtijd liggen",
                 }}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("settings.teamMember.label.startTime")}</FormLabel>
+                    <FormLabel>{"Starttijd"}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>
@@ -262,14 +260,14 @@ export const InviteEmployee: React.FC<InviteEmployeeProps> = ({
                 control={methods.control}
                 name="end_time"
                 rules={{
-                  required: t("settings.teamMember.error.required.endTime"),
+                  required: "Eindtijd is verplicht",
                   validate: (value) =>
                     value > watchStart ||
-                    t("settings.teamMember.error.endTimeGreaterThanStartTime"),
+                    "Eindtijd moet na de starttijd liggen",
                 }}
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t("settings.teamMember.label.endTime")}</FormLabel>
+                    <FormLabel>{"Eindtijd"}</FormLabel>
                     <FormControl>
                       <Input type="time" {...field} />
                     </FormControl>

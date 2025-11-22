@@ -11,14 +11,12 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useForm } from "react-hook-form";
-import { useTranslation } from "react-i18next";
 import { useGetMyAgendaColorSettings, useUpdateMyAgendaColorSettings } from "@/zustand/hooks/useSetting";
 import { AgendaSettingColorReq } from "@/zustand/types/agendaT";
 import { useCrudPermission } from "@/hooks/usePermission";
 
 
 export const CalendarColorSettings: React.FC = () => {
-  const { t } = useTranslation();
   const agendaPermissions = useCrudPermission("settings.agenda");
 
   const getMyAgendaColorSettingsZ = useGetMyAgendaColorSettings({
@@ -61,7 +59,7 @@ export const CalendarColorSettings: React.FC = () => {
                       defaultValue={colorSetting.color}
                       disabled={!agendaPermissions.update}
                       {...register(`color.${colorSetting.id}`, {
-                        required: t("common.required_field"),
+                        required: "Kleur is verplicht",
                       })}
                     />
                     <span className="text-sm text-muted-foreground">

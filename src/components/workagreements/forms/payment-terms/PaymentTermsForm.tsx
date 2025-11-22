@@ -19,7 +19,6 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { formatEuro, formatCurrencyToNumber } from "@/utils/format";
-import { useTranslation } from "react-i18next";
 import { useGetWorkAgreementTemplate } from "@/zustand/hooks/useWorkAgreement";
 
 interface PaymentTermsFormProps {
@@ -31,7 +30,6 @@ export const PaymentTermsForm: React.FC<PaymentTermsFormProps> = ({
   disabled = false,
   isWorkContractCreate = false,
 }) => {
-  const { t } = useTranslation();
   const {
     control,
     watch,
@@ -192,7 +190,7 @@ export const PaymentTermsForm: React.FC<PaymentTermsFormProps> = ({
                       register,
                       name: `payment.terms.${index}.description`,
                       options: {
-                        required: t("product.error.required.description"),
+                        required: "Beschrijving is verplicht",
                       },
                       errors,
                     }}
@@ -231,17 +229,17 @@ export const PaymentTermsForm: React.FC<PaymentTermsFormProps> = ({
                   <InputCurrency
                     id={`percentage-${index}`}
                     isPercent
-                    rules={{
+                  rules={{
                       control,
                       name: `payment.terms.${index}.percentage`,
                       options: {
-                        required: t("product.error.required.vat"),
+                        required: "Percentage is verplicht",
                         validate: {
                           range: value => {
                             const numValue = typeof value === 'string'
                               ? formatCurrencyToNumber(value)
                               : Number(value as number);
-                            return (numValue >= 0 && numValue <= 100) || t('product.error.range.vat');
+                            return (numValue >= 0 && numValue <= 100) || "Percentage moet tussen 0 en 100 liggen";
                           }
                         },
                       },
