@@ -1,26 +1,12 @@
 import { motion } from "framer-motion";
-import { Check, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/utils/format";
 
-const stageOrder = ["profile", "permission"] as const;
-
-const stageCopy: Record<(typeof stageOrder)[number], { title: string; description: string }> = {
-  profile: {
-    title: "Crew Profielen Laden",
-    description: "We synchroniseren je Roofer Apps account, teams en bedrijfsgegevens.",
-  },
-  permission: {
-    title: "Taken & Rollen Afstemmen",
-    description: "We controleren welke dashboards, projecten en tools je mag openen.",
-  },
-};
-
 type RooferStageLoaderProps = {
-  stage: (typeof stageOrder)[number];
+  stage?: string;
 };
 
-export function RooferStageLoader({ stage }: RooferStageLoaderProps) {
-  const activeIndex = stageOrder.indexOf(stage);
+export function RooferStageLoader({}: RooferStageLoaderProps) {
 
   return (
     <div className="min-h-screen w-full bg-slate-950 text-white relative overflow-hidden flex flex-col">
@@ -33,7 +19,7 @@ export function RooferStageLoader({ stage }: RooferStageLoaderProps) {
             transition={{ duration: 0.6 }}
             className="uppercase tracking-[0.35em] text-xs text-slate-300"
           >
-            Roofer Apps
+            Flexavi
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
@@ -41,7 +27,7 @@ export function RooferStageLoader({ stage }: RooferStageLoaderProps) {
             transition={{ duration: 0.7 }}
             className="text-4xl md:text-5xl font-semibold"
           >
-            Een momentje, we leggen de {stage === "profile" ? "fundering" : "laatste shingles"}…
+            Even geduld, we laden alles voor je…
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 14 }}
@@ -49,17 +35,12 @@ export function RooferStageLoader({ stage }: RooferStageLoaderProps) {
             transition={{ duration: 0.75, delay: 0.1 }}
             className="text-slate-300 text-base md:text-lg"
           >
-            Dit duurt maar een paar seconden. Je ziet meteen wanneer we van Profielen naar Permissies overschakelen.
+            Dit duurt maar een paar seconden.
           </motion.p>
         </div>
 
-        <div className="w-full max-w-4xl space-y-8">
-          {stageOrder.map((key, index) => {
-            const status = index < activeIndex ? "complete" : index === activeIndex ? "active" : "pending";
-            return (
-              <StageCard key={key} status={status} title={stageCopy[key].title} description={stageCopy[key].description} index={index} />
-            );
-          })}
+        <div className="w-full max-w-4xl">
+          <StageCard />
         </div>
       </div>
       <SkylineAccent />
@@ -67,49 +48,32 @@ export function RooferStageLoader({ stage }: RooferStageLoaderProps) {
   );
 }
 
-type StageCardProps = {
-  title: string;
-  description: string;
-  status: "active" | "pending" | "complete";
-  index: number;
-};
-
-const StageCard = ({ title, description, status, index }: StageCardProps) => {
-  const isActive = status === "active";
-  const isComplete = status === "complete";
-
+const StageCard = () => {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.15 }}
+      transition={{ delay: 0.1 }}
       className={cn(
         "relative rounded-3xl border px-6 py-5 md:px-8 md:py-6 bg-slate-900/60 backdrop-blur-sm flex flex-col gap-3",
-        isActive && "border-cyan-400/80 shadow-[0_0_30px_rgba(6,182,212,0.25)]",
-        isComplete && "border-emerald-400/70",
-        status === "pending" && "border-white/10"
+        "border-cyan-400/80 shadow-[0_0_30px_rgba(6,182,212,0.25)]"
       )}
     >
       <div className="flex items-center gap-4">
-        <motion.div
-          animate={{ rotate: isActive ? 360 : 0 }}
-          transition={{ repeat: isActive ? Infinity : 0, duration: 2, ease: "linear" }}
-          className={cn(
-            "h-12 w-12 rounded-2xl flex items-center justify-center",
-            isComplete ? "bg-emerald-500/20 text-emerald-300" : isActive ? "bg-cyan-500/20 text-cyan-300" : "bg-white/10 text-white/60"
-          )}
-        >
-          {isComplete ? <Check className="h-5 w-5" /> : isActive ? <Loader2 className="h-5 w-5 animate-spin" /> : <span className="text-lg">0{index + 1}</span>}
-        </motion.div>
+        <div className="h-12 w-12 rounded-2xl flex items-center justify-center bg-cyan-500/20 text-cyan-300">
+          <Loader2 className="h-5 w-5 animate-spin" />
+        </div>
         <div className="text-left">
-          <p className="text-xs uppercase tracking-[0.35em] text-white/60">Stap 0{index + 1}</p>
-          <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+          <p className="text-xs uppercase tracking-[0.35em] text-white/60">Bezig</p>
+          <h3 className="text-xl font-semibold tracking-tight">We zijn alles voor je aan het klaarzetten</h3>
         </div>
       </div>
-      <p className="text-slate-300 text-sm md:text-base leading-relaxed">{description}</p>
+      <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+        We laden je account en koppelen de juiste toegang. Dit duurt maar even.
+      </p>
       <div className="flex items-center gap-3 text-xs uppercase tracking-[0.4em] text-white/60">
-        <div className={cn("h-[2px] flex-1 rounded-full", isComplete || isActive ? "bg-gradient-to-r from-cyan-400 to-emerald-400" : "bg-white/15")} />
-        <span>{status === "pending" ? "in wachtrij" : status === "active" ? "bezig" : "voltooid"}</span>
+        <div className="h-[2px] flex-1 rounded-full bg-gradient-to-r from-cyan-400 to-emerald-400 animate-pulse" />
+        <span>laden</span>
       </div>
     </motion.div>
   );
@@ -166,7 +130,9 @@ const SkylineAccent = () => {
         animate={{ opacity: [0.4, 0.8, 0.4] }}
         transition={{ duration: 4, repeat: Infinity }}
       >
-        <span>Rooftops Aligning</span>
+        <span>
+          Stadsskyline Accent
+        </span>
       </motion.div>
     </div>
   );

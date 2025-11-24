@@ -20,7 +20,7 @@ export const AppointmentTypeField = () => {
   });
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1">
       <label className="text-sm font-medium">Type afspraak</label>
       <Select value={field.value} onValueChange={field.onChange}>
         <SelectTrigger>

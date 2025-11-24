@@ -200,6 +200,8 @@ export const appointmentStatusMap: Record<
 export type AppointmentType =
     | "quotation"
     | "installation"
+    | "warranty"
+    | "credit";
 
 export const appointmentTypeMap: Record<
     AppointmentType,
@@ -218,6 +220,16 @@ export const appointmentTypeMap: Record<
         label: "Installatie",
         variant: "secondary",
         icon: () => '<span>🔧</span>',
+    },
+    warranty: {
+        label: "Garantie",
+        variant: "success",
+        icon: () => '<span>🛡️</span>',
+    },
+    credit: {
+        label: "Krediet",
+        variant: "warning",
+        icon: () => '<span>💳</span>',
     },
 };
 export type AppointmentDate = {

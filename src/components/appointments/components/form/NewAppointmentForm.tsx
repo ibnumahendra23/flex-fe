@@ -34,39 +34,49 @@ export const NewAppointmentForm: React.FC<NewAppointmentFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <Input
-        id="title"
-        label="Titel"
-        rules={{
-          register,
-          name: "title",
-          options: { required: "Titel is verplicht" },
-          errors,
-        }}
-      />
-      <Textarea
-        label="Omschrijving"
-        placeholder="Voer een omschrijving in..."
-        className="min-h-[100px]"
-        rules={{
-          register,
-          name: "description",
-          options: {
-          },
-          errors,
-        }}
-      />
-      <DateRangeField blocks={blocks} />
-      <AppointmentTypeField />
-      <CustomerCard isCard={false} />
-      <PostalCode
-        register={register}
-        fieldPrefix="address"
-        errors={errors}
-        control={control}
-        watch={watch}
-        setValue={setValue}
-      />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="space-y-6">
+          <Input
+            id="title"
+            label="Titel"
+            placeholder="Voer een titel in..."
+            rules={{
+              register,
+              name: "title",
+              options: { required: "Titel is verplicht" },
+              errors,
+            }}
+          />
+          <Textarea
+            label="Omschrijving"
+            placeholder="Voer een omschrijving in..."
+            className="min-h-[100px]"
+            rules={{
+              register,
+              name: "description",
+              options: {
+              },
+              errors,
+            }}
+          />
+          <AppointmentTypeField />
+          <DateRangeField blocks={blocks} />
+        </div>
+
+        <div className="space-y-6">
+          <CustomerCard
+          // isCard={false}
+          />
+          {/* <PostalCode
+            register={register}
+            fieldPrefix="address"
+            errors={errors}
+            control={control}
+            watch={watch}
+            setValue={setValue}
+          /> */}
+        </div>
+      </div>
 
       {/* <RelatedDocumentsField customer={selectedCustomer} /> */}
 

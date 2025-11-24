@@ -27,7 +27,7 @@ export const AppointmentActions: React.FC<AppointmentActionsProps> = ({
 }) => {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:w-[600px]">
+      <DialogContent className="sm:w-[620px] md:w-[700px] lg:w-[1200px]  w-full">
         <DialogHeader>
           <DialogTitle>Nieuwe Afspraak Inplannen</DialogTitle>
           <DialogDescription>
