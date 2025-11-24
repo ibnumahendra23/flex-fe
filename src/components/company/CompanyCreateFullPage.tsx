@@ -10,6 +10,7 @@ import { useCreateMyCompany } from '@/zustand/hooks/useSetting';
 import { useLogout } from '@/zustand/hooks/useAuth';
 import { appendIfExists } from '@/utils/dataTransform';
 import { get } from 'lodash';
+import PhoneNumber from "@/components/ui/phone-number";
 import { Separator } from '@radix-ui/react-select';
 
 const defaultCompanyValues: CompanyReq = {
@@ -276,7 +277,17 @@ export default function CompanyCreateFullPage() {
                         message: copy.errors.emailInvalid,
                     },
                 })}
-                {renderTextField("phone", copy.labels.phone, undefined, "tel", { required: copy.errors.phoneRequired })}
+                <PhoneNumber
+                    label={copy.labels.phone}
+                    rules={{
+                        control: methods.control,
+                        name: "phone",
+                        options: {
+                            required: copy.errors.phoneRequired,
+                        },
+                        errors: methods.formState.errors,
+                    }}
+                />
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -305,18 +316,23 @@ export default function CompanyCreateFullPage() {
     };
 
     const handleNext = async () => {
+        const isLastStep = activeStep === steps.length - 1;
         const fields = steps[activeStep].fields;
-        const isValid = await methods.trigger(fields, { shouldFocus: true });
-        if (isValid) {
-            if (activeStep < steps.length - 1) {
-                setActiveStep((prev) => prev + 1);
-            } else {
-                await methods.handleSubmit(onSubmit)();
-            }
+        const isValid = await methods.trigger(isLastStep ? undefined : fields, { shouldFocus: true });
+
+        if (!isValid) return;
+
+        if (isLastStep) {
+            await methods.handleSubmit(onSubmit)();
+            return;
         }
+
+        methods.clearErrors();
+        setActiveStep((prev) => prev + 1);
     };
 
     const handlePrev = () => {
+        methods.clearErrors();
         setActiveStep((prev) => Math.max(prev - 1, 0));
     };
 
@@ -376,7 +392,13 @@ export default function CompanyCreateFullPage() {
                             })}
                         </div>
                     </div>
-                    <form onSubmit={methods.handleSubmit(onSubmit)} className="space-y-8">
+                    <form
+                        onSubmit={(event) => {
+                            event.preventDefault();
+                            handleNext();
+                        }}
+                        className="space-y-8"
+                    >
                         <Card className="border-slate-200 bg-white text-slate-900 shadow-sm shadow-slate-200/70">
                             <CardHeader>
                                 <div className="flex items-center gap-2">
@@ -421,15 +443,9 @@ export default function CompanyCreateFullPage() {
                                         >
                                             Vorige stap
                                         </Button>
-                                        {activeStep < steps.length - 1 ? (
-                                            <Button type="button" onClick={handleNext}>
-                                                Volgende stap
-                                            </Button>
-                                        ) : (
-                                            <Button type="submit" loading={createMyCompanyZ.isPending}>
-                                                {copy.buttons.submit}
-                                            </Button>
-                                        )}
+                                        <Button type="button" onClick={handleNext} loading={activeStep === steps.length - 1 && createMyCompanyZ.isPending}>
+                                            {activeStep < steps.length - 1 ? "Volgende stap" : copy.buttons.submit}
+                                        </Button>
                                     </div>
                                 </div>
                             </CardContent>
