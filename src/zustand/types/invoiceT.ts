@@ -52,7 +52,8 @@ export type InvoiceStatus =
     | "expired"
     | "cancelled"
     | "with_bailiff"
-    | "lawsuit";
+    | "lawsuit"
+    | "credit";
 
 export const invoiceStatusMap: Record<
     InvoiceStatus,
@@ -102,6 +103,11 @@ export const invoiceStatusMap: Record<
         variant: "destructive",
         value: "lawsuit"
     },
+    credit: {
+        label: "Credit",
+        variant: "destructive",
+        value: "credit"
+    }
 };
 
 
