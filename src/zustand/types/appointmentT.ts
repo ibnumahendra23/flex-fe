@@ -32,6 +32,7 @@ export type AppointmentReq = {
     address: AddressReq;
     priority?: string;
     estimated_duration?: string;
+    invoices?: string[];
 };
 
 export type AppointmentUpdateReq = {
@@ -47,6 +48,7 @@ export type AppointmentUpdateReq = {
     priority?: string;
     date: string | Date;
     estimated_duration?: string;
+    invoices?: string[];
 };
 
 
