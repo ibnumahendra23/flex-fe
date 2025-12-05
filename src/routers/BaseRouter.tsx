@@ -580,7 +580,8 @@ const baseRouter = createBrowserRouter([
                 }
             },
             {
-                path: "quotes/:quoteId", element: <CustomerPortalQuoteDetail />,
+                path: "quotes/:quoteId",
+                element: <CustomerPortalQuoteDetail />,
                 handle: {
                     title: "Offertedetail",
                     description: "Details van uw geselecteerde offerte.",
@@ -596,7 +597,8 @@ const baseRouter = createBrowserRouter([
                 }
             },
             {
-                path: "work-agreements/:agreementId", element: <CustomerPortalWorkAgreementDetail />,
+                path: "work-agreements/:agreementId",
+                element: <CustomerPortalWorkAgreementDetail />,
                 handle: {
                     title: "Werkovereenkomst detail",
                     description: "Details van uw geselecteerde werkovereenkomst.",
@@ -612,7 +614,8 @@ const baseRouter = createBrowserRouter([
                 }
             },
             {
-                path: "invoices/:invoiceId", element: <CustomerPortalInvoiceDetail />,
+                path: "invoices/:invoiceId",
+                element: <CustomerPortalInvoiceDetail />,
                 handle: {
                     title: "Factuurdetail",
                     description: "Details van uw geselecteerde factuur.",

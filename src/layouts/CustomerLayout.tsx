@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Link, Outlet, useMatches, useParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useMatches, useParams } from 'react-router-dom';
 import { Logo } from "@/components/ui/logo";
 // import LocalizationToggle from "@/components/ui/localization-toggle";
 // import { useTranslation } from 'react-i18next';
@@ -9,6 +9,8 @@ import { Button } from '@/components/ui/button';
 import { MainFooter } from '@/components/layout/MainFooter';
 import { useGetLead } from '@/zustand/hooks/useLead';
 import { useCompanyStore } from '@/zustand/stores/companyStore';
+import { useLeadStore } from '@/zustand/stores/leadStore';
+import { cn } from '@/utils/format';
 
 type Handle = {
     title?: string | (() => string);
@@ -18,6 +20,7 @@ type Handle = {
 const CustomerLayout: React.FC = () => {
     usePageTitle();
     const { id } = useParams<{ id: string }>();
+    const location = useLocation();
     // const { t } = useTranslation();
 
     const matches = useMatches();
@@ -29,12 +32,28 @@ const CustomerLayout: React.FC = () => {
 
     const getLeadZ = useGetLead(id || "");
     const setCompany = useCompanyStore(s => s.setCompany);
+    const setLead = useLeadStore(s => s.setLead);
+
+    const navLinks = [
+        { to: `/portal/${id}`, label: "Dashboard" },
+        { to: `/portal/${id}/quotes`, label: "Offertes" },
+        { to: `/portal/${id}/invoices`, label: "Facturen" },
+        { to: `/portal/${id}/work-agreements`, label: "Werkzaamheden" },
+    ];
+
+    const isActive = (path: string) => {
+        if (location.pathname === path) return true;
+        // Only treat nested routes as active for non-root links
+        if (path !== `/portal/${id}` && location.pathname.startsWith(`${path}/`)) return true;
+        return false;
+    };
 
     useEffect(() => {
         if (getLeadZ.isSuccess) {
             setCompany(getLeadZ.data?.result?.company);
+            setLead(getLeadZ.data?.result);
         }
-    }, [getLeadZ.isSuccess, getLeadZ.data, setCompany]);
+    }, [getLeadZ.isSuccess, getLeadZ.data, setCompany, setLead]);
 
     return (
         <div className="min-h-screen flex flex-col bg-gray-50">
@@ -45,10 +64,20 @@ const CustomerLayout: React.FC = () => {
                         <div className="flex items-center">
                             <Logo />
                             <nav className="hidden md:flex ml-8 space-x-6">
-                                <Link to={`/portal/${id}`} className="text-sm font-medium hover:text-primary transition-colors">Dashboard</Link>
-                                <Link to={`/portal/${id}/quotes`} className="text-sm font-medium hover:text-primary transition-colors">Offertes</Link>
-                                <Link to={`/portal/${id}/invoices`} className="text-sm font-medium hover:text-primary transition-colors">Facturen</Link>
-                                <Link to={`/portal/${id}/work-agreements`} className="text-sm font-medium hover:text-primary transition-colors">Werkzaamheden</Link>
+                                {navLinks.map((item) => (
+                                    <Link
+                                        key={item.to}
+                                        to={item.to}
+                                        className={cn(
+                                            "text-sm font-medium transition-colors pb-1 border-b-2 border-transparent",
+                                            isActive(item.to)
+                                                ? "text-primary border-primary"
+                                                : "text-gray-700 hover:text-primary"
+                                        )}
+                                    >
+                                        {item.label}
+                                    </Link>
+                                ))}
                             </nav>
                         </div>
                         <div className="flex items-center space-x-4">
@@ -74,19 +103,21 @@ const CustomerLayout: React.FC = () => {
                 <div className="container mx-auto max-w-6xl px-4 py-8 md:py-12">
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between">
                         <div>
-                            <h1 className="text-2xl md:text-3xl font-bold text-primary">{titleKey}</h1>
-                            {titleKey !== "Customer Portal" ? (
+                            <h1 className="text-2xl md:text-3xl font-bold text-primary">
+                                {titleKey}
+                            </h1>
+                            {titleKey !== "Klantportaal" ? (
                                 <p className="text-muted-foreground mt-2 max-w-xl">
                                     {descriptionKey || "Welkom bij uw klantportaal, hier kunt u uw offertes bekijken en beheren."}
                                 </p>
                             ) : (
                                 <p className="text-muted-foreground mt-2 max-w-xl">
-                                    Welkom {getLeadZ.data?.result.name}, bekijk uw offertes en beheer uw account.
+                                    Welkom {getLeadZ.data?.result.name}, hier kunt u uw offertes, facturen en werkovereenkomsten bekijken en beheren.
                                 </p>
                             )}
                         </div>
                         <div className="flex items-center mt-4 md:mt-0 text-sm text-muted-foreground">
-                            {titleKey !== "Customer Portal" ? (
+                            {titleKey !== "Klantportaal" ? (
                                 <>
                                     <Link to={`/portal/${id}`}
                                         className="hover:text-primary transition-colors">Dashboard</Link>
