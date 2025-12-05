@@ -1,4 +1,4 @@
-# Flexavi Frontend Application
+# Flex Frontend Application
 
 ![React 18+](https://img.shields.io/badge/React-18+-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?logo=typescript&logoColor=white)
@@ -20,7 +20,7 @@ A modern, feature-rich SaaS frontend application built with React, TypeScript, a
 
 ## 🎯 Overview
 
-Flexavi is a comprehensive SaaS application designed for business management and team collaboration. The frontend provides intuitive interfaces for managing companies, teams, leads, projects, invoices, and more with role-based access control.
+Flex is a comprehensive SaaS application designed for business management and team collaboration. The frontend provides intuitive interfaces for managing companies, teams, leads, projects, invoices, and more with role-based access control.
 
 ### Key Characteristics
 
@@ -152,7 +152,7 @@ Flexavi is a comprehensive SaaS application designed for business management and
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd flexavi-fe
+   cd flex-fe
    ```
 
 2. **Install dependencies**
@@ -168,7 +168,7 @@ Flexavi is a comprehensive SaaS application designed for business management and
 4. **Configure API endpoint** (edit `.env.local` file)
    ```
    VITE_API_URL=http://localhost:8000/api/v1
-   VITE_APP_NAME=Flexavi
+   VITE_APP_NAME=Flex
    ```
 
 5. **Start development server**
@@ -190,7 +190,7 @@ VITE_API_URL=http://localhost:8000/api/v1
 VITE_API_TIMEOUT=30000
 
 # Application Settings
-VITE_APP_NAME=Flexavi
+VITE_APP_NAME=Flex
 VITE_APP_VERSION=1.0.0
 
 # Feature Flags
